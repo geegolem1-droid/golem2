@@ -30,6 +30,8 @@ class Actions {
       this.audit.add({ actor, action: action.title, target: summary, level: action.level, outcome: 'blocked', why: verdict.reason, who });
       return { status: 'blocked', message: verdict.reason };
     }
+    // Nobody can press Allow by text, and a yes in a text is never one.
+    if (verdict.verdict === 'ask' && ctx.texted) { this.audit.add({ actor, action: action.title, target: summary, level: action.level, outcome: 'blocked', why: 'Asked by text, and it needs a yes in Golem', who }); return { status: 'blocked', message: 'This needs the owner\'s yes, and that can only be given in Golem on the computer. Tell them so.' }; }
     if (verdict.verdict === 'ask') {
       const row = this.permissions.request(action, input, { actor, reason: ctx.why || verdict.reason, summary, ref: ctx.ref || null, who, ttl: ctx.approvalTtl ?? this.patience?.(ctx.ref), tainted: !!ctx.tainted });
       ctx.onApproval?.(row);

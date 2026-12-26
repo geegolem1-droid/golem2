@@ -4,11 +4,13 @@
 - **Brainstorm with Chronos on a call.** He asks what you want to make, gives two or three ways, looks things up, and keeps the idea for your research notes.
 - **Use your GoPro.** HERO8 to HERO13 Black, with GoPro's own Webcam app and a USB cable. Press **Switch camera** on the call page.
 - **The token count** now stands first in the row of buttons.
-- **Press Set up again once** in **Systems, Texting and calls**, with a Cloudflare token. Until then calls stay as they were.
+- **Text High John about anything in Golem.** When he needs it, he texts "Give me a moment.", asks the right agent on your PC, and texts you the answer. Golem has to be open, and it may be locked. If it is closed, he says so and answers when it is back within 12 hours. Switches are in **Systems, Texting and calls**: looking things up is on, email in those answers is off.
+- **Tutor bot has a new voice:** an older African American man. Google has no voice made that way, so Golem asks for it on top of its deepest one. **Play** lets you hear all of them.
+- **Press Set up again once** in **Systems, Texting and calls**, with a Cloudflare token. Until then texts and calls stay as they were.
 
 Installing by hand: run `Golem-Setup-6.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
-Tested with a pretend Gemini, Supermemory and cameras. A real call, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
+Tested with a pretend Gemini, Sendblue, Supermemory and cameras. A real call, a real text, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
 
 ## New in 6.6
 - **Home.** The first button on the left. High John is the black hole, Apollo and Titan are the suns, and every agent is a planet with what it is doing right now under it. When an agent uses something, such as Canvas or the web, a small spaceship comes with a line to its planet.

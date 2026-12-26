@@ -3,6 +3,8 @@
 ## 6.7.0
 
 New
+- A text to High John that needs Golem gets "Give me a moment." and then the answer as a second text. High John on the PC looks, with the right agent. It only reads. Golem has to be open, locked is fine. If it is not, he says so, and the question waits twelve hours. Switch: Look things up in Golem (on). Email in those answers (off). Memories follow Memory in texts and calls.
+- Tutor bot speaks as an African American man in his fifties, with the voice Algenib. The voice from before is replaced once; pick another one in Systems, Texting and calls.
 - On a video call High John, Tutor bot and Chronos mark things with an arrow, a highlight or a ring, up to six at once. Each mark follows its thing. "Take the arrow off the mug" takes one away, Clear marks takes all.
 - Video calls with Chronos, to brainstorm how to do something. He can look things up on the web, mark things, read your projects and research notes when you share them (off), and keep an idea that Golem offers as a research note.
 - Switch camera on the call page: every camera of the computer, such as a GoPro through GoPro's own Webcam app. The choice is remembered, and the usual camera steps in when it is unplugged.

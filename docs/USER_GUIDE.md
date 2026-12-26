@@ -157,6 +157,10 @@ You can text High John and get an answer while your computer is off.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
+**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing is changed, sent or approved by text.
+
+The switches are in **Systems, Texting and calls**: **Look things up in Golem** is on. **Email in those answers** is off. For what you told him before, switch on **Memory in texts and calls** in **Knowledge, High John's memory**. Each question like this uses your AI a few times, and one more text at Sendblue.
+
 ### Home, and calling High John
 
 **Home** is the first button on the left. High John is the black hole in the middle. Apollo and Titan are the suns, their agents circle them as planets, and Chronos, Eshu and Gid Bot circle High John. One full turn takes an hour.
@@ -193,7 +197,7 @@ They hear you, see what your camera sees, and answer out loud. It is a private w
 
 **Tokens:** the first field in the row of buttons is what Gemini counted for this call so far. It goes up after each answer. Press it for more.
 
-**Tutor bot's voice:** open **Systems, Texting and calls**, press **Play** to hear a voice and press its name to choose it. It counts from the next call on.
+**Tutor bot's voice:** open **Systems, Texting and calls**, press **Play** to hear a voice and press its name to choose it. It counts from the next call on. On a call he is asked to speak as an African American man in his fifties, whichever voice you pick. Google has no voice that is made that way, so it can come and go; **Play** gives the voice without it.
 
 **Your calls** are on the **Call** page, with their length, tokens and words. Press one to read it or to delete it. A video call shows up there once Golem on your computer is open.
 

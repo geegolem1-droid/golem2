@@ -68,10 +68,10 @@ class Streams {
     return rows.filter(r => r.score > 1.6 && r.score >= best * 0.4 && !looksSecret(r.data.own) && !known.some(k => similarity(k, r.data.own) > 0.6) && similarity(query, r.data.own) < 0.9).slice(0, FEW).map(r => ({ stream: r.data.stream, title: r.data.title, date: String(r.data.date || '').slice(0, 10), text: this.clean(snippet(r.data.own, query, SHORT)) }));
   }
   // Everything, for the tool. Supermemory adds what it worked out and what other apps of the owner put there, such as Anansi.
-  async look(query, { signal, where = '', limit = 10 } = {}) {
+  async look(query, { signal, where = '', limit = 10, cloud = true } = {}) {
     const rows = this.hits(query, { limit, filter: d => !where || d.stream === where }).filter(r => !looksSecret(r.data.text.slice(0, 4000)) || r.data.stream !== 'chats').map(r => ({ from: STREAMS[r.data.stream][0], what: clip(r.data.title, 140), date: String(r.data.date || '').slice(0, 10), text: this.clean(snippet(r.data.text, query, 700)), ...(r.data.stream === 'review' ? { sure: 'no' } : {}) }));
-    rows.cloud = this.cloud?.on ? where ? 'connected, but not asked, because only one kind was searched' : 'searched too' : 'not connected';
-    if (!where && this.cloud?.on) { const far = await this.cloud.recall(query, { signal, known: rows.map(r => r.text), limit: 6 }); if (far.bad) rows.cloud = 'connected, but it could not look just now: ' + far.bad; for (const f of far.facts) rows.push({ from: 'Supermemory', what: 'Worked out over time', date: '', text: this.clean(f.text), sure: 'no' }); for (const p of far.passages) if (!rows.some(r => similarity(r.text, p.text) > 0.7)) rows.push({ from: 'Supermemory', what: p.title, date: '', text: this.clean(clip(p.text, 700)) }); }
+    rows.cloud = this.cloud?.on ? !cloud ? 'connected, but not switched on for texts. The owner does that in Knowledge, High John\'s memory, Ask Supermemory there too' : where ? 'connected, but not asked, because only one kind was searched' : 'searched too' : 'not connected';
+    if (!where && cloud && this.cloud?.on) { const far = await this.cloud.recall(query, { signal, known: rows.map(r => r.text), limit: 6 }); if (far.bad) rows.cloud = 'connected, but it could not look just now: ' + far.bad; for (const f of far.facts) rows.push({ from: 'Supermemory', what: 'Worked out over time', date: '', text: this.clean(f.text), sure: 'no' }); for (const p of far.passages) if (!rows.some(r => similarity(r.text, p.text) > 0.7)) rows.push({ from: 'Supermemory', what: p.title, date: '', text: this.clean(clip(p.text, 700)) }); }
     return rows;
   }
 

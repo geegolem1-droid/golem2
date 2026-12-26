@@ -13,7 +13,7 @@
 | Chronos | Works, needs an AI key | Tested with a pretend AI. How good its answers are depends on your AI. The Start project button on a real phone was not tried. |
 | Shared memory of Chronos and Gid Bot | Needs you | Your Supermemory key and the switch in Chronos' locker. Tested against a pretend Supermemory. |
 | Eshu and Gid Bot | Works | Inside Golem. Scripts, no AI needed. |
-| Texting with High John | Needs you | Two Sendblue keys, a Cloudflare token and a Gemini key. Tested against a pretend Sendblue and Gemini, and in Cloudflare's local runtime. **No real text was sent.** Phone calls are not possible yet. |
+| Texting with High John | Needs you | Two Sendblue keys, a Cloudflare token and a Gemini key. He asks Golem on this PC for what is not in his copy, while Golem is open, and sends the answer as a second text. Tested against a pretend Sendblue and Gemini, and in Cloudflare's local runtime. **No real text was sent.** Phone calls are not possible yet. |
 | High John's memory | Works | Searches everything Golem keeps on this PC. In texts and calls it is off at first and needs the newest helper (Set up again). He knows whether Supermemory is connected and says so. Supermemory is optional. Tested with pretend services. |
 | Tutor bot's exact algebra | Works | Plus, minus, times, divided by, brackets and whole powers. No roots of letters, angles or geometry; there he says that he worked it out himself. On calls it needs Set up again once. |
 | Home with the galaxy of agents | Works | Shows real activity: answers, project tasks, steps that wait for a yes, background checks and Eshu's emails. One ship for each agent, its newest connection. Up to eight agents of your own fit; whoever works goes first. |
