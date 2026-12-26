@@ -32,11 +32,16 @@ function tabsPage(root) {
   const back = iconBtn('back', 'Back in this tab', run(() => call('browser:back'))), ahead = iconBtn('forward', 'Forward in this tab', run(() => call('browser:forward'))), again = iconBtn('retry', 'Reload (Ctrl+R)', run(() => call(active()?.loading ? 'browser:stop' : 'browser:reload')));
   const lock = h('span.bx-lock'), address = h('input.bx-address', { type: 'text', spellcheck: false, autocomplete: 'off', 'aria-label': 'Website address', placeholder: 'Search or type an address', onfocus: () => { address.value = active()?.url || address.value; address.select(); }, onblur: () => showAddress(), onkeydown: e => { if (e.key === 'Escape') { address.value = active()?.url || ''; address.blur(); } } });
   const who = h('button.bx-who', { 'aria-label': 'Account', onclick: () => accountMenu() }), ask = h('button.bx-apollo', { 'aria-pressed': String(beside), title: 'Ask an agent about this page', onclick: () => { beside = !beside; side.hidden = !beside; ask.setAttribute('aria-pressed', String(beside)); if (beside) $('textarea', side)?.focus(); } }, icon('chats', 17), 'Ask');
+  // The lock left of the tabs: closed, Golem locks by itself as usual. Open, it does not while this page is the one that is open.
+  const stay = h('button.bx-stay', { 'aria-label': 'Keep Golem unlocked in the browser', 'aria-pressed': 'false', onclick: run(async () => {
+    take(await call('browser:stay', { on: !now.stay })); const { set, autoMinutes: n } = state.sentry, after = n === 1 ? '1 minute' : n + ' minutes';
+    toast(now.stay ? 'Golem stays unlocked while you are in the browser.' : set && n ? `Golem locks after ${after} here again.` : 'The lock is closed again.');
+  }) });
   const more = iconBtn('more', 'More of the browser', () => menu(more, [{ label: 'New tab', icon: 'plus', run: () => newTab() }, { label: 'Open in my usual browser', icon: 'external', run: run(() => call('browser:outside')) }, '-', { label: 'Session history', icon: 'clock', run: () => nav.go('browser/history') }, { label: 'Browser settings', icon: 'settings', run: () => nav.go('settings/browser') }, '-', { label: 'End session and close all tabs', icon: 'close', run: endSession }]));
   const active = () => now.tabs.find(t => t.id === now.active), endSession = run(async () => { await call('browser:end'); nav.go('browser/history'); });
   const newTab = run(async ({ quiet } = {}) => { take(await call('browser:tab-new', {})); if (!quiet) address.focus(); });
   const go = run(async () => { const url = urlFor(address.value); if (!url) return; address.blur(); take(await call('browser:navigate', { url })); });
-  root.append(h('div.bx', h('div.bx-strip', strip, plus), h('div.bx-bar', back, ahead, again, h('form.bx-pill', { onsubmit: e => { e.preventDefault(); void go(); } }, lock, address), ask, who, more), note, h('div.bx-body', area, side)));
+  root.append(h('div.bx', h('div.bx-strip', stay, strip, plus), h('div.bx-bar', back, ahead, again, h('form.bx-pill', { onsubmit: e => { e.preventDefault(); void go(); } }, lock, address), ask, who, more), note, h('div.bx-body', area, side)));
   if (research.start) { beside = true; asking = 'chronos'; side.hidden = false; ask.setAttribute('aria-pressed', 'true'); }
   sideChat(side, sc, () => now);
 
@@ -57,6 +62,7 @@ function tabsPage(root) {
       if (el.dataset.pic !== pic) { el.dataset.pic = pic; fill($('.bx-icon', el), t.loading ? h('span.spin') : t.icon ? h('img', { src: t.icon, alt: '', width: 16, height: 16 }) : icon('research', 15)); }
       fill($('.bx-of', el), many && of && face(of, now.accounts)); if (on && last !== t.id) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
+    if (stay.dataset.on !== String(!!now.stay)) { stay.dataset.on = String(!!now.stay); stay.setAttribute('aria-pressed', String(!!now.stay)); fill(stay, icon(now.stay ? 'unlock' : 'lock', 17)); stay.title = now.stay ? 'Golem stays unlocked while you are in the browser. Click to let it lock by itself again.' : 'Golem locks by itself here. Click to keep it unlocked while you are in the browser.'; }
     const t = active(), mine = now.accounts.find(a => a.id === now.account); last = now.active;
     back.disabled = !now.canBack; ahead.disabled = !now.canForward; const label = t?.loading ? 'Stop loading' : 'Reload (Ctrl+R)'; if (again.title !== label) { again.title = label; again.setAttribute('aria-label', label); fill(again, icon(t?.loading ? 'close' : 'retry')); }
     fill(lock, icon(t?.url.startsWith('https:') ? 'lock' : 'warning', 14)); lock.title = t?.url.startsWith('https:') ? 'The connection is encrypted' : 'This connection is not encrypted'; showAddress();
@@ -89,10 +95,10 @@ function tabsPage(root) {
   };
   addEventListener('keydown', keys, true); sc.on('browser-state', take); sc.on('browser-key', what => { if (what === 'new') void newTab(); else if (what === 'address') address.focus(); });
 
-  document.body.classList.add('browsing'); if (hidMenu) app.classList.add('side-off');
+  call('browser:here', { here: true }).catch(() => {}); document.body.classList.add('browsing'); if (hidMenu) app.classList.add('side-off');
   void run(async () => { take(await call('browser:open', {})); void cover(); })();
   return () => {
-    gone = true; seen.disconnect(); sized.disconnect(); removeEventListener('resize', place); removeEventListener('keydown', keys, true); sc.end(); document.body.classList.remove('browsing');
+    gone = true; call('browser:here', { here: false }).catch(() => {}); seen.disconnect(); sized.disconnect(); removeEventListener('resize', place); removeEventListener('keydown', keys, true); sc.end(); document.body.classList.remove('browsing');
     if (hidMenu && innerWidth > 820) app.classList.remove('side-off'); call('browser:bounds', { x: 0, y: 0, width: 0, height: 0, visible: false }).catch(() => {});
   };
 }

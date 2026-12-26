@@ -15,7 +15,7 @@ function world({ locked = false, pin = false } = {}) {
     }
     setBounds(b) { this.bounds = b; } setVisible(v) { this.seen = v; }
   }
-  const win = { isDestroyed: () => false, getContentBounds: () => ({ width: 1000, height: 700 }), webContents: { focus() {}, getZoomFactor: () => at.zoom || 1 }, contentView: { addChildView: v => kids.push(v), removeChildView: v => kids.splice(kids.indexOf(v), 1) } };
+  const win = { isDestroyed: () => false, isVisible: () => at.away !== 'tray', isMinimized: () => at.away === 'small', getContentBounds: () => ({ width: 1000, height: 700 }), webContents: { focus() {}, getZoomFactor: () => at.zoom || 1 }, contentView: { addChildView: v => kids.push(v), removeChildView: v => kids.splice(kids.indexOf(v), 1) } };
   const store = { get: (k, d) => structuredClone(saved.has(k) ? saved.get(k) : d), set: (k, v) => saved.set(k, structuredClone(v)), update(k, d, f) { const v = this.get(k, d); this.set(k, f(v) ?? v); } };
   const b = new GolemBrowser({ WebContentsView, session, store, getWindow: () => win, send: (t, d) => sent.push([t, d]), show: v => shows.push(v), openOutside: u => outside.push(u), isLocked: () => at.locked, hasPin: () => at.pin });
   return { b, jars, kids, sent, shows, outside, at, store };
@@ -38,6 +38,15 @@ test('tabs live in the window of Golem, and only the open one is drawn, in the f
 test('a locked Golem shows and plays no web page, and a larger text size is counted in', () => {
   const { b, kids, at } = world(); b.start('https://a.example/'); at.zoom = 1.25; b.place({ x: 80, y: 80, width: 400, height: 400 }); assert.deepEqual(kids[0].bounds, { x: 100, y: 100, width: 500, height: 500 });
   at.locked = true; b.hide(); assert.equal(kids[0].seen, false); assert.equal(kids[0].webContents.muted, true); b.place(BOX); assert.equal(kids[0].seen, false, 'not even when the page asks for it'); at.locked = false; b.place(BOX); assert.equal(kids[0].seen, true); assert.equal(kids[0].webContents.muted, false);
+});
+test('the lock next to the tabs holds off the clock only while the Browser page is open', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1e12 }); const { b, at, sent, store } = world(), later = s => t.mock.timers.tick(s * 1000); b.start('https://a.example/'); b.setHere(true); b.place(BOX);
+  assert.equal(b.state().stay, false); later(600); assert.equal(b.quietFor(600), 600, 'closed, the time counts in the browser too'); assert.equal(b.setStay(true).stay, true); assert.equal(sent.at(-1)[1].stay, true);
+  later(3600); assert.equal(b.quietFor(3600), 0, 'an hour of only watching'); b.place({ ...BOX, visible: false }); assert.equal(b.quietFor(3600), 0, 'a menu over the page changes nothing');
+  b.setHere(false); assert.equal(b.quietFor(3600), 0, 'the time starts when the owner leaves, also when nothing was touched'); later(299); assert.equal(b.quietFor(3899), 299); later(1); assert.equal(b.quietFor(3900), 300, 'then it counts on another page, with the lock still open'); assert.equal(b.quietFor(20), 20, 'whoever touches the PC starts it again');
+  b.setHere(true); assert.equal(b.quietFor(3900), 0); for (const away of ['small', 'tray']) { at.away = away; later(400); assert.equal(b.quietFor(4000), 400, 'put away: ' + away); at.away = ''; assert.equal(b.quietFor(4000), 0); }
+  later(500); b.hide(); later(120); assert.equal(b.quietFor(9000), 120, 'the window loads again or locks: nobody is on the page'); b.setHere(true); assert.equal(b.setStay(false).stay, false); later(900); assert.equal(b.quietFor(900), 900);
+  b.setStay(true); const again = new GolemBrowser({ store, getWindow: () => null }); assert.equal(again.state().stay, true, 'it stays as it was left'); assert.equal(again.quietFor(900), 900, 'but not without a window');
 });
 test('web pages get no permissions, no bridge, and new windows become tabs', () => {
   const { b, kids, jars } = world(); b.start('https://a.example/'); const { prefs, webContents: page } = kids[0]; assert.equal(prefs.preload, undefined); assert.ok(prefs.sandbox && prefs.contextIsolation && !prefs.nodeIntegration);

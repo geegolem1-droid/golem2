@@ -136,7 +136,7 @@ async function start() {
     core.audit.add({ action: 'Could not update Anansi knowledge guide', outcome: 'failed', detail: redact(error.message) });
   }
   wireEvents(); makeTray(); createWindow(); applyPrefs(core.prefs.get());
-  setInterval(() => { core.tick(); const s = core.sentry.describe(); if (s.set && !s.locked && s.autoMinutes && powerMonitor.getSystemIdleTime() >= s.autoMinutes * 60) { core.sentry.lock(); core.stopForLock(); signal('locked'); } }, 15000);
+  setInterval(() => { core.tick(); const s = core.sentry.describe(); if (s.set && !s.locked && s.autoMinutes && core.browser.quietFor(powerMonitor.getSystemIdleTime()) >= s.autoMinutes * 60) { core.sentry.lock(); core.stopForLock(); signal('locked'); } }, 15000);
   let timeAt = Date.now();
   const timeTimer = setInterval(() => {
     const now = Date.now(), seconds = Math.max(0, Math.round((now - timeAt) / 1000)); timeAt = now;

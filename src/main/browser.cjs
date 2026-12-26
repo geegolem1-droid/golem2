@@ -45,7 +45,20 @@ class GolemBrowser {
     this.sessionRow = null;
     this.shown = false; // only while the Browser page of the window is open and nothing of Golem lies over it
     this.bounds = { x: 0, y: 0, width: 0, height: 0 };
+    this.here = false; // the Browser page is the one that is open, also while a menu lies over it
+    this.heldAt = 0;
   }
+
+  // ---- staying unlocked ----
+  // The lock next to the tabs. While it is open, Golem does not lock by itself as long as the Browser page is in front of the owner. On any
+  // other page, or with the window put away, the time counts as usual, from the moment the owner left. It holds off nothing but that clock:
+  // locking by hand, and Windows locking itself, still lock Golem.
+  get stay() { return !!this.store.get('browser-stay', {}).on; }
+  setStay(on) { this.held(); this.store.set('browser-stay', { on: !!on }); this.held(); this.emit(); return this.state(); }
+  held() { const win = this.getWindow(), on = this.stay && this.here && !this.isLocked() && !!win && !win.isDestroyed() && win.isVisible() && !win.isMinimized(); if (on) this.heldAt = Date.now(); return on; }
+  setHere(here) { this.held(); this.here = here; this.held(); }
+  // How long Golem was left alone, in seconds, from how long the PC was.
+  quietFor(seconds) { return this.held() ? 0 : Math.min(seconds, Math.max(0, (Date.now() - this.heldAt) / 1000)); }
 
   // ---- accounts ----
   book() { const b = this.store.get('browser-accounts', {}), list = b.list?.length ? b.list : [{ id: MAIN, name: 'Main account', email: '' }]; return { list, current: list.some(a => a.id === b.current) ? b.current : list[0].id }; }
@@ -102,7 +115,7 @@ class GolemBrowser {
   state() {
     const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view.webContents.navigationHistory;
     return {
-      sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
+      sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
       tabs: this.tabs.map(({ id, url, title, icon, loading, account, refused, error }) => ({ id, url, title, icon, loading, account, refused, error }))
     };
   }
@@ -209,7 +222,7 @@ class GolemBrowser {
     this.bounds = { x, y, width: Math.min(maxWidth - x, fit(b.width, maxWidth)), height: Math.min(maxHeight - y, fit(b.height, maxHeight)) };
     this.shown = visible; this.layout();
   }
-  hide() { this.shown = false; this.layout(); }
+  hide() { this.setHere(false); this.shown = false; this.layout(); }
   layout() {
     const locked = this.isLocked();
     for (const t of this.tabs) try {

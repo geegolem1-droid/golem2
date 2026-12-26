@@ -1,4 +1,5 @@
 ## New in 6.5
+- **A lock in the browser (6.5.1).** It is left of the tabs. Click it, and it opens and turns gold: Golem then stays unlocked while you are in the browser. Leave the browser for another page, and Golem locks as usual when you leave it alone.
 - **The notch.** It hides completely at the top edge of the window. When you talk, or when High John or another agent talks, it comes out a little, shows who is talking and moves with the voice.
 - **A new home screen** in black, silver and gold: your day on the left, the ball with a ring of rocks on the right. The first line is the one thing to do first, with a button to finish it.
 - **Leave the mouse alone for half a minute** and only the ball, GOLEM and the message box stay.
@@ -6,7 +7,7 @@
 - **Fewer menus.** Seven sections instead of ten. **Calls** is under **Chats**. **Develop** and **Productivity** are under **Agents**. **Knowledge**, **Automations**, **Anansi** and **URC** are under **Tools**. **Planner**, **Grades** and **Classroom** are under **School**.
 - Want your old colour back? **Systems, Look, Accent colour, Clay**.
 
-Installing by hand: run `Golem-Setup-6.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+Installing by hand: run `Golem-Setup-6.5.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 Tested with a pretend microphone and a pretend voice. To try it, press the microphone and say something, then watch the top edge. Video calls open in your web browser, so the notch does not show for them.
 

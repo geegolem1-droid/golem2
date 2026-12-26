@@ -42,6 +42,8 @@ function register(ipc, core, ui) {
   on('browser:outside', none, () => ui.browser.outside());
   on('browser:picture', none, () => ui.browser.picture());
   on('browser:bounds', s.obj({ x: s.num({ min: 0, max: 10000 }), y: s.num({ min: 0, max: 10000 }), width: s.num({ min: 0, max: 10000 }), height: s.num({ min: 0, max: 10000 }), visible: s.bool({ optional: true }) }), bounds => ui.browser.place(bounds));
+  on('browser:here', s.obj({ here: s.bool() }), ({ here }) => ui.browser.setHere(here));
+  on('browser:stay', s.obj({ on: s.bool() }), ({ on: stay }) => { core.audit.add({ actor: 'owner', action: stay ? 'Golem stays unlocked in the browser' : 'Golem locks by itself in the browser again' }); return ui.browser.setStay(stay); });
   on('browser:accounts', none, () => ui.browser.accounts());
   on('browser:account-add', s.obj({ name: s.str({ min: 1, max: 120 }) }), ({ name }) => ui.browser.addAccount(name));
   on('browser:account-rename', s.obj({ id: id(), name: s.str({ min: 1, max: 120 }) }), ({ id, name }) => ui.browser.renameAccount(id, name));

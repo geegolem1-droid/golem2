@@ -1,5 +1,14 @@
 # Change log
 
+## 6.5.1
+
+New
+- A small lock in the browser, left of the tabs. Click it, and it opens and turns gold: Golem does not lock by itself while the Browser page is open. Click it again to close it. It stays as it was left, also after a restart.
+
+How it counts
+- On any other page Golem locks as usual, also with the lock open. The time starts when you leave the browser. It starts too when Golem is minimised or put away.
+- Locking by hand works everywhere, and Golem still locks when Windows locks.
+
 ## 6.5.0
 
 New
