@@ -34,4 +34,13 @@ const old = v => require('./old-anansi.cjs')(v, list.runtime.version);
   await step('it is removed, and what it keeps stays until that is wanted too', async () => { await place.remove(); assert.equal(fs.existsSync(where), false); assert.ok(fs.existsSync(at(data, 'settings.json'))); assert.equal(alive(), 0); });
   await step('on a PC without it, the runtime comes from Electron\'s page and is checked', async () => { const r = await place.install({ byOwner: true }); assert.equal(r.done, list.version); assert.ok(place.ready()); await place.remove({ data: true }); assert.equal(fs.existsSync(data), false); });
   place.link.stop(); fs.rmSync(temp, { recursive: true, force: true }); console.log('all passed'); process.exit(0);
-})().catch(e => { console.error(e.message); process.exit(1); });
+})().catch(async e => {
+  console.error(e.message);
+  // Why does it not start? What it says itself when it is started once more, from the files that Golem would put there.
+  try {
+    ps('Get-Process Anansi -ErrorAction SilentlyContinue | Stop-Process -Force'); fs.cpSync(pack, at(where, 'resources', 'app'), { recursive: true, force: true }); fs.rmSync(at(where, 'resources', 'app', 'main.js'), { force: true }); console.log('in its folder:', fs.readdirSync(data).join(', ')); let said = '';
+    const p = spawn(exe, ['--enable-logging'], { env: { ...process.env, ELECTRON_ENABLE_LOGGING: '1' } }); for (const o of [p.stdout, p.stderr]) o.on('data', d => { said += d; }); p.on('exit', (code, signal) => { said += `\nit ended with ${code ?? signal}`; }); await wait(15000);
+    console.log(said.slice(0, 6000) || 'it said nothing'); console.log('windows:', ps("(Get-Process Anansi -ErrorAction SilentlyContinue | % { $_.Id.ToString() + ' ' + $_.MainWindowTitle }) -join ' | '")); console.log('its door:', fs.existsSync(at(data, 'link.json')) ? 'open' : 'missing'); p.kill();
+  } catch (x) { console.error(x.message); }
+  process.exit(1);
+});
