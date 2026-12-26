@@ -30,7 +30,7 @@ class Reminders {
   async all() { return (await this.db.get('rem') || []).sort((a, b) => a.at - b.at); }
   async tz() { return zone((await this.db.get('state'))?.tz); }
   list(fn) { return this.john.list('rem', fn); }
-  line(r, tz) { return `${r.what} (${[r.repeat && REPEAT[r.repeat], (r.repeat ? 'next ' : '') + saidWhen(r.at, tz)].filter(Boolean).join(', ')})`; }
+  line(r, tz) { return `${r.what} (${[r.repeat && REPEAT[r.repeat], (r.repeat ? 'next one ' : '') + saidWhen(r.at, tz)].filter(Boolean).join(', ')})`; }
   // For the AI, with a number for each.
   async brief(had) {
     const tz = await this.tz(), rows = tz ? had : [], lost = await this.db.get('lost') || [];
