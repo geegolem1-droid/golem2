@@ -198,7 +198,7 @@ The switches are in **Systems, Texting and calls**: **Look things up in Golem** 
 
 ### Home, and calling High John
 
-**Home** is the first button on the left. High John is the black hole in the middle. Apollo and Titan are the suns, their agents circle them as planets, and Chronos, Eshu and Gid Bot circle High John. One full turn takes an hour.
+**Home** is the first button on the left. High John is the black hole in the middle. Apollo and Titan are the suns, their agents circle them as planets, and Chronos, Eshu and Gid Bot circle High John. One full turn takes an hour. Every planet has a circle of its own angle, so turn the galaxy to its side to see how deep it is.
 
 - Under a planet stands what that agent is doing right now. No line means that it has nothing to do.
 - A spaceship with a line means a connection, such as Canvas or the web. It leaves when the connection ends.

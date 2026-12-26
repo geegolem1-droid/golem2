@@ -2,7 +2,7 @@
 // keeps them from covering each other, and says what a click does. High John is the black hole in the middle: a click calls him.
 import { h, fill, icon, call, menu, clock } from './lib.js';
 import { state, scope, nav, on } from './state.js';
-import { PLACES, GUESTS, layout, eyes, bodies } from './galaxy.js';
+import { PLACES, GUESTS, layout, eyes, bodies, order } from './galaxy.js';
 import { steer, moved } from './galaxy-view.js';
 import { frozen } from './freeze.js';
 import { contact } from './team.js';
@@ -72,7 +72,7 @@ export function homeView(root) {
     for (const [key, text] of TEAMS) { title('team-' + key, text); used.add('team-' + key); }
     for (const [k, el] of els) if (!used.has(k)) { el.remove(); els.delete(k); want.delete(k); has.delete(k); }
     const n = { working: 0, asks: 0, idle: 0 }; for (const a of agents) if (a.state in n) n[a.state]++; const say = JSON.stringify(n); if (say + view.dpr + caps('counts').caps !== drawn) { drawn = say + view.dpr + caps('counts').caps; fill(counts, ['working', 'asks', 'idle'].filter(k => n[k] || k !== 'asks').map(k => h(k === 'asks' ? 'button' : 'span', { class: k, ...(k === 'asks' ? { onclick: () => panel.toggle(true, 'approvals') } : {}) }, (text => { const c = h('canvas', { 'aria-hidden': 'true' }); paint(c, [{ text, face: caps('counts'), color: k === 'asks' ? INK.asks : INK.counts }], view.dpr); return [h('i'), c, h('span.sr', text)]; })(`${n[k]} ${k === 'asks' && n[k] > 1 ? 'need your OK' : WORD[k]}`)))); }
-    worker.postMessage({ set: { W: view.W, H: view.H, P: view.P, q: view.q, dots: view.dots, cx: view.cx, cy: view.cy, zero, still: still(), agents: agents.map(({ id, team, lead, look, seed, size, ring, orbit, at, slot, state: st }) => ({ id, team, lead, look, seed, size, ring, orbit, at, slot, state: st })), ships: found.ships.map(({ id, x, y }) => ({ id, x, y, seed: by[id].seed || 7, from: by[id].link.from, until: by[id].link.until })), leads: found.names.filter(x => !fades.has(x.id)).map(x => x.lead).filter(Boolean) }, fps: pace() });
+    worker.postMessage({ set: { W: view.W, H: view.H, P: view.P, q: view.q, dots: view.dots, cx: view.cx, cy: view.cy, zero, still: still(), agents: agents.map(({ id, team, lead, look, seed, size, ring, orbit, up, roll, at, slot, state: st }) => ({ id, team, lead, look, seed, size, ring, orbit, up, roll, at, slot, state: st })), ships: found.ships.map(({ id, x, y }) => ({ id, x, y, seed: by[id].seed || 7, from: by[id].link.from, until: by[id].link.until })), leads: found.names.filter(x => !fades.has(x.id)).map(x => x.lead).filter(Boolean) }, fps: pace() });
   }
   // Every name goes along with its planet, and slides softly when it changes sides. list: the planets as the picture shows them right now.
   function follow(list, dt) {
@@ -91,7 +91,7 @@ export function homeView(root) {
 
   // ---- what a click does ----
   // The planet under the pointer: the one in front when two cover each other.
-  const hit = e => { if (!view || !agents.length) return null; const x = e.clientX / view.s, y = e.clientY / view.s; let best = null, near = 1e9; for (const b of look()) { const john = b.a.id === 'golem', d = Math.hypot((x - b.p.x) / (john ? 1.6 : 1), y - b.p.y), R = john ? 60 * hand.view.zoom : b.R; if (d < R + 7 && b.w[2] < near) { near = b.w[2]; best = b.a.id; } } return best; };
+  const hit = e => { if (!view || !agents.length) return null; const x = e.clientX / view.s, y = e.clientY / view.s; let best = null; for (const b of order(look(), eyes(hand.view, view.cx, view.cy))) { const john = b.a.id === 'golem', d = Math.hypot((x - b.p.x) / (john ? 1.6 : 1), y - b.p.y), R = john ? 60 * hand.view.zoom : b.R; if (d < R + 7) best = b.a.id; } return best; };
   function pick(id) {
     const a = agents.find(x => x.id === id); if (!a) return; if (id === 'golem') { callJohn(); return; } const el = els.get(id), scripts = a.runs === 'scripts';
     menu(el, [a.state === 'asks' && { label: 'See what needs your OK', icon: 'shield', run: () => panel.toggle(true, 'approvals') }, a.open && { label: a.open.startsWith('projects/') ? 'Open the project' : 'Open the chat', icon: 'projects', run: () => nav.go(a.open) }, scripts ? { label: 'Write in the Group Chat', icon: 'team', run: () => nav.go('group') } : { label: `Message ${a.name}`, icon: 'chats', run: () => contact(id) }, { label: a.off ? 'Switch on in the locker' : 'Open the locker', icon: 'lock', run: () => nav.go('group/agents/' + id) }, a.last && { label: `Last: ${a.last.what}, ${clock(a.last.t)}`, icon: 'clock', run: () => nav.go('settings/activity') }]);
