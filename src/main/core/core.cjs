@@ -29,9 +29,15 @@ function createCore({ dir, protector, fetcher, showNotice = () => {}, now = () =
     await Promise.all(jobs.map(async j => { if (j.busy || t - j.last < j.every - 500) return; j.busy = true; j.last = t; try { await j.run(); } catch (e) { audit.add({ actor: 'golem', action: 'Background job failed', target: j.name, outcome: 'failed', detail: e.message }); } finally { j.busy = false; } }));
   };
   // Pause, lock and the tray all stop the same things.
-  core.stopEverything = why => { core.team?.stopAll(); core.classroom?.stopAll(why); chats.stopAll(); core.research?.stopAll(); core.automations?.stopAll(); core.computer?.stop(why); };
+  // One that fails is written down and never keeps the others from stopping.
+  const each = (...stops) => { for (const stop of stops) try { stop(); } catch (e) { try { audit.add({ action: 'Something could not be stopped', outcome: 'failed', detail: String(e.stack || e.message) }); } catch { /* the next one still has to stop */ } } };
+  core.stopEverything = why => each(() => core.team?.stopAll(), () => core.classroom?.stopAll(why), () => chats.stopAll(), () => core.research?.stopAll(), () => core.automations?.stopAll(), () => core.computer?.stop(why));
   // Sentry hides the screen, so what the owner was watching stops. Background work they switched on carries on.
-  core.stopForLock = () => { core.team?.stopAll('Golem was locked.'); core.classroom?.stopAll('Golem was locked.'); chats.stopAll(); core.computer?.stop('Golem was locked'); };
+  core.stopForLock = () => each(() => core.team?.stopAll('Golem was locked.'), () => core.classroom?.stopAll('Golem was locked.'), () => chats.stopAll(), () => core.computer?.stop('Golem was locked'));
+  // The one way to lock, for the owner, the clock and Windows. The lock screen comes first and waits for nothing: were Golem locked while the
+  // window still showed the old page, every button and every web page in it would be dead.
+  core.showLock = () => {};
+  core.lockNow = () => { try { sentry.lock(); } catch (e) { if (!sentry.locked) throw e; each(() => { throw e; }); } each(() => core.showLock(), () => core.stopForLock()); };
   // Answers an approval. If the task that asked is gone (Golem was restarted), the action runs now.
   core.answerApproval = async (id, yes, how) => {
     const row = permissions.answer(id, yes, how);

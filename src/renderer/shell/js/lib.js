@@ -57,7 +57,7 @@ export const iconBtn = (name, label, onclick, cls = '') => h('button.icon', { cl
 
 export async function call(channel, input) {
   const r = await window.golem.call(channel, input);
-  if (r.ok) return r.value;
+  if (r.ok) return r.value; if (r.code === 'locked') dispatchEvent(new Event('golem-locked')); // app.js then shows the lock screen, if it is not there already
   throw Object.assign(new Error(r.error), { code: r.code });
 }
 // Runs something from a button and shows the problem if it fails.

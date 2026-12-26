@@ -1,0 +1,9 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), { protector, tmp } = require('./helpers.cjs'), { createCore } = require('../../src/main/core/core.cjs'), { register } = require('../../src/main/channels.cjs'), { Ipc } = require('../../src/main/core/ipc.cjs');
+function build() { const map = new Map(), core = createCore({ dir: tmp(), protector: protector() }), ui = { about: () => ({}) }; register(new Ipc({ handle: (c, f) => map.set(c, f) }, { isTrusted: () => true }), core, ui); return { core, call: async (c, i) => { const r = await map.get(c)({}, i); if (!r.ok) throw new Error(r.error); return r.value; } }; }
+test('locking shows the lock screen first, and nothing that fails after it can keep Golem half locked', async () => {
+  const { core, call } = build(), seen = []; await core.sentry.setPin('4321'); core.showLock = () => { seen.push('screen'); throw new Error('no window'); }; core.team = { stopAll() { seen.push('team'); throw new Error('stuck'); } }; core.computer = { stop() { seen.push('computer'); } };
+  await call('sentry:lock'); assert.equal(core.sentry.locked, true); assert.deepEqual(seen, ['screen', 'team', 'computer'], 'the others are stopped too'); assert.deepEqual(core.audit.list({}).filter(r => r.outcome === 'failed').map(r => /no window|stuck/.exec(r.detail)[0]).sort(), ['no window', 'stuck']);
+  await core.sentry.unlock('4321'); seen.length = 0; const add = core.audit.add; core.audit.add = () => { throw new Error('the log is broken'); }; core.lockNow(); core.audit.add = add; assert.equal(core.sentry.locked, true); assert.equal(seen[0], 'screen', 'also when the lock itself could not be written down');
+  const none = build().core; assert.throws(() => none.lockNow(), /Set a PIN first/); assert.equal(none.sentry.locked, false);
+});

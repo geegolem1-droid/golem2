@@ -126,7 +126,7 @@ function register(ipc, core, ui) {
   on('backups:delete', s.obj({ name: s.str({ max: 120 }) }), ({ name }) => { backups.remove(name); audit.add({ actor: 'owner', action: 'Backup deleted' }); });
   on('upgrade:remove-old', none, () => ui.removeOldCopies());
 
-  on('sentry:lock', none, () => { sentry.lock(); core.stopForLock(); ui.reload(); });
+  on('sentry:lock', none, () => core.lockNow());
   on('sentry:unlock', s.obj({ pin: s.str({ max: 24 }) }), ({ pin }) => sentry.unlock(pin), true);
   on('sentry:pin', s.obj({ pin: s.str({ max: 24 }), old: s.str({ max: 24, optional: true }) }), async ({ pin, old }) => { await sentry.setPin(pin, old); return sentry.describe(); });
   on('sentry:auto', s.obj({ minutes: s.num({ int: true, min: 0, max: 240 }) }), ({ minutes }) => { sentry.setAuto(minutes); return sentry.describe(); });

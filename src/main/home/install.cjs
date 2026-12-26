@@ -8,6 +8,6 @@ function install({ core, on, ui, app }) {
   on('pulse:get', s.none(), () => pulse.view());
   on('john:call', s.none(), () => talk.begin()); on('john:sound', s.obj({ data: SOUND }), ({ data }) => talk.sound(data)); on('john:mute', s.none(), () => talk.mute()); on('john:hang', s.none(), () => talk.end(''));
   // Pause, the lock and Quit end a call like everything else.
-  for (const name of ['stopEverything', 'stopForLock']) { const before = core[name]; core[name] = (...a) => { talk.end(name === 'stopForLock' ? 'Golem was locked.' : 'Golem was paused.'); return before(...a); }; }
+  for (const name of ['stopEverything', 'stopForLock']) { const before = core[name]; core[name] = (...a) => { try { talk.end(name === 'stopForLock' ? 'Golem was locked.' : 'Golem was paused.'); } catch (e) { core.audit.add({ action: 'The call with High John could not be ended cleanly', outcome: 'failed', detail: e.message }); } return before(...a); }; }
 }
 module.exports = { install };
