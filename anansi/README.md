@@ -153,7 +153,13 @@ Say "Anansi, scan the QR code". It looks on every screen first, then through the
 
 Drawings and notes do not show up in screenshots or screen sharing. If an app from your "Never look at" list can be seen on a display, Anansi does not take pictures of that display. Web answers use your Context.dev and Firecrawl keys once you add them under Settings; without them, Gemini searches with Google.
 
-@@TESTED@@
+## What was tested, and what was not
+
+On a virtual Linux screen, with the real app, a stand-in for Windows, one for Google and one for the microphone: every behavior above.
+
+On real Windows, on a test computer at GitHub: Golem replaces an older Anansi, takes out one that does not start, goes back, removes it, and installs it from nothing. The big view opens only when the mouse is pressed against the top edge. It sees which apps use the microphone. 60 of 60 small buttons and links were hit while the mouse was being moved. @@SELF@@
+
+Not tested: a real microphone, a real voice, a real Gemini key, how well it tells who you are talking to with real people in a room, the glass over your own windows, ChatGPT, Claude, Google Docs and Word themselves, and the lock screen and sleep of a real computer. `Anansi.exe --self-test` runs its own test on your computer and writes `%APPDATA%\Anansi\self-test.json`. It opens practice windows for a few minutes.
 
 ## For developers
 

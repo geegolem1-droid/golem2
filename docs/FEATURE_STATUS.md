@@ -26,7 +26,7 @@
 | Writing to Chronos, approving by email | Needs you | Their inboxes in your AgentMail, and a password for Gid Bot. Eshu has to be set up. Tested against a pretend AgentMail, with faked, old, repeated and wrong answers. No real email was sent. |
 | Gid Bot approves alone | Works, off | Six kinds of changes to your own lists. |
 | Briefing for Anansi | Works | Handed over when Anansi runs and Golem is unlocked, and saved as a note. |
-| Anansi, installed and updated by Golem | Works | @@STATUS@@ |
+| Anansi, installed and updated by Golem | Works | Tested on real Windows with a stand-in for the old Anansi: updating, a failed start, going back, removing, and a first install with the download. The stand-in is not the owner's own old Anansi. |
 | Anansi's conversations | Needs you | It needs your Gemini key. Whether a sentence is meant for it was tested with a pretend Gemini, not with real voices. |
 | Golem's habits | Works | 26 working and coding skills that come with each update. Tested with a pretend AI and a pretend Supermemory. How much better the answers get with a real AI has not been measured. |
 | Update Requests (changes by ChatGPT) | Needs you | Request, prompt, email, watching, checks, approval, merging and publishing. Tested with a pretend ChatGPT, mailbox and GitHub. Needs the copy ChatGPT-Workspace, ChatGPT connected to it, and two keys. The real ChatGPT received a request and saved code on its branch; no request has gone all the way yet. |

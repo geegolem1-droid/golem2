@@ -10,7 +10,7 @@
 
 Installing by hand: run `Golem-Setup-8.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
-@@TESTED@@
+Tested on real Windows: an old Anansi replaced by the new one, a new one that does not start taken out again, going back, removing, the top edge, and 60 of 60 small buttons hit. Tested with a pretend Gemini and a pretend microphone: conversations, the name, watching, chats, prompts and QR codes. Not tried: a real voice, a real Gemini key, and the glass over your own windows. To try it, press **Anansi** and say "What is on my screen?"
 
 ## New in 6.7
 - **Turn the galaxy.** Home is what Golem opens on now. Drag to turn and tilt it, scroll to come closer, drag with the right button to move it, and press 0 to go back. It sits farther back, and the planets glide.
