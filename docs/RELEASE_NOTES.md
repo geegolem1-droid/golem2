@@ -1,16 +1,20 @@
 ## New in 6.7
+- **Turn the galaxy.** Home is what Golem opens on now. Drag to turn and tilt it, scroll to come closer, drag with the right button to move it, and press 0 to go back. It sits farther back, and the planets glide.
+- **Anansi** has its own button above **Systems**. Click starts it, right-click opens its settings.
+- **Ctrl+L locks Golem** from anywhere, also from a website. The address field is **Alt+D** now.
+- **Ctrl+Shift+L freezes Golem.** You can go through the menus and scroll, and nothing else works until you type your PIN. High John still answers your texts then.
 - **High John knows his memory.** Ask him if he has Supermemory, in a chat, by text or on a call: he says how it stands, and looks things up. **Knowledge, High John's memory** shows with four lines what reaches him on video calls and by text. On a call from **Home** he has all of it right away.
 - **Arrows and highlights on video calls.** Highlighting was rebuilt: all three agents can do it, and it also works when one only talks about it. Say "put an arrow on the red mug", "highlight both cables" or "track the ball". Up to six marks follow their things, and a lost one is looked for again.
 - **Brainstorm with Chronos on a call.** He asks what you want to make, gives two or three ways, looks things up, and keeps the idea for your research notes.
 - **Use your GoPro.** HERO8 to HERO13 Black, with GoPro's own Webcam app and a USB cable. Press **Switch camera** on the call page.
 - **The token count** now stands first in the row of buttons.
-- **Text High John about anything in Golem.** When he needs it, he texts "Give me a moment.", asks the right agent on your PC, and texts you the answer. Golem has to be open, and it may be locked. If it is closed, he says so and answers when it is back within 12 hours. Switches are in **Systems, Texting and calls**: looking things up is on, email in those answers is off.
+- **Text High John about anything in Golem.** When he needs it, he texts "Give me a moment.", asks the right agent on your PC, and texts you the answer. Golem has to be open, and it may be locked or frozen. If it is closed, he says so and answers when it is back within 12 hours. Switches are in **Systems, Texting and calls**: looking things up is on, email in those answers is off.
 - **Tutor bot has a new voice:** an older African American man. Google has no voice made that way, so Golem asks for it on top of a deep, gravelly one. **Play** lets you hear all of them.
 - **Press Set up again once** in **Systems, Texting and calls**, with a Cloudflare token. Until then texts and calls stay as they were.
 
 Installing by hand: run `Golem-Setup-6.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
-Tested with a pretend Gemini, Sendblue, Supermemory and cameras. A real call, a real text, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
+Tested with a pretend Gemini, Sendblue, Supermemory and cameras. Tested on a small and a large screen. A real call, a real text, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
 
 ## New in 6.6.1
 - **The lock screen always shows** when Golem is locked, at once.

@@ -75,7 +75,8 @@ on('chat', e => { if (v.talk && e.type === 'done' && e.chatId === chat.current.i
 async function barge() { if (v.engine !== 'ai') return; let loud = 0; try { const m = await openMic(({ level }) => { if (!v.talk || v.phase !== 'speaking') { m.close(); return; } loud = level > 0.05 ? loud + 1 : 0; if (loud > 4) { m.close(); hush(); listen({ hands: true }); } }); } catch { /* the button still works */ } }
 // Things that need a yes are read out, but only a click can allow them.
 let told = ''; on('approvals', list => { const a = list[0]; if (a && a.id !== told && (v.talk || state.prefs.speakReplies)) { told = a.id; speak(`I need your OK. ${a.summary}. Press Allow if that is right.`, null, 'Golem'); } });
-async function wakeOn() { if (!state.prefs.wakeWord || v.wake || v.on || v.talk) return; try { await call('voice:start', { mode: 'wake' }); v.wake = true; } catch (e) { toast(e.message, { bad: true }); setPref({ wakeWord: false }); } show(); }
+on('frozen', cold => { if (!cold) { wakeOn(); return; } v.wake = false; if (v.on || v.talk || v.phase) cancel(); else show(); });
+async function wakeOn() { if (state.sentry?.frozen || !state.prefs.wakeWord || v.wake || v.on || v.talk) return; try { await call('voice:start', { mode: 'wake' }); v.wake = true; } catch (e) { toast(e.message, { bad: true }); setPref({ wakeWord: false }); } show(); }
 async function wakeOff() { if (!v.wake) return; v.wake = false; await call('voice:stop'); show(); }
 
 // ---- what you see ----

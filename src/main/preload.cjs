@@ -45,7 +45,7 @@ const CHANNELS = new Set([
   'prefs:set',
   'recruit:add', 'recruit:add-found', 'recruit:contact', 'recruit:discover', 'recruit:drop-contact', 'recruit:edit', 'recruit:forget-search', 'recruit:found', 'recruit:get', 'recruit:info', 'recruit:key', 'recruit:log', 'recruit:match', 'recruit:next', 'recruit:profile', 'recruit:recheck', 'recruit:remove', 'recruit:research', 'recruit:search', 'recruit:stop', 'recruit:timeline', 'recruit:unlog', 'recruit:write',
   'research:delete', 'research:get', 'research:key', 'research:list', 'research:save-as', 'research:settings', 'research:start', 'research:stop',
-  'sentry:auto', 'sentry:lock', 'sentry:pin', 'sentry:unlock',
+  'sentry:auto', 'sentry:freeze', 'sentry:lock', 'sentry:pin', 'sentry:unlock',
   'tools:list',
   'undo:list', 'undo:run',
   'updates:auto', 'updates:check', 'updates:key', 'updates:restart', 'updates:state',

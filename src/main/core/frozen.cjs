@@ -1,0 +1,19 @@
+'use strict';
+// Frozen (Ctrl+Shift+L): the pages stay readable and scroll, and nothing else works until the PIN is given. The window ignores clicks and
+// keys by itself; this is the second wall, so that a button somebody forgot still does nothing. Only what a page needs to show itself gets through.
+const TEXT = 'Golem is frozen.', GRACE = 1000; // what you typed just before is still saved
+const READ = new Set(['app:state', 'sentry:unlock', 'sentry:lock', 'ai:describe', 'ai:models', 'anansi:get', 'agentmail:drafts', 'agentmail:lists', 'audit:list', 'auto:get', 'auto:get-run', 'auto:kit', 'auto:list', 'auto:runs', 'backups:list', 'boost:get', 'boost:models', 'briefing:list',
+  'browser:accounts', 'browser:bounds', 'browser:here', 'browser:logs', 'browser:picture', 'browser:state', 'browser:work-get', 'calls:get', 'calls:list', 'chats:get', 'chats:list', 'checks:list', 'classroom:get', 'classroom:list', 'classroom:proof', 'classroom:teachers', 'command:get', 'computer:picture', 'computer:screens', 'computer:state',
+  'creations:get', 'creations:has-data', 'creations:list', 'fixes:notes', 'google:state', 'grades:get', 'groupchat:get', 'groupchat:message', 'groupchat:page', 'habits:get', 'hermes:get', 'hub:graph', 'hub:info', 'hub:related', 'john-memory:get', 'library:get', 'library:list', 'lockers:get', 'lockers:list', 'mail:list', 'mail:open', 'memory:list', 'mind:get',
+  'packs:commands', 'packs:library', 'packs:text', 'phone:state', 'planner:get', 'plugins:state', 'pulse:get', 'recruit:found', 'recruit:get', 'recruit:info', 'recruit:timeline', 'requests:get', 'requests:versions', 'research:get', 'research:list', 'school:get', 'supermemory:get', 'supermemory:learned', 'team:get', 'texts:state', 'tools:list', 'topics:list',
+  'undo:list', 'updates:state', 'usage:get', 'voice:info', 'work:get', 'work:marks']);
+const guard = sentry => channel => { if (sentry.frozen && !sentry.locked && !READ.has(channel) && sentry.now() - sentry.frozenAt > GRACE) throw Object.assign(new Error(TEXT), { code: 'frozen' }); };
+// Keys that only move the page. Tab shows where you are, and Enter does nothing there.
+const SCROLL = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'pageup', 'pagedown', 'home', 'end', 'shift', 'control', 'alt', 'meta']);
+const scrolls = k => SCROLL.has(String(k.key).toLowerCase()) && !k.control && !k.meta && !k.alt;
+// Websites have no part in Golem's own window, so their clicks stop here. The wheel still scrolls.
+function holdWeb(contents, frozen) {
+  contents.on('before-mouse-event', (e, m) => { if (frozen() && ['mouseDown', 'mouseUp', 'contextMenu'].includes(m.type)) e.preventDefault(); });
+  contents.on('will-navigate', e => { if (frozen()) e.preventDefault(); });
+}
+module.exports = { READ, TEXT, GRACE, guard, scrolls, holdWeb };

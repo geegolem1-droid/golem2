@@ -50,7 +50,8 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
-- **Tools** holds Knowledge, Automations, Research, Computer, Anansi and the updates you ask for.
+- **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
+- **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
 
 The search bar finds every page too. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
@@ -68,7 +69,7 @@ While nobody talks there is nothing at the top edge of the window. The notch com
 | Keys | What happens |
 | --- | --- |
 | Ctrl + T, Ctrl + W | New tab, close tab |
-| Ctrl + L | Go to the address field |
+| Alt + D | Go to the address field |
 | Ctrl + Tab | Next tab |
 | Ctrl + R | Reload |
 
@@ -157,7 +158,7 @@ You can text High John and get an answer while your computer is off.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
-**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing is changed, sent or approved by text.
+**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing is changed, sent or approved by text.
 
 The switches are in **Systems, Texting and calls**: **Look things up in Golem** is on. **Email in those answers** is off. For what you told him before, switch on **Memory in texts and calls** in **Knowledge, High John's memory**. Each question like this uses your AI a few times, and one more text at Sendblue.
 
@@ -170,9 +171,20 @@ The switches are in **Systems, Texting and calls**: **Look things up in Golem** 
 - Bright gold with an exclamation mark means that something needs your OK.
 - Press an agent to write to it, open its project or open its locker.
 
+Look at it from wherever you like:
+
+| Do this | What happens |
+| --- | --- |
+| Drag, or the arrow keys | Turn it round and tilt it |
+| Scroll, or + and - | Come closer or go farther away |
+| Drag with the right button, or with Shift | Move it |
+| Double-click an empty place, or 0 | Back to how it was |
+
+The three buttons at the bottom right do the same. The planets always move by themselves, slowly. Golem remembers your view until you close it. When there is no room for every name, those who rest give way; point at a planet to see who it is.
+
 **Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Chats, Calls**.
 
-Golem opens on Home. To open it on something else, go to **Systems, Look** and choose under **Start**.
+Golem opens on Home, also when you open it again from its icon next to the clock. If you had half a message in a field, it stays where you were. To open Golem on something else, go to **Systems, Look** and choose under **Start**.
 
 ### Video call High John, Tutor bot or Chronos
 
@@ -309,9 +321,17 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 | Ctrl + Shift + Space | Talk to Golem |
 | Ctrl + Alt + S | Stop everything Golem is doing on the computer |
 | Ctrl + K | Find a page, chat or setting |
-| Ctrl + Shift + L | Lock Golem with your PIN. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
+| Ctrl + L | Lock Golem with your PIN, from anywhere in Golem. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
+| Ctrl + Shift + L | Freeze Golem: you can go through the menus and scroll, and nothing else works. Press it again and type your PIN to go on |
 
 **Search:** click the bar at the top or press Ctrl+K. It finds settings, tools, plugins, tabs, chats and Windows' own settings pages.
+
+### Lock or freeze
+
+Both need a PIN. Set it in **Systems, Privacy and lock**.
+
+- **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser.
+- **Freeze (Ctrl+Shift+L):** everything stays in sight. You can go through the menus on the left and scroll, also in a website. No button, field, call or link works until you press Ctrl+Shift+L again and type the PIN. Work that agents are doing goes on, but a question that needs your OK waits. If Golem is closed while it is frozen, it opens locked.
 
 ## Choose an AI
 

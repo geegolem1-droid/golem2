@@ -1,7 +1,7 @@
 'use strict';
 // The browser inside Golem's own window: tabs, and a separate sign-in for each account. A web page is drawn by a view of its own on top of
 // the window. It has no bridge to Golem, no permissions, and only opens http and https.
-const { newId, nowIso, clip } = require('./core/util.cjs');
+const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
 const safeURL = value => {
@@ -38,8 +38,8 @@ const MOST_TEXT = 12000, THIN = 250;
 const around = (text, at) => { if (text.length <= MOST_TEXT) return text; const from = Math.max(0, Math.min(text.length - MOST_TEXT, Math.round(text.length * at) - 2000)); return (from ? '[…] ' : '') + text.slice(from, from + MOST_TEXT) + (from + MOST_TEXT < text.length ? ' […]' : ''); };
 
 class GolemBrowser {
-  constructor({ WebContentsView, session, store, getWindow, send = () => {}, show = () => {}, openOutside = () => {}, isLocked = () => false, hasPin = () => false, home = HOME, signInAt = SIGN_IN }) {
-    Object.assign(this, { WebContentsView, session, store, getWindow, send, show, openOutside, isLocked, hasPin, home, signInAt });
+  constructor({ WebContentsView, session, store, getWindow, send = () => {}, show = () => {}, openOutside = () => {}, isLocked = () => false, isFrozen = () => false, hasPin = () => false, home = HOME, signInAt = SIGN_IN }) {
+    Object.assign(this, { WebContentsView, session, store, getWindow, send, show, openOutside, isLocked, isFrozen, hasPin, home, signInAt });
     this.tabs = [];
     this.active = '';
     this.sessionRow = null;
@@ -204,9 +204,9 @@ class GolemBrowser {
   // The keys people know from Chrome, while a web page has the keyboard. Everything else belongs to the page.
   key(input) {
     if (input.type !== 'keyDown') return false; const k = input.key.toLowerCase(), c = input.control || input.meta, ask = what => { this.getWindow()?.webContents.focus(); this.send('browser-key', what); };
-    if (c && input.shift && k === 'l' && this.hasPin()) { ask('lock'); return true; }
+    if (c && !input.alt && k === 'l') { ask(input.shift ? 'freeze' : 'lock'); return true; } if (this.isFrozen()) return !scrolls(input); if (input.alt && !c && k === 'd') { ask('address'); return true; }
     if (c && !input.alt && k === 'tab') { this.next(input.shift ? -1 : 1); return true; }
-    if (c && !input.shift && !input.alt && ['t', 'w', 'l', 'r'].includes(k)) { if (k === 'w') this.closeTab(); else if (k === 'r') this.reload(); else ask(k === 't' ? 'new' : 'address'); return true; }
+    if (c && !input.shift && !input.alt && ['t', 'w', 'r'].includes(k)) { if (k === 'w') this.closeTab(); else if (k === 'r') this.reload(); else ask('new'); return true; }
     if (k === 'f5') { this.reload(); return true; }
     if (input.alt && !c && (k === 'arrowleft' || k === 'arrowright')) { if (k === 'arrowleft') this.back(); else this.forward(); return true; }
     return false;

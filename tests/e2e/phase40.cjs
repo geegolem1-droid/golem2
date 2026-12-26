@@ -14,6 +14,6 @@ module.exports = {
     await H.step('left alone in the browser'); await untouched(g, 3600); await page.waitForTimeout(TURN); assert.equal(await locked(g), false, 'an hour without a touch, and it is still open');
     await H.step('left alone on another page'); await H.open(g, 'school'); await page.waitForTimeout(TURN); assert.equal(await locked(g), false, 'the five minutes start on leaving'); await ahead(g, 5 * 60e3); await page.waitForSelector('#lock form', { timeout: 20000 }); await shot(g, 'stay-elsewhere');
     await H.step('locking by hand, with the lock open'); await untouched(g, 0); await page.fill('#lock input', '7391'); await page.click('#lock >> text=Unlock'); await page.waitForSelector('#rail button'); await H.open(g, 'browser'); await page.waitForSelector('.bx-stay[aria-pressed=true]'); await page.click('.bx-stay'); await page.waitForSelector('.bx-stay[aria-pressed=false]'); await page.waitForSelector('.toast >> text=/locks after 5 minutes here again/'); await page.click('.bx-stay'); await page.waitForSelector('.bx-stay[aria-pressed=true]');
-    await page.keyboard.press('Control+Shift+L'); await page.waitForSelector('#lock form'); assert.deepEqual(g.errors, []); await g.close(); server.closeAllConnections(); server.close();
+    await page.keyboard.press('Control+l'); await page.waitForSelector('#lock form'); assert.deepEqual(g.errors, []); await g.close(); server.closeAllConnections(); server.close();
   }
 };
