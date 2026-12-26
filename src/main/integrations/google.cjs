@@ -85,11 +85,11 @@ class Google {
     })().finally(() => this.refreshing.delete(id)); this.refreshing.set(id, job); return job;
   }
   // service: gmail, calendar or drive. Tries again when Google is busy, but never repeats something that writes.
-  async api(id, service, path, { method = 'GET', query, body, signal, text = false } = {}) {
+  async api(id, service, path, { method = 'GET', query, body, signal, text = false, headers = {} } = {}) {
     const a = this.account(id); if (a.paused) throw new Error(a.email + ' is paused.'); const url = this.at[service] + path + (query ? '?' + new URLSearchParams(Object.entries(query).flatMap(([k, v]) => v === undefined || v === '' ? [] : Array.isArray(v) ? v.map(x => [k, x]) : [[k, String(v)]])) : ''); let fresh = false;
     for (let i = 0; ; i++) {
       const token = await this.token(id), limit = AbortSignal.timeout(30000); let r;
-      try { r = await this.fetch(url, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: signal ? AbortSignal.any([signal, limit]) : limit }); }
+      try { r = await this.fetch(url, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined, signal: signal ? AbortSignal.any([signal, limit]) : limit }); }
       catch (e) { if (signal?.aborted) throw e; if (method === 'GET' && i < 2) { await new Promise(k => setTimeout(k, 600 * 2 ** i)); continue; } throw problem(method === 'GET' ? 'Google could not be reached. Check your internet.' : 'The connection dropped, so check in Google whether it went through before trying again.', 'offline'); }
       if (r.ok && a.off?.includes(service)) this.patch(id, { off: (this.account(id).off || []).filter(x => x !== service) });
       if (r.ok) return r.status === 204 ? {} : text ? r.text() : r.json().catch(() => ({})); const j = await r.json().catch(() => ({})), why = j.error?.errors?.[0]?.reason || j.error?.status || '';

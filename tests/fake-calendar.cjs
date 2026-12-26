@@ -1,0 +1,26 @@
+'use strict';
+// Pretend Google calendars for the Calendar page: several calendars, weekly series with changed and removed days, versions, guests and rights. Every event is invented.
+const P = require('../src/shared/planner-core.js'), ZONE = 'America/Los_Angeles', DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+class Book {
+  constructor(cals = [{ id: 'main', summary: 'My calendar', primary: true, accessRole: 'owner' }]) { this.cals = cals; this.events = new Map(cals.map(c => [c.id, []])); this.n = 0; this.log = []; this.drop = null; }
+  add(cal, e) { const row = { id: e.id || 'ev' + ++this.n, status: 'confirmed', etag: `"${++this.n}"`, htmlLink: 'https://www.google.com/calendar/event?eid=' + (e.id || this.n), organizer: { email: cal, self: true }, ...e }; row.iCalUID ||= row.id + '@google.com'; this.events.get(cal).push(row); return row; }
+  ms(t) { return t.dateTime ? (/(Z|[+-]\d\d:\d\d)$/.test(t.dateTime) ? Date.parse(t.dateTime) : P.zonedToUtc(t.dateTime.slice(0, 10), t.dateTime.slice(11, 16), t.timeZone || ZONE)) : P.zonedToUtc(t.date, '00:00', ZONE); }
+  // One event for each day of a weekly or daily rule, at the clock time of its zone, as Google does.
+  days(cal, m, from, to) {
+    const all = this.events.get(cal), out = [], rule = m.recurrence[0], by = /BYDAY=([A-Z,]+)/.exec(rule)?.[1].split(','), z = m.start.timeZone || ZONE, allDay = !m.start.dateTime, a = allDay ? { date: m.start.date, time: '00:00' } : P.utcToZoned(this.ms(m.start), z), long = this.ms(m.end) - this.ms(m.start), first = new Date(a.date + 'T12:00Z').getUTCDay();
+    for (let i = 0, d = a.date; i < 400; i++, d = P.addDaysYmd(d, 1)) { const w = new Date(d + 'T12:00Z').getUTCDay(); if (/FREQ=WEEKLY/.test(rule) && !(by ? by.includes(DAYS[w]) : w === first)) continue; const at = P.zonedToUtc(d, a.time, z); if (at >= to) break; const id = `${m.id}_${allDay ? d.replace(/-/g, '') : new Date(at).toISOString().replace(/[-:]|\.\d+/g, '')}`, own = all.find(e => e.id === id); if (at + long <= from) continue; if (own) { if (own.status !== 'cancelled') out.push(own); continue; } const { recurrence, ...rest } = m; out.push({ ...rest, id, recurringEventId: m.id, start: allDay ? { date: d } : { dateTime: new Date(at).toISOString(), timeZone: z }, end: allDay ? { date: P.addDaysYmd(d, Math.round(long / 864e5)) } : { dateTime: new Date(at + long).toISOString(), timeZone: z } }); }
+    return out;
+  }
+  range(cal, from, to) { const all = this.events.get(cal); return all.flatMap(e => e.recurringEventId ? [] : e.recurrence ? this.days(cal, e, from, to) : e.status === 'cancelled' ? [] : this.ms(e.start) < to && this.ms(e.end) > from ? [e] : []).sort((x, y) => this.ms(x.start) - this.ms(y.start)); }
+  find(cal, id) { const all = this.events.get(cal), hit = all.find(e => e.id === id); if (hit) return hit.status === 'cancelled' ? null : hit; const m = all.find(e => e.recurrence && id.startsWith(e.id + '_')); return m ? this.days(cal, m, 0, Infinity).find(e => e.id === id) || null : null; }
+  answer(req, u, raw, send, res) {
+    const p = u.pathname.replace('/calendar', ''), bad = (code, reason) => send({ error: { code, message: reason, errors: [{ reason }] } }, code); if (this.drop?.(p)) { req.socket.destroy(); return; }
+    if (p === '/users/me/calendarList') return send({ items: this.cals }); const m = /^\/calendars\/([^/]+)\/events(?:\/([^/]+))?$/.exec(p); if (!m) return p === '/calendars/primary' ? send({ id: 'gee@example.com' }) : bad(404, 'notFound'); const cal = decodeURIComponent(m[1]), id = m[2] && decodeURIComponent(m[2]), c = this.cals.find(x => x.id === cal); if (!c) return bad(404, 'notFound');
+    if (req.method === 'GET' && !id) return send({ items: this.range(cal, Date.parse(u.searchParams.get('timeMin')), Date.parse(u.searchParams.get('timeMax'))) }); this.log.push({ how: req.method, cal, id, body: raw ? JSON.parse(raw) : null, notify: u.searchParams.get('sendUpdates'), match: req.headers['if-match'] || '' }); if (req.method !== 'GET' && !['owner', 'writer'].includes(c.accessRole)) return bad(403, 'requiredAccessLevel');
+    if (req.method === 'POST') return send(this.add(cal, JSON.parse(raw))); const e = this.find(cal, id); if (!e) return bad(404, 'notFound'); if (req.method === 'GET') return send(e); if (req.headers['if-match'] && req.headers['if-match'] !== e.etag) return bad(412, 'conditionNotMet'); const all = this.events.get(cal), i = all.findIndex(x => x.id === id);
+    if (req.method === 'DELETE') { if (e.recurringEventId) { const gone = { ...e, status: 'cancelled' }; if (i < 0) all.push(gone); else all[i] = gone; } else this.events.set(cal, all.filter(x => x.id !== id && x.recurringEventId !== id)); res.writeHead(204); return res.end(); }
+    const mix = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) if (v === null) delete o[k]; else o[k] = v && typeof v === 'object' && !Array.isArray(v) ? mix(o[k] || {}, v) : v; return o; }, next = { ...mix(e, JSON.parse(raw)), etag: `"${++this.n}"` };
+    if (!!next.start.date === !!next.start.dateTime || !!next.end.date === !!next.end.dateTime || !!next.start.date !== !!next.end.date) return bad(400, 'Invalid start time.'); if (this.ms(next.end) < this.ms(next.start)) return bad(400, 'timeRangeEmpty'); if (i < 0) all.push(next); else all[i] = next; return send(next);
+  }
+}
+module.exports = { Book, ZONE };

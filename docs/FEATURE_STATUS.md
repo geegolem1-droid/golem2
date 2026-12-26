@@ -43,6 +43,7 @@
 | Research notes | Works, needs an AI key | Kept in Knowledge, shown under Productivity. |
 | Grade this, beside a page in the Browser tab | Works, needs an AI key | Not tried with a real Google Doc or Canvas's own editor. A school can switch off downloads of a document; then it sees only a picture of the screen. |
 | Rubrics and GradeBot's check | Works, needs an AI key | Rubrics come from Canvas with an access token, or are pasted. How well it judges depends on your AI. Compare it with graded work first. Not tried with a real Canvas rubric. |
+| Calendar page | Needs you | Needs a connected Google account, a secret link or Canvas. Tested with pretend calendars only. Not tried with a real Google account: whether days that were moved or removed by themselves survive a new time for the whole series. |
 | School, Grades, Planner | Works | Rebuilt from Golem 2 with the same data. |
 | Usage | Needs you | Your keys. Tavily and Steel answer Golem, but no real key has been tried. Google offers no way to look up Gemini usage with a key, so Golem counts its own requests, by where they came from and by model, and links to Google. Gemini's free limits come from other sites until Google names one. Athena's count is read from its own file; tested with a made-up file. |
 | Chat that can act | Works | Needs an AI key. Shows each step, asks first, can be stopped and undone. |

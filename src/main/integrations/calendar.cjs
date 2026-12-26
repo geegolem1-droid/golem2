@@ -1,8 +1,10 @@
 'use strict';
 // Google Calendar for the planner, chat and automations. One cached copy of the coming weeks, refreshed in the background.
 const { localDate, localTime, addDays, nowIso, clip } = require('../core/util.cjs');
+// Events changed through Golem, which are no news. A change to a whole series counts for each of its events: their ids begin with the id of the series.
+class Own extends Set { has(id) { return super.has(id) || super.has(String(id).replace(/_\d{8}(T\d{6}Z)?$/, '')); } }
 class Calendar {
-  constructor({ store, google, links, events, now = () => new Date() }) { Object.assign(this, { store, google, links, events, now }); this.listeners = new Set(); this.own = new Set(); } // own: events changed through Golem, which are no news
+  constructor({ store, google, links, events, now = () => new Date() }) { Object.assign(this, { store, google, links, events, now }); this.listeners = new Set(); this.own = new Own(); }
   accounts() { return this.google.accounts().filter(a => a.caps.includes('calendar.read')); }
   on() { return this.accounts().length > 0 || this.links.list().length > 0; }
   saved() { return this.store.get('calendar', { events: [], checked: '', calendars: [] }); }
@@ -23,7 +25,12 @@ class Calendar {
   target(input = {}) { if (input.account === 'link' || (!input.account && input.calendarId && this.links.find(input.calendarId) && !this.saved().calendars.some(c => c.id === input.calendarId && c.account !== 'link'))) throw new Error('Golem can only read this calendar. To change it, connect the Google account it belongs to.'); const a = this.google.find('calendar.write', input.account); if (!a) throw new Error('No connected account allows calendar changes. Keys and secret links can only read. Connect the account in Settings and tick "Change events".'); return a; }
   times({ date, time, minutes = 60 }) { if (!time) { const [y, m, d] = date.split('-').map(Number); return { start: { date }, end: { date: localDate(new Date(y, m - 1, d + 1)) } }; } const [y, m, d] = date.split('-').map(Number), s = new Date(y, m - 1, d, +time.slice(0, 2), +time.slice(3)), tz = Intl.DateTimeFormat().resolvedOptions().timeZone; return { start: { dateTime: s.toISOString(), timeZone: tz }, end: { dateTime: new Date(+s + minutes * 60e3).toISOString(), timeZone: tz } }; }
   async add(i) { const a = this.target(i), r = await this.google.api(a.id, 'calendar', `/calendars/${encodeURIComponent(i.calendarId || 'primary')}/events`, { method: 'POST', query: { sendUpdates: 'none' }, body: { summary: i.title, location: i.place || undefined, description: i.about || undefined, ...this.times(i) } }); if (!r.id) throw new Error('Google did not confirm the event.'); this.own.add(r.id); return { id: r.id, note: 'Added to Google Calendar', calendarId: i.calendarId || 'primary', account: a.id }; }
-  async change(i) { this.own.add(i.id); const a = this.target(i), r = await this.google.api(a.id, 'calendar', `/calendars/${encodeURIComponent(i.calendarId || 'primary')}/events/${encodeURIComponent(i.id)}`, { method: 'PATCH', query: { sendUpdates: 'none' }, body: { ...(i.title ? { summary: i.title } : {}), ...(i.date ? this.times(i) : {}) } }); return { id: r.id, note: 'Event changed' }; }
+  async change(i) {
+    this.own.add(i.id); const a = this.target(i), path = `/calendars/${encodeURIComponent(i.calendarId || 'primary')}/events/${encodeURIComponent(i.id)}`;
+    // Moved without a word about the length: it stays as long as it was. A whole day that gets a time, or the other way round, lets go of the old kind.
+    let minutes = i.minutes; if (i.date && i.time && !minutes) { const e = this.saved().events.find(x => x.id === i.id), was = await this.google.api(a.id, 'calendar', path).catch(() => null), n = was?.start?.dateTime && was.end?.dateTime ? (Date.parse(was.end.dateTime) - Date.parse(was.start.dateTime)) / 60e3 : e?.time && e.end > e.time ? (Date.parse(`2000-01-01T${e.end}`) - Date.parse(`2000-01-01T${e.time}`)) / 60e3 : 60; minutes = n > 0 ? n : 60; }
+    const w = i.date ? this.times({ ...i, minutes }) : {}, clear = o => ({ date: null, dateTime: null, timeZone: null, ...o }), r = await this.google.api(a.id, 'calendar', path, { method: 'PATCH', query: { sendUpdates: 'none' }, body: { ...(i.title ? { summary: i.title } : {}), ...(i.date ? { start: clear(w.start), end: clear(w.end) } : {}) } }); return { id: r.id, note: 'Event changed' };
+  }
   async remove(i) { this.own.add(i.id); const a = this.target(i); await this.google.api(a.id, 'calendar', `/calendars/${encodeURIComponent(i.calendarId || 'primary')}/events/${encodeURIComponent(i.id)}`, { method: 'DELETE', query: { sendUpdates: 'none' } }); return { note: 'Event removed. Google keeps it in the calendar\'s bin for 30 days.' }; }
 }
 module.exports = { Calendar };

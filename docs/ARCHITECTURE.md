@@ -48,7 +48,7 @@ flowchart LR
 | `src/main/computer`, `helper/` | Computer sessions; the C# helper |
 | `src/main/voice` | Speech to text (Windows or the AI provider) |
 | `src/main/knowledge`, `research` | Library, search, web reading, research |
-| `src/main/integrations` | Google, mail, AgentMail, calendar, Canvas |
+| `src/main/integrations` | Google, mail, AgentMail, calendar, Canvas. `calendar.cjs` keeps the short list of the next 60 days for the planner, chats and checks. `calendar-page.cjs` is the Calendar page: any week with everything in an event, sealed on this PC for when there is no internet, and the owner's own changes. `event-text.cjs` turns what others wrote in an event into words and links |
 | `src/main/plugins` | Plugins. `package.cjs` reads and writes Claude's format, `packs.cjs` keeps the installed ones, `plugins.cjs` is the MCP client: sign-in and turning a service's tools into Golem actions |
 | `src/main/automation`, `proactive` | Workflows; background checks |
 | `src/main/recruiting` | Schools, Scorecard, research per school, coach drafts |

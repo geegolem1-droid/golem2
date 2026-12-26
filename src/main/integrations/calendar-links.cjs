@@ -13,22 +13,29 @@ const day = t => t.toString().slice(0, 10), stamp = d => `${d.getUTCFullYear()}$
 // Years of finished events are dropped before the real reading starts, so a big calendar cannot hold Golem up.
 function trim(text, from) { const old = stamp(addDays(from, -60)); return text.replace(/BEGIN:VEVENT\r?\n[\s\S]*?END:VEVENT\r?\n/g, b => { if (/^(RRULE|RDATE|RECURRENCE-ID)/m.test(b)) return b; const m = /^DTSTART[^:\r\n]*:(\d{8})/m.exec(b); return m && m[1] < old ? '' : b; }); }
 // Turns a calendar file into the same shape Google's API gives, with repeating events written out between two moments.
-function readCalendar(text, from, to, owner = '') {
+// full: also who is invited, the video call and the files, for the Calendar page.
+function readCalendar(text, from, to, owner = '', { full = false } = {}) {
   if (!/^\uFEFF?\s*BEGIN:VCALENDAR/.test(text)) throw new Error('That address did not return a calendar.');
   const root = new ICAL.Component(ICAL.parse(trim(text.replace(/^\uFEFF?\s*/, ''), from))), all = root.getAllSubcomponents('vevent'), masters = new Map(), changed = new Map(), out = []; let left = STEPS;
   for (const c of all) { const uid = String(c.getFirstPropertyValue('uid') || newId('ev')), id = c.getFirstPropertyValue('recurrence-id'); if (id) { if (!changed.has(uid)) changed.set(uid, []); changed.get(uid).push(c); } else masters.set(uid, c); }
-  const put = (c, uid, s, e) => {
+  // Who is invited, the video call and the files, the way Google's API names them.
+  const more = (c, uid, repeats) => {
+    const mail = v => String(v || '').replace(/^mailto:/i, ''), par = (p, n) => { const v = p.getParameter(n); return String((Array.isArray(v) ? v[0] : v) || ''); }, org = c.getFirstProperty('organizer'), call = String(c.getFirstPropertyValue('x-google-conference') || ''), url = String(c.getFirstPropertyValue('url') || ''), zone = c.getFirstPropertyValue('dtstart')?.zone?.tzid;
+    const guests = c.getAllProperties('attendee').slice(0, 60).map(p => ({ email: mail(p.getFirstValue()), displayName: par(p, 'cn'), responseStatus: par(p, 'partstat').toLowerCase().replace('needs-action', 'needsAction'), ...(owner && mail(p.getFirstValue()).toLowerCase() === owner.toLowerCase() ? { self: true } : {}) })), files = c.getAllProperties('attach').slice(0, 25).map(p => ({ fileUrl: String(p.getFirstValue() || ''), title: par(p, 'filename') })).filter(f => /^https?:/i.test(f.fileUrl));
+    return { iCalUID: uid, ...(repeats ? { recurringEventId: uid } : {}), ...(String(c.getFirstPropertyValue('status')).toUpperCase() === 'TENTATIVE' ? { status: 'tentative' } : {}), ...(org ? { organizer: { email: mail(org.getFirstValue()), displayName: par(org, 'cn') } } : {}), ...(guests.length ? { guests } : {}), ...(files.length ? { attachments: files } : {}), ...(call ? { hangoutLink: call } : {}), ...(url ? { source: { url } } : {}), ...(zone && !['floating', 'Z'].includes(zone) ? { zone } : {}) };
+  };
+  const put = (c, uid, s, e, repeats = false) => {
     const a = s.isDate ? new Date(s.year, s.month - 1, s.day) : s.toJSDate(), b = !e ? a : e.isDate ? new Date(e.year, e.month - 1, e.day) : e.toJSDate(); if (!(a < to) || (b > a ? b <= from : a < from)) return; if (String(c.getFirstPropertyValue('status')).toUpperCase() === 'CANCELLED') return;
     const text = n => String(c.getFirstPropertyValue(n) || ''), me = owner && c.getAllProperties('attendee').find(p => String(p.getFirstValue()).toLowerCase() === 'mailto:' + owner.toLowerCase()), when = (t, d) => t.isDate ? { date: day(t) } : { dateTime: d.toISOString() };
-    out.push({ id: `${uid}_${s.isDate ? day(s) : a.toISOString()}`, summary: text('summary'), location: text('location'), description: text('description'), start: when(s, a), end: when(e || s, b), ...(text('transp').toUpperCase() === 'TRANSPARENT' ? { transparency: 'transparent' } : {}), ...(me ? { attendees: [{ self: true, responseStatus: String(me.getParameter('partstat') || '').toLowerCase() }] } : {}) });
+    out.push({ id: `${uid}_${s.isDate ? day(s) : a.toISOString()}`, summary: text('summary'), location: text('location'), description: text('description'), start: when(s, a), end: when(e || s, b), ...(text('transp').toUpperCase() === 'TRANSPARENT' ? { transparency: 'transparent' } : {}), ...(me ? { attendees: [{ self: true, responseStatus: String(me.getParameter('partstat') || '').toLowerCase() }] } : {}), ...(full ? more(c, uid, repeats) : {}) });
   };
   const span = ev => ev.startDate && [ev.startDate, ev.endDate];
   for (const [uid, c] of masters) try {
     const ev = new ICAL.Event(c), s = ev.startDate; if (!s) continue; if (!ev.isRecurring()) { put(c, uid, ...span(ev)); continue; }
     const moved = new Set((changed.get(uid) || []).map(x => x.getFirstPropertyValue('recurrence-id').toUnixTime())), length = ev.duration, it = ev.iterator();
-    for (let t; left-- > 0 && (t = it.next());) { if ((t.isDate ? new Date(t.year, t.month - 1, t.day) : t.toJSDate()) >= to) break; if (moved.has(t.toUnixTime())) continue; const e = t.clone(); e.addDuration(length); put(c, uid, t, e); }
+    for (let t; left-- > 0 && (t = it.next());) { if ((t.isDate ? new Date(t.year, t.month - 1, t.day) : t.toJSDate()) >= to) break; if (moved.has(t.toUnixTime())) continue; const e = t.clone(); e.addDuration(length); put(c, uid, t, e, true); }
   } catch { /* one broken event does not hide the rest */ }
-  for (const [uid, list] of changed) for (const c of list) try { put(c, uid, ...span(new ICAL.Event(c))); } catch { /* the same */ }
+  for (const [uid, list] of changed) for (const c of list) try { put(c, uid, ...span(new ICAL.Event(c)), true); } catch { /* the same */ }
   return { name: clip(String(root.getFirstPropertyValue('x-wr-calname') || ''), 60), events: out.sort((x, y) => (x.start.dateTime || x.start.date).localeCompare(y.start.dateTime || y.start.date)) };
 }
 
@@ -74,9 +81,9 @@ class CalendarLinks {
   }
   remove(id) { const c = this.list().find(x => x.id === id); if (!c) return; this.vault.delete('calendar-link-' + id); this.files.clear(); this.store.update('calendar-links', [], rows => rows.filter(x => x.id !== id)); this.audit.add({ actor: 'owner', action: 'Calendar removed from Golem', target: c.name }); this.emit(); }
   // Events in Google's own shape.
-  async events(c, from, to) {
+  async events(c, from, to, { full = false } = {}) {
     try {
-      let out = []; if (c.kind === 'link') { const url = this.vault.get('calendar-link-' + c.id); if (!url) throw new Error('Paste this calendar\'s link again.'); out = readCalendar(await this.file(url), from, to, c.ref).events; }
+      let out = []; if (c.kind === 'link') { const url = this.vault.get('calendar-link-' + c.id); if (!url) throw new Error('Paste this calendar\'s link again.'); out = readCalendar(await this.file(url), from, to, c.ref, { full }).events; }
       else { const key = this.key(); if (!key) throw new Error('This calendar needs your API key. Add it again.'); let page = ''; for (let i = 0; i < 8; i++) { const r = await this.ask(key, c.ref, { singleEvents: true, orderBy: 'startTime', timeMin: from.toISOString(), timeMax: to.toISOString(), maxResults: 250, ...(page ? { pageToken: page } : {}) }); out.push(...(r.items || [])); page = r.nextPageToken; if (!page) break; } }
       this.patch(c.id, { checked: nowIso(), error: '' }); return out;
     } catch (e) { this.patch(c.id, { error: clip(e.message, 300) }); throw e; }
