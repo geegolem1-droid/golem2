@@ -5,6 +5,7 @@
 New
 - Home: a pixel galaxy with every agent. It shows real activity: answers, project tasks, steps that wait for a yes, background checks and Eshu's emails. One full turn takes an hour.
 - A spaceship with a line while an agent uses a connection. It stays long enough to be seen and leaves when the connection ends.
+- The words on Home are pixel letters drawn dot by dot, so they stay sharp in every window size and at every zoom of Windows. They follow the text size.
 - A live call with High John by clicking him. The main process holds the line to Gemini Live, so there is no stop in between and no helper to set up. It shows in the notch, with its length, Mute and Hang up.
 - On a call he can read the plans, see what the agents do, look back in the memory, suggest something to remember, and hand anything else to Golem. Changes ask on the screen as always.
 - The words and the tokens of these calls are in the list of calls.
