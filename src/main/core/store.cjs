@@ -78,9 +78,11 @@ class Store extends EventEmitter {
     this.dirty.add(name);
     if (!this.timer) { this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.delay); this.timer.unref?.(); }
   }
+  // When it was saved. Always later than the time before, also within the same thousandth of a second, because after a crash the later copy counts.
+  stamp() { this.last = Math.max(Date.now(), (this.last || 0) + 1); return new Date(this.last).toISOString(); }
   write(name) {
     const file = this.file(name);
-    const box = seal(this.key, 'store:' + name, Buffer.from(JSON.stringify({ schema: this.version(name), saved: new Date().toISOString(), value: this.cache.get(name) })));
+    const box = seal(this.key, 'store:' + name, Buffer.from(JSON.stringify({ schema: this.version(name), saved: this.stamp(), value: this.cache.get(name) })));
     const fd = fs.openSync(file + '.tmp', 'w', 0o600);
     try { fs.writeSync(fd, box); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     if (fs.existsSync(file)) move(file, file + '.prev');
