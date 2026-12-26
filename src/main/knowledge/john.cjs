@@ -6,7 +6,7 @@ function install({ core, on, ui }) {
   // What the owner said by text and on video calls, for Supermemory: one item for each call and for each day of texts, only the owner's words.
   core.supermemory.spoken = () => {
     const rows = [], done = t => +core.now() - Date.parse(t) > 180000, mine = list => list.filter(m => m.who === 'owner' && m.text && m.text.length <= 1500).map(m => m.text).join('\n'), say = (id, how, day, list) => { const text = mine(list), last = list.at(-1)?.t; if (text && done(last)) rows.push({ id, text: `On ${day} the owner said ${how}:\n${text}`, updated: last }); };
-    for (const c of core.calls.list()) if (c.kind === 'video') say('call-' + c.id, `on a call with ${c.name}`, c.t.slice(0, 10), core.store.get('call-' + c.id, []));
+    for (const c of core.calls.list()) if (c.kind !== 'voice') say('call-' + c.id, `on a call with ${c.name}`, c.t.slice(0, 10), core.store.get('call-' + c.id, []));
     const days = new Map(); for (const m of core.texts.book().log) if (!m.call) { const d = m.t.slice(0, 10); if (!days.has(d)) days.set(d, []); days.get(d).push(m); } for (const [d, list] of days) say('text-' + d, 'in texts to High John', d, list); return rows;
   };
   core.chats.streams = st; core.texts.memo = () => st.away(); core.texts.learn = note => { if (!looksSecret(note)) core.memory.suggest(note, { type: 'chat', ref: 'texts' }); };

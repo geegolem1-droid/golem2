@@ -157,6 +157,19 @@ You can text High John and get an answer while your computer is off.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
+### Home, and calling High John
+
+**Home** is the first button on the left. High John is the black hole in the middle. Apollo and Titan are the suns, their agents circle them as planets, and Chronos, Eshu and Gid Bot circle High John. One full turn takes an hour.
+
+- Under a planet stands what that agent is doing right now. No line means that it has nothing to do.
+- A spaceship with a line means a connection, such as Canvas or the web. It leaves when the connection ends.
+- Bright gold with an exclamation mark means that something needs your OK.
+- Press an agent to write to it, open its project or open its locker.
+
+**Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are on the **Call** page.
+
+Golem opens on Home. To open it on something else, go to **Systems, Look** and choose under **Start**.
+
 ### Video call High John or Tutor bot
 
 They hear you, see what your camera sees, and answer out loud. It is a private web page and not Apple's FaceTime.

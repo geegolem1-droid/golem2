@@ -20,12 +20,12 @@ import { voiceState, wakeOffForGood } from './voice.js';
 const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView, knowledge: knowledgeView };
 // Other parts of Golem add their own page with this.
 export const addView = (id, view) => { VIEWS[id] = view; };
-// The sections: id, name, picture and the page that opens. A new one, such as Home, goes in its place here and into HOME below. Systems stays at the foot.
-const RAIL = [['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['systems', 'Systems', 'settings', 'settings']];
+// The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Systems stays at the foot.
+const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['systems', 'Systems', 'settings', 'settings']];
 const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
 const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['computer', 'Computer', 'computer'], ['anansi', 'Anansi', 'eye']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
-const HOME = { settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
+const HOME = { home: 'home', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
 // More words that the search bar finds a page by.
 const MORE = [['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
 // Links saved by older versions still lead somewhere sensible.
@@ -39,7 +39,7 @@ nav.go = (to, { quiet = false, back = false } = {}) => {
   if (!to) return; to = current(to); systemsOpen = ''; if (!VIEWS[to.split('/')[0]]) to = 'chat';
   if (to !== route && !back && route) { past.push(route); if (past.length > 60) past.shift(); ahead.length = 0; }
   route = to; if (PAGES.some(m => m[0] === to.split('/')[0])) lastIn[sectionNow()] = to.split('/')[0]; if (quiet) { sides(); return; }
-  stop?.(); stop = null; const main = $('#main'), [id, ...rest] = to.split('/'); fill(main); main.scrollTop = 0; $('#stage').classList.remove('clear', 'night'); $('#head').hidden = true;
+  stop?.(); stop = null; const main = $('#main'), [id, ...rest] = to.split('/'); fill(main); main.scrollTop = 0; $('#stage').classList.remove('clear', 'night'); $('#head').hidden = true; $('#app').classList.toggle('at-home', id === 'home');
   try { stop = VIEWS[id](main, rest.join('/') || undefined) || null; } catch (e) { toast(e.message, { bad: true }); }
   sides();
 };
@@ -78,6 +78,7 @@ const heading = (text, btn) => h('div.side-head', h('span', text), btn);
 const chatRow = c => h('div.nav.chatrow', { class: route === 'chat/' + c.id ? 'on' : '' }, h('button', { onclick: () => nav.go('chat/' + c.id), title: `${c.title}\n~${Number(c.tokens || 0).toLocaleString()} tokens` }, c.agent && icon('team', 14), h('span', c.title)), iconBtn('more', 'Chat options', e => chat.chatMenu(e.currentTarget, c)));
 let chatFilter = 'all', systemsOpen = '', dept = 'productivity';
 const LISTS = {
+  home() { return []; }, // the galaxy has the whole window
   chats() {
     // All chats first, in a list that scrolls by itself, so the agents, Projects and Creations below it are always in reach.
     const matches = state.chats.filter(c => chatFilter === 'all' || (c.source || 'normal') === chatFilter), pinned = matches.filter(c => c.pinned), rest = matches.filter(c => !c.pinned), shown = rest.slice(0, 200), browsed = chatFilter !== 'all' || state.chats.some(c => c.source === 'browser'), fresh = route === 'chat' && !chat.current.isPrivate, leads = state.team.agents.filter(a => a.leads);
@@ -147,7 +148,7 @@ async function start() {
   const sky = () => startSky($('#sky'), () => refreshGlass({ sky: true })), lock = armed() ? cover() : null; if (lock) sky(); // the lock screen stays in sight until the asteroids hit it
   Object.assign(state, await call('app:state')); look(state.locked ? state.look : state.prefs); if (!lock) sky(); startGlass($('#sky'));
   if (state.locked) { lock?.end(); lockScreen(); return; } const show = lock && state.prefs.unlockShow !== false && state.prefs.setupDone; if (!show) lock?.end();
-  state.team = await call('team:get'); await loadGroups(); installFeatures(addView); tabsFrom(() => [['chat', 'New chat', 'plus', 'chat'], ['inbox', 'Email inbox', 'inbox', 'inbox'], ...PAGES.map(([id, label, ic]) => [id, label, ic, id]), ...MORE]);
+  state.team = await call('team:get'); await loadGroups(); installFeatures(addView); tabsFrom(() => [['home', 'Home', 'home', 'home'], ['chat', 'New chat', 'plus', 'chat'], ['inbox', 'Email inbox', 'inbox', 'inbox'], ...PAGES.map(([id, label, ic]) => [id, label, ic, id]), ...MORE]);
   if (innerWidth <= 820) $('#app').classList.add('side-off'); $('#app').hidden = false; const open = () => { nav.go(state.prefs.startPage); if (state.meta.oldCopies === 'waiting' && !sessionStorage.getItem('later')) oldBanner(); };
   if (!state.prefs.setupDone) setupView(open); else open(); if (show) requestIdleCallback(() => shower(lock), { timeout: 300 }); // after everything is there, so it holds nothing up
 }

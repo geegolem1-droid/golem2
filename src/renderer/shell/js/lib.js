@@ -29,6 +29,7 @@ export function h(spec, ...args) {
 }
 
 const ICONS = {
+  home: 'M4 11.500L12 4l8 7.500V20h-5.500v-5.500h-5V20H4z',
   classroom: 'M4 4h16v11H4zM8 8h5M8 11h8M9 15l-2 6M15 15l2 6',
   creations: 'M4 4h7v7H4zM17 3.500l3.800 6.500h-7.600zM16.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM4 17h7M7.500 13.500v7',
   reply: 'M10 6l-6 6 6 6M4 12h9c4 0 7 2 7 7', onward: 'M14 6l6 6-6 6M20 12h-9c-4 0-7 2-7 7',

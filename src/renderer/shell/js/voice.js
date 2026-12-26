@@ -58,7 +58,7 @@ function use(text) {
   if (!nav.current().startsWith('chat')) nav.go('chat'); if (v.talk || state.prefs.voiceSend) chat.send(text); else chat.focusBox(text);
 }
 on('voice', d => {
-  if (!d) { talkKey(); return; } if (d.kind === 'off') { cancel(); return; } if (d.kind === 'wake') { if (!v.on) { v.wake = false; call('voice:stop').finally(() => listen({ hands: true })); } return; }
+  if (!d) { talkKey(); return; } if (d.kind === 'off') { cancel(); return; } if (d.kind === 'wake') { if (!v.on && !state.onCall) { v.wake = false; call('voice:stop').finally(() => listen({ hands: true })); } return; }
   if (!v.on || v.engine !== 'windows') return; if (d.kind === 'level') { v.level = +d.text / 100; pillLevel(); return; }
   if (d.kind === 'partial') { v.partial = d.text; clearTimeout(quiet); } if (d.kind === 'heard') { v.text += (v.text ? ' ' : '') + d.text; v.partial = ''; clearTimeout(quiet); if (v.hands) quiet = setTimeout(finish, 1100); } drawPill();
 });
@@ -85,7 +85,7 @@ let strip = null; const pillLevel = () => setLevel(v.phase === 'listening' ? v.l
 export function callStrip(el) { strip = el; drawPill(); }
 const speaker = () => v.who || chat.agentName() || 'High John';
 function drawPill() {
-  const said = `${v.text} ${v.partial || ''}`.trim(), text = { listening: said || 'Listening', thinking: 'Working out what you said', speaking: `${speaker()} is talking` }[v.phase] || (v.talk ? `${speaker()} is thinking` : ''); if (!text) { hideNotch(); return; }
+  const said = `${v.text} ${v.partial || ''}`.trim(), text = { listening: said || 'Listening', thinking: 'Working out what you said', speaking: `${speaker()} is talking` }[v.phase] || (v.talk ? `${speaker()} is thinking` : ''); if (!text) { if (!state.onCall) hideNotch(); return; }
   showNotch({ who: { listening: 'mine', speaking: 'theirs' }[v.phase] || 'wait', text, mic: v.on && v.phase === 'listening', note: v.on && v.engine === 'ai' && !strip ? 'sent to ' + v.provider : '', strip, done: v.phase === 'listening' && !strip ? finish : null, stop: strip ? null : cancel });
 }
 export function micButton() {
