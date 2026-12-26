@@ -1,7 +1,7 @@
 'use strict';
 // The list of calls on the Call page: with whom, when, how long, how many tokens, and the words. Never sound or pictures.
 // A video call comes from the helper online, also when it took place while this PC was off. A voice call in Golem is a talk in the chat of an
-// agent, so its words stay in that chat and are only looked up from here.
+// agent, so its words stay in that chat and are only looked up from here. A live call with High John, from Home, keeps its words here.
 const { newId, nowIso, clip } = require('../core/util.cjs');
 const BOOK = 'calls', MOST = 200, LINES = 600, NAME = { john: 'High John', tutor: 'Tutor bot', chronos: 'Chronos' };
 const whole = n => Math.max(0, Math.round(Number(n) || 0));
@@ -13,7 +13,7 @@ class Calls {
   }
   list() { return this.book().rows; }
   get(id) {
-    const r = this.book().rows.find(x => x.id === id); if (!r) throw new Error('That call is not in the list any more.'); if (r.kind === 'video') return { ...r, lines: this.store.get('call-' + id, []) };
+    const r = this.book().rows.find(x => x.id === id); if (!r) throw new Error('That call is not in the list any more.'); if (r.kind !== 'voice') return { ...r, lines: this.store.get('call-' + id, []) };
     let lines = []; try { lines = this.said(r).map(m => ({ t: m.t, who: m.role === 'user' ? 'owner' : 'them', text: m.text })).filter(m => m.text); } catch { return { ...r, lines, lostChat: true }; } return { ...r, lines };
   }
   remove(id) { const b = this.book(); b.rows = b.rows.filter(r => r.id !== id); b.gone.push(id); this.store.delete('call-' + id); this.save(b); this.audit?.add({ actor: 'owner', action: 'Call deleted from the list' }); return this.list(); }
@@ -29,6 +29,9 @@ class Calls {
       if (b.gone.includes(id)) continue; if (!by.has(id)) by.set(id, this.store.get('call-' + id, [])); by.get(id).push({ t: m.t, who: m.who === 'owner' ? 'owner' : 'them', text: m.text }); }
     for (const [id, rows] of by) { this.store.set('call-' + id, rows.slice(-LINES)); const r = b.rows.find(x => x.id === id); if (!r) put({ id, who: 'john', name: NAME.john, t: rows[0].t, sec: 0 }); n++; } if (n) this.save(b);
   }
+
+  // ---- live calls with High John from Home ----
+  keep(row, lines) { const b = this.book(); this.store.set('call-' + row.id, lines.slice(-LINES)); b.rows.push({ kind: 'live', ...row }); this.save(b); return row; }
 
   // ---- voice calls inside Golem ----
   begin({ agent, name }) { this.end(); const row = { id: newId('call'), kind: 'voice', who: agent, name: clip(name, 80), t: nowIso(), sec: 0, in: 0, out: 0 }; this.live = { row, extra: { in: 0, out: 0 } }; return row.id; }

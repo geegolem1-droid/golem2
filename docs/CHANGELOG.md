@@ -11,6 +11,7 @@ New
 
 Changed
 - High John knows that he has a memory, whether Supermemory is connected, and what is switched off, in chats, by text and on calls. Before, nothing told him, so he said no.
+- On a call from Home he knows the same, and look_back there says whether Supermemory was searched. If his memory is closed in his locker, it stays closed on that call.
 - When Supermemory does not answer, he says so. Before, that looked like an empty memory.
 - The token count on a call stands beside Mute from the first second. A press shows what went in and what came out.
 - Golem says plainly, on the Call page and once in the inbox, when the helper online is from an older Golem. The call page says it too from now on.
@@ -21,6 +22,20 @@ Fixed
 - A thing that the camera lost is looked for again, up to four times. Before, its mark was gone for good after twelve seconds.
 - A slow answer about where a thing is no longer loses the mark, and a second model is asked when the first is busy.
 - Systems, Texting and calls shows when marking last worked, or what went wrong.
+
+## 6.6.0
+
+New
+- Home: a pixel galaxy with every agent. It shows real activity: answers, project tasks, steps that wait for a yes, background checks and Eshu's emails. One full turn takes an hour.
+- A spaceship with a line while an agent uses a connection. It stays long enough to be seen and leaves when the connection ends.
+- The words on Home are pixel letters drawn dot by dot, so they stay sharp in every window size and at every zoom of Windows. They follow the text size.
+- A live call with High John by clicking him. The main process holds the line to Gemini Live, so there is no stop in between and no helper to set up. It shows in the notch, with its length, Mute and Hang up.
+- On a call he can read the plans, see what the agents do, look back in the memory, suggest something to remember, and hand anything else to Golem. Changes ask on the screen as always.
+- The words and the tokens of these calls are in the list of calls.
+
+Changed
+- Golem opens on Home, unless another start page was chosen.
+- The list of its own code that Chronos can read is a little shorter for each file, so that it still fits.
 
 ## 6.5.1
 

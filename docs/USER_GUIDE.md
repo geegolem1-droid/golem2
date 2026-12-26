@@ -45,7 +45,7 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
-- **Chats** opens the home screen: your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects**, **Creations** and **Calls**.
+- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects**, **Creations** and **Calls**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
@@ -55,7 +55,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 
 The search bar finds every page too. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
 
-Leave the mouse alone for half a minute on the home screen, and only the ball, GOLEM and the message box stay. Move the mouse to bring the rest back. You can type without waking it.
+Leave the mouse alone for half a minute on the first page of **Chats**, and only the ball, GOLEM and the message box stay. Move the mouse to bring the rest back. You can type without waking it.
 
 ## The notch
 
@@ -156,6 +156,19 @@ You can text High John and get an answer while your computer is off.
 4. Press **Send test**, then text back.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
+
+### Home, and calling High John
+
+**Home** is the first button on the left. High John is the black hole in the middle. Apollo and Titan are the suns, their agents circle them as planets, and Chronos, Eshu and Gid Bot circle High John. One full turn takes an hour.
+
+- Under a planet stands what that agent is doing right now. No line means that it has nothing to do.
+- A spaceship with a line means a connection, such as Canvas or the web. It leaves when the connection ends.
+- Bright gold with an exclamation mark means that something needs your OK.
+- Press an agent to write to it, open its project or open its locker.
+
+**Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Chats, Calls**.
+
+Golem opens on Home. To open it on something else, go to **Systems, Look** and choose under **Start**.
 
 ### Video call High John, Tutor bot or Chronos
 

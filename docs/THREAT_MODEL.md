@@ -57,6 +57,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Your AI provider | That linked document and the rubric | Before it is due, only for an assignment where you switched on Let GradeBot check it |
 | Your AI provider | In the Browser tab: your selected text, your Google Doc, the text in the editor or a picture of the page, with the rubric | Only when you press Grade this. No picture of a page with a password or card field |
 | Your AI provider | Your work and the rubric, when you press Check it | Only then. The work itself is not kept in Golem, only what the check said |
+| Google Gemini | In a call with High John from Home: your voice, and what his tools look up for him, such as your plans, your memories and answers from the rest of Golem | Only during a call that you started |
 | Your own Cloudflare account and Google Gemini | In a video call: your voice, one picture a second while the camera is on, and the copy of your plans when you ask about it | Only during a call that you started |
 | Your own Cloudflare account | The goals of your projects and your research notes, for calls with Chronos | Only after you switch on Projects and research notes |
 | Google's search, through Gemini | A question that Chronos looks up during a call | Only on a call with Chronos, at most ten in one call |
@@ -83,6 +84,14 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - Every value in the vault, and what looks like a password, key or code, is taken out. Items marked Private and private chats stay out.
 - Memory in texts and calls is off until the owner switches it on. Then up to 150,000 letters of saved facts, lessons, notes and the owner's own words lie in the owner's Cloudflare account. Whoever can sign in there can read them. The Supermemory key goes there only with a second switch. Switching off deletes both at the next contact.
 - Tutor bot gets only pieces about school and learning.
+
+## Calls with High John from Home
+
+- The line goes from the main process straight to Google. The key never reaches the window, and the window still has no internet.
+- The microphone is open only during the call, and the call is always shown with a Hang up button. The lock, a pause, closing Golem and three minutes without a word end it. The most is 30 minutes.
+- His tools go through the same permission check as in a chat. Changes ask on the screen; a yes that is said out loud does not count. Once something from outside came up in a call, every change asks.
+- Sound is never written down. The words stay in the list of calls until the owner deletes them.
+- Local-only mode refuses the call.
 
 ## Video calls
 
