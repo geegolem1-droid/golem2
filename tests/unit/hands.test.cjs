@@ -69,7 +69,7 @@ test('hands: while he puts his question the microphone sends nothing, so his own
   w.hands.playing(w.c, 2 * SECOND); w.hands.spoke(w.c, 'Okay, should I delete your history essay?'); assert.equal(mic(w, 1000), 0); w.hands.turned(w.c); assert.equal(mic(w, 1400), 0, 'also when his words are all there and the sound still plays');
   assert.equal(mic(w, 500), 5, 'then he listens'); w.says('yes'); assert.match(await w.run('press', { what: 'Delete' }), /Done/);
   // With a yes in his last words the room gets longer to fall silent.
-  const v = world({ Delete: del }); await v.run('press', { what: 'Delete' }); v.hands.playing(v.c, SECOND); v.asks('I would delete the history essay, okay?'); assert.equal(mic(v, 1800), 0); assert.equal(mic(v, 500), 5);
+  const v = world({ Delete: del }); await v.run('press', { what: 'Delete' }); v.hands.playing(v.c, SECOND); v.asks('I would delete the history essay, okay?'); assert.equal(mic(v, 1900), 0); mic(v, 100); assert.equal(mic(v, 500), 5);
 });
 test('hands: a microphone never stays closed when he says nothing or breaks off', async () => {
   const w = world({ Delete: del }); await w.run('press', { what: 'Delete' }); mic(w, 8000); assert.equal(mic(w, 300), 3); w.says('yes'); assert.match(await w.run('press', { what: 'Delete' }), /NOT DONE/, 'and nothing counts that he did not ask for');
