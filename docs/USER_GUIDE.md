@@ -296,7 +296,8 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 | Ctrl + Shift + Space | Talk to Golem |
 | Ctrl + Alt + S | Stop everything Golem is doing on the computer |
 | Ctrl + K | Find a page, chat or setting |
-| Ctrl + L | Lock Golem with your PIN, from anywhere in Golem. Ctrl + Shift + L does the same. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
+| Ctrl + L | Lock Golem with your PIN, from anywhere in Golem. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
+| Ctrl + Shift + L | Freeze Golem: you can go through the menus and scroll, and nothing else works. Press it again and type your PIN to go on |
 
 **Search:** click the bar at the top or press Ctrl+K. It finds settings, tools, plugins, tabs, chats and Windows' own settings pages.
 

@@ -4,7 +4,7 @@ const { app, BrowserWindow, WebContentsView, Menu, Notification, Tray, dialog, g
 const fs = require('node:fs'), path = require('node:path'), tls = require('node:tls');
 const { createCore } = require('./core/core.cjs'), { Ipc } = require('./core/ipc.cjs'), { register } = require('./channels.cjs');
 const { handler, PRIVILEGES } = require('./protocol.cjs'), { importOld, removeOld, finishRemoval } = require('./import-old.cjs');
-const { redact } = require('./core/redact.cjs'), { watchFrames } = require('./creations/frames.cjs');
+const { guard: guardFrozen, holdWeb } = require('./core/frozen.cjs'), { redact } = require('./core/redact.cjs'), { watchFrames } = require('./creations/frames.cjs');
 const { GolemBrowser } = require('./browser.cjs');
 const { AnansiBridge } = require('./anansi.cjs');
 const HOME = 'golem://app/shell/index.html', ICON = path.join(__dirname, '..', 'renderer', 'assets', 'icon.png');
@@ -23,6 +23,9 @@ function protector() {
 const send = (type, data) => { if (win && !win.isDestroyed() && !core?.sentry.locked) win.webContents.send('golem:event', type, data); };
 const signal = type => { if (type === 'locked') core?.browser?.hide(); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
+// Frozen: the window stays and can be read, but only the PIN makes it do things again. Work that runs already goes on; a call and the microphone end.
+function freezeNow() { const s = core.sentry.describe(); if (!s.set || s.frozen) { show(); send('browser-key', 'freeze'); return; } freeze(); }
+function freeze() { core.sentry.freeze(); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
 function lockNow() { if (core.sentry.describe().set) core.lockNow(); else { show(); send('browser-key', 'lock'); } }
 function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
 
@@ -33,14 +36,14 @@ function guard(contents) {
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); // the one way out that a page's own rules do not cover
   contents.on('will-attach-webview', e => e.preventDefault());
   // Ctrl+L locks from everywhere in Golem's own windows, also while a page inside a creation has the keyboard or a dialog is open.
-  const lockKey = c => c.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.control || k.meta) && !k.alt && k.key.toLowerCase() === 'l' && core?.prefs.get().setupDone && !core.sentry.locked) { e.preventDefault(); if (!k.isAutoRepeat) lockNow(); } }); lockKey(contents); contents.on('did-create-window', w => lockKey(w.webContents));
+  const lockKey = c => c.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.control || k.meta) && !k.alt && k.key.toLowerCase() === 'l' && core?.prefs.get().setupDone && !core.sentry.locked) { e.preventDefault(); if (!k.isAutoRepeat) (k.shift ? freezeNow : lockNow)(); } }); lockKey(contents); contents.on('did-create-window', w => lockKey(w.webContents));
 }
 function lockSession() {
   session.defaultSession.setSpellCheckerEnabled(false); // its word lists would be downloaded from the internet
   const ses = session.defaultSession, mine = new Set(['golem:', 'devtools:', 'blob:', 'data:']);
   ses.webRequest.onBeforeRequest((d, cb) => { let p = ''; try { p = new URL(d.url).protocol; } catch { /* blocked below */ } cb({ cancel: !(mine.has(p) || (p === 'file:' && d.url.endsWith('/old-storage.html'))) }); }); // pages never reach the internet; the main process does
   // Golem's own page may put text on the clipboard (the Copy buttons), a page inside a creation may not. Nobody may read it.
-  const allowed = (contents, kind, details) => kind === 'clipboard-sanitized-write' ? contents === win?.webContents && details?.isMainFrame !== false : kind === 'media' && contents === win?.webContents && details?.isMainFrame !== false && !core?.sentry.locked;
+  const allowed = (contents, kind, details) => kind === 'clipboard-sanitized-write' ? contents === win?.webContents && details?.isMainFrame !== false : kind === 'media' && contents === win?.webContents && details?.isMainFrame !== false && !core?.sentry.locked && !core?.sentry.frozen;
   ses.setPermissionRequestHandler((c, kind, cb, details) => cb(allowed(c, kind, details)));
   ses.setPermissionCheckHandler((c, kind, _o, details) => allowed(c, kind, details));
 }
@@ -71,7 +74,7 @@ function showNotice(n) {
 }
 const ui = {
   about: () => ({ version: app.getVersion(), platform: process.platform, packaged: app.isPackaged, electron: process.versions.electron, folder: core.dir }),
-  openLink, send, reload: () => { if (win) win.webContents.reload(); },
+  openLink, send, freeze, reload: () => { if (win) win.webContents.reload(); },
   // Only pages from the fixed list in core/windows-pages.cjs get here.
   ...(process.platform === 'win32' || (!app.isPackaged && process.env.GOLEM_TEST_KEY) ? { windowsPages: id => shell.openExternal('ms-settings:' + id) } : {}),
   // The page of a video call opens in the PC's own browser. Golem's browser never gets the camera or the microphone.
@@ -127,9 +130,9 @@ async function start() {
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
   protocol.handle('golem', handler({ blobs: id => { if (core.sentry.locked) throw new Error('locked'); const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
-  const ipc = new Ipc(ipcMain); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
+  const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
-  core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, hasPin: () => core.sentry.describe().set });
+  core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
   core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
   core.anansi = new AnansiBridge({ store: core.store, library: core.library, supermemory: core.supermemory, actions: core.actions, fs, platform: process.platform, home: app.getPath('home'), localAppData: process.env.LOCALAPPDATA, selectPath: () => ui.chooseAnansi(), launch: executable => ui.launchAnansi(executable) });
   try {
@@ -159,6 +162,7 @@ async function start() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   try { finishRemoval(app.getPath('userData')); } catch { /* tried again next start */ }
+  app.on('web-contents-created', (_e, c) => { setImmediate(() => { try { if (!c.isDestroyed() && c.session !== session.defaultSession) holdWeb(c, () => !!core?.sentry.frozen); } catch { /* gone already */ } }); });
   app.on('second-instance', () => core && show());
   app.on('before-quit', () => { quitting = true; frames?.stopAll(); });
   app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.store.flush(); });

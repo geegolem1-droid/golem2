@@ -1,4 +1,5 @@
 // The window: the sections on the left, the list next to them, the bar at the top, moving around, shortcuts and the lock.
+import { frozen, frost, unfreeze, note as frozenNote } from './freeze.js'; // first: it holds back clicks and keys before anything else sees them
 import { h, fill, icon, iconBtn, call, run, toast, menu, $ } from './lib.js';
 import { state, on, emit, nav } from './state.js';
 import * as chat from './chat.js';
@@ -52,15 +53,16 @@ const newChat = () => { Object.assign(chat.current, { isPrivate: false, agent: '
 
 // ---- the bar at the top ----
 const setPaused = paused => run(async () => { state.permissions = await call('permissions:pause', { paused }); emit('permissions', state.permissions); toast(paused ? 'Golem is paused. Nothing runs until you resume.' : 'Golem is active again.'); });
+const go = el => { el.dataset.go = ''; return el; }; // may be pressed while Golem is frozen: it only moves around
 function top() {
   const off = state.permissions.paused;
-  fill($('#top'), h('div.brand', iconBtn('menu', 'Hide or show the menu (Ctrl+B)', toggleSidebar), h('span.mark', icon('orb', 22)), h('b', 'Golem')), iconBtn('back', 'Back (Alt+Left)', () => step(-1), past.length ? '' : 'dim'), iconBtn('forward', 'Forward (Alt+Right)', () => step(1), ahead.length ? '' : 'dim'),
-    h('button.searchbar', { 'aria-label': 'Search settings, tools and chats', title: 'Search (Ctrl+K)', onclick: openSearch }, icon('search', 17), h('span', 'Search Golem'), h('kbd', 'Ctrl K')), h('span.grow'), h('div.extra'),
+  fill($('#top'), h('div.brand', go(iconBtn('menu', 'Hide or show the menu (Ctrl+B)', toggleSidebar)), h('span.mark', icon('orb', 22)), h('b', 'Golem')), go(iconBtn('back', 'Back (Alt+Left)', () => step(-1), past.length ? '' : 'dim')), go(iconBtn('forward', 'Forward (Alt+Right)', () => step(1), ahead.length ? '' : 'dim')),
+    frozen() ? frozenNote() : h('button.searchbar', { 'aria-label': 'Search settings, tools and chats', title: 'Search (Ctrl+K)', onclick: openSearch }, icon('search', 17), h('span', 'Search Golem'), h('kbd', 'Ctrl K')), h('span.grow'), h('div.extra'),
     state.approvals.length > 0 && h('button.badge.accent', { onclick: () => panel.toggle(true, 'approvals') }, icon('shield', 14), `${state.approvals.length} to approve`),
     voiceState.wake && h('button.status.wake', { title: 'The microphone is open and waits for "Hey Golem"', onclick: e => menu(e.currentTarget, [{ label: 'Stop listening for "Hey Golem"', icon: 'mic', run: wakeOffForGood }]) }, h('i'), h('span', 'Hey Golem')),
     h('button.status.state', { class: off ? 'off' : '', 'aria-label': off ? 'Paused' : 'Active', onclick: e => menu(e.currentTarget, [{ label: off ? 'Resume Golem' : 'Pause Golem', icon: off ? 'play' : 'pause', run: setPaused(!off) }, { label: 'What Golem did', icon: 'clock', run: () => nav.go('settings/activity') }]) }, h('i'), h('span', off ? 'Paused' : 'Active'), icon('down', 13)),
     iconBtn('panel', 'Details', () => panel.toggle(), panel.isOpen() ? 'on' : ''),
-    h('button.avatar', { title: state.prefs.nick, 'aria-label': 'You', onclick: e => menu(e.currentTarget, [{ label: 'Systems', icon: 'settings', run: () => nav.go('settings') }, { label: 'Accounts', icon: 'link', run: () => nav.go('settings/accounts') }, { label: 'Permissions', icon: 'shield', run: () => nav.go('settings/permissions') }, state.sentry.set && { label: 'Lock Golem', icon: 'lock', run: run(() => call('sentry:lock')) }]) }, (state.prefs.nick || 'G')[0].toUpperCase()));
+    h('button.avatar', { title: state.prefs.nick, 'aria-label': 'You', onclick: e => menu(e.currentTarget, [{ label: 'Systems', icon: 'settings', run: () => nav.go('settings') }, { label: 'Accounts', icon: 'link', run: () => nav.go('settings/accounts') }, { label: 'Permissions', icon: 'shield', run: () => nav.go('settings/permissions') }, state.sentry.set && { label: 'Lock Golem (Ctrl+L)', icon: 'lock', run: lockNow }, state.sentry.set && { label: 'Freeze Golem (Ctrl+Shift+L)', icon: 'pause', run: freezeNow }]) }, (state.prefs.nick || 'G')[0].toUpperCase()));
   emit('top-ready', $('#top .extra'));
 }
 // The name of a chat, above its messages.
@@ -71,16 +73,16 @@ on('panel', top); let waking = false; on('voice-state', v => { if (v.wake !== wa
 const count = n => n > 0 && h('i.count', n > 99 ? '99+' : String(n)), unread = () => state.notices.filter(n => !n.read).length, sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function rail() {
   const now = sectionNow(), n = { tools: state.pendingMemories, email: sum(state.mail.unread) + unread() + state.approvals.length };
-  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: () => id === 'chats' ? newChat() : id === 'anansi' ? startAnansi() : nav.go(to || lastIn[id]), ...(id === 'anansi' ? { title: 'Click to start Anansi. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
+  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { 'data-go': '', class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: () => id === 'chats' ? newChat() : id === 'anansi' ? frozen() ? nav.go('anansi') : startAnansi() : nav.go(to || lastIn[id]), ...(id === 'anansi' ? { title: 'Click to start Anansi. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
 }
 // A click starts Anansi, its own app beside Golem. When Golem does not find it, its page opens, where Anansi.exe can be shown to Golem.
 let starting = false;
 async function startAnansi() {
   if (starting) return; starting = true; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Golem did not find Anansi on this PC. Press Locate Anansi.exe.'); return; } await call('anansi:open'); toast('Anansi is starting.', { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
 }
-const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go } = {}) => h('button.nav', { class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: go || (() => nav.go(to)) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n)));
+const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go } = {}) => h('button.nav', { 'data-go': '', class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: go || (() => nav.go(to)) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n)));
 const heading = (text, btn) => h('div.side-head', h('span', text), btn);
-const chatRow = c => h('div.nav.chatrow', { class: route === 'chat/' + c.id ? 'on' : '' }, h('button', { onclick: () => nav.go('chat/' + c.id), title: `${c.title}\n~${Number(c.tokens || 0).toLocaleString()} tokens` }, c.agent && icon('team', 14), h('span', c.title)), iconBtn('more', 'Chat options', e => chat.chatMenu(e.currentTarget, c)));
+const chatRow = c => h('div.nav.chatrow', { class: route === 'chat/' + c.id ? 'on' : '' }, h('button', { 'data-go': '', onclick: () => nav.go('chat/' + c.id), title: `${c.title}\n~${Number(c.tokens || 0).toLocaleString()} tokens` }, c.agent && icon('team', 14), h('span', c.title)), iconBtn('more', 'Chat options', e => chat.chatMenu(e.currentTarget, c)));
 let chatFilter = 'all', systemsOpen = '', dept = 'productivity';
 const LISTS = {
   home() { return []; }, // the galaxy has the whole window
@@ -88,7 +90,7 @@ const LISTS = {
     // All chats first, in a list that scrolls by itself, so the agents, Projects and Creations below it are always in reach.
     const matches = state.chats.filter(c => chatFilter === 'all' || (c.source || 'normal') === chatFilter), pinned = matches.filter(c => c.pinned), rest = matches.filter(c => !c.pinned), shown = rest.slice(0, 200), browsed = chatFilter !== 'all' || state.chats.some(c => c.source === 'browser'), fresh = route === 'chat' && !chat.current.isPrivate, leads = state.team.agents.filter(a => a.leads);
     return [h('div.makers', h('button.maker', { onclick: () => message() }, icon('edit', 20), 'Compose'), h('button.maker.second', { onclick: newChat }, icon('plus', 18), 'New chat')),
-      browsed && h('div.seg.chat-filter', ['all', 'normal', 'browser'].map((value, i) => h('button', { class: chatFilter === value ? 'on' : '', 'aria-pressed': String(chatFilter === value), onclick: () => { chatFilter = value; sides(); } }, ['All', 'Chats', 'Browser'][i]))),
+      browsed && h('div.seg.chat-filter', ['all', 'normal', 'browser'].map((value, i) => h('button', { 'data-go': '', class: chatFilter === value ? 'on' : '', 'aria-pressed': String(chatFilter === value), onclick: () => { chatFilter = value; sides(); } }, ['All', 'Chats', 'Browser'][i]))),
       h('div.chat-list', { 'aria-label': 'Your chats' }, pinned.length > 0 && [heading('Pinned'), pinned.map(chatRow)], heading('Chats'), shown.length ? shown.map(chatRow) : h('p.none', 'Your chats show up here.'), rest.length > shown.length && h('button.nav.quiet', { onclick: () => nav.go('search') }, 'Find older chats')),
       h('div.links.fixed', heading('Agents', iconBtn('team', 'All agents', () => nav.go('team'))), link('chat', 'High John', 'orb', { on: fresh && !chat.current.agent, go: newChat }), leads.map(lead => link('chat', lead.name, lead.icon, { on: fresh && chat.current.agent === lead.id, go: () => contact(lead.id) })), state.team.staff.find(a => a.id === 'chronos') && link('chat', 'Chronos', 'clock', { on: fresh && chat.current.agent === 'chronos', go: () => contact('chronos') }),
         h('hr'), link('projects', 'Projects', 'projects', { n: state.team.projects.filter(p => p.active).length }), link('creations', 'Creations', 'creations'), link('call', 'Calls', 'mic'))];
@@ -96,13 +98,13 @@ const LISTS = {
   // Everyone first, then one department at a time.
   agents() {
     const id = route.split('/')[0]; if (id === 'productivity') dept = id; else if (id === 'group' && route !== 'group/agents') dept = 'group';
-    return [link('team', 'All agents', 'team'), link('group/agents', 'Lockers', 'lock'), h('div.seg.dept', [['productivity', 'Productivity'], ['group', 'Development']].map(([to, label]) => h('button', { class: dept === to ? 'on' : '', 'aria-pressed': String(dept === to), onclick: () => { dept = to; nav.go(to); } }, label))), dept === 'group' ? groupList(route, link, heading) : productivityList(link, heading)];
+    return [link('team', 'All agents', 'team'), link('group/agents', 'Lockers', 'lock'), h('div.seg.dept', [['productivity', 'Productivity'], ['group', 'Development']].map(([to, label]) => h('button', { 'data-go': '', class: dept === to ? 'on' : '', 'aria-pressed': String(dept === to), onclick: () => { dept = to; nav.go(to); } }, label))), dept === 'group' ? groupList(route, link, heading) : productivityList(link, heading)];
   },
   browser() { return [heading('Browser'), link('browser', 'Tabs', 'research', { on: route === 'browser' }), link('browser/history', 'Session history', 'clock'), link('settings/browser', 'Browser settings', 'settings')]; },
   // The four groups, with only the one that is in use laid open.
   systems() {
     const at = SYSTEMS.find(g => route.startsWith('settings/') && g.pages.includes(route.split('/')[1]) || g.pages.some(id => sectionOf(id)[0] === route)), open = systemsOpen === 'none' ? '' : systemsOpen || at?.label || '';
-    return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => [h('button.nav.fold', { class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { systemsOpen = g.label === open ? 'none' : g.label; sides(); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }))])];
+    return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => [h('button.nav.fold', { 'data-go': '', class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { systemsOpen = g.label === open ? 'none' : g.label; sides(); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }))])];
   },
   school() { return SCHOOL.map(m => m ? link(m[0], m[1], m[2], { on: route.split('/')[0] === m[0] }) : h('hr')); },
   anansi() { return [link('anansi', 'Anansi settings', 'settings'), h('button.nav', { onclick: startAnansi }, icon('eye', 18), h('span', 'Start Anansi')), h('hr'), link('knowledge', 'Knowledge', 'knowledge', { n: state.pendingMemories }), link('settings/keys', 'Supermemory key', 'memory')]; },
@@ -135,10 +137,12 @@ function lockScreen() {
 function look(p) { const r = document.documentElement, light = p.theme === 'light' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches); r.dataset.theme = light ? 'light' : 'dark'; r.dataset.accent = p.accent; r.style.fontSize = (p.textSize || 1) * 100 + '%'; r.classList.toggle('still', !!p.reduceMotion); setGlass(p.glass); }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => look(state.prefs));
 // Locks at once. Without a PIN there is nothing to lock with, so the place to set one opens.
-function lockNow() { if (state.locked || !state.prefs.setupDone) return; if (state.sentry.set) { run(() => call('sentry:lock'))(); return; } document.querySelectorAll('dialog').forEach(d => d.close()); nav.go('settings/privacy'); toast('Set a PIN first. Then Ctrl+L locks Golem.'); }
+function lockNow() { if (state.locked || !state.prefs.setupDone) return; if (state.sentry.set) run(() => call('sentry:lock'))(); else noPin(); }
+function freezeNow() { if (state.locked || !state.prefs.setupDone) return; if (frozen()) unfreeze(); else if (state.sentry.set) run(() => call('sentry:freeze'))(); else noPin(); }
+function noPin() { document.querySelectorAll('dialog').forEach(d => d.close()); nav.go('settings/privacy'); toast('Set a PIN first. Then Ctrl+L locks Golem and Ctrl+Shift+L freezes it.'); }
 function keys(e) {
   if (state.locked || !state.prefs.setupDone) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; let hit = true;
-  if (c && !e.altKey && k === 'l') lockNow();
+  if (c && !e.altKey && k === 'l') (e.shiftKey ? freezeNow : lockNow)();
   else if (c && !e.shiftKey && k === 'k') openSearch(); else if (c && !e.shiftKey && k === 'n') newChat(); else if (c && !e.shiftKey && k === 'b') toggleSidebar(); else if (c && k === ',') nav.go('settings'); else if (c && k === '.') panel.toggle();
   else if (e.altKey && e.key === 'ArrowLeft') step(-1); else if (e.altKey && e.key === 'ArrowRight') step(1); else hit = false;
   if (hit) e.preventDefault();
@@ -152,11 +156,11 @@ addEventListener('golem-locked', locked);
 // ---- start ----
 window.golem.on((type, data) => {
   if (type === 'locked') { locked(); return; }
-  if (type === 'open') { nav.go(data); return; } if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'toast') { toast(data, { bad: true }); return; }
+  if (type === 'open') { nav.go(data); return; } if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'toast') { toast(data, { bad: true }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });
-on('prefs', p => { look(p); sides(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat']) on(t, sides);
+on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat']) on(t, sides);
 on('notices', () => { const n = state.notices[0]; if (n && !n.read && n.open?.startsWith('projects/') && n.open === route && document.hasFocus()) { call('notices:read', { id: n.id }).catch(() => {}); return; } if (n && !n.read && Date.now() - Date.parse(n.t) < 3000 && n.important && document.hasFocus()) toast(n.title, { action: 'Open', onaction: () => nav.go(n.open || 'inbox'), ms: 9000 }); });
 async function start() {
   const sky = () => startSky($('#sky'), () => refreshGlass({ sky: true })), lock = armed() ? cover() : null; if (lock) sky(); // the lock screen stays in sight until the asteroids hit it
@@ -164,7 +168,7 @@ async function start() {
   if (state.locked) { lock?.end(); lockScreen(); return; } const show = lock && state.prefs.unlockShow !== false && state.prefs.setupDone; if (!show) lock?.end();
   state.team = await call('team:get'); await loadGroups(); installFeatures(addView); tabsFrom(() => [['home', 'Home', 'home', 'home'], ['chat', 'New chat', 'plus', 'chat'], ['inbox', 'Email inbox', 'inbox', 'inbox'], ...PAGES.map(([id, label, ic]) => [id, label, ic, id]), ...MORE]);
   if (innerWidth <= 820) $('#app').classList.add('side-off'); $('#app').hidden = false; const open = () => { nav.go(state.prefs.startPage); if (state.meta.oldCopies === 'waiting' && !sessionStorage.getItem('later')) oldBanner(); };
-  if (!state.prefs.setupDone) setupView(open); else open(); if (show) requestIdleCallback(() => shower(lock), { timeout: 300 }); // after everything is there, so it holds nothing up
+  if (!state.prefs.setupDone) setupView(open); else open(); frost(); if (show) requestIdleCallback(() => shower(lock), { timeout: 300 }); // after everything is there, so it holds nothing up
 }
 function oldBanner() { const el = h('div.banner', icon('shield', 18), h('span.grow', 'Your Golem 2.2 data is now encrypted. The old unencrypted copies are still on this PC.'), h('button.btn.primary.sm', { onclick: async () => { await removeOld(); if (state.meta.oldCopies !== 'waiting') el.remove(); } }, 'Remove old copies'), h('button.btn.sm', { onclick: () => { sessionStorage.setItem('later', '1'); el.remove(); } }, 'Later')); $('#head').after(el); }
 start().catch(e => { if (!state.locked) document.body.append(h('p.badtext.pad', 'Golem could not start: ' + e.message)); });

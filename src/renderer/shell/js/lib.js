@@ -64,6 +64,7 @@ export async function call(channel, input) {
 export const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, { bad: true }); return undefined; } };
 
 export function toast(text, { bad = false, action, onaction, ms = bad ? 7000 : 3500 } = {}) {
+  if (bad && text === 'Golem is frozen.') { dispatchEvent(new Event('golem-frozen')); return; } // the note at the top says it already
   const el = h('div.toast', { class: bad ? 'bad' : '' }, h('span', text), action && h('button.link', { onclick: () => { el.remove(); onaction(); } }, action), iconBtn('close', 'Dismiss', () => el.remove()));
   $('#toasts').append(el); effects.lens(el); setTimeout(() => el.remove(), ms); while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
 }
