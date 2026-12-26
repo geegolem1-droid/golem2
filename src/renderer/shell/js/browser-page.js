@@ -90,7 +90,7 @@ function tabsPage(root) {
   const seen = new MutationObserver(() => { void cover(); }), sized = new ResizeObserver(place); seen.observe(document.body, { childList: true }); sized.observe(area); addEventListener('resize', place); sc.on('panel', place);
   const keys = e => {
     if ($('dialog[open]')) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; let hit = true;
-    if (c && !e.shiftKey && !e.altKey && k === 't') void newTab(); else if (c && !e.shiftKey && !e.altKey && k === 'w') run(async () => take(await call('browser:tab-close', {})))(); else if (c && !e.shiftKey && !e.altKey && k === 'l') address.focus();
+    if (c && !e.shiftKey && !e.altKey && k === 't') void newTab(); else if (c && !e.shiftKey && !e.altKey && k === 'w') run(async () => take(await call('browser:tab-close', {})))(); else if (e.altKey && !c && k === 'd') address.focus();
     else if ((c && !e.shiftKey && !e.altKey && k === 'r') || k === 'f5') run(() => call('browser:reload'))(); else if (c && k === 'tab') run(() => call('browser:next', { back: e.shiftKey }))(); else hit = false; if (hit) { e.preventDefault(); e.stopPropagation(); }
   };
   addEventListener('keydown', keys, true); sc.on('browser-state', take); sc.on('browser-key', what => { if (what === 'new') void newTab(); else if (what === 'address') address.focus(); });

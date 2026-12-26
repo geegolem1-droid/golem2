@@ -204,9 +204,9 @@ class GolemBrowser {
   // The keys people know from Chrome, while a web page has the keyboard. Everything else belongs to the page.
   key(input) {
     if (input.type !== 'keyDown') return false; const k = input.key.toLowerCase(), c = input.control || input.meta, ask = what => { this.getWindow()?.webContents.focus(); this.send('browser-key', what); };
-    if (c && input.shift && k === 'l' && this.hasPin()) { ask('lock'); return true; }
+    if (c && !input.alt && k === 'l') { ask('lock'); return true; } if (input.alt && !c && k === 'd') { ask('address'); return true; }
     if (c && !input.alt && k === 'tab') { this.next(input.shift ? -1 : 1); return true; }
-    if (c && !input.shift && !input.alt && ['t', 'w', 'l', 'r'].includes(k)) { if (k === 'w') this.closeTab(); else if (k === 'r') this.reload(); else ask(k === 't' ? 'new' : 'address'); return true; }
+    if (c && !input.shift && !input.alt && ['t', 'w', 'r'].includes(k)) { if (k === 'w') this.closeTab(); else if (k === 'r') this.reload(); else ask('new'); return true; }
     if (k === 'f5') { this.reload(); return true; }
     if (input.alt && !c && (k === 'arrowleft' || k === 'arrowright')) { if (k === 'arrowleft') this.back(); else this.forward(); return true; }
     return false;
