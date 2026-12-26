@@ -1,0 +1,24 @@
+{
+  "name": "anansi",
+  "productName": "Anansi",
+  "version": "3.0.0",
+  "description": "Anansi: a screen-aware desktop assistant that sees, talks, points and clicks",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --platform=node --target=node24 --external:electron --external:koffi --outfile=dist/main.js --log-level=warning",
+    "start": "npm run build && electron .",
+    "test": "node --test test/*.test.js",
+    "e2e": "npm run build && test/e2e/run.sh",
+    "package": "npm run build && node scripts/package.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2"
+  }
+}

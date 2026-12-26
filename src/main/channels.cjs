@@ -74,6 +74,11 @@ function register(ipc, core, ui) {
   on('anansi:choose', none, () => core.anansi.choose());
   on('anansi:open', none, () => core.anansi.open());
   on('anansi:sync', none, () => core.anansi.sync());
+  on('anansi:settings', none, () => core.anansi.settings());
+  on('anansi:install', none, () => core.anansi.install());
+  on('anansi:back', none, () => core.anansi.goBack());
+  on('anansi:auto', s.obj({ on: s.bool() }), v => core.anansi.setAuto(v.on));
+  on('anansi:remove', s.obj({ data: s.bool() }), v => core.anansi.remove(v));
   on('chats:retry', byId, ({ id }) => { const r = chats.retry(id); r.done.catch(() => {}); return r.chat; });
   on('chats:stop', byId, ({ id }) => chats.stop(id));
   on('chats:rename', s.obj({ id: id(), title: s.str({ min: 1, max: 80 }) }), ({ id, title }) => chats.rename(id, title));

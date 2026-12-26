@@ -1,3 +1,16 @@
+## New in 7.0
+- **Anansi now comes with Golem.** When Golem updates, Anansi updates too. There are no more zips to install. Your keys, settings, notes and schedules stay, and Golem copies them first. If the new Anansi does not start, the old one comes back by itself.
+- **The first time:** open Golem and leave it open for a minute. Golem closes the old Anansi, puts **Anansi 3.0.0** in place, starts it, and tells you in your inbox.
+- **The Anansi button** starts it. When it is running, a click opens a conversation. Right-click for its page: version, update, go back, remove, and **Anansi's settings**.
+- **Talk without the name.** Open a conversation with the button, Ctrl + Shift + Space, or "Anansi, let's talk". Then just talk. It works out from the sound, the screen and the talk so far whether you mean it, and stays out of what you say to others. Say "that's all" to end it. It cannot tell whose voice it is, so sending, buying and deleting still ask on the screen.
+- **It hears its name better.** In Anansi's settings, press **Start** beside **Practise its name** and say "Anansi" five times.
+- **Everything from Anansi 2.1 and 2.2** arrives with it: the big view only when you press the mouse against the top edge, the clear silver island, better aim, dragging, QR codes, watching for something and acting on it, prompts at set times, and passing on what a chat says.
+- **When Golem is locked or frozen**, Anansi keeps the notes about your projects to itself.
+
+Installing by hand: run `Golem-Setup-7.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+@@TESTED@@
+
 ## New in 6.7
 - **Turn the galaxy.** Home is what Golem opens on now. Drag to turn and tilt it, scroll to come closer, drag with the right button to move it, and press 0 to go back. It sits farther back, and the planets glide.
 - **Anansi** has its own button above **Systems**. Click starts it, right-click opens its settings.

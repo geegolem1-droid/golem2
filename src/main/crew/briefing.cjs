@@ -6,7 +6,4 @@ const plain = t => String(t || '').replace(/(`{3,}|~{3,})[\s\S]*?(\1|$)/g, '[the
 function briefing({ title, goal, result, proof, made }) {
   return scrub([`Project: ${title}`, `What it is for:\n${clip(plain(goal), 800)}`, `What was made:\n${made.length ? made.map(c => `- "${c.title}", ${KIND[c.kind] || 'something'}`).join('\n') : clip(plain(result), 1500) || 'Nothing that is kept as a file.'}`, `How to use it:\n${made.length ? [...new Set(made.map(c => c.kind))].map(k => '- ' + HOW[k]).join('\n') : 'The result is in Golem, in the Group Chat of this project.'}`, made.length && result && `The team's own words:\n${clip(plain(result), 1200)}`, proof && plain(proof)].filter(Boolean).join('\n\n'));
 }
-// Anansi has no way in for other programs yet: it is not a Hermes Agent, so Golem's Hermes connection cannot reach it.
-const reach = hermes => ({ ok: false, why: hermes.on() ? 'Golem\'s Hermes connection leads to a Hermes Agent, and Anansi does not listen there.' : 'Golem\'s Hermes connection is not set up, and Anansi does not listen for other programs.' });
-const NEEDS = 'Anansi would need a small door on this PC: an address that only programs on this PC can reach, with its own key, that takes a short text and keeps it. Golem did not change the Anansi app.';
-module.exports = { briefing, reach, NEEDS };
+module.exports = { briefing };

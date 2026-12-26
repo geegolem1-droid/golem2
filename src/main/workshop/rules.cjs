@@ -9,12 +9,14 @@ const BRANCH = /^chatgpt\/[a-z0-9][a-z0-9-]{1,60}$/, SHA = /^[0-9a-f]{40}$/;
 const LOCKED = [
   [/^\.|\/\.|^tools\//, 'It belongs to how Golem is tested and published on GitHub.'],
   [/^(package(-lock)?\.json|src\/main\/updates\/.*|build\/.*)$/, 'It belongs to how Golem is built and updates itself.'],
+  [/^anansi\/(package(-lock)?\.json$|scripts\/)/, 'It belongs to how Anansi is built and packed.'],
   [/^src\/main\/workshop\//, 'It belongs to the checks for changes like this one.']
 ];
 const lockedWhy = file => LOCKED.find(([rx]) => rx.test(file))?.[1] || '';
 const PLACES = [
   [/^src\/main\/(main|preload|channels|protocol|features|import-old)\.cjs$|^src\/main\/core\/|^src\/main\/ai\/(policy|providers|service)\.cjs$|^src\/renderer\/shell\/index\.html$/, 'It is part of Golem\'s safety: keys, permissions, locks or saved data.'],
-  [/^src\/main\/(integrations|plugins|phone|computer|automation|sync)\/|^helper\//, 'It decides what Golem can reach: accounts, plugins, the phone or this computer.'],
+  [/^src\/main\/(integrations|plugins|phone|computer|automation|sync|anansi)\/|^helper\//, 'It decides what Golem can reach: accounts, plugins, the phone or this computer.'],
+  [/^anansi\//, 'It is part of Anansi, which can see and use the whole computer.'],
   [/^src\/renderer\/shell\/js\/(keys|accounts|panel|settings|settings-list|updates|requests|computer|phone|plugins|app|lib|state)\.js$/, 'It shows keys, approvals or safety settings.']
 ];
 const TESTS = /^tests\//, NORMAL = /^(src|docs|tests|helper)\/|^README\.md$/, CODE = /\.(c?js|mjs|html|cs)$/;

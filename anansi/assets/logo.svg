@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".45" stop-color="#e0b040"/><stop offset="1" stop-color="#97691a"/></linearGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3c9d2"/><stop offset="1" stop-color="#7d8591"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c33"/><stop offset="1" stop-color="#101115"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#b)" stroke="url(#s)" stroke-width="5"/>
+  <g fill="url(#s)">
+    <path id="w" d="M104 92C78 66 50 58 26 62c6 14 16 23 30 28-6 1-11 1-16 0 7 13 18 20 32 22-5 2-9 3-13 3 11 10 26 13 45 9z"/>
+    <use href="#w" transform="matrix(-1 0 0 1 256 0)"/>
+  </g>
+  <path fill="url(#g)" fill-rule="evenodd" d="M112 60h32l46 134h-29l-10-31h-46l-10 31H66zm16 34l-15 46h30z"/>
+</svg>

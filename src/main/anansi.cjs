@@ -15,10 +15,46 @@ const RAIL = [
   'Productivity: Apollo-team assignment chats and missions.'
 ];
 
+const NOTES = 'anansi-notes', WAITS = 20; // Notes for Anansi that it has not got yet.
 class AnansiBridge {
-  constructor({ store, library, supermemory, actions, fs, platform, home, localAppData, selectPath, launch }) {
-    Object.assign(this, { store, library, supermemory, actions, fs, platform, home, localAppData, selectPath, launch });
-    this.docId = '';
+  // link and place are Anansi's door and its program folder, see src/main/anansi. state(): what Anansi may know about Golem.
+  constructor({ store, library, supermemory, actions, fs, platform, home, localAppData, selectPath, launch, link = null, place = null, state = () => ({ locked: true, pin: true, call: '' }), notices = null, audit = null, send = () => {} }) {
+    Object.assign(this, { store, library, supermemory, actions, fs, platform, home, localAppData, selectPath, launch, link, place, state, notices, audit, send });
+    this.docId = ''; this.told = ''; this.later = 0;
+    if (link) { link.onReady = () => { this.told = ''; this.tell(); this.guideOver(); }; link.onChange = () => this.send('anansi', null); }
+    if (place) place.onChange = () => this.send('anansi', null);
+  }
+  // Looks for Anansi, keeps it told whether Golem is locked, and puts a newer one in place when it is not busy.
+  begin({ first = 15000, every = 2000 } = {}) {
+    this.link?.start(); const beat = setInterval(() => this.tell(), every); beat.unref?.();
+    const keep = setInterval(() => this.upkeep(), 60000); keep.unref?.(); const soon = setTimeout(() => this.upkeep(), first); soon.unref?.();
+    this.end = () => { clearInterval(beat); clearInterval(keep); clearTimeout(soon); this.link?.stop(); };
+  }
+  tell() { if (!this.link?.on) return; const now = this.state(), text = JSON.stringify(now); if (text !== this.told) { this.told = text; this.link.ask('golem', now).catch(() => { this.told = ''; }); } if (!now.locked) void this.deliver(); }
+  guideOver() { this.link.ask('guide', { text: this.guide() }, 15000).catch(() => {}); }
+  async upkeep() {
+    if (!this.place || Date.now() < this.later || this.state().frozen || !this.place.due()) return null; const was = this.place.describe();
+    try {
+      const r = await this.place.install(); if (r.waiting) { this.later = Date.now() + 3 * 60000; return r; }
+      this.notices?.add({ key: 'anansi-' + r.done, title: `Anansi ${r.done} is on your PC`, body: `${r.from ? `It was ${r.from}. ` : ''}Your keys and settings are the same. Golem keeps it up to date from now on.`, open: 'anansi', source: 'Anansi' }); return r;
+    } catch (e) { this.later = Date.now() + 30 * 60000; this.notices?.add({ key: 'anansi-failed-' + was.offered, title: 'The new Anansi is not in place yet', body: e.message, open: 'anansi', source: 'Anansi' }); return null; }
+  }
+  async install() { const r = await this.place.install({ byOwner: true }); return { ...this.status(), ...r }; }
+  async goBack() { await this.place.goBack(); return this.status(); }
+  async remove({ data }) { await this.place.remove({ data }); return this.status(); }
+  setAuto(on) { this.place.keep({ auto: on, ...(on ? { held: '', bad: '' } : {}) }); return this.status(); }
+  // Anansi's own settings window. It starts Anansi first when that is needed.
+  async settings() {
+    if (!this.link) throw new Error('This only works on Windows.');
+    if (!this.link.on) { await this.start(); for (let i = 0; i < 100 && !this.link.on; i++) { this.link.look(); await new Promise(r => setTimeout(r, 200)); } }
+    if (!this.link.on) throw new Error('This Anansi cannot be reached from Golem. Press Update on this page, or open Anansi and choose Settings under its three dots.'); await this.link.ask('settings', {}); return this.status();
+  }
+  get reachable() { return !!this.link?.on && !this.state().locked; }
+  // Something Anansi should know. It waits here until Anansi is open and Golem is unlocked. Resolves to true when Anansi has it.
+  async note({ id, title, text }) { this.store.update(NOTES, [], rows => { const i = rows.findIndex(r => r.id === id); if (i >= 0) rows.splice(i, 1); rows.push({ id, title, text }); rows.splice(0, Math.max(0, rows.length - WAITS)); }); await this.deliver(); return !this.store.get(NOTES, []).some(r => r.id === id); }
+  deliver() {
+    if (!this.link?.on || this.state().locked || !this.store.get(NOTES, []).length) return this.going || Promise.resolve();
+    return this.going ||= (async () => { for (const row of [...this.store.get(NOTES, [])]) { await this.link.ask('note', row); this.store.update(NOTES, [], rows => { const i = rows.findIndex(r => r.id === row.id && r.text === row.text); if (i >= 0) rows.splice(i, 1); }); } })().catch(() => {}).finally(() => { this.going = null; });
   }
   executable() {
     const saved = this.store.get('anansi-executable', '');
@@ -32,7 +68,7 @@ class AnansiBridge {
   status() {
     const cloud = this.supermemory.describe();
     const guide = this.library.all().find(row => row.source?.kind === 'anansi-bridge');
-    return { executable: this.executable(), available: this.available(), supermemory: cloud.on, librarySync: cloud.send.library, guidePrivate: !!guide?.private, error: cloud.error || '' };
+    return { executable: this.executable(), available: this.available(), supermemory: cloud.on, librarySync: cloud.send.library, guidePrivate: !!guide?.private, error: cloud.error || '', ...(this.place ? { place: this.place.describe() } : {}), linked: !!this.link?.on, version: this.link?.version || '', now: this.link?.state || null, waiting: this.link ? this.store.get(NOTES, []).length : 0 };
   }
   async choose() {
     const executable = await this.selectPath();
@@ -44,7 +80,12 @@ class AnansiBridge {
     this.store.set('anansi-executable', executable);
     return this.status();
   }
+  // Starts Anansi. When it is already running, a conversation with it opens.
   async open() {
+    if (this.link?.on) { await this.link.ask('talk', {}); return { ...this.status(), talking: true }; }
+    return this.start();
+  }
+  async start() {
     const executable = this.executable();
     if (!this.available()) throw new Error('Anansi.exe was not found. Locate it in the Anansi app page first.');
     const error = await this.launch(executable);
@@ -55,7 +96,7 @@ class AnansiBridge {
     const actions = this.actions.list().sort((a, b) => a.id.localeCompare(b.id));
     const tools = actions.map(tool => `- ${tool.id} — ${tool.title} [${tool.scope}; level ${tool.level}; ${tool.use.join(', ')}]: ${tool.about}\n  Input schema: ${JSON.stringify(tool.input)}`).join('\n');
     const text = [
-      'Purpose: Reference map for Anansi to answer questions about the Golem desktop app. This is capability documentation only; do not claim to operate Golem unless a Golem connection is available.',
+      'Purpose: Reference map for Anansi to answer questions about the Golem desktop app. This is capability documentation only; Anansi cannot operate Golem through it.',
       'Use this shared Supermemory guide to find Golem navigation, features and tool names. Golem refreshes it when the app starts after an update.',
       'Navigation:', ...RAIL,
       'Agent team: Apollo orchestrates Assignment bot, Calendar bot, GradeBot, RubricChaser and Progress report bot. Chronos, Eshu and Gid Bot are staff roles. High John is Golem’s built-in chat assistant.',

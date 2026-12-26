@@ -39,6 +39,15 @@ const tasks = async g => JSON.stringify(await g.call('planner:get', {}));
       execFileSync('taskkill', ['/IM', 'Golem.exe', '/T', '/F'], { stdio: 'ignore' }); await wait(1200); g = await open(''); assert.equal((await g.call('app:state')).app.version, VERSION); assert.match(await tasks(g), /Survives an update/); assert.ok((await g.call('backups:list')).some(b => b.reason === 'beforeupdate')); assert.deepEqual(g.errors, []);
     } finally { hub.close(); await g.kill(); }
   });
+  await step('brings an old Anansi up to date, opens its settings, goes back, and removes it', async () => {
+    const pack = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'anansi', 'release', 'pack', 'pack.json'), 'utf8')), { where, exe: anansi } = require('./old-anansi.cjs')('2.2.0', pack.runtime.version), own = path.join(process.env.APPDATA, 'Anansi'), menu = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Anansi.lnk'); fs.mkdirSync(own, { recursive: true }); fs.writeFileSync(path.join(own, 'settings.json'), '{"shots":"kept"}');
+    spawn(anansi, [], { detached: true, stdio: 'ignore' }).unref(); await wait(2500); const g = await open(''), soon = async (what, f) => { for (const end = Date.now() + 90000; ; await wait(1000)) { const s = await g.call('anansi:get'); if (f(s)) return s; if (Date.now() > end) throw new Error('Waited too long for ' + what + ': ' + JSON.stringify(s)); } };
+    try {
+      const s = await soon('the new Anansi', x => x.linked && x.version === pack.version && x.place.how === 'same' && !x.place.busy); assert.equal(s.place.last.from, '2.2.0'); assert.equal(s.place.before, '2.2.0'); console.log('      Anansi', s.version, JSON.stringify(s.now)); assert.ok(fs.existsSync(menu), 'in the Start menu'); assert.match(fs.readFileSync(path.join(own, 'settings.json'), 'utf8'), /"shots":\s*"kept"/);
+      await g.call('anansi:settings'); assert.match(execFileSync('powershell', ['-NoProfile', '-C', "Start-Sleep 1; (Get-Process Anansi | % MainWindowTitle) -join ' '"], { encoding: 'utf8' }), /settings/i);
+      await g.call('anansi:back'); assert.equal((await soon('the old one', x => !x.place.busy)).place.here, '2.2.0'); await g.call('anansi:install'); await soon('the new one again', x => x.linked && x.place.how === 'same'); await g.call('anansi:remove', { data: true }); assert.ok(!fs.existsSync(where) && !fs.existsSync(own) && !fs.existsSync(menu), 'all of it is gone');
+    } finally { await g.kill(); }
+  });
   await step('uninstall removes the app and keeps the data', async () => { const un = path.join(home, fs.readdirSync(home).find(f => /^Uninstall.*\.exe$/i.test(f))); spawnSync(un, ['/S', '/currentuser'], { timeout: 60000 }); for (let i = 0; i < 60 && fs.existsSync(exe); i++) await wait(500); assert.ok(!fs.existsSync(exe)); assert.ok(fs.existsSync(path.join(data, 'data'))); });
   console.log('all passed'); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
