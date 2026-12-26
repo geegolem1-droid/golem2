@@ -78,6 +78,10 @@
       {
         "from": "anansi/release/pack/app",
         "to": "anansi"
+      },
+      {
+        "from": "anansi/release/pack/app/node_modules",
+        "to": "anansi/node_modules"
       }
     ],
     "electronFuses": {
