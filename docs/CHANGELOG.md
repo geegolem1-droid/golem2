@@ -1,5 +1,18 @@
 # Change log
 
+## 6.6.0
+
+New
+- Home: a pixel galaxy with every agent. It shows real activity: answers, project tasks, steps that wait for a yes, background checks and Eshu's emails. One full turn takes an hour.
+- A spaceship with a line while an agent uses a connection. It stays long enough to be seen and leaves when the connection ends.
+- A live call with High John by clicking him. The main process holds the line to Gemini Live, so there is no stop in between and no helper to set up. It shows in the notch, with its length, Mute and Hang up.
+- On a call he can read the plans, see what the agents do, look back in the memory, suggest something to remember, and hand anything else to Golem. Changes ask on the screen as always.
+- The words and the tokens of these calls are in the list of calls.
+
+Changed
+- Golem opens on Home, unless another start page was chosen.
+- The list of its own code that Chronos can read is a little shorter for each file, so that it still fits.
+
 ## 6.5.1
 
 New

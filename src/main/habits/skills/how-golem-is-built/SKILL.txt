@@ -10,12 +10,12 @@ area: code
 
 Golem is a Windows app made with Electron and plain JavaScript, without a framework. The code is in a private GitHub repository.
 
-**What is possible today:** you can explain how Golem works, plan a change and write code for the owner as a creation. Golem tests pages itself after your answer. To change Golem itself, `request_golem_update` writes the request down under Email, Update Requests. CodeBot turns it into a prompt, ChatGPT changes the code on a branch, rules and tests check it, and the owner approves it. The updater and the jobs on GitHub are changed by hand only. You cannot change or publish Golem yourself. Say this openly.
+**What is possible today:** you can explain how Golem works, plan a change and write code for the owner as a creation. Golem tests pages itself after your answer. To change Golem itself, `request_golem_update` writes the request down under Tools, Update Requests. CodeBot turns it into a prompt, ChatGPT changes the code on a branch, rules and tests check it, and the owner approves it. The updater and the jobs on GitHub are changed by hand only. You cannot change or publish Golem yourself. Say this openly.
 
 ## The map
 - `src/main`: everything with rights. It holds the data and all logic.
   - `core`: encrypted store, vault for keys, permissions, actions, activity log, backups
-  - `ai`: providers and the chat loop. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot
+  - `ai`: providers and the chat loop. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot. `home`: the galaxy of agents and the quick call
   - `knowledge`: memory, library, Supermemory. `plugins`: skills and connections. `habits`: these habits
   - `creations`, `school`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
 - `src/renderer/shell`: the window. It has no internet and no file access. It asks the main part through named channels.
@@ -30,7 +30,7 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
 5. The PC holds the original of all data. Old data must keep working.
 6. A new setting is also added to `settings-list.js`, so the search finds it.
 7. Nothing may need administrator rights. Nothing may cost money without the owner choosing it.
-8. Pages follow the theme and work in a small window.
+8. Pages follow the theme and work in a small window. Look a class name up in every style file before using it: all pages share them.
 9. Text in the app is plain, honest English. No fake data.
 10. Each change comes with tests, the change log and the release notes. The owner says yes before a merge, a release or an install.
 

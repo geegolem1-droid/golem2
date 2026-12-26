@@ -1,3 +1,13 @@
+## New in 6.6
+- **Home.** The first button on the left. High John is the black hole, Apollo and Titan are the suns, and every agent is a planet with what it is doing right now under it. When an agent uses something, such as Canvas or the web, a small spaceship comes with a line to its planet.
+- **Click High John to call him.** The line goes straight from your PC to Google's Gemini, so nothing has to be set up again. He knows your plans and what your agents do, and he can ask the rest of Golem. A change still needs your press on **Allow**.
+- **Click any planet** to write to that agent, open its project or open its locker.
+- Golem opens on Home now. Your day with the ball is one click away, under **Chats**. To open Golem there: **Systems, Look, Start, New chat**.
+
+Installing by hand: run `Golem-Setup-6.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+Tested with a pretend Gemini and a pretend microphone. No real call was made. To try it, click High John and ask what is due tomorrow. It needs your Gemini key in **Systems, AI**.
+
 ## New in 6.5
 - **A lock in the browser (6.5.1).** It is left of the tabs. Click it, and it opens and turns gold: Golem then stays unlocked while you are in the browser. Leave the browser for another page, and Golem locks as usual when you leave it alone.
 - **The notch.** It hides completely at the top edge of the window. When you talk, or when High John or another agent talks, it comes out a little, shows who is talking and moves with the voice.
@@ -6,8 +16,6 @@
 - **Asteroids knock the lock screen away.** When you type your PIN, three big ones hit the lock screen and take it with them. To see it without locking: **Systems, Look, See it**.
 - **Fewer menus.** Seven sections instead of ten. **Calls** is under **Chats**. **Develop** and **Productivity** are under **Agents**. **Knowledge**, **Automations**, **Anansi** and **URC** are under **Tools**. **Planner**, **Grades** and **Classroom** are under **School**.
 - Want your old colour back? **Systems, Look, Accent colour, Clay**.
-
-Installing by hand: run `Golem-Setup-6.5.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 Tested with a pretend microphone and a pretend voice. To try it, press the microphone and say something, then watch the top edge. Video calls open in your web browser, so the notch does not show for them.
 
