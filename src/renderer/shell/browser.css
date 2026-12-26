@@ -1,6 +1,7 @@
 /* The Browser section, laid out like Chrome: tabs on top, the address below, the web page under it. The page itself is drawn over .bx-area. */
 .bx{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 6px}
 .bx-strip{display:flex;align-items:flex-end;gap:4px;height:40px;flex:none;padding:0 8px}.bx-strip>.icon{flex:none;margin-bottom:4px;border-radius:50%}
+.bx-stay{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:0 4px 3px 0;border-radius:50%;color:var(--mute)}.bx-stay:hover{background:var(--line);color:var(--ink)}.bx-stay[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,#0000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,#0000)}
 .bx-tabs{display:flex;align-items:flex-end;overflow:auto hidden;scrollbar-width:none;height:100%}
 .bx-tab{position:relative;display:flex;align-items:center;gap:9px;flex:0 1 auto;width:230px;min-width:62px;height:36px;padding:0 8px 0 12px;border-radius:12px 12px 0 0;color:var(--mute);cursor:pointer;font-size:.8rem;user-select:none}
 .bx-tab:not(.on):hover{background:var(--line)}.bx-tab:not(.on)+.bx-tab:not(.on):before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--line2)}

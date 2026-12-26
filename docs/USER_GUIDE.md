@@ -78,6 +78,8 @@ While nobody talks there is nothing at the top edge of the window. The notch com
 2. Press an account to use it. New tabs then open with it. Tabs that are open keep the account they started with, and show its letter when more than one is in use.
 3. **Sign out** clears the sign-ins and cookies of that account in this browser. **Remove** also takes it off the list.
 
+**Keep Golem unlocked while you browse:** click the small lock left of the tabs. Open and gold means that Golem does not lock by itself here, for example while you watch a video. Closed means that it locks as usual. Go to another page, or minimise Golem, and it locks after the time you set in **Systems, Privacy and lock**, also with the lock open. **Ctrl + Shift + L** always locks, and so does locking Windows.
+
 Good to know:
 
 - It uses the same engine as Chrome, but it is not the Chrome on your PC. Your Chrome bookmarks, passwords and sign-ins are not in it.
