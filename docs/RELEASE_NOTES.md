@@ -6,7 +6,7 @@
 - **The token count** now stands first in the row of buttons.
 - **Press Set up again once** in **Systems, Texting and calls**, with a Cloudflare token. Until then calls stay as they were.
 
-Installing by hand: run `Golem-Setup-6.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+Installing by hand: run `Golem-Setup-6.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 Tested with a pretend Gemini, Supermemory and cameras. A real call, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
 

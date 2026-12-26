@@ -1,6 +1,6 @@
 # Change log
 
-## 6.6.0
+## 6.7.0
 
 New
 - On a video call High John, Tutor bot and Chronos mark things with an arrow, a highlight or a ring, up to six at once. Each mark follows its thing. "Take the arrow off the mug" takes one away, Clear marks takes all.
