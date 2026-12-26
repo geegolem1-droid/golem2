@@ -23,7 +23,7 @@ function protector() {
 const send = (type, data) => { if (win && !win.isDestroyed() && !core?.sentry.locked) win.webContents.send('golem:event', type, data); };
 const signal = type => { if (type === 'locked') core?.browser?.hide(); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
-function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (view) send('open', view); }
+function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
 
 function guard(contents) {
   contents.setWindowOpenHandler(({ url }) => { if (url.startsWith('golem://app/_blob/')) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, preload: undefined } } }; openLink(url); return { action: 'deny' }; });
@@ -124,7 +124,7 @@ async function start() {
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
   protocol.handle('golem', handler({ blobs: id => { if (core.sentry.locked) throw new Error('locked'); const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
-  const ipc = new Ipc(ipcMain); core.ui = ui; core.show = show;
+  const ipc = new Ipc(ipcMain); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, hasPin: () => core.sentry.describe().set });
   core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
@@ -136,7 +136,7 @@ async function start() {
     core.audit.add({ action: 'Could not update Anansi knowledge guide', outcome: 'failed', detail: redact(error.message) });
   }
   wireEvents(); makeTray(); createWindow(); applyPrefs(core.prefs.get());
-  setInterval(() => { core.tick(); const s = core.sentry.describe(); if (s.set && !s.locked && s.autoMinutes && core.browser.quietFor(powerMonitor.getSystemIdleTime()) >= s.autoMinutes * 60) { core.sentry.lock(); core.stopForLock(); signal('locked'); } }, 15000);
+  setInterval(() => { core.tick(); const s = core.sentry.describe(); if (s.set && !s.locked && s.autoMinutes && core.browser.quietFor(powerMonitor.getSystemIdleTime()) >= s.autoMinutes * 60) core.lockNow(); }, 15000);
   let timeAt = Date.now();
   const timeTimer = setInterval(() => {
     const now = Date.now(), seconds = Math.max(0, Math.round((now - timeAt) / 1000)); timeAt = now;
@@ -151,7 +151,7 @@ async function start() {
   timeTimer.unref?.();
   setTimeout(() => core.tick(), 1500);
   powerMonitor.on('unlock-screen', () => core.mind?.breakpoint('You unlocked this computer'));
-  powerMonitor.on('lock-screen', () => { if (core.sentry.describe().autoMinutes && !core.sentry.locked) { core.sentry.lock(); core.stopForLock(); signal('locked'); } });
+  powerMonitor.on('lock-screen', () => { if (core.sentry.describe().autoMinutes && !core.sentry.locked) core.lockNow(); });
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
