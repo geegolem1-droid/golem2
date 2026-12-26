@@ -3,12 +3,14 @@ import { h, fill, icon, iconBtn, call, run, toast, menu, markdown, promptBox, co
 import { state, on, emit, nav, scope } from './state.js';
 import { loader } from './loaders.js';
 import { golemBall } from './ball.js';
+import { homePanel, startRest } from './home.js';
 export const current = { chat: null, id: '', isPrivate: false, agent: '' };
 const agentBy = id => [...state.team.agents, ...(state.team.staff || [])].find(a => a.id === id), agentOf = () => agentBy(current.chat?.agent || current.agent);
+export const agentName = () => agentOf()?.name || '';
 const tokenCount = text => Math.ceil(String(text || '').length / 4);
 const tokenLabel = n => `~${Number(n || 0).toLocaleString()} tokens`;
 // Where a chat lives: a project's conversation is on the page of the project.
-const home = c => c?.talk && c.project ? 'projects/' + c.project : c?.id ? 'chat/' + c.id : 'chat';
+const homeOf = c => c?.talk && c.project ? 'projects/' + c.project : c?.id ? 'chat/' + c.id : 'chat';
 // "@Writer make it shorter" goes to the Writer.
 export const mentioned = (text, staff = false) => { const t = text.toLowerCase(); return [...state.team.agents, ...(staff && state.team.staff || [])].sort((a, b) => b.name.length - a.name.length).find(a => [a.name, a.was].some(n => n && t.startsWith('@' + n.toLowerCase()) && !/[\p{L}\p{N}]/u.test(t[n.length + 1] || ' '))); };
 const drafts = new Map();
@@ -45,18 +47,23 @@ function messageEl(m, live = false) {
   return el;
 }
 
-let list = null, scroller = null, box = null, liveEl = null, queued = null;
+let list = null, desk = null, scroller = null, box = null, liveEl = null, queued = null;
 const atEnd = () => !scroller || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 90;
 const toEnd = () => { if (scroller) scroller.scrollTop = scroller.scrollHeight; };
 function daybreak(m, prev) { if (prev && Date.parse(m.t) - Date.parse(prev.t) < 3 * 3600e3) return null; return h('div.break', h('span', stamp(m.t))); }
 function draw() {
   if (!list) return; const c = current.chat; liveEl = null;
-  if (!c) { ball ||= golemBall(); if (!ball.el.isConnected || current.isPrivate !== wasPrivate) fill(list, welcome()); list.classList.add('new'); return; }
-  dropBall(); list.classList.remove('new'); const kids = []; c.messages.forEach((m, i) => { kids.push(daybreak(m, c.messages[i - 1]), messageEl(m)); });
+  if (!c) { ball ||= golemBall(); if (!ball.el.isConnected || current.isPrivate !== wasPrivate) fill(list, welcome()); list.classList.add('new'); setHome(!current.isPrivate && !agentOf()); return; }
+  dropBall(); setHome(false); list.classList.remove('new'); const kids = []; c.messages.forEach((m, i) => { kids.push(daybreak(m, c.messages[i - 1]), messageEl(m)); });
   if (c.running) { liveEl = messageEl(c.partial || { role: 'assistant', id: 'live', text: '', steps: [] }, true); kids.push(liveEl); }
   fill(list, ...kids.filter(Boolean)); drawBox();
 }
-// A new chat shows only the Golem ball with the assignments around it.
+// A new chat with High John is the home screen: the day on the left, and the ball with the assignments around it.
+let home = null; function setHome(yes) {
+  if (!yes === !home) return; desk?.classList.toggle('home', yes);
+  if (!yes) { home.panel.end(); home.panel.el.remove(); home.unrest(); home = null; return; }
+  const panel = homePanel(); desk.prepend(panel.el); home = { panel, unrest: startRest({ stage: desk.closest('#stage'), busy: () => !!box?.input.value || pics.length > 0 || !!document.querySelector('#voice') }) };
+}
 let ball = null, wasPrivate = false; const dropBall = () => { ball?.end(); ball = null; };
 function welcome() {
   wasPrivate = current.isPrivate;
@@ -66,8 +73,8 @@ export function show(chat) { current.chat = chat; current.id = chat?.id || ''; i
 
 export async function send(text, images = []) {
   try {
-    const had = current.id, to = !current.isPrivate && mentioned(text)?.id, first = !had && (to || current.agent), chat = await call('chats:send', { chatId: had || undefined, text, images, isPrivate: current.isPrivate, ...(first ? { agent: first } : {}), ...(had && to ? { to } : {}) }), moved = had && home(chat) !== nav.current();
-    if (moved) { drafts.delete(had); state.team = await call('team:get'); if (current.id === had) nav.go(home(chat)); return true; }
+    const had = current.id, to = !current.isPrivate && mentioned(text)?.id, first = !had && (to || current.agent), chat = await call('chats:send', { chatId: had || undefined, text, images, isPrivate: current.isPrivate, ...(first ? { agent: first } : {}), ...(had && to ? { to } : {}) }), moved = had && homeOf(chat) !== nav.current();
+    if (moved) { drafts.delete(had); state.team = await call('team:get'); if (current.id === had) nav.go(homeOf(chat)); return true; }
     show(chat); if (!had) nav.go('chat/' + chat.id, { quiet: true }); return true;
   } catch (e) { toast(e.message, { bad: true }); return false; }
 }
@@ -82,9 +89,9 @@ function buildBox() {
   const file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { addPics([...file.files]); file.value = ''; } });
   const thumbs = h('div.thumbs'), sendBtn = h('button.send', { 'aria-label': 'Send', title: 'Send', onclick: () => current.chat?.running ? call('chats:stop', { id: current.id }) : go() });
   const extras = h('div.extras'), model = h('button.model', { onclick: () => nav.go('settings/ai') });
-  const el = h('div.composer', { ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); addPics([...e.dataTransfer.files]); } }, thumbs, input, h('div.bar', iconBtn('plus', 'Add', e => menu(e.currentTarget, [{ label: 'Add a picture', icon: 'image', run: () => file.click() }, ...(state.features.addMenu || []).map(f => f()), !current.id && { label: 'Private chat', icon: 'ghost', on: current.isPrivate, run: () => { current.isPrivate = !current.isPrivate; draw(); } }])), extras, h('span.grow'), h('div.voice-slot'), sendBtn), file);
+  const el = h('div.composer.pill', { ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); addPics([...e.dataTransfer.files]); } }, thumbs, h('span.gmark', { 'aria-hidden': 'true' }, 'G'), input, h('div.bar', iconBtn('plus', 'Add', e => menu(e.currentTarget, [{ label: 'Add a picture', icon: 'image', run: () => file.click() }, ...(state.features.addMenu || []).map(f => f()), !current.id && { label: 'Private chat', icon: 'ghost', on: current.isPrivate, run: () => { current.isPrivate = !current.isPrivate; draw(); } }])), extras, h('span.grow'), h('div.voice-slot'), sendBtn), file);
   const go = async () => { const t = input.value.trim(); if (!t && !pics.length || current.chat?.running) return; if (!state.ai.ready) { nav.go('settings/ai'); toast('Choose an AI provider first.'); return; } const keep = input.value, p = pics; input.value = ''; pics = []; size(); drawBox(); if (!await send(t, p)) { input.value = keep; pics = p; size(); drawBox(); } else { drafts.delete(''); drafts.delete(current.id); input.focus(); } };
-  return { el, input, thumbs, sendBtn, model, size, go, voice: el.querySelector('.voice-slot'), wrap: h('div.composer-wrap', el, h('div.under', h('span.muted.small', 'Golem can be wrong. Check anything important.'), model)) };
+  return { el, input, thumbs, sendBtn, model, size, go, voice: el.querySelector('.voice-slot'), wrap: h('div.composer-wrap', h('div.wordmark', { 'aria-hidden': 'true' }, 'GOLEM'), el, h('div.under', h('span.muted.small', 'Golem can be wrong. Check anything important.'), model)) };
 }
 async function addPics(files) { for (const f of files.slice(0, 6 - pics.length)) { try { pics.push(await readImage(f)); } catch (e) { toast(e.message, { bad: true }); } } drawBox(); }
 function drawBox() {
@@ -125,10 +132,10 @@ on('chat', e => {
 on('team', () => { const c = current.chat; if (!list || !c || c.talk || nav.current() !== 'chat/' + c.id) return; const p = state.team.projects.find(x => x.talkId === c.id); if (p) nav.go('projects/' + p.id); });
 // above: something to show over the conversation. ready: called with the chat once it is there.
 export function chatView(root, id, { above, ready } = {}) {
-  const sc = scope(), at = nav.current(); box = buildBox(); list = h('div.messages', { role: 'log' }); scroller = h('div.scroll', list); if (above) root.append(above); root.append(scroller, box.wrap); emit('composer', box);
+  const sc = scope(), at = nav.current(); box = buildBox(); list = h('div.messages', { role: 'log' }); desk = h('div.desk', list); scroller = h('div.scroll', desk); if (above) root.append(above); root.append(scroller, box.wrap); emit('composer', box);
   sc.on('ai', drawBox); sc.on('today', () => ball?.update());
-  if (id) { current.chat = null; current.id = ''; call('chats:get', { id }).then(c => { if (nav.current() !== at) return; if (!ready && home(c) !== at) { nav.go(home(c)); return; } show(c); ready?.(c); box.input.value = drafts.get(id) || ''; box.size(); drawBox(); }).catch(e => { toast(e.message, { bad: true }); nav.go('chat'); }); }
+  if (id) { current.chat = null; current.id = ''; call('chats:get', { id }).then(c => { if (nav.current() !== at) return; if (!ready && homeOf(c) !== at) { nav.go(homeOf(c)); return; } show(c); ready?.(c); box.input.value = drafts.get(id) || ''; box.size(); drawBox(); }).catch(e => { toast(e.message, { bad: true }); nav.go('chat'); }); }
   else { show(null); box.input.value = drafts.get('') || ''; box.size(); drawBox(); }
   setTimeout(() => box?.input.focus(), 30);
-  return () => { sc.end(); dropBall(); emit('chat-closed'); list = scroller = box = liveEl = null; pics = []; };
+  return () => { sc.end(); dropBall(); setHome(false); emit('chat-closed'); list = desk = scroller = box = liveEl = null; pics = []; };
 }

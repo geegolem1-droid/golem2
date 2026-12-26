@@ -35,7 +35,6 @@ export function productivityList(link, heading) {
     on: nav.current() === `productivity/chat/${room.id}`
   }));
   return [
-    heading('Productivity'),
     link('productivity', 'Assignment chats', 'team', { on: nav.current() === 'productivity' }),
     link('productivity/missions', 'Missions', 'planner'),
     link('productivity/notes', 'Research notes', 'research'),

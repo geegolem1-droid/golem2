@@ -1,6 +1,8 @@
 // Small helpers shared by every view: building elements, icons, talking to the main process, dialogs, dates, Markdown.
 // The window puts its glass lens here. The phone page uses these helpers too, without the glass.
 export const effects = { lens() {} };
+// Less movement, asked for in Golem or in Windows
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 const kidsOf = list => list.flat(3).filter(x => x !== null && x !== undefined && x !== false).map(x => x instanceof Node ? x : String(x));

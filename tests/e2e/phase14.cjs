@@ -4,7 +4,7 @@ const assert = require('node:assert/strict'), H = require('./harness.cjs'), { fa
 const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } };
 const say = async (page, text) => { await page.fill('.composer textarea', text); await page.keyboard.press('Enter'); }, last = b => [...b.messages].reverse().find(m => m.role === 'user')?.content || '';
 module.exports = {
-  async 'chats: only the turning ball, a moon for every assignment, and the box'() {
+  async 'chats: the turning ball, a moon for every assignment, and the box'() {
     const ai = await H.fakeAI(() => ({ text: 'Hello.' })), g = await H.launch(), { page } = g; await H.ready(g, ai); await page.waitForSelector('.orbit canvas'); assert.equal((await page.locator('.messages').innerText()).trim(), ''); assert.equal(await page.locator('#sidebar >> text=Inbox').count(), 0); assert.equal(await page.locator('.moon').count(), 0);
     const day = n => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }; for (const [title, course, n] of [['Essay draft', 'English', 0], ['Lab report', 'Biology', 4], ['Problem set', 'Algebra 2', 6]]) await g.call('school:save', { title, course, due: day(n) });
     await page.waitForFunction(() => document.querySelectorAll('.moon').length === 3); assert.equal(await page.locator('.moon.hot').count(), 1); const look = () => page.evaluate(() => document.querySelector('.ball').toDataURL()), a = await look(); await page.waitForTimeout(700); assert.notEqual(await look(), a, 'the ball turns'); await shot(page, 'ball');

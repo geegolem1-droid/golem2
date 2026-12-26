@@ -1,5 +1,29 @@
 # Change log
 
+## 6.5.0
+
+New
+- A notch at the top edge of the window, like a Dynamic Island. It is put away completely while nobody talks. It comes out a little while the owner talks, while Golem works out an answer, and while Golem or an agent talks. It shows who is talking, moves with the voice, and goes back in by itself.
+- A call from the Calls page lives in the notch: its length, its tokens and End call.
+- The home screen shows the day beside the ball: the time, the one thing that comes first, the rest of today, what is due after that, and which agents are at work.
+- A ring of silver and gold rocks around the ball.
+- After half a minute without the mouse the home screen shows only the ball, GOLEM and the message box. Moving the mouse brings the rest back, typing does not.
+- Gold as an accent colour, and the one Golem starts with. Who had picked another colour keeps it.
+
+Changed
+- Unlocking: the lock screen stays in sight until three big asteroids hit it. They knock the lock, the title, the PIN box and the button out of the window, and Golem shows behind them while the shower goes on. It still takes about two seconds, and everything can be pressed from the start. See it shows the same.
+- Black, silver and gold in the whole window. The sections and the list next to them are one pane, and the home screen has the sky itself behind it.
+- Seven sections instead of ten: Chats, School, Email, Agents, Browser, Tools and Systems. Every page is still there. Call is under Chats, Develop and Productivity are under Agents, Knowledge, Automations, Anansi and URC are under Tools. Briefing, Recruiting, Research and Computer have a place in a menu again.
+- Systems opens one group at a time in its menu.
+- The message box is one line with a gold G. It grows with what is written in it.
+- A moon is gold instead of orange when its assignment is due within a day.
+- "Hey Golem" shows with a red light in the bar at the top while it listens, not at the bottom of the window.
+- The number of tokens of a chat is in the note over its name in the list, and at the top of the chat.
+
+Fixed
+- When Golem locks, the microphone and the voice stop at once.
+- "Productivity" did not fit its place at the far left.
+
 ## 6.4.7
 
 New

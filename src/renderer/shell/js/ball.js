@@ -1,9 +1,8 @@
 // The Golem ball: a textured lacrosse ball that turns by itself and that you can spin, with a small moon for every open assignment.
-import { h, fill, icon, safeLink, day, dayName, clock } from './lib.js';
+import { h, fill, icon, still, safeLink, day, dayName, clock } from './lib.js';
 import { state, nav } from './state.js';
 const MW = 512, MH = 256, PANEL = Math.cos(38 * Math.PI / 180), GROOVE = Math.cos(39.5 * Math.PI / 180), TR = Math.sin(38 * Math.PI / 180), TS = 160;
 const TILT = -18 * Math.PI / 180, RX = 250 / 520, RY = 70 / 520, MOST = 24, FRAME = 1000 / 32;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), still = () => calm.matches || document.documentElement.classList.contains('still');
 let bump = null; // the rubber surface, made once
 const rough = (x, y, z) => { let n = (x * 374761393 + y * 668265263 + z * 2147483647) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; };
 function surface() {
@@ -37,7 +36,7 @@ function turningBall() {
       else if (bz > GROOVE) rel = -0.2;
       else if (bump) { const i = ((Math.atan2(bx, bz) + Math.PI) / (2 * Math.PI) * MW) | 0, j = ((0.5 - Math.asin(Math.max(-1, Math.min(1, by))) / Math.PI) * MH) | 0; rel = bump[Math.min(MH - 1, j) * MW + Math.min(MW - 1, i)] * 0.1; }
       const sh = pix[q + 4] * (1 + rel), sp = pix[q + 5] * (bz > PANEL ? 0.55 : 0.18) * 255, t = pix[q + 6];
-      d[o] = (250 - 90 * t) * sh + sp; d[o + 1] = (244 - 148 * t) * sh + sp; d[o + 2] = (238 - 148 * t) * sh + sp; d[o + 3] = 255 * pix[q + 7];
+      d[o] = (244 - 128 * t) * sh + sp; d[o + 1] = (245 - 122 * t) * sh + sp; d[o + 2] = (247 - 108 * t) * sh + sp; d[o + 3] = 255 * pix[q + 7];
     }
     g.putImageData(img, 0, 0);
   };
@@ -54,9 +53,20 @@ const wobble = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.545
 const dueText = a => { if (!a.due) return 'No due date'; const at = String(a.due), t = at.length > 10 ? new Date(at) : new Date(+day(at) + 864e5 - 6e4); return (t < new Date() ? 'Overdue, was due ' : 'Due ') + dayName(at).replace(/^(Today|Tomorrow|Yesterday)$/, w => w.toLowerCase()) + (at.length > 10 ? ' at ' + clock(at) : ''); };
 const soon = a => !!a.due && (String(a.due).length > 10 ? Date.parse(a.due) : +day(a.due) + 864e5) - Date.now() < 864e5;
 
+// A ring of silver rocks with a few gold ones, half of it behind the ball. It turns slowly, so a few pictures a second are enough.
+function rocks() {
+  const back = h('canvas.rocks', { 'aria-hidden': 'true' }), front = h('canvas.rocks.near', { 'aria-hidden': 'true' }), all = Array.from({ length: 1100 }, (_, i) => { const a = wobble(i, 5), b = wobble(i, 6), c = wobble(i, 7); return { at: a * Math.PI * 2, far: 0.255 + (i % 4 ? b * 0.052 : 0.066 + b * 0.02), up: (c - 0.5) * 0.007, size: 0.55 + wobble(i, 8) ** 5 * 2.4, gold: wobble(i, 9) < 0.12, light: 0.55 + wobble(i, 10) * 0.45, spin: 0.8 + c * 0.4 }; });
+  let turn = 0, wait = 0;
+  const paint = w => {
+    const k = Math.min(2, devicePixelRatio || 1), h2 = w * 0.6; if (!w) return; for (const cv of [back, front]) if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h2 * k); }
+    const g = [back, front].map(cv => { const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h2); return c; }), ct = Math.cos(TILT), st = Math.sin(TILT), unit = w / 700;
+    for (const r of all) { const a = r.at + turn * r.spin, ex = Math.cos(a) * r.far * w, ey = (Math.sin(a) * r.far * 0.27 + r.up) * w, near = Math.sin(a) > 0, c = g[near ? 1 : 0], lit = r.light * (near ? 1 : 0.6); c.globalAlpha = Math.min(1, lit); c.fillStyle = r.gold ? '#e9bf62' : r.light > 0.8 ? '#f1f3f7' : '#a9aeb8'; const s = r.size * unit * (near ? 1 : 0.8), over = near && Math.hypot(ex * ct - ey * st, ex * st + ey * ct) < w * 0.19; if (over) { c.fillStyle = r.gold ? '#a87a1c' : r.light > 0.8 ? '#5f646e' : '#3f434b'; } c.beginPath(); c.ellipse(w / 2 + ex * ct - ey * st, h2 / 2 + ex * st + ey * ct, s, s * 0.7, r.at * 3, 0, 7); c.fill(); }
+  };
+  return { back, front, paint, step(dt, w) { turn += dt * 0.045; if ((wait += dt) < 0.1) return; wait = 0; paint(w); } };
+}
 // The ball with its moons. Call end() when it leaves the page.
 export function golemBall() {
-  const ball = turningBall(), moons = h('div.moons'), card = h('div.mooncard', { hidden: true }), el = h('div.orbit', { role: 'group', 'aria-label': 'Golem and your open assignments' }, ball.el, moons, card); let list = [], angle = 0, held = false, shown = -1, last = 0, frame = 0, over = false, shut = 0;
+  const ball = turningBall(), ring = rocks(), moons = h('div.moons'), card = h('div.mooncard', { hidden: true }), el = h('div.orbit', { role: 'group', 'aria-label': 'Golem and your open assignments' }, ring.back, ball.el, ring.front, moons, card); let list = [], angle = 0, held = false, shown = -1, last = 0, frame = 0, over = false, shut = 0;
   const place = () => {
     const w = el.clientWidth, half = el.clientHeight / 2; if (!w) return;
     [...moons.children].forEach((m, i) => {
@@ -74,8 +84,8 @@ export function golemBall() {
   // The moons wait while the mouse is on their ring, so they are easy to point at.
   el.addEventListener('mousemove', e => { const b = el.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, ux = x * Math.cos(TILT) + y * Math.sin(TILT), uy = y * Math.cos(TILT) - x * Math.sin(TILT), r = Math.hypot(ux / (RX * b.width), uy / (RY * b.width)); over = r > 0.6 && r < 1.5; }); el.addEventListener('mouseleave', () => { over = false; });
   const update = () => { list = (state.today?.assignments || []).slice(0, MOST); hide(); fill(moons, list.map((a, i) => h('button.moon', { class: soon(a) ? 'hot' : '', 'aria-label': `${a.title}. ${dueText(a)}`, onmouseenter: () => tell(i), onmouseleave: leave, onfocus: () => tell(i), onblur: leave, onclick: () => tell(i) }))); place(); };
-  const loop = now => { frame = requestAnimationFrame(loop); if (now - last < FRAME) return; const dt = Math.min(0.06, (now - last) / 1000); last = now; if (document.hidden) return; ball.step(dt); if (!held && !over && !still()) { angle += dt * 0.22; place(); } };
-  const size = new ResizeObserver(() => { if (el.clientWidth) { ball.paint(); place(); } }); size.observe(el);
+  const loop = now => { frame = requestAnimationFrame(loop); if (now - last < FRAME) return; const dt = Math.min(0.06, (now - last) / 1000); last = now; if (document.hidden) return; ball.step(dt); if (!still()) ring.step(dt, el.clientWidth); if (!held && !over && !still()) { angle += dt * 0.22; place(); } };
+  const size = new ResizeObserver(() => { if (el.clientWidth) { ball.paint(); ring.paint(el.clientWidth); place(); } }); size.observe(el);
   update(); frame = requestAnimationFrame(loop); const made = bump ? 0 : setTimeout(() => { bump = surface(); if (el.isConnected) ball.paint(); }, 60);
   return { el, update, end() { cancelAnimationFrame(frame); clearTimeout(made); clearTimeout(shut); size.disconnect(); } };
 }

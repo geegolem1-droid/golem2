@@ -3,6 +3,7 @@ import { h, fill, icon, call, run, toast, row, toggle, select } from './lib.js';
 import { state, on, emit, nav } from './state.js';
 import { addSection, setPref, shortcut } from './settings.js';
 import * as chat from './chat.js';
+import { showNotch, hideNotch, setLevel } from './notch.js';
 const v = { on: false, phase: '', talk: false, engine: '', text: '', level: 0, wake: false }; let mic = null, quiet = 0, ending = false;
 export const voiceState = v;
 const show = () => { drawPill(); emit('voice-state', v); };
@@ -12,11 +13,15 @@ const plain = t => t.replace(/```[\s\S]*?```/g, ' (code left out) ').replace(/\[
 export const voices = () => speechSynthesis.getVoices().filter(x => x.localService !== false).sort((a, b) => rank(a) - rank(b));
 const rank = x => (x.lang === 'en-GB' ? 0 : x.lang.startsWith('en') ? 2 : 9) + (/natural/i.test(x.name) ? 0 : 1);
 export function hush() { speechSynthesis.cancel(); if (v.phase === 'speaking') { v.phase = ''; show(); } }
-export function speak(text, then) {
-  hush(); const p = state.prefs, all = voices(), voice = all.find(x => x.voiceURI === p.voice) || all[0], parts = plain(text).match(/[^.!?]+[.!?]*\s*/g) || []; if (!parts.length || !all.length) { if (!all.length) toast('Windows has no voice installed to read with.', { bad: true }); then?.(); return; }
+// who: whose voice it is, for the notch. Without it, it is the agent of the open chat.
+export function speak(text, then, who = '') {
+  hush(); v.who = who; const p = state.prefs, all = voices(), voice = all.find(x => x.voiceURI === p.voice) || all[0], parts = plain(text).match(/[^.!?]+[.!?]*\s*/g) || []; if (!parts.length || !all.length) { if (!all.length) toast('Windows has no voice installed to read with.', { bad: true }); then?.(); return; }
   v.phase = 'speaking'; show(); const mine = speak.turn = (speak.turn || 0) + 1; let left = parts.length;
-  for (const t of parts) { const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = p.voiceRate || 1; u.onend = u.onerror = () => { if (mine !== speak.turn || --left > 0 || v.phase !== 'speaking') return; v.phase = ''; show(); then?.(); }; speechSynthesis.speak(u); }
+  for (const t of parts) { const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = p.voiceRate || 1; u.onboundary = () => beat(); u.onend = u.onerror = () => { if (mine !== speak.turn || --left > 0 || v.phase !== 'speaking') return; v.phase = ''; show(); then?.(); }; speechSynthesis.speak(u); }
 }
+
+// Windows does not say how loud its voice is, so the notch moves with every word instead.
+let calmer = 0; const beat = () => { if (v.phase !== 'speaking') return; setLevel(0.55 + Math.random() * 0.45); clearTimeout(calmer); calmer = setTimeout(() => setLevel(0.2), 170); };
 
 // ---- listening ----
 function wav(chunks) { const n = chunks.reduce((a, c) => a + c.length, 0), b = new ArrayBuffer(44 + n * 2), d = new DataView(b), s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n * 2, true); let o = 44; for (const c of chunks) for (const x of c) { d.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; } return b; }
@@ -29,7 +34,7 @@ const closeMic = () => { mic?.close(); mic = null; };
 // hands: stop by itself when you go quiet
 export async function listen({ hands = false } = {}) {
   if (v.on) return; hush(); const info = await call('voice:info'); if (!info.engine) { toast(info.why, { bad: true, action: 'Voice settings', onaction: () => nav.go('settings/voice') }); v.talk = false; show(); return; }
-  Object.assign(v, { on: true, phase: 'listening', engine: info.engine, provider: info.provider, text: '', level: 0, hands }); ending = false; show();
+  Object.assign(v, { on: true, phase: 'listening', engine: info.engine, provider: info.provider, text: '', partial: '', level: 0, hands }); ending = false; show();
   try {
     if (info.engine === 'windows') { await wakeOff(); await call('voice:start', { mode: 'talk' }); if (!v.on) await call('voice:stop'); return; }
     const chunks = []; let heard = 0, silent = 0, floor = 0.01, total = 0;
@@ -60,23 +65,28 @@ on('voice', d => {
 // The global shortcut can only report a press, so it starts and then stops when you go quiet or press again.
 const talkKey = () => v.phase === 'speaking' ? (hush(), listen({ hands: true })) : v.on ? finish() : listen({ hands: true }); on('talk', talkKey);
 on('speak', text => speak(text));
+// When Golem locks, nothing keeps listening or talking behind the lock.
+on('locked', () => { v.on = v.talk = false; v.phase = ''; v.chunks = null; clearTimeout(quiet); closeMic(); speechSynthesis.cancel(); hideNotch(); });
+export const wakeOffForGood = () => { wakeOff(); setPref({ wakeWord: false }); };
 // Conversation: listen, answer, read aloud, listen again.
 export function converse() { if (v.talk) { cancel(); return; } v.talk = true; show(); listen({ hands: true }); }
 on('chat', e => { if (v.talk && e.type === 'done' && e.chatId === chat.current.id) { const go = () => { if (v.talk) listen({ hands: true }); }; if (e.message.text) { if (!state.prefs.speakReplies) speak(e.message.text, go); else setTimeout(() => speak(e.message.text, go), 0); barge(); } else go(); } });
 // Speaking over Golem stops it. Needs the echo removal of the browser microphone, so only with the AI engine.
 async function barge() { if (v.engine !== 'ai') return; let loud = 0; try { const m = await openMic(({ level }) => { if (!v.talk || v.phase !== 'speaking') { m.close(); return; } loud = level > 0.05 ? loud + 1 : 0; if (loud > 4) { m.close(); hush(); listen({ hands: true }); } }); } catch { /* the button still works */ } }
 // Things that need a yes are read out, but only a click can allow them.
-let told = ''; on('approvals', list => { const a = list[0]; if (a && a.id !== told && (v.talk || state.prefs.speakReplies)) { told = a.id; speak(`I need your OK. ${a.summary}. Press Allow if that is right.`); } });
+let told = ''; on('approvals', list => { const a = list[0]; if (a && a.id !== told && (v.talk || state.prefs.speakReplies)) { told = a.id; speak(`I need your OK. ${a.summary}. Press Allow if that is right.`, null, 'Golem'); } });
 async function wakeOn() { if (!state.prefs.wakeWord || v.wake || v.on || v.talk) return; try { await call('voice:start', { mode: 'wake' }); v.wake = true; } catch (e) { toast(e.message, { bad: true }); setPref({ wakeWord: false }); } show(); }
 async function wakeOff() { if (!v.wake) return; v.wake = false; await call('voice:stop'); show(); }
 
 // ---- what you see ----
-let pill = null;
-const pillLevel = () => { if (pill) pill.style.setProperty('--level', v.level); };
+// Everything about talking shows in the notch: your words while you speak, then who is thinking, then who answers.
+let strip = null; const pillLevel = () => setLevel(v.phase === 'listening' ? v.level : 0);
+// A call puts its name, its length and its button into the notch.
+export function callStrip(el) { strip = el; drawPill(); }
+const speaker = () => v.who || chat.agentName() || 'High John';
 function drawPill() {
-  const word = { listening: v.text || v.partial ? `${v.text} ${v.partial || ''}`.trim() : 'Listening', thinking: 'Working out what you said', speaking: 'Speaking' }[v.phase] || (v.talk ? 'Waiting for Golem' : v.wake ? 'Microphone on: say "Hey Golem"' : '');
-  if (!word) { pill?.remove(); pill = null; return; } if (!pill) { pill = h('div'); pill.id = 'voice'; document.body.append(pill); }
-  pill.className = v.on || v.wake ? 'open' : ''; fill(pill, h('span.meter', h('i'), h('i'), h('i')), h('span.words', word), v.on && v.engine === 'ai' && h('span.muted.small', 'sent to ' + v.provider), v.phase === 'listening' && h('button.btn.sm.primary', { onclick: finish }, 'Done'), h('button.btn.sm', { onclick: () => { if (v.wake && !v.on && !v.talk && !v.phase) { wakeOff(); setPref({ wakeWord: false }); } else cancel(); } }, v.wake && !v.on && !v.phase ? 'Turn off' : 'Stop'));
+  const said = `${v.text} ${v.partial || ''}`.trim(), text = { listening: said || 'Listening', thinking: 'Working out what you said', speaking: `${speaker()} is talking` }[v.phase] || (v.talk ? `${speaker()} is thinking` : ''); if (!text) { hideNotch(); return; }
+  showNotch({ who: { listening: 'mine', speaking: 'theirs' }[v.phase] || 'wait', text, mic: v.on && v.phase === 'listening', note: v.on && v.engine === 'ai' && !strip ? 'sent to ' + v.provider : '', strip, done: v.phase === 'listening' && !strip ? finish : null, stop: strip ? null : cancel });
 }
 export function micButton() {
   let held = 0; const b = h('button.icon.mic', { title: 'Talk to Golem', 'aria-label': 'Talk to Golem' }, icon('mic'));
@@ -93,8 +103,8 @@ export function installVoice() {
   addSection('voice', 'Voice', 'mic', root => {
     const p = state.prefs, about = h('p.muted.small'), all = voices(); call('voice:info').then(i => { about.textContent = i.engine === 'ai' ? `Right now your recordings go to ${i.provider} to be turned into text. They are not saved by Golem.` : i.engine === 'windows' ? 'Right now Windows turns your speech into text on this PC. Nothing is sent anywhere.' : i.why; });
     root.append(h('section.group', h('h2', 'Talking'), about, row('What turns speech into text', 'Windows stays on this PC but makes more mistakes. An AI provider is more accurate.', select(p.voiceEngine, [['auto', 'Best available'], ['windows', 'Windows, on this PC'], ['ai', 'My AI provider']], x => setPref({ voiceEngine: x }).then(() => nav.go('settings/voice')), 'Speech to text')), row('Microphone button', '', select(p.voiceMode, [['hold', 'Hold to talk'], ['toggle', 'Press once, stops when you go quiet']], x => setPref({ voiceMode: x }), 'Microphone button')), row('Talk shortcut', 'Works from any app. Press, speak, and stop when you are done.', shortcut('pushToTalk')), row('Send what I say straight away', 'Off puts the words in the message box so you can check them', toggle(p.voiceSend, x => setPref({ voiceSend: x }), 'Send straight away'))),
-      h('section.group', h('h2', 'Golem\'s voice'), row('Read replies aloud', '', toggle(p.speakReplies, x => { setPref({ speakReplies: x }); if (!x) hush(); }, 'Read replies aloud')), row('Voice', all.length ? '' : 'Windows has no voices installed', h('div.row', select(p.voice || all[0]?.voiceURI || '', all.map(x => [x.voiceURI, `${x.name} (${x.lang})`]), x => setPref({ voice: x }), 'Voice'), h('button.btn.sm', { onclick: () => speak(`Right then, ${state.prefs.nick}. This is how I sound.`) }, 'Try it'))), row('Speed', '', select(String(p.voiceRate), [['0.8', 'Slower'], ['1', 'Normal'], ['1.2', 'Faster'], ['1.4', 'Much faster']], x => setPref({ voiceRate: +x }), 'Speed'))),
-      h('section.group', h('h2', 'Hey Golem (experimental)'), row('Listen for "Hey Golem"', 'Keeps the microphone open while Golem runs, and shows that at the bottom of the window. Windows listens for those words on this PC and nothing is recorded. It has not been proven on many PCs, so it may miss you or wake by mistake.', toggle(p.wakeWord, async x => { await setPref({ wakeWord: x }); if (x) wakeOn(); else wakeOff(); }, 'Wake word'))));
+      h('section.group', h('h2', 'Golem\'s voice'), row('Read replies aloud', '', toggle(p.speakReplies, x => { setPref({ speakReplies: x }); if (!x) hush(); }, 'Read replies aloud')), row('Voice', all.length ? '' : 'Windows has no voices installed', h('div.row', select(p.voice || all[0]?.voiceURI || '', all.map(x => [x.voiceURI, `${x.name} (${x.lang})`]), x => setPref({ voice: x }), 'Voice'), h('button.btn.sm', { onclick: () => speak(`Right then, ${state.prefs.nick}. This is how I sound.`, null, 'Golem') }, 'Try it'))), row('Speed', '', select(String(p.voiceRate), [['0.8', 'Slower'], ['1', 'Normal'], ['1.2', 'Faster'], ['1.4', 'Much faster']], x => setPref({ voiceRate: +x }), 'Speed'))),
+      h('section.group', h('h2', 'Hey Golem (experimental)'), row('Listen for "Hey Golem"', 'Keeps the microphone open while Golem runs, and shows that at the top of the window. Windows listens for those words on this PC and nothing is recorded. It has not been proven on many PCs, so it may miss you or wake by mistake.', toggle(p.wakeWord, async x => { await setPref({ wakeWord: x }); if (x) wakeOn(); else wakeOff(); }, 'Wake word'))));
   }, 'permissions');
   speechSynthesis.getVoices(); if (state.prefs.wakeWord) wakeOn();
 }

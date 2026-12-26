@@ -33,7 +33,7 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 **CodeBot's memory card:** lessons from changes that went wrong. They go into every prompt. CodeBot adds one by itself after a failed try, and you can add your own or remove any. A lesson only changes the prompt; the rules and your yes stay as they are.
 
-**URC**, on the far left, is the Update Request Center: every request with the steps that are done and still to come, and the finished ones.
+**Tools, Request Center** is the Update Request Center: every request with the steps that are done and still to come, and the finished ones.
 
 **Not possible here:** changes to the updater, to the jobs on GitHub, to the checks themselves, and new packages.
 
@@ -45,14 +45,21 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
-- **Chats** shows the turning Golem ball, a moon for every open assignment (orange when it is due within a day) and the box for a new chat. On the left are **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** with every project, and **Creations** with everything that was made.
-- **Group Chat** shows what your agents say to each other.
-- **Systems** holds the settings in four groups. **Keys and sign-ins**, **Plugins** and **Usage** are together at the top.
-- **Modules** holds School, Grades, Classroom, Planner, Automations and Knowledge.
-- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Update Requests** is there too.
+- **Chats** opens the home screen: your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects**, **Creations** and **Calls**.
+- **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
+- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
+- **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
+- **Tools** holds Knowledge, Automations, Research, Computer, Anansi and the updates you ask for.
+- **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
 
-Research, Computer and Recruiting have no button any more. Find them with the search bar. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
+The search bar finds every page too. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
+
+Leave the mouse alone for half a minute on the home screen, and only the ball, GOLEM and the message box stay. Move the mouse to bring the rest back. You can type without waking it.
+
+## The notch
+
+While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Chats, Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
 
 ## The browser
 
@@ -97,7 +104,7 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 
 ### Group Chat
 
-**Group Chat** on the far left shows every message between your agents: tasks, questions, results, approvals, start and stop. Each project has its own chat. Above each message stands who wrote to whom, and each agent has its own color.
+**Agents, Development** has the **Group Chat**. It shows every message between your agents: tasks, questions, results, approvals, start and stop. Each project has its own chat. Above each message stands who wrote to whom, and each agent has its own color.
 
 - Write in the box at the bottom. Pick an agent or type @ and a name. Without a name it goes to Chronos.
 - When a project is finished or cancelled, its chat is saved in the list. You can read, search and delete it. **Follow up** starts a new chat that links to it.
@@ -125,7 +132,7 @@ Golem can test pages and pictures. Other code, such as Python, cannot run in Gol
 
 ### Research with Chronos
 
-Open **Productivity**, **Research notes**, and type a topic. The browser opens with Chronos beside the page. Ask, open the sources he names, and press **Save to notes** under an answer you want to keep. The notes are sorted by topic, with their sources, and are in Knowledge too.
+Open **Agents, Productivity, Research notes**, and type a topic. The browser opens with Chronos beside the page. Ask, open the sources he names, and press **Save to notes** under an answer you want to keep. The notes are sorted by topic, with their sources, and are in Knowledge too.
 
 ### What High John remembers
 
@@ -175,7 +182,7 @@ If your own texts get no answer, open Settings, Apps, Messages, Send & Receive o
 
 Everything that Golem emails you comes from Eshu, and each email says which agent it is from.
 
-1. Open **Develop, Agents and lockers, Eshu**. Paste the AgentMail key of the account that has Eshu's inbox and press **Connect**. **Where to find it** shows how to get the key. Never paste a key in a chat.
+1. Open **Agents, Lockers, Eshu**. Paste the AgentMail key of the account that has Eshu's inbox and press **Connect**. **Where to find it** shows how to get the key. Never paste a key in a chat.
 2. Check **Inbox of Eshu**. It has to exist in AgentMail already.
 3. Type your own email address, press **Save address**, and switch on **Use this inbox**.
 4. Press **Send test**. It should arrive once, from Eshu, with the name of the agent you chose. If it does not, look in your spam folder.
@@ -224,7 +231,7 @@ Golem and its agents come with 26 habits: how to plan, code, find bugs, test, ch
 
 ## Classroom
 
-Teach one of your agents something it should do better. Open **Modules**, **Classroom**, pick an agent and type a topic.
+Teach one of your agents something it should do better. Open **School**, **Classroom**, pick an agent and type a topic.
 
 - The Teacher explains, asks one question, and checks the answer. If it is wrong, the agent tries once more. Type at any time, and what you write counts in the next step. The square stops the lesson, and **Try again** carries on.
 - **Teacher** on the right shows which AI teaches. Claude is picked from the start, but it needs its own paid key; until then Golem's own AI teaches. Press **Set up** or **Change** to pick another one. Gemini, Groq and OpenRouter have free plans. ChatGPT, Grok and DeepSeek need prepaid credit.
@@ -273,7 +280,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 | Ctrl + Shift + Space | Talk to Golem |
 | Ctrl + Alt + S | Stop everything Golem is doing on the computer |
 | Ctrl + K | Find a page, chat or setting |
-| Ctrl + Shift + L | Lock Golem with your PIN. After unlocking, a short asteroid shower plays. Its switch is in Systems, with the colours and text |
+| Ctrl + Shift + L | Lock Golem with your PIN. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
 
 **Search:** click the bar at the top or press Ctrl+K. It finds settings, tools, plugins, tabs, chats and Windows' own settings pages.
 
@@ -339,7 +346,7 @@ Your inboxes are now in **Email** on the left, and new email is in the one inbox
 Supermemory gives Golem a memory that learns. It keeps Golem's memory and knowledge, works out lasting facts about you, and finds the right ones for each answer.
 
 1. Make an API key at <https://console.supermemory.ai>.
-2. In Golem open **Modules**, **Knowledge**, **Supermemory** and press **Connect Supermemory**. You can also use **Systems**, **Keys and sign-ins**.
+2. In Golem open **Tools**, **Knowledge**, **Supermemory** and press **Connect Supermemory**. You can also use **Systems**, **Keys and sign-ins**.
 3. Choose what goes there, paste the key and press **Connect**.
 
 What leaves your PC, if switched on: your memories, everything in Knowledge that is not marked Private, and what you type in chats. What stays: private chats and items, Golem's answers, long pasted texts, email, calendar, grades, tasks, passwords and keys. Your question is also sent, to find what fits it.

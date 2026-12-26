@@ -1,10 +1,20 @@
+## New in 6.5
+- **The notch.** It hides completely at the top edge of the window. When you talk, or when High John or another agent talks, it comes out a little, shows who is talking and moves with the voice.
+- **A new home screen** in black, silver and gold: your day on the left, the ball with a ring of rocks on the right. The first line is the one thing to do first, with a button to finish it.
+- **Leave the mouse alone for half a minute** and only the ball, GOLEM and the message box stay.
+- **Asteroids knock the lock screen away.** When you type your PIN, three big ones hit the lock screen and take it with them. To see it without locking: **Systems, Look, See it**.
+- **Fewer menus.** Seven sections instead of ten. **Calls** is under **Chats**. **Develop** and **Productivity** are under **Agents**. **Knowledge**, **Automations**, **Anansi** and **URC** are under **Tools**. **Planner**, **Grades** and **Classroom** are under **School**.
+- Want your old colour back? **Systems, Look, Accent colour, Clay**.
+
+Installing by hand: run `Golem-Setup-6.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+Tested with a pretend microphone and a pretend voice. To try it, press the microphone and say something, then watch the top edge. Video calls open in your web browser, so the notch does not show for them.
+
 ## New in 6.4
 - **Tutor bot no longer guesses at algebra.** Before he says that a step is right or wrong, Golem works it out exactly, with real fractions. This works on calls and in the chat.
 - **Start right away.** On the call page, press **Math** or **French** under Tutor bot.
 - **An asteroid shower when you unlock Golem.** It takes two seconds and you can already click. Switch it off, or press **See it**, in **Systems**, under how Golem looks. It stays off with **Less movement**.
 - **Press Set up again once** in **Systems, Texting and calls** after this update, so the calls get Tutor bot's new skills and High John's memory too.
-
-Installing by hand: run `Golem-Setup-6.4.7.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 Checked with 4,000 random problems of five kinds, and with a pretend Gemini. A real call has not been tried. To test it, show him three algebra problems and get one step wrong on purpose.
 
