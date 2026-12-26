@@ -20,14 +20,14 @@ import { voiceState, wakeOffForGood } from './voice.js';
 const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView, knowledge: knowledgeView };
 // Other parts of Golem add their own page with this.
 export const addView = (id, view) => { VIEWS[id] = view; };
-// The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Systems stays at the foot.
-const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['systems', 'Systems', 'settings', 'settings']];
+// The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Anansi and Systems stay at the foot.
+const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
 const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
-const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['computer', 'Computer', 'computer'], ['anansi', 'Anansi', 'eye']];
+const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['computer', 'Computer', 'computer']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
-const HOME = { home: 'home', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
+const HOME = { home: 'home', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
 // More words that the search bar finds a page by.
-const MORE = [['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
+const MORE = [['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['anansi', 'Anansi settings', 'eye', 'anansi'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
 // Links saved by older versions still lead somewhere sensible.
 const OLD = { 'tab/school': 'school', 'tab/grades': 'grades', 'tab/planner': 'planner', 'tab/workspace': 'projects', 'tab/memory-tree': 'knowledge/map', command: 'inbox', notices: 'inbox', 'inbox/drafts': 'email/drafts', email: 'inbox', workshop: 'requests', 'email/all': 'inbox', 'email/all/inbox': 'inbox' };
 const current = to => OLD[to] || (/^inbox\/.+\/.+/.test(to) ? 'email/open/' + to.slice(6) : to.startsWith('tab/') ? 'chat' : to);
@@ -71,7 +71,12 @@ on('panel', top); let waking = false; on('voice-state', v => { if (v.wake !== wa
 const count = n => n > 0 && h('i.count', n > 99 ? '99+' : String(n)), unread = () => state.notices.filter(n => !n.read).length, sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function rail() {
   const now = sectionNow(), n = { tools: state.pendingMemories, email: sum(state.mail.unread) + unread() + state.approvals.length };
-  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { class: [id === now && 'on', id === 'systems' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: () => id === 'chats' ? newChat() : nav.go(to || lastIn[id]) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
+  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: () => id === 'chats' ? newChat() : id === 'anansi' ? startAnansi() : nav.go(to || lastIn[id]), ...(id === 'anansi' ? { title: 'Click to start Anansi. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
+}
+// A click starts Anansi, its own app beside Golem. When Golem does not find it, its page opens, where Anansi.exe can be shown to Golem.
+let starting = false;
+async function startAnansi() {
+  if (starting) return; starting = true; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Golem did not find Anansi on this PC. Press Locate Anansi.exe.'); return; } await call('anansi:open'); toast('Anansi is starting.', { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
 }
 const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go } = {}) => h('button.nav', { class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: go || (() => nav.go(to)) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n)));
 const heading = (text, btn) => h('div.side-head', h('span', text), btn);
@@ -100,6 +105,7 @@ const LISTS = {
     return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => [h('button.nav.fold', { class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { systemsOpen = g.label === open ? 'none' : g.label; sides(); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }))])];
   },
   school() { return SCHOOL.map(m => m ? link(m[0], m[1], m[2], { on: route.split('/')[0] === m[0] }) : h('hr')); },
+  anansi() { return [link('anansi', 'Anansi settings', 'settings'), h('button.nav', { onclick: startAnansi }, icon('eye', 18), h('span', 'Start Anansi')), h('hr'), link('knowledge', 'Knowledge', 'knowledge', { n: state.pendingMemories }), link('settings/keys', 'Supermemory key', 'memory')]; },
   tools() {
     const top = route.split('/')[0]; return [TOOLS.map(([id, label, ic]) => link(id, label, ic, { n: id === 'knowledge' ? state.pendingMemories : 0, on: top === id || (id === 'automations' && ['background', 'mind'].includes(route)) })), heading('Updates to Golem'), link('requests', 'Update Requests', 'edit'), link('urc', 'Request Center', 'branch', { on: route === 'urc' }), top === 'urc' && h('div.links.inner', link('urc/open', 'In progress', 'clock'), link('urc/finished', 'Finished', 'check'))];
   },
@@ -128,9 +134,11 @@ function lockScreen() {
 }
 function look(p) { const r = document.documentElement, light = p.theme === 'light' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches); r.dataset.theme = light ? 'light' : 'dark'; r.dataset.accent = p.accent; r.style.fontSize = (p.textSize || 1) * 100 + '%'; r.classList.toggle('still', !!p.reduceMotion); setGlass(p.glass); }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => look(state.prefs));
+// Locks at once. Without a PIN there is nothing to lock with, so the place to set one opens.
+function lockNow() { if (state.locked || !state.prefs.setupDone) return; if (state.sentry.set) { run(() => call('sentry:lock'))(); return; } document.querySelectorAll('dialog').forEach(d => d.close()); nav.go('settings/privacy'); toast('Set a PIN first. Then Ctrl+L locks Golem.'); }
 function keys(e) {
   if (state.locked || !state.prefs.setupDone) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; let hit = true;
-  if (c && e.shiftKey && k === 'l') { if (state.sentry.set) run(() => call('sentry:lock'))(); else { nav.go('settings/privacy'); toast('Set a PIN first.'); } }
+  if (c && !e.altKey && k === 'l') lockNow();
   else if (c && !e.shiftKey && k === 'k') openSearch(); else if (c && !e.shiftKey && k === 'n') newChat(); else if (c && !e.shiftKey && k === 'b') toggleSidebar(); else if (c && k === ',') nav.go('settings'); else if (c && k === '.') panel.toggle();
   else if (e.altKey && e.key === 'ArrowLeft') step(-1); else if (e.altKey && e.key === 'ArrowRight') step(1); else hit = false;
   if (hit) e.preventDefault();
@@ -144,7 +152,7 @@ addEventListener('golem-locked', locked);
 // ---- start ----
 window.golem.on((type, data) => {
   if (type === 'locked') { locked(); return; }
-  if (type === 'open') { nav.go(data); return; } if (type === 'browser-key' && data === 'lock') { if (state.sentry.set) run(() => call('sentry:lock'))(); return; } if (type === 'toast') { toast(data, { bad: true }); return; }
+  if (type === 'open') { nav.go(data); return; } if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'toast') { toast(data, { bad: true }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });

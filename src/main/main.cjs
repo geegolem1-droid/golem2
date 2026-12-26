@@ -23,6 +23,7 @@ function protector() {
 const send = (type, data) => { if (win && !win.isDestroyed() && !core?.sentry.locked) win.webContents.send('golem:event', type, data); };
 const signal = type => { if (type === 'locked') core?.browser?.hide(); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
+function lockNow() { if (core.sentry.describe().set) core.lockNow(); else { show(); send('browser-key', 'lock'); } }
 function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
 
 function guard(contents) {
@@ -31,6 +32,8 @@ function guard(contents) {
   contents.on('will-frame-navigate', e => { if (!e.isMainFrame) { if (!e.url.startsWith('golem://creation/')) e.preventDefault(); return; } if (e.url !== HOME) { e.preventDefault(); openLink(e.url); } });
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); // the one way out that a page's own rules do not cover
   contents.on('will-attach-webview', e => e.preventDefault());
+  // Ctrl+L locks from everywhere in Golem's own windows, also while a page inside a creation has the keyboard or a dialog is open.
+  const lockKey = c => c.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.control || k.meta) && !k.alt && k.key.toLowerCase() === 'l' && core?.prefs.get().setupDone && !core.sentry.locked) { e.preventDefault(); if (!k.isAutoRepeat) lockNow(); } }); lockKey(contents); contents.on('did-create-window', w => lockKey(w.webContents));
 }
 function lockSession() {
   session.defaultSession.setSpellCheckerEnabled(false); // its word lists would be downloaded from the internet

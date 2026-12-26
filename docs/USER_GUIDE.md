@@ -50,7 +50,8 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
-- **Tools** holds Knowledge, Automations, Research, Computer, Anansi and the updates you ask for.
+- **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
+- **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
 
 The search bar finds every page too. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
@@ -68,7 +69,7 @@ While nobody talks there is nothing at the top edge of the window. The notch com
 | Keys | What happens |
 | --- | --- |
 | Ctrl + T, Ctrl + W | New tab, close tab |
-| Ctrl + L | Go to the address field |
+| Alt + D | Go to the address field |
 | Ctrl + Tab | Next tab |
 | Ctrl + R | Reload |
 
@@ -295,7 +296,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 | Ctrl + Shift + Space | Talk to Golem |
 | Ctrl + Alt + S | Stop everything Golem is doing on the computer |
 | Ctrl + K | Find a page, chat or setting |
-| Ctrl + Shift + L | Lock Golem with your PIN. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
+| Ctrl + L | Lock Golem with your PIN, from anywhere in Golem. Ctrl + Shift + L does the same. Asteroids knock the lock screen away when you unlock. Its switch is in Systems, with the colours and text |
 
 **Search:** click the bar at the top or press Ctrl+K. It finds settings, tools, plugins, tabs, chats and Windows' own settings pages.
 
