@@ -45,7 +45,7 @@ function planet(c, W, H, st) {
   const rimA = 0.25 + 0.65 * Math.max(light, twi);
   c.globalAlpha = 1; c.lineWidth = 2.2; c.strokeStyle = `rgba(255,236,200,${rimA})`; c.shadowColor = 'rgba(255,220,160,.9)'; c.shadowBlur = 18;
   c.beginPath(); c.arc(px, py, pr, a0, a1); c.stroke(); c.shadowBlur = 0;
-  c.lineWidth = 26; c.strokeStyle = `rgba(212,176,114,${0.04 + 0.08 * Math.max(light, twi)})`; c.beginPath(); c.arc(px, py, pr + 12, a0, a1); c.stroke();
+  { const g = c.createRadialGradient(px, py, pr, px, py, pr + 60), a = 0.08 + 0.16 * Math.max(light, twi); g.addColorStop(0, `rgba(212,176,114,${a})`); g.addColorStop(0.35, `rgba(212,176,114,${a * 0.38})`); g.addColorStop(1, 'rgba(212,176,114,0)'); c.fillStyle = g; c.beginPath(); c.arc(px, py, pr + 60, 0, Math.PI * 2); c.arc(px, py, pr, 0, Math.PI * 2, true); c.fill(); } // fades out into the night, without an edge
   if (sunA !== null) { // the glow pooled along the rim near the sun
     c.lineCap = 'round'; for (let k = 0; k < 3; k++) { c.lineWidth = 3 + k * 8; c.strokeStyle = `rgba(255,${190 - k * 25},${110 - k * 20},${(0.35 - k * 0.1) * twi})`; c.beginPath(); c.arc(px, py, pr + 1 + k * 3, sunA - 0.09 + k * 0.01, sunA + 0.09 - k * 0.01); c.stroke(); } c.lineCap = 'butt';
     c.globalAlpha = 0.7 * twi; c.strokeStyle = 'rgba(255,226,170,.6)'; c.lineWidth = 2; c.beginPath(); c.lineWidth = 1; c.moveTo(sx - 90, sy + 45); c.lineTo(sx + 90, sy - 45); c.stroke(); c.globalAlpha = 1;

@@ -23,6 +23,7 @@ Changed
 Fixed
 - When Golem locks, the microphone and the voice stop at once.
 - "Productivity" did not fit its place at the far left.
+- The glow around the big planet had a hard edge.
 
 ## 6.4.7
 
