@@ -1,0 +1,31 @@
+name: Diagnose the browser
+# Temporary. Runs the two released versions on real Windows with real websites and takes pictures of the screen. It publishes nothing.
+on:
+  push:
+    branches: ['claude/diagnose-browser']
+permissions:
+  contents: read
+jobs:
+  look:
+    if: ${{ github.repository == 'tingostone92-hue/golem2' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Get the two released installers
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p shots
+          gh release download v6.4.7 -p 'Golem-Setup-*.exe' -D old
+          gh release download v6.6.0 -p 'Golem-Setup-*.exe' -D new
+      - name: Look
+        timeout-minutes: 8
+        run: node tests/diag/look.cjs
+      - uses: actions/upload-artifact@v5
+        if: ${{ always() }}
+        with: { name: shots, path: shots, retention-days: 3 }
