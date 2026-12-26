@@ -130,13 +130,13 @@ const STEPS = [0, 20, 44, 74, 110], ROUNDS = [[0, 1, 0], [0, -1, 260], [1, 0, 30
 export function layout(W, H, { agents, turn = 0, cx, cy, keep = new Map(), top = 118, bottom = 842, left = 84 }) {
   const see = camera(cx, cy), box = (c, X, Y) => [X - c.bw, Y - c.bh, X + c.bw, Y + c.bh], cover = (a, b, m = 0) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]) + m) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]) + m), had = id => { if (!keep.has(id)) keep.set(id, {}); return keep.get(id); };
   const cards = place(agents, turn).map(b => { const p = see(b.w); return { b, a: b.a, p, R: b.r * p.k, k: had(b.a.id), bw: b.a.bw, bh: b.a.bh, john: b.a.team === 'john' }; }), solid = cards.map(({ p, R, john }) => { const w = john ? 84 : R + 3, h = john ? 42 : R + 3; return [p.x - w, p.y - h, p.x + w, p.y + h]; });
-  for (const c of [...cards]) if (c.a.link) cards.push({ ...c, k: had(c.a.id + ' ship'), ship: true, bw: c.a.link.bw, bh: 24, id: c.a.id });
+  for (const c of [...cards]) if (c.a.link) cards.push({ ...c, k: had(c.a.id + ' ship'), ship: true, bw: c.a.link.bw, under: Math.max(16, (c.a.link.nh || 8) + 6), bh: Math.max(24, (c.a.link.nh || 8) * 2 + 6), id: c.a.id });
   for (const c of cards) {
     const { p, R } = c, asks = c.a.state === 'asks', rx = c.john ? 92 : R + (asks ? 17 : c.a.ring ? 20 : 11), ry = c.john ? 52 : R + (asks ? 17 : 11); c.tries = [];
     if (c.ship) { // a spaceship keeps some distance, away from the sun if it can, and its line crosses nobody
       const s = c.b.c && see(c.b.c), away = s ? Math.atan2(-(p.y - s.y), p.x - s.x) : 0;
-      for (const far of c.john ? [120, 140, 165] : [72, 88, 106, 126, 150]) for (let n = 0; n < 16; n++) {
-        const an = n / 16 * TAU, X = p.x + Math.cos(an) * (R + far + 8 * Math.abs(Math.cos(an))), off = Math.sin(an) > 0.25 ? -8 : 8, Y = p.y - Math.sin(an) * (R + far) + off, b = box(c, X, Y); let e = far * 5 + (Math.sin(an) < -0.6 ? 520 : 0) + 90 * (1 - Math.cos(an - away)) + (b[0] < left || b[2] > W - 8 || b[1] < top || b[3] > bottom ? 6000 : 0);
+      for (const far of c.john ? [120, 140, 165] : [72, 88, 106, 126, 150, 176]) for (let n = 0; n < 16; n++) {
+        const an = n / 16 * TAU, X = p.x + Math.cos(an) * (R + far + 8 * Math.abs(Math.cos(an))), off = Math.sin(an) > 0.25 ? -8 : 8, Y = p.y - Math.sin(an) * (R + far) + off, b = box(c, X, Y); let e = far * 5 + (Math.sin(an) < -0.6 ? 520 : 0) + 90 * (1 - Math.cos(an - away)) + (b[0] < left || b[2] > W - 8 || b[1] < top || b[3] > bottom ? 24000 : 0);
         solid.forEach((q, i) => { const o = cover(b, q, cards[i].john ? 44 : 8); if (o) e += 700 + o * 2; if (cards[i].b !== c.b) for (const m of [0.35, 0.5, 0.65, 0.8]) { const x = p.x + (X - p.x) * m, y = p.y + (Y - off - p.y) * m; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) { e += 420; break; } } }); c.tries.push({ id: far * 100 + n, X, Y, off, e, b });
       }
     } else for (const far of STEPS) for (const [n, [u, v, cost]] of ROUNDS.entries()) {
@@ -148,14 +148,14 @@ export function layout(W, H, { agents, turn = 0, cx, cy, keep = new Map(), top =
   for (let round = 0; round < 7; round++) {
     let moved = false; for (const c of cards) {
       let best = null, low = 1e12; for (const t of c.tries) {
-        let e = t.e - (t.id === c.k.pick ? 420 : 0); for (const o of cards) { if (o === c) continue; const q = cover(t.b, o.at.b, 5); if (q) e += q * 2.4 + (c.ship || o.ship ? 900 : 420); if (c.ship && !o.ship) for (const m of [0.4, 0.55, 0.7, 0.85]) { const x = c.p.x + (t.X - c.p.x) * m, y = c.p.y + (t.Y - t.off - c.p.y) * m, z = o.at.b; if (x > z[0] && x < z[2] && y > z[1] && y < z[3]) { e += 420; break; } } if (e > low) break; }
+        let e = t.e - (t.id === c.k.pick ? 420 : 0); for (const o of cards) { if (o === c) continue; const q = cover(t.b, o.at.b, 5); if (q) e += q * 2.4 + (c.ship || o.ship ? 1500 : 420); if (c.ship && !o.ship) for (const m of [0.4, 0.55, 0.7, 0.85]) { const x = c.p.x + (t.X - c.p.x) * m, y = c.p.y + (t.Y - t.off - c.p.y) * m, z = o.at.b; if (x > z[0] && x < z[2] && y > z[1] && y < z[3]) { e += 420; break; } } if (e > low) break; }
         if (e < low) { low = e; best = t; }
       } if (best !== c.at) { c.at = best; moved = true; }
     } if (!moved) break;
   }
   let touch = 0; for (const c of cards) c.k.pick = c.at.id; for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const A = cards[i].at.b, B = cards[j].at.b, o = Math.min(Math.min(A[2], B[2]) - Math.max(A[0], B[0]) - 5, Math.min(A[3], B[3]) - Math.max(A[1], B[1]) - 4); touch = Math.max(touch, o); }
   const names = [], ships = []; for (const c of cards) {
-    const { p, R, at } = c; if (c.ship) { ships.push({ id: c.id, x: at.X - p.x, y: at.Y - at.off - p.y, up: at.off < 0, X: at.X, Y: at.Y + (at.off > 0 ? 16 : -16) }); continue; }
+    const { p, R, at } = c; if (c.ship) { ships.push({ id: c.id, x: at.X - p.x, y: at.Y - at.off - p.y, up: at.off < 0, X: at.X, Y: at.Y + (at.off > 0 ? c.under : -c.under) }); continue; }
     const x = clamp(p.x, at.X - c.bw, at.X + c.bw) - p.x, y = clamp(p.y, at.Y - c.bh, at.Y + c.bh) - p.y; names.push({ id: c.a.id, X: at.X, Y: at.Y, x: p.x, y: p.y, R: c.john ? 60 : R, lead: !c.john && Math.hypot(x, y) > R + 21 ? { id: c.a.id, x, y } : null });
   } return { names, ships, touch };
 }
