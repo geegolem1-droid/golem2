@@ -14,3 +14,6 @@ test('frozen: a website can be scrolled, not clicked', () => {
   const on = {}, no = (name, x) => { let hit = false; on[name]({ preventDefault() { hit = true; } }, x); return hit; }; let cold = true; holdWeb({ on: (n, f) => { on[n] = f; } }, () => cold); assert.ok(no('before-mouse-event', { type: 'mouseDown' })); assert.ok(no('before-mouse-event', { type: 'contextMenu' })); assert.ok(!no('before-mouse-event', { type: 'mouseWheel' })); assert.ok(no('will-navigate')); cold = false; assert.ok(!no('before-mouse-event', { type: 'mouseDown' }));
   assert.ok(scrolls({ key: 'PageDown' })); assert.ok(!scrolls({ key: 'a' })); assert.ok(!scrolls({ key: 'Enter' })); assert.ok(!scrolls({ key: 'ArrowLeft', alt: true }));
 });
+test('Golem opens on Home: a start page from before gives way once, and what is chosen after that stays', () => {
+  const { Prefs } = require('../../src/main/core/prefs.cjs'), s = store({ prefs: { startPage: 'chat', nick: 'Sam' } }), p = new Prefs(s); assert.equal(p.get().startPage, 'home'); assert.equal(p.get().nick, 'Sam'); p.set({ startPage: 'planner' }); assert.equal(new Prefs(s).get().startPage, 'planner'); const fresh = store(), q = new Prefs(fresh); assert.equal(q.get().startPage, 'home'); q.set({ startPage: 'inbox' }); assert.equal(new Prefs(fresh).get().startPage, 'inbox');
+});
