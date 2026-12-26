@@ -46,3 +46,5 @@
 .call-float.incall{position:static;display:flex;align-items:center;gap:11px;width:auto;min-width:0;padding:0;border:0;background:none;box-shadow:none;flex:none}.call-float .counts{font-variant-numeric:tabular-nums}.call-float.incall .btn{min-height:27px;border-radius:14px;border-color:transparent;background:#b3402c;color:#fff;box-shadow:none}
 .status.wake i{background:#ff5a45}
 @media(max-width:1000px){.call-float .tokens,.notch-note{display:none}}
+/* A low window: all nine sections still fit, down to the smallest size. */
+@media(max-height:680px){#rail{gap:5px;padding-bottom:8px}.glass #rail{padding-top:8px}#rail button{gap:1px;font-size:.7rem;line-height:1.15}#rail .pill{height:27px}#rail .pill svg{width:18px;height:18px}}
