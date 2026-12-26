@@ -16,6 +16,7 @@ Personal data (memories, chats, school, training, recruiting), account sign-ins 
 | A script gets into the window | Sandbox, no Node, strict content policy, no internet from any page, no HTML from text, only known channels, sender and input checked | A flaw in Chromium itself. Keep Electron current. |
 | Somebody copies the files | AES-256-GCM. The key is locked by Windows to this account. Every file is bound to its name. | A program that already runs in your account can ask Windows for the same key. |
 | Somebody at the unlocked PC | Sentry lock with your own PIN hides the window and stops the computer session | It is a screen, not a safe. Lock Windows too. |
+| Somebody may look, not touch | Frozen (Ctrl+Shift+L): the main process refuses every call that is not on a list of reading ones, websites get no clicks and no keys, and the PIN ends it | Everything can still be read. Approvals by email from your own address, and from your paired phone, still count |
 | A stolen phone | Phone lock, a key that cannot be copied out of the browser, disconnect from the PC at once | What was already on the screen or in the copy until the phone calls again |
 | A stranger on the relay or the Wi-Fi | Everything is sealed end to end. Pairing needs the code, a matching number and Allow. Copied messages are refused. The relay takes only the PC with its token. | They can see that messages pass, when and how large, and can block them |
 | Someone guesses a pairing code | 12 characters out of 30, 5 minutes, 5 tries, one phone | |

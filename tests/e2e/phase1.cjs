@@ -32,7 +32,7 @@ module.exports = {
   },
   async 'sentry lock: hides everything until the PIN'() {
     const g = await H.launch(), { page } = g; await H.ready(g); await g.call('sentry:pin', { pin: '7391' }); await page.reload(); await page.waitForSelector('#rail button');
-    await page.keyboard.press('Control+Shift+L'); await page.waitForSelector('#lock form'); await assert.rejects(g.call('chats:list'), /locked/i); await assert.rejects(g.call('memory:list'), /locked/i);
+    await page.keyboard.press('Control+l'); await page.waitForSelector('#lock form'); await assert.rejects(g.call('chats:list'), /locked/i); await assert.rejects(g.call('memory:list'), /locked/i);
     await page.fill('#lock input', '0000'); await page.keyboard.press('Enter'); await page.waitForSelector('text=That is not the PIN.'); await page.fill('#lock input', '7391'); await page.keyboard.press('Enter'); await page.waitForSelector('#rail button');
     assert.deepEqual(g.errors, []); await g.close();
   },
@@ -44,7 +44,7 @@ module.exports = {
   },
   async 'every section and page opens without an error, old links still lead somewhere'() {
     const g = await H.launch(), { page } = g; await H.ready(g); const at = () => page.evaluate(async () => (await import('/shell/js/state.js')).nav.current());
-    assert.equal(await at(), 'chat', 'Golem opens on a new chat'); assert.deepEqual(await page.locator('#rail button > span:last-child').allTextContents(), ['Home', 'Chats', 'School', 'Email', 'Agents', 'Browser', 'Tools', 'Systems']);
+    assert.equal(await at(), 'chat', 'Golem opens on a new chat'); assert.deepEqual(await page.locator('#rail button > span:last-child').allTextContents(), ['Home', 'Chats', 'School', 'Email', 'Agents', 'Browser', 'Tools', 'Anansi', 'Systems']);
     for (const s of ['Chats', 'School', 'Email', 'Agents', 'Browser', 'Tools', 'Systems']) { await page.click(`#rail >> text=${s}`); assert.equal(await page.locator('#rail .on').textContent().then(x => x.includes(s)), true); const n = await page.locator('#sidebar .links .nav, #sidebar .side-scroll > .nav:not(.quiet)').count(); assert.ok(n >= (['Chats', 'Browser'].includes(s) ? 1 : 3), s + ' has a list'); for (let i = 0; i < n; i++) { if (await page.locator('#app.side-off').count()) await page.keyboard.press('Control+b'); /* the browser tucks the menu away */ await page.locator('#sidebar .links .nav, #sidebar .side-scroll > .nav:not(.quiet)').nth(i).click(); await page.waitForTimeout(100); assert.ok((await page.textContent('#main')).length > 3); } }
     for (const [old, now] of [['tab/school', 'school'], ['tab/lacrosse', 'chat'], ['command', 'inbox'], ['email', 'inbox'], ['nonsense', 'chat'], ['inbox/drafts', 'email/drafts']]) { await H.open(g, old); assert.equal(await at(), now, old); }
     assert.ok(!/undefined|\[object/.test(await page.textContent('body'))); assert.deepEqual(g.errors, []); await g.close();

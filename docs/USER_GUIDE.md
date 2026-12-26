@@ -167,9 +167,20 @@ High John works from a copy of your schoolwork, calendar and tasks, which stays 
 - Bright gold with an exclamation mark means that something needs your OK.
 - Press an agent to write to it, open its project or open its locker.
 
+Look at it from wherever you like:
+
+| Do this | What happens |
+| --- | --- |
+| Drag, or the arrow keys | Turn it round and tilt it |
+| Scroll, or + and - | Come closer or go farther away |
+| Drag with the right button, or with Shift | Move it |
+| Double-click an empty place, or 0 | Back to how it was |
+
+The three buttons at the bottom right do the same. The planets always move by themselves, slowly. Golem remembers your view until you close it. When there is no room for every name, those who rest give way; point at a planet to see who it is.
+
 **Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Chats, Calls**.
 
-Golem opens on Home. To open it on something else, go to **Systems, Look** and choose under **Start**.
+Golem opens on Home, also when you open it again from its icon next to the clock. If you had half a message in a field, it stays where you were. To open Golem on something else, go to **Systems, Look** and choose under **Start**.
 
 ### Video call High John or Tutor bot
 
@@ -300,6 +311,13 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 | Ctrl + Shift + L | Freeze Golem: you can go through the menus and scroll, and nothing else works. Press it again and type your PIN to go on |
 
 **Search:** click the bar at the top or press Ctrl+K. It finds settings, tools, plugins, tabs, chats and Windows' own settings pages.
+
+### Lock or freeze
+
+Both need a PIN. Set it in **Systems, Privacy and lock**.
+
+- **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser.
+- **Freeze (Ctrl+Shift+L):** everything stays in sight. You can go through the menus on the left and scroll, also in a website. No button, field, call or link works until you press Ctrl+Shift+L again and type the PIN. Work that agents are doing goes on, but a question that needs your OK waits. If Golem is closed while it is frozen, it opens locked.
 
 ## Choose an AI
 
