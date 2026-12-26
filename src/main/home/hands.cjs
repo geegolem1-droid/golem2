@@ -93,13 +93,22 @@ ${this.map ? 'Where things are in Golem:\n' + this.map : ''}`;
 
   // ---- the spoken yes ----
   // Only what the owner says after High John put the question counts, not what they said before it.
+  // His own voice from the loudspeakers must never be that yes. While he puts the question, the microphone sends silence, until his voice is out of the room.
+  // Before that, how long the microphone heard anything at all while he talked is counted: then a yes to a question he put by himself does not count, and he asks again.
+  playing(c, bytes) { const now = this.now(); if (c.fresh !== false) { c.wasLoud = c.loud || 0; c.loud = 0; c.fresh = false; } c.plays = Math.max(c.plays || 0, now + 50) + bytes / 48; }
+  quiet(c) { c.plays = Math.min(c.plays || 0, this.now()); }
+  sound(c, u) {
+    const now = this.now(), w = c.want, rest = YES.test(String(c.put || '').toLowerCase().trim().split(/\s+/).slice(-5).join(' ')) ? 900 : 300, until = (c.plays || 0) + rest;
+    if (w && (now < until || (!w.put && now - w.t < 8000) || (w.put === 1 && now < until + 5000))) return new Uint8Array(u.length);
+    if (now < until && level(u) > 0.006) c.loud = (c.loud || 0) + u.length / 32; return u;
+  }
   want(c, r) { c.want = { key: keyOf(r), r, t: this.now(), put: 0, words: '' }; this.send('john-do', { id: '', do: 'wait', key: r.key, text: 'Say yes or no' }); }
   spoke(c, t = '') { if (c.want && !c.want.put) c.want.put = 1; if (c.answer !== undefined) { c.put = ''; c.answer = undefined; } c.put = ((c.put || '') + t).slice(-600); }
-  turned(c) { if (c.want?.put === 1) c.want.put = 2; }
+  turned(c) { c.fresh = true; if (c.want?.put === 1) c.want.put = 2; }
   heard(c, t) { c.mine = ((c.mine || '') + ' ' + t).slice(-500); c.answer = ((c.answer || '') + t).slice(-300); const w = c.want; if (!w || w.put < 2) return; w.words += t; if (clear(w.words) === 'no') this.unwant(c); w.wake?.(); }
   unwant(c) { if (!c.want) return; c.want = null; this.send('john-do', { id: '', do: 'unwait' }); }
   // He asked by himself before he used the tool. That counts too when his question named the thing and the answer was only a yes.
-  before(c, r) { const q = squash(c.put), name = squash(r.near).slice(0, 24); return !c.want && /\?/.test(c.put || '') && q.includes(verbOf(r.label)) && (!name || q.includes(name)) && clear(c.answer) === 'yes' && String(c.answer).trim().split(/\s+/).length < 9; }
+  before(c, r) { const q = squash(c.put), name = squash(r.near).slice(0, 24); return !c.want && !(c.loud > 80 || c.wasLoud > 80) && /\?/.test(c.put || '') && q.includes(verbOf(r.label)) && (!name || q.includes(name)) && clear(c.answer) === 'yes' && String(c.answer).trim().split(/\s+/).length < 9; }
   // Their yes can arrive a moment after the AI acts on it, because the words and the call come in on the same line.
   async agreed(c, r) {
     if (this.before(c, r)) { c.go = { verb: verbOf(r.label), until: this.now() + 15000 }; this.heardYes(c, r); return true; }
@@ -141,6 +150,7 @@ ${this.map ? 'Where things are in Golem:\n' + this.map : ''}`;
   // The call is over, so nothing he started goes on in his name.
   drop() { this.reach = null; for (const f of [...this.waiting.values()]) f({}); this.send('john-do', { id: '', do: 'rest' }); }
 }
+const level = u => { const n = u.length >> 1; if (!n) return 0; const v = new DataView(u.buffer, u.byteOffset, n * 2); let q = 0; for (let i = 0; i < n; i++) { const x = v.getInt16(i * 2, true) / 32768; q += x * x; } return Math.sqrt(q / n); };
 const keyOf = r => `${r.at}|${r.label}|${r.near || ''}`, verbOf = t => squash(String(t).replace(/^(?:yes,? |just |always |really )/i, '').split(' ')[0]);
 const list = rows => rows.map(x => `${clip(scrub(x.label), 120)} (${[x.kind.toLowerCase(), x.where && clip(scrub(x.where), 120)].filter(Boolean).join(', ')})`).join('; ');
 const question = r => `NOT DONE YET. This needs their clear yes out loud first. Ask one short question that names it: "${clip(scrub(r.label), 80)}"${r.near ? `, at "${clip(scrub(r.near), 120)}"` : ''}. After they said yes, call the tool again the same way.`;

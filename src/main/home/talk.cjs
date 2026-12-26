@@ -48,14 +48,14 @@ Never ask for passwords or codes. If they may be in danger or talk about hurting
   }
   say(c, v) { if (c.ready && c.ws?.readyState === 1) c.ws.send(JSON.stringify(v)); else { c.held.push(v); if (c.held.length > HELD) c.held.shift(); } }
   // Sound from the microphone, 16 kHz. Nothing in it means only that the window is still there.
-  sound(u) { const c = this.at; if (!c) return false; c.seen = this.now(); if (u.length) this.say(c, { realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64(u) } } }); return true; }
+  sound(u) { const c = this.at; if (!c) return false; c.seen = this.now(); if (u.length) this.say(c, { realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64(this.hands.sound(c, u)) } } }); return true; }
   mute() { if (this.at) this.say(this.at, { realtimeInput: { audioStreamEnd: true } }); }
   hear(c, me, m) {
     if (this.at !== c || c.me !== me) return;
     if (m.setupComplete) { clearTimeout(c.late); c.ready = true; const held = c.held.splice(0); if (c.hello) { c.hello = false; this.say(c, { realtimeInput: { text: HELLO } }); } for (const v of held) this.say(c, v); this.send('john-call', { t: 'ready' }); }
     if (m.sessionResumptionUpdate?.resumable && m.sessionResumptionUpdate.newHandle) c.handle = m.sessionResumptionUpdate.newHandle; if (m.usageMetadata) c.use = m.usageMetadata;
     const s = m.serverContent; if (s) {
-      if (s.interrupted) { this.send('john-call', { t: 'hush' }); this.hands.turned(c); } for (const p of s.modelTurn?.parts || []) if (p.inlineData?.data && /^audio\/pcm/.test(p.inlineData.mimeType || '')) this.send('john-sound', new Uint8Array(Buffer.from(p.inlineData.data, 'base64')));
+      if (s.interrupted) { this.send('john-call', { t: 'hush' }); this.hands.quiet(c); this.hands.turned(c); } for (const p of s.modelTurn?.parts || []) if (p.inlineData?.data && /^audio\/pcm/.test(p.inlineData.mimeType || '')) { const u = new Uint8Array(Buffer.from(p.inlineData.data, 'base64')); this.hands.playing(c, u.length); this.send('john-sound', u); }
       if (s.inputTranscription?.text) { c.heard += s.inputTranscription.text; this.hands.heard(c, s.inputTranscription.text); c.spoke = this.now(); this.send('john-call', { t: 'words', who: 'owner', text: c.heard.trim() }); } if (s.outputTranscription?.text) { c.said += s.outputTranscription.text; this.hands.spoke(c, s.outputTranscription.text); c.spoke = this.now(); this.send('john-call', { t: 'words', who: 'john', text: c.said.trim() }); }
       if (s.turnComplete) { c.tries = 0; this.hands.turned(c); this.turn(c); if (c.leave) this.again(c); }
     }

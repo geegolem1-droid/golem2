@@ -104,7 +104,7 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 
 - Three kinds of steps. Moving around, reading, stopping something and small changes that show at once are free. Approval cards, PINs, passwords, keys, and the mouse and keyboard of the PC are never his. Everything else asks, also a channel that nobody has thought of yet.
 - It is checked twice: by the words on the button before it is pressed, and at every channel the press uses, for four seconds after each. A press of the owner's own mouse or key ends that time.
-- A yes counts only when it is in what the microphone heard after he put the question. A no, a "but" or a question back stops it. One yes is for one button, and for the small window that asks the same again. The AI saying that the owner agreed changes nothing.
+- A yes counts only when it is in what the microphone heard after he put the question. A no, a "but" or a question back stops it. One yes is for one button, and for the small window that asks the same again. The AI saying that the owner agreed changes nothing. His own voice from the loudspeakers cannot be it: from the moment he has to ask until his voice is out of the room, the microphone sends silence. When he asked by himself, a yes counts only if the microphone heard nothing while he talked; otherwise he asks once more.
 - The question stands on the screen too: the ring marks the real button, so a question that says something else can be seen.
 - Password fields and fields for keys, PINs and codes are neither read nor filled.
 - What a page shows can hold words from other people. It is fenced, and after that a web address that the owner did not say out loud asks first, so a page cannot send anything out through the address bar.

@@ -61,3 +61,21 @@ test('hands: a name finds its one thing, and two that fit alike are asked about'
   assert.equal(pick(rows, 'the browser').one.kind, 'Page'); assert.equal(pick(rows, 'browser', 'setting').one.kind, 'Settings page'); assert.equal(one('text size'), 'Text size'); assert.equal(one('School page'), 'School'); assert.equal(one('unit four review packet'.replace('four', '4')), 'Unit 4 review packet'); assert.equal(one('review packet'), 'Unit 4 review packet'); assert.equal(one('histroy essay final'), undefined); assert.equal(one('scince fair', 'project'), 'Science fair'); assert.equal(one('Apollo'), 'Apollo'); assert.equal(one('apollos locker'), 'Apollo\'s locker'); assert.equal(one('make letters bigger'), 'Text size');
   const many = pick(rows, 'history essay').many; assert.deepEqual(many.map(x => x.label), ['History essay draft', 'History essay final']); assert.equal(one('history essay final'), 'History essay final'); assert.equal(one('science fair'), 'Science fair'); assert.deepEqual(pick(rows, 'zebra'), { near: [] }); assert.deepEqual(pick(rows, ''), { near: [] });
 });
+// His own voice comes back from the loudspeakers when Windows does not cancel it. mic() is one tenth of a second from the microphone; it says whether any of it was passed on.
+const noise = new Uint8Array(new Int16Array(1600).map((_, i) => 4000 * Math.sin(i / 5)).buffer), hush = new Uint8Array(3200), SECOND = 48000;
+const mic = (w, ms, u = noise) => { let out = 0; for (let i = 0; i < ms; i += 100) { if (w.hands.sound(w.c, u).some(x => x)) out++; w.pass(100); } return out; };
+test('hands: while he puts his question the microphone sends nothing, so his own voice cannot answer it', async () => {
+  const w = world({ Delete: del }); await w.run('press', { what: 'Delete' }); assert.equal(mic(w, 500), 0, 'from the moment he is told to ask');
+  w.hands.playing(w.c, 2 * SECOND); w.hands.spoke(w.c, 'Okay, should I delete your history essay?'); assert.equal(mic(w, 1000), 0); w.hands.turned(w.c); assert.equal(mic(w, 1400), 0, 'also when his words are all there and the sound still plays');
+  assert.equal(mic(w, 500), 5, 'then he listens'); w.says('yes'); assert.match(await w.run('press', { what: 'Delete' }), /Done/);
+  // With a yes in his last words the room gets longer to fall silent.
+  const v = world({ Delete: del }); await v.run('press', { what: 'Delete' }); v.hands.playing(v.c, SECOND); v.asks('I would delete the history essay, okay?'); assert.equal(mic(v, 1800), 0); assert.equal(mic(v, 500), 5);
+});
+test('hands: a microphone never stays closed when he says nothing or breaks off', async () => {
+  const w = world({ Delete: del }); await w.run('press', { what: 'Delete' }); mic(w, 8000); assert.equal(mic(w, 300), 3); w.says('yes'); assert.match(await w.run('press', { what: 'Delete' }), /NOT DONE/, 'and nothing counts that he did not ask for');
+  const v = world({ Delete: del }); await v.run('press', { what: 'Delete' }); v.hands.playing(v.c, SECOND); v.hands.spoke(v.c, 'Should I'); mic(v, 6400); assert.equal(mic(v, 300), 3); v.says('okay'); assert.match(await v.run('press', { what: 'Delete' }), /NOT DONE/);
+});
+test('hands: a yes to a question he put by himself counts only when the microphone heard nothing of him', async () => {
+  const one = async (u, more) => { const w = world({ Delete: del }); w.hands.playing(w.c, 2 * SECOND); w.hands.spoke(w.c, 'Okay, should I delete the history essay?'); mic(w, 1500, u); w.hands.turned(w.c); mic(w, 1000, u); w.says('Okay'); more?.(w); return [await w.run('press', { what: 'Delete' }), w.pressed()]; };
+  let [r, n] = await one(noise); assert.match(r, /NOT DONE/); assert.equal(n, 0, 'his own okay'); [r, n] = await one(noise, w => w.hands.playing(w.c, SECOND)); assert.equal(n, 0, 'also when he is already talking again'); [r, n] = await one(hush); assert.match(r, /Done/); assert.equal(n, 1);
+});

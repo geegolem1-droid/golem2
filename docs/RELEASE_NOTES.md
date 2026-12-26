@@ -1,9 +1,14 @@
-## New in 6.7.1
-- **The browser stops when you leave it.** Go to another menu and every page closes, so nothing plays or loads behind Golem. Open **Browser** again and your tabs are back, also after Golem was closed.
-- **Nothing you were writing gets lost on the way.** A page that says it has unsaved work waits without sound, and a sign-in waits ten minutes, so you can get its code from **Email**.
+## New in 7.0
+- **High John works Golem for you.** On the voice call from **Home**, ask him to open any page or setting, scroll, search, press a button or fill something in. A ring shows what he touches. Before anything that sends, deletes, publishes, installs, pays or changes an account he asks out loud and waits for a spoken yes. His own voice from the loudspeakers cannot count as one.
+- **Marks one by one on video calls.** "Highlight this" moves the mark to the new thing. "Also highlight this", "and can you highlight this" or "in addition" keeps the ones you have and adds another. Up to six at once.
+- **Marks hold on better.** They follow moving things more closely, keep their size and shape, and no longer trail behind.
+- **Agents finish what they say on video calls.** A door, typing or a cough does not stop them. Speaking to them does, and "stop" or "wait" works at once.
+- **The browser stops when you leave it.** Go to another menu and every page closes, so nothing plays or loads behind Golem. Open **Browser** again and your tabs are back, also after Golem was closed. A page with unsaved work waits without sound, and a sign-in waits ten minutes, so you can get its code from **Email**.
 - **Calls** has its own button in the main menu, right under **Tools**.
 
-Installing by hand: run `Golem-Setup-6.7.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+**Do this once:** open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. The new marks and the talking on video calls reach your calls only then.
+
+Installing by hand: run `Golem-Setup-7.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 6.7
 - **Turn the galaxy.** Home is what Golem opens on now. Drag to turn and tilt it, scroll to come closer, drag with the right button to move it, and press 0 to go back. It sits farther back, and the planets glide.

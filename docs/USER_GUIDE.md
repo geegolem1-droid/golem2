@@ -198,7 +198,7 @@ On a call, ask High John to show you something or do it for you. He works only i
 - **Use a page:** "Add an assignment called Poster, due Friday", "Make it light", "Tick off the lab report".
 - **Ask how it works:** "How do I share my calendar with you?" He looks it up in this guide and can take you there.
 
-Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, he asks out loud. The ring then says **Say yes or no**, and Golem listens for your own yes. Anything unclear counts as no. Your mouse and keyboard keep working all the time.
+Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, he asks out loud. The ring then says **Say yes or no**, and Golem listens for your own yes. While he asks, the microphone is closed for a moment so that he cannot hear himself, so answer when he is done. Anything unclear counts as no. Your mouse and keyboard keep working all the time.
 
 He never types a PIN, password or key, never presses **Allow** on a question from Golem, and cannot unlock or unfreeze Golem. He cannot read a website that is open in the Browser; the **Ask** button there can. Locking or freezing Golem ends the call.
 
@@ -213,7 +213,9 @@ They hear you, see what your camera sees, and answer out loud. It is a private w
 3. On your phone: scan the code from **Call from your phone**, or text High John "video call" and open the link. To call again without a new link, press **Keep this device signed in** and save the page as a bookmark.
 4. Allow the microphone and the camera when the browser asks.
 
-**Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
+**Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". "Highlight this" moves the mark to the new thing. "Also highlight this", "and can you highlight this" or "in addition" adds one and keeps the others. Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
+
+**Talking over them:** on a video call they finish what they say. A noise does not stop them. Say "stop", "wait" or their name, or simply talk to them, and they stop and listen. A loud television close by can still stop them.
 
 **Brainstorm with Chronos:** tell him what you want to make or get done, and show what you have. He gives a few ways, looks things up on the web when he has to, and keeps an idea when you like it. Golem then offers it with **Save to Research notes**. He sees your projects and research notes only when you switch on **Projects and research notes** in **Systems, Texting and calls**.
 
