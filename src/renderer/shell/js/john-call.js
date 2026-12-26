@@ -40,7 +40,8 @@ on('john-call', m => {
   if (!m.t || !at) return; if (m.t === 'ready') live.word = ''; else if (m.t === 'wait') live.word = 'Connecting again'; else if (m.t === 'hush') { at.voice?.hush(); return; } else if (m.t === 'doing') live.doing = m.text; else if (m.t === 'use') live.tokens = m.in + m.out; else if (m.t === 'bye') { at.bye = true; if (!at.voice?.on.size) hangUp(); return; }
   else if (m.t === 'words') { if (m.who === 'owner') { if (!live.mine) live.them = ''; live.mine = true; live.you = m.text; } else { live.mine = false; live.them = m.text; } } else if (m.t === 'end') { over(); if (m.why) toast(m.why); return; } tell();
 });
-on('voice-state', v => { if (live.on && (v.on || v.talk)) hangUp(); }); on('locked', () => { if (live.on) over(); }); // lets go of the microphone addEventListener('pagehide', () => { if (live.on) call('john:hang').catch(() => {}); }); addEventListener('keydown', e => { if (e.key === 'Escape' && live.on && !document.querySelector('dialog[open], .popmenu')) hangUp(); });
+// On the lock, when the window closes and on Escape the call ends and the microphone is let go.
+on('voice-state', v => { if (live.on && (v.on || v.talk)) hangUp(); }); on('locked', () => { if (live.on) over(); }); addEventListener('pagehide', () => { if (live.on) call('john:hang').catch(() => {}); }); addEventListener('keydown', e => { if (e.key === 'Escape' && live.on && !document.querySelector('dialog[open], .popmenu')) hangUp(); });
 
 // ---- what you see ----
 // The call lives in the notch: who talks, the words, how long it goes on, and the button to end it.
