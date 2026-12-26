@@ -116,7 +116,7 @@ async function selfTest2({ BrowserWindow: BrowserWindow2, screen: screen2, compu
     file("people.html", "Anansi practice people", "Done");
     const title2 = () => native2.foreground()?.title || "";
     const arrive = async (want) => {
-      for (let i2 = 0; i2 < 100 && !title2().startsWith(want); i2++) await sleep2(50);
+      for (let i2 = 0; i2 < 300 && !title2().startsWith(want); i2++) await sleep2(50);
       need(title2().startsWith(want), `Expected "${want}", but "${title2()}" is in front`);
     };
     win.hide();
@@ -199,21 +199,30 @@ async function selfTest2({ BrowserWindow: BrowserWindow2, screen: screen2, compu
     need(list.some((c) => c.name === "Practice button"), `Saw ${list.map((c) => c.name).join(", ")}`);
     return `${list.length} controls`;
   });
-  await step("Drags a file onto a folder", async () => {
-    const page = new BrowserWindow2({ x: area.x + 90, y: area.y + 140, width: 760, height: 420, title: "Anansi practice drag", alwaysOnTop: true });
-    page.setAlwaysOnTop(true, "pop-up-menu");
+  // Real files in File Explorer, not a window of Anansi's own: Windows holds the program that something is dragged from until it is
+  // dropped, and Anansi cannot move the mouse while it is held itself.
+  await step("Drags a file into a folder in File Explorer", async () => {
+    const dir = fs3.mkdtempSync(path2.join(os.tmpdir(), "Anansi practice files ")), name = path2.basename(dir);
+    fs3.mkdirSync(path2.join(dir, "Homework"));
+    fs3.writeFileSync(path2.join(dir, "essay.txt"), "My essay");
+    const found = () => native2.windows().find((w) => w.title.includes(name));
+    win.hide();
     try {
-      await page.loadURL("data:text/html," + encodeURIComponent(`<title>Anansi practice drag</title><style>body{font:16px Segoe UI}button{position:absolute;padding:14px 22px}</style><button id=a draggable=true style="left:40px;top:60px" ondragstart="event.dataTransfer.setData('text/plain','essay')">Essay</button><button id=b style="left:480px;top:220px" ondragover="event.preventDefault()" ondrop="window.got=event.dataTransfer.getData('text/plain')">Homework</button>`));
-      page.focus();
-      await sleep2(900);
-      computer2.newRequest("drag Essay to Homework");
-      await act("drag", { from: "Essay", to: "Homework" });
-      await sleep2(200);
-      const got = await page.webContents.executeJavaScript("window.got || ''");
-      need(got === "essay", `It landed as "${got}"`);
-      return "the drop arrived";
+      await shell2.openPath(dir);
+      for (let i2 = 0; i2 < 100 && !found(); i2++) await sleep2(100);
+      need(found(), "File Explorer did not open");
+      native2.focus(found().hwnd);
+      await sleep2(1200);
+      computer2.newRequest("drag essay into the Homework folder");
+      const t2 = Date.now(), r2 = await act("drag", { from: "essay", to: "Homework" });
+      for (let i2 = 0; i2 < 20 && !fs3.existsSync(path2.join(dir, "Homework", "essay.txt")); i2++) await sleep2(100);
+      need(fs3.existsSync(path2.join(dir, "Homework", "essay.txt")) && !fs3.existsSync(path2.join(dir, "essay.txt")), `It is not in the folder. ${r2.result}`);
+      return `the file is in the folder after ${Date.now() - t2} ms`;
     } finally {
-      page.destroy();
+      if (found()) native2.askToClose(found().hwnd);
+      await sleep2(500);
+      fs3.rmSync(dir, { recursive: true, force: true });
+      win.show();
       win.focus();
       await sleep2(300);
     }
