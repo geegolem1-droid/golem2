@@ -7,7 +7,7 @@ import { SETTINGS } from './settings-list.js';
 const FILLER = new Set('a an the my me i to of for on off in is do how where what can change turn switch set find open show go want'.split(' ')), LEVEL = ['Only looks', 'Only looks', 'Prepares things for you to check', 'Asks first, unless you allow it in Permissions', 'Always asks first'];
 const split = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/wi-fi/g, 'wifi').replace(/colour/g, 'color').split(/[^a-z0-9]+/).filter(Boolean);
 const TAB_WORDS = { inbox: 'email mail gmail accounts notifications updates', planner: 'calendar tasks schedule', automations: 'workflows', computer: 'mouse control', knowledge: 'memory notes documents files', browser: 'web internet chrome tabs google website', school: 'homework assignments canvas', chat: 'new chat', classroom: 'teach learn lesson teacher agents quiz train', projects: 'agents team tasks', productivity: 'assignments missions agents rubric canvas grade', 'productivity-missions': 'assignments missions agents', requests: 'workshop chatgpt codebot titan orchestrator inbox address permission change golem code update prompt take back undo older version', team: 'orchestrator apollo titan departments productivity development agents researcher writer planner reviewer codebot operator tutor study coach' };
-let tabs = () => []; export const tabsFrom = fn => { tabs = fn; };
+let tabs = () => []; export const tabsFrom = fn => { tabs = fn; }; export const pagesNow = () => tabs();
 
 // Opens a settings page and points at one line of it.
 export function showSetting(section, label) {
@@ -22,11 +22,11 @@ async function showTool(t) {
 // Everything that can be found. Tools and plugins are asked for each time, because they change.
 export async function collect({ settingsOnly = false } = {}) {
   const [t, p] = await Promise.all([call('tools:list'), settingsOnly ? null : call('plugins:state')]), name = Object.fromEntries(SECTIONS.map(s => [s[0], s])), scopes = Object.fromEntries(state.permissions.scopes.map(s => [s.id, s.label])), out = [];
-  const add = (kind, label, ic, go, words = '', about = '', name = label) => out.push({ kind, label, icon: ic, go, about, in: split(name), words: split(words + ' ' + kind), rest: split(about) });
-  for (const [id, label, ic] of SECTIONS) add('Settings page', label, ic, () => nav.go('settings/' + id), 'system settings');
+  const add = (kind, label, ic, go, words = '', about = '', name = label, to = '') => out.push({ kind, label, icon: ic, go, about, in: split(name), words: split(words + ' ' + kind), rest: split(about), to });
+  for (const [id, label, ic] of SECTIONS) add('Settings page', label, ic, () => nav.go('settings/' + id), 'system settings', '', label, 'settings/' + id);
   for (const [id, label, words] of SETTINGS) add('Setting', label, name[id]?.[2] || 'settings', () => showSetting(id, label), `${words} ${name[id]?.[1]} system settings`, id === 'permissions' && label !== 'Pause Golem' ? 'How much Golem may do by itself' : name[id]?.[1], id === 'permissions' ? 'permission ' + label : label);
   for (const w of t.windows) add('Windows setting', w.label, 'computer', run(async () => { await call('windows:open', { id: w.id }); toast('Opening Windows Settings.'); }), w.words + ' windows system settings pc', 'Opens Windows Settings'); if (settingsOnly) return out;
-  for (const x of tabs()) add('Page', x[1], x[2], () => nav.go(x[3]), 'page ' + (TAB_WORDS[x[0]] || ''));
+  for (const x of tabs()) add('Page', x[1], x[2], () => nav.go(x[3]), 'page ' + (TAB_WORDS[x[0]] || ''), '', x[1], x[3]);
   for (const x of t.tools) add('Tool', x.title, 'orb', () => showTool(x), 'tools ' + scopes[x.scope], forYou(x.about));
   for (const x of p.packs) { const go = () => nav.go('plugins/' + x.id); add('Plugin', x.title, 'plugin', go, 'plugins tools installed', x.about); for (const k of [...x.skills, ...x.commands]) add('Skill', `${x.title}: ${k.title}`, 'plugin', () => nav.draft(`/${x.id}:${k.id} `), 'skills commands plugins', k.about.slice(0, 200)); for (const s of x.services) for (const k of p.plugins.find(c => c.id === s.conn)?.tools || []) add('Plugin tool', `${s.name}: ${k.title}`, 'plugin', go, 'tools plugins', k.about.slice(0, 200)); }
   add('Plugin', 'Create a plugin', 'plus', () => nav.go('plugins/make/'), 'make new own plugins skill', 'Teach Golem how you want something done');

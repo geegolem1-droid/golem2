@@ -58,7 +58,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Your AI provider | That linked document and the rubric | Before it is due, only for an assignment where you switched on Let GradeBot check it |
 | Your AI provider | In the Browser tab: your selected text, your Google Doc, the text in the editor or a picture of the page, with the rubric | Only when you press Grade this. No picture of a page with a password or card field |
 | Your AI provider | Your work and the rubric, when you press Check it | Only then. The work itself is not kept in Golem, only what the check said |
-| Google Gemini | In a call with High John from Home: your voice, and what his tools look up for him, such as your plans, your memories and answers from the rest of Golem | Only during a call that you started |
+| Google Gemini | In a call with High John from Home: your voice, and what his tools look up for him, such as your plans, your memories and answers from the rest of Golem, and the words on a page of Golem when he looks at it to help you there | Only during a call that you started |
 | Your own Cloudflare account and Google Gemini | In a video call: your voice, one picture a second while the camera is on, and the copy of your plans when you ask about it | Only during a call that you started |
 | Your own Cloudflare account | The goals of your projects and your research notes, for calls with Chronos | Only after you switch on Projects and research notes |
 | Google's search, through Gemini | A question that Chronos looks up during a call | Only on a call with Chronos, at most ten in one call |
@@ -92,9 +92,19 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 
 - The line goes from the main process straight to Google. The key never reaches the window, and the window still has no internet.
 - The microphone is open only during the call, and the call is always shown with a Hang up button. The lock, a pause, closing Golem and three minutes without a word end it. The most is 30 minutes.
-- His tools go through the same permission check as in a chat. Changes ask on the screen; a yes that is said out loud does not count. Once something from outside came up in a call, every change asks.
+- His tools go through the same permission check as in a chat. What he hands to the rest of Golem asks on the screen, and a yes that is said out loud does not count there. Once something from outside came up in a call, every such change asks.
 - Sound is never written down. The words stay in the list of calls until the owner deletes them.
 - Local-only mode refuses the call.
+
+**His hands in Golem's window.** On a call High John can open pages, press buttons and fill in fields (`hands.cjs`, `john-hands.js`). The AI only names what it wants; Golem decides.
+
+- Three kinds of steps. Moving around, reading, stopping something and small changes that show at once are free. Approval cards, PINs, passwords, keys, and the mouse and keyboard of the PC are never his. Everything else asks, also a channel that nobody has thought of yet.
+- It is checked twice: by the words on the button before it is pressed, and at every channel the press uses, for four seconds after each. A press of the owner's own mouse or key ends that time.
+- A yes counts only when it is in what the microphone heard after he put the question. A no, a "but" or a question back stops it. One yes is for one button, and for the small window that asks the same again. The AI saying that the owner agreed changes nothing.
+- The question stands on the screen too: the ring marks the real button, so a question that says something else can be seen.
+- Password fields and fields for keys, PINs and codes are neither read nor filled.
+- What a page shows can hold words from other people. It is fenced, and after that a web address that the owner did not say out loud asks first, so a page cannot send anything out through the address bar.
+- Left over: whoever speaks near the microphone during a call can say yes, like somebody who sits down at the unlocked PC. A small change that is free, such as a tick or a theme, can come from words that Gemini heard wrong.
 
 ## Video calls
 
