@@ -179,6 +179,8 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 ## Removing access
 
 - Google: Settings, Accounts, Disconnect. Golem also withdraws the access at Google. Check at [myaccount.google.com/connections](https://myaccount.google.com/connections).
+- Events are written by other people too, and an invitation can put one in the calendar without a yes. Their text is only shown as text. Links are taken out of it by code: http and https only, no address with a name and password in it, and a link whose words name another address is marked. Video calls open in the PC's own browser, everything else in Golem's, which has no way into Golem.
+- Changes on the Calendar page are the owner's own and go to Google without another question. The box names the guests first, and Google emails them only when that is ticked. Each change carries the version the owner saw, so a newer one is never written over. What an agent wants to change still asks every time.
 - Calendars by key or link: Settings, Accounts, Remove. Delete the key in Google Cloud, or press Reset at the secret address in Google Calendar's settings. The links and the key are stored like passwords, a link is only accepted for `calendar.google.com`, and neither appears in logs.
 - Plugins: Remove plugin. Golem asks the service to withdraw the access when it offers that. Otherwise remove Golem in that service's settings.
 - AgentMail: Systems, Accounts, Disconnect AgentMail, and delete the key in its console. Eshu has a key of its own: Remove in Eshu's locker, and delete it in the console of that account.

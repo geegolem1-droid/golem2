@@ -8,7 +8,7 @@
 const fs = require('node:fs'), path = require('node:path'), { clip, newId } = require('../core/util.cjs'), { scrub } = require('../core/redact.cjs'), { fence } = require('../ai/policy.cjs'), { READ } = require('../core/frozen.cjs');
 const WAIT = 9000, REACH = 4000, MOST = 20000, LATE = 2500, ASKED = 90000;
 const text = description => ({ type: 'string', description }), tool = (name, description, properties, required) => ({ name, description, ...(properties ? { parameters: { type: 'object', properties, ...(required ? { required } : {}) } } : {}) });
-const KINDS = ['page', 'setting', 'chat', 'assignment', 'project', 'agent', 'locker', 'group chat', 'email', 'mail folder', 'creation', 'automation', 'research', 'note', 'college', 'class', 'plugin'];
+const KINDS = ['page', 'setting', 'chat', 'assignment', 'project', 'agent', 'locker', 'group chat', 'email', 'event', 'mail folder', 'creation', 'automation', 'research', 'note', 'college', 'class', 'plugin'];
 const TOOLS = [
   tool('how_to', 'Look up how something in Golem works, where it is and what it is for, in Golem\'s own user guide and list of settings. Use it before you explain a feature or when you are not sure where something is.', { question: text('What they want to know or do, in a few words') }, ['question']),
   tool('open_in_golem', 'Open a page, menu, setting, chat, assignment, project, agent, email, note or anything else in Golem by its name. The call goes on while the page changes. When several things fit you get a list: ask which one they mean.', { name: text('Its name as they said it, such as "Text size", "history essay" or "Planner"'), kind: { type: 'string', enum: KINDS, description: 'Only when they said or clearly mean what kind of thing it is' } }, ['name']),
@@ -23,7 +23,7 @@ const NAMES = new Set(TOOLS.map(t => t.name));
 // ---- what needs a yes ----
 // Free beside plain reading: moving around, stopping something, and small things that are seen at once and can be changed back.
 const FREE = new Set(['chats:search', 'mail:search', 'hub:search', 'groupchat:search', 'chats:pin', 'chats:rename', 'browser:back', 'browser:forward', 'browser:reload', 'browser:stop', 'browser:stay', 'browser:tab-select', 'browser:tab-close', 'command:layout', 'command:add-task', 'command:done',
-  'planner:save', 'school:tick', 'school:save', 'school:timer', 'notices:read', 'groupchat:follow', 'groupchat:new', 'briefing:mark', 'mail:check', 'mail:draft', 'files:pdf-text', 'usage:refresh', 'updates:check', 'plugins:find', 'plugins:check', 'auto:sample',
+  'planner:save', 'calendar:look', 'calendar:refresh', 'school:tick', 'school:save', 'school:timer', 'notices:read', 'groupchat:follow', 'groupchat:new', 'briefing:mark', 'mail:check', 'mail:draft', 'files:pdf-text', 'usage:refresh', 'updates:check', 'plugins:find', 'plugins:check', 'auto:sample',
   'voice:info', 'voice:stop', 'chats:stop', 'groupchat:stop', 'research:stop', 'team:stop', 'classroom:stop', 'auto:stop', 'work:stop', 'ai:ask-stop', 'recruit:stop', 'computer:stop', 'computer:pause', 'computer:end']);
 // The owner does these by hand: approval cards, what unlocks Golem, keys and passwords, and what reaches past Golem's own window.
 const NEVER = new Set(['approvals:answer', 'requests:approve', 'sentry:unlock', 'sentry:pin', 'supermemory:key', 'agentmail:key', 'ai:key', 'calendar:key', 'canvas:token', 'canvas:feed', 'usage:key', 'google:client', 'boost:key', 'crew:key', 'crew:password', 'research:key', 'recruit:key', 'updates:key', 'texts:setup', 'hermes:connect',

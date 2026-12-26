@@ -13,6 +13,7 @@ import { compose as message, contact } from './team.js';
 import { compose as email, FOLDERS, HELD } from './mail.js';
 import { groupList, loadGroups } from './groupchat.js';
 import { productivityList } from './productivity.js';
+import { calendarSide } from './calendar.js';
 import { startSky } from './sky.js';
 import { arm, armed, cover, shower } from './shower.js';
 import { startGlass, setGlass, refreshGlass } from './glass.js';
@@ -22,13 +23,13 @@ const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView,
 // Other parts of Golem add their own page with this.
 export const addView = (id, view) => { VIEWS[id] = view; };
 // The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Anansi and Systems stay at the foot.
-const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['calls', 'Calls', 'mic', 'call'], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
+const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['calendar', 'Calendar', 'calendar', 'calendar'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['calls', 'Calls', 'mic', 'call'], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
 const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
 const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['computer', 'Computer', 'computer']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
-const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
+const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', calendar: 'calendar', browser: 'browser' };
 // More words that the search bar finds a page by.
-const MORE = [['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['anansi', 'Anansi settings', 'eye', 'anansi'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
+const MORE = [['calendar', 'Calendar', 'calendar', 'calendar'], ['calendar-week', 'Calendar: this week', 'calendar', 'calendar/week'], ['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['anansi', 'Anansi settings', 'eye', 'anansi'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
 // Links saved by older versions still lead somewhere sensible.
 const OLD = { 'tab/school': 'school', 'tab/grades': 'grades', 'tab/planner': 'planner', 'tab/workspace': 'projects', 'tab/memory-tree': 'knowledge/map', command: 'inbox', notices: 'inbox', 'inbox/drafts': 'email/drafts', email: 'inbox', workshop: 'requests', 'email/all': 'inbox', 'email/all/inbox': 'inbox' };
 const current = to => OLD[to] || (/^inbox\/.+\/.+/.test(to) ? 'email/open/' + to.slice(6) : to.startsWith('tab/') ? 'chat' : to);
@@ -101,6 +102,7 @@ const LISTS = {
     const id = route.split('/')[0]; if (id === 'productivity') dept = id; else if (id === 'group' && route !== 'group/agents') dept = 'group';
     return [link('team', 'All agents', 'team'), link('group/agents', 'Lockers', 'lock'), h('div.seg.dept', [['productivity', 'Productivity'], ['group', 'Development']].map(([to, label]) => h('button', { 'data-go': '', class: dept === to ? 'on' : '', 'aria-pressed': String(dept === to), onclick: () => { dept = to; nav.go(to); } }, label))), dept === 'group' ? groupList(route, link, heading) : productivityList(link, heading)];
   },
+  calendar() { return calendarSide(link, heading); },
   browser() { return [heading('Browser'), link('browser', 'Tabs', 'research', { on: route === 'browser' }), link('browser/history', 'Session history', 'clock'), link('settings/browser', 'Browser settings', 'settings')]; },
   // The four groups, with only the one that is in use laid open.
   systems() {
@@ -165,7 +167,7 @@ window.golem.on((type, data) => {
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });
-on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat']) on(t, sides);
+on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat', 'calendar-shown']) on(t, sides);
 on('notices', () => { const n = state.notices[0]; if (n && !n.read && n.open?.startsWith('projects/') && n.open === route && document.hasFocus()) { call('notices:read', { id: n.id }).catch(() => {}); return; } if (n && !n.read && Date.now() - Date.parse(n.t) < 3000 && n.important && document.hasFocus()) toast(n.title, { action: 'Open', onaction: () => nav.go(n.open || 'inbox'), ms: 9000 }); });
 async function start() {
   const sky = () => startSky($('#sky'), () => refreshGlass({ sky: true })), lock = armed() ? cover() : null; if (lock) sky(); // the lock screen stays in sight until the asteroids hit it

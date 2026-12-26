@@ -48,6 +48,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
+- **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
 - **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
@@ -62,6 +63,26 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 ## The notch
 
 While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
+
+## The calendar
+
+**Calendar**, right under Email, shows the events of every calendar you connected, by **Month**, **Week** or as a **List**. Golem remembers which one you used. The arrows go back and ahead, **Today** brings you back, and a press on a day's number lists that day. On the left you switch each calendar on and off. A small lock means that Golem can only read it.
+
+**Click an event** to see all of it: time, place, details, guests and every link in it.
+
+- **Join** opens a video call in your usual browser, because Golem's own browser never gets your camera or microphone.
+- Files, the place on a map and every other link open in Golem's browser. The three dots next to a link offer your usual browser, or copy it. Golem only opens web links.
+- When a link says one address and goes to another, the event tells you where it really goes.
+
+**Change** and **Remove** are under the event, and **New event** is at the top left. You can also click an empty day, or an empty hour in a week. What you save goes straight to Google Calendar.
+
+- **Events that repeat:** choose **Only this event** or **All events of the series**. All of them can get another time, name, place or text. To move them all to another day, open one in Google.
+- **Guests:** they see a change in their own calendar. The box names them before you save, and Google emails them only if you tick it.
+- **When somebody else changed the event meanwhile,** Golem does not write over it. It says so, and what you typed stays.
+
+You cannot change calendars that came in by a link or an API key, calendars that are only shared with you to look at, events of somebody else, birthdays from Google, and Canvas. The event says why. If Golem may only look at your Google calendars, press **Allow changes** and tick **Change events** on Google's page.
+
+Without internet you see what Golem saw last. An agent that wants to change your calendar still asks you every time.
 
 ## The browser
 
@@ -390,7 +411,7 @@ Google has no permission for drafts alone: "Save drafts" also covers sending, bu
 
 ### Google Calendar without a sign-in
 
-Golem can only read calendars this way. **Plugins, Google Calendar, Connect**, or **Systems, Accounts**.
+Golem can only read calendars this way. They show on the **Calendar** page too. **Plugins, Google Calendar, Connect**, or **Systems, Accounts**.
 
 - **Your own private calendars: the secret link.** On a computer, open [Google Calendar's settings](https://calendar.google.com/calendar/u/0/r/settings), choose the calendar on the left, scroll to **Integrate calendar** and copy **Secret address in iCal format**. Paste it in Golem. Do this once for each calendar. Anyone with the link can read the calendar; **Reset** next to it in Google makes the old link useless. School and work accounts may hide it.
 - **Public calendars: an API key.** Google only opens public calendars to a key. Switch on the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), make an API key under [Credentials](https://console.cloud.google.com/apis/credentials), limit it to the Google Calendar API, and paste it in Golem. Then add the calendar's ID. Do not make a private calendar public just for this: everybody could then read it.

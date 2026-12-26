@@ -14,7 +14,7 @@ const CHANNELS = new Set([
   'creations:has-data', 'creations:keep', 'fixes:copy', 'fixes:forget', 'fixes:learn', 'fixes:notes', 'fixes:paste',
   'boost:get', 'boost:models', 'boost:pick', 'boost:project', 'boost:switch',
   'briefing:list', 'briefing:make', 'briefing:mark',
-  'calendar:follow', 'calendar:key', 'calendar:unfollow',
+  'calendar:event', 'calendar:follow', 'calendar:go', 'calendar:key', 'calendar:look', 'calendar:refresh', 'calendar:remove', 'calendar:save', 'calendar:unfollow', 'calendar:view',
   'canvas:disconnect', 'canvas:feed', 'canvas:settings', 'canvas:token',
   'chats:delete', 'chats:get', 'chats:list', 'chats:pin', 'chats:rename', 'chats:retry', 'chats:search', 'chats:send', 'chats:stop',
   'classroom:clear', 'classroom:get', 'classroom:lesson-accept', 'classroom:lesson-remove', 'classroom:lesson-save', 'classroom:list', 'classroom:proof', 'classroom:prove', 'classroom:quiz', 'classroom:retry', 'classroom:send', 'classroom:stop', 'classroom:teacher', 'classroom:teachers',

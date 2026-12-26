@@ -1,6 +1,6 @@
 // High John's hands in the window. On a call he opens pages, scrolls, presses and types here, slowly enough to follow, with a gold ring on what he touches.
 // What he may do is decided in src/main/home/hands.cjs. Here is only how it is done, and what he gets to see. A password field is never read or filled.
-import { h, call, $ } from './lib.js';
+import { h, call, $, ymd } from './lib.js';
 import { state, on, nav } from './state.js';
 import { frozen } from './freeze.js';
 import { collect, pagesNow, openSearch } from './finder.js';
@@ -17,7 +17,7 @@ const outside = () => !/^(settings|usage|anansi)(\/|$)/.test(nav.current());
 let kept = null; const DAY = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
 async function everything() {
   if (kept && Date.now() - kept.t < 15000) return kept.rows; const get = (c, v) => call(c, v).catch(() => null), go = to => () => nav.go(to), rows = [], add = (kind, label, to, where = '', words = '', more = {}) => label && rows.push({ kind, label: String(label), where, words: words + ' ' + where, go: typeof to === 'string' ? go(to) : to, to: typeof to === 'string' ? to : '', ...more });
-  const [all, school, grades, made, flows, research, notes, rooms, mail, lockers, colleges] = await Promise.all([collect().catch(() => []), get('school:get'), get('grades:get'), get('creations:list'), get('auto:list'), get('research:list'), get('library:list'), get('groupchat:get'), get('mail:list', { folder: 'inbox', limit: 60 }), get('lockers:list'), get('recruit:info')]);
+  const [all, school, grades, made, flows, research, notes, rooms, mail, lockers, colleges, agenda] = await Promise.all([collect().catch(() => []), get('school:get'), get('grades:get'), get('creations:list'), get('auto:list'), get('research:list'), get('library:list'), get('groupchat:get'), get('mail:list', { folder: 'inbox', limit: 60 }), get('lockers:list'), get('recruit:info'), get('calendar:view', { from: ymd(), to: ymd(new Date(Date.now() + 45 * 864e5)) })]);
   for (const x of all) if (['Settings page', 'Setting', 'Page', 'Plugin', 'Skill', 'Chat'].includes(x.kind)) rows.push({ kind: x.kind, label: x.label, where: x.kind === 'Setting' ? 'in Systems, ' + x.about : x.kind === 'Settings page' ? 'in Systems' : x.about || '', words: [...x.words].join(' '), go: x.go, to: x.to || '', lift: x.kind === 'Page' ? 6 : x.kind === 'Settings page' ? 5 : x.kind === 'Setting' ? 3 : x.kind === 'Skill' ? -6 : 0 });
   for (const a of school?.items || []) add('Assignment', a.title, 'school/' + encodeURIComponent(a.id), [a.course, a.due && 'due ' + DAY(a.due), a.done && 'done'].filter(Boolean).join(', '), 'assignment homework', { lift: a.done ? -4 : 1 });
   for (const c of grades?.classes || []) add('Class', c.name, 'grades', 'in Grades', 'class grade');
@@ -30,6 +30,8 @@ async function everything() {
   for (const c of colleges?.schools || []) add('College', c.name, 'recruiting/' + c.id, 'in Recruiting', 'college school');
   for (const [id, label] of FOLDERS) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email');
   for (const m of mail?.items || []) add('Email', m.subject || 'No subject', `email/open/${m.account}/${m.threadId}`, 'from ' + clip(String(m.from).replace(/<.*/, '').replace(/"/g, ''), 40), 'mail email ' + m.from, { lift: -3 });
+  // Of an event that comes again and again only the next one, or its name would never be clear.
+  const had = new Set(); for (const e of agenda?.events || []) if (!had.has(e.title)) { had.add(e.title); add('Event', e.title, ['calendar/event', e.account, encodeURIComponent(e.calendarId), encodeURIComponent(e.id)].join('/'), DAY(e.day + 'T12:00') + ', in Calendar', 'event calendar appointment', { lift: -1 }); }
   kept = { t: Date.now(), rows }; return rows;
 }
 const brief = x => ({ kind: x.kind, label: x.label, where: x.where });
@@ -103,7 +105,7 @@ const typed = d => [...d.querySelectorAll('input:not([type=checkbox]):not([type=
 // Small menus and windows that hold nothing you typed give way to a new page.
 function clear() { $('.popmenu')?.remove(); for (const d of [...document.querySelectorAll('dialog[open]')].reverse()) { if (typed(d)) return false; d.close(); } return true; }
 async function open({ name, kind }) {
-  const r = pick(await everything(), name, kind); if (!r.one) return { many: r.many?.map(brief), near: r.near?.map(brief), outside: [...r.many || [], ...r.near || []].some(x => ['Assignment', 'Email', 'Class'].includes(x.kind)) };
+  const r = pick(await everything(), name, kind); if (!r.one) return { many: r.many?.map(brief), near: r.near?.map(brief), outside: [...r.many || [], ...r.near || []].some(x => ['Assignment', 'Email', 'Event', 'Class'].includes(x.kind)) };
   if (!clear()) return { blocked: true }; r.one.go(); if (nav.current() !== 'chat') kept = null; await sleep(650); const heads = [...$('#main').querySelectorAll('h1, h2, .setlabel, summary')].filter(shown).slice(0, 14).map(x => clip(x.textContent, 50)); return { opened: brief(r.one), note: heads.length ? `On the page: ${heads.join('; ')}.` : '', outside: outside() };
 }
 async function move({ how, to }) {

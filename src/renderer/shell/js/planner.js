@@ -1,6 +1,7 @@
 // Planner: tasks and calendar events by day.
 import { h, fill, icon, call, run, toast, dialog, badge, page, dayName, daysTo, day, ymd, hhmm, menu, select } from './lib.js';
 import { nav, scope } from './state.js';
+import { openEvent, editEvent } from './calendar.js';
 const REPEAT = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year']], REMIND = [['none', 'No reminder'], ['at time', 'At that time'], ['10 min before', '10 minutes before'], ['30 min before', '30 minutes before'], ['1 hour before', '1 hour before'], ['1 day before', '1 day before']], SPAN = 14;
 const undoable = (text, r) => toast(text, r?.undo ? { action: 'Undo', onaction: run(() => call('undo:run', { id: r.undo })) } : {}), field = (label, el) => h('label.field', label, el), plus = (d, n) => { const x = day(d); x.setDate(x.getDate() + n); return ymd(x); };
 const saving = fn => async () => { try { await fn(); return true; } catch (e) { toast(e.message, { bad: true }); return undefined; } };
@@ -10,12 +11,8 @@ async function task(t, again) {
     actions: [t.id && { label: 'Delete', value: 'delete', danger: true }, { label: 'Cancel', value: null }, { label: 'Save', primary: true, value: saving(async () => { if (!title.value.trim() || !date.value) throw new Error('Fill in what it is and the day.'); undoable('Saved.', await call('planner:save', { ...(t.id ? { id: t.id, minutes: t.minutes || 0 } : {}), title: title.value.trim(), date: date.value, ...(time.value ? { time: time.value } : {}), repeat, remind, priority, project: project.value.trim(), note: note.value.trim() })); }) }].filter(Boolean), onopen: () => title.focus() });
   if (v === 'delete') undoable('Deleted.', await call('planner:do', { id: t.id, do: 'cancel' })); if (v) again();
 }
-async function event(e, again) {
-  if (e.fixed) { await dialog({ title: e.title, body: [h('p', [dayName(e.day), e.time && hhmm(e.time)].filter(Boolean).join(', ')), e.place && h('p.muted', e.place), h('p.muted.small', `From ${e.cal}. Golem can only read this calendar.`)] }); return; }
-  const title = h('input.input', { value: e.title || '', maxLength: 200 }), date = h('input.input', { type: 'date', value: e.day || ymd() }), time = h('input.input', { type: 'time', value: e.time || '' }), minutes = h('input.input', { type: 'number', min: 5, max: 1440, step: 5, value: 60 }), place = h('input.input', { value: e.place || '', maxLength: 200 }), at = e.id ? { id: e.id, account: e.account, calendarId: e.calendarId } : {};
-  const v = await dialog({ title: e.id ? 'Change event' : 'Add to Google Calendar', body: [field('What', title), h('div.grid3', field('Day', date), field('Time, empty for all day', time), !e.id && field('Minutes', minutes)), !e.id && field('Place', place), e.cal && h('p.muted.small', e.cal)], actions: [e.id && { label: 'Remove', value: 'remove', danger: true }, { label: 'Cancel', value: null }, { label: e.id ? 'Save in Google' : 'Add', primary: true, value: saving(async () => { if (!title.value.trim() || !date.value) throw new Error('Fill in what it is and the day.'); await call('planner:event', { do: e.id ? 'move' : 'add', ...at, title: title.value.trim(), date: date.value, ...(time.value ? { time: time.value } : {}), ...(!e.id && time.value ? { minutes: +minutes.value || 60 } : {}), ...(!e.id && place.value.trim() ? { place: place.value.trim() } : {}) }); toast('Saved in Google Calendar.'); }) }].filter(Boolean), onopen: () => title.focus() });
-  if (v === 'remove') { await call('planner:event', { do: 'remove', ...at }); toast('Removed from Google Calendar.'); } if (v) again();
-}
+// An event opens and changes in the same boxes as in the Calendar.
+const event = async (e, again) => e.id ? openEvent({ account: e.account, calendarId: e.calendarId, id: e.id }, again) : await editEvent({ day: ymd() }) && again();
 function plannerView(root) {
   const sc = scope(), out = h('div'); let from = ymd(), data = null; root.append(page('Planner', '', out));
   const act = (r, what, more = {}) => run(async () => { undoable({ done: 'Done.', undo_done: 'Open again.', skip: 'Skipped this one.', move: 'Moved.', cancel: 'Deleted.' }[what], await call('planner:do', { id: r.id, do: what, ...(r.repeat !== 'none' && what !== 'cancel' ? { occurrence: r.occ } : {}), ...more })); load(); });
