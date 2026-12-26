@@ -15,17 +15,14 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - run: npm ci --ignore-scripts
-      - name: Get the two released installers
-        shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          mkdir -p shots
-          gh release download v6.4.7 -p 'Golem-Setup-*.exe' -D old
-          gh release download v6.6.0 -p 'Golem-Setup-*.exe' -D new
-      - name: Look
+      - run: npm ci
+      - name: Get Electron
+        run: node node_modules/electron/install.js
+      - name: Lock, browser and quit
         timeout-minutes: 8
-        run: node tests/diag/look.cjs
-      - uses: actions/upload-artifact@v5
-        if: ${{ always() }}
-        with: { name: shots, path: shots, retention-days: 3 }
+        run: node tests/e2e/run.cjs phase41
+        env: { E2E_AT_ONCE: 2 }
+      - name: The stay-unlocked lock and the other lock tests
+        timeout-minutes: 6
+        run: node tests/e2e/run.cjs lock
+        env: { E2E_AT_ONCE: 2 }
