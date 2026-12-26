@@ -13,6 +13,13 @@ const colour = async g => {
   }, at);
 };
 const green = async (g, when) => { let c; for (let i = 0; i < 20; i++) { c = await colour(g); if (Math.abs(c[0]) < 12 && Math.abs(c[1] - 200) < 12 && Math.abs(c[2] - 83) < 12) return; await new Promise(r => setTimeout(r, 300)); } throw new Error(`The page is not on the screen ${when}: ${c}`); };
+// A call with High John, with a microphone of the test, and the line to him as Gemini sees it.
+const calling = async () => {
+  const S = await fakeTexts(), g = await H.launch({ env: { GOLEM_TEST_TEXTS: JSON.stringify(S.config) } }), { page } = g; await H.ready(g); await g.call('ai:key', { provider: 'gemini', key: S.ai }); await home(g);
+  await page.evaluate(() => { window.__mics = []; navigator.mediaDevices.getUserMedia = async () => { const s = new AudioContext().createMediaStreamDestination().stream; window.__mics.push(...s.getTracks()); return s; }; });
+  await page.click('[aria-label="Call High John"]'); await page.waitForSelector('#voice >> text="High John is listening"'); const line = { ended: false }; S.lives.at(-1).ws.on('close', () => { line.ended = true; });
+  const ended = async why => { for (let i = 0; i < 30 && !line.ended; i++) await new Promise(r => setTimeout(r, 100)); assert.ok(line.ended, 'the line to High John is still open after ' + why); }; assert.equal(line.ended, false); return { S, g, page, ended };
+};
 module.exports = {
   async 'browser: the page is on the screen, from Home, after a menu, after unlocking and back again'() {
     const s = await site(), g = await H.launch({ env: { GOLEM_TEST_BROWSER: s.url } }), { page } = g; await H.ready(g); await g.call('sentry:pin', { pin: PIN }); await page.reload(); await home(g); await page.click('#rail >> text=Browser'); await page.waitForSelector('.bx-tab.on >> text=Green'); await green(g, 'after Home');
@@ -42,5 +49,13 @@ module.exports = {
     const S = await fakeTexts(), g = await H.launch({ env: { GOLEM_TEST_TEXTS: JSON.stringify(S.config) } }), { page } = g; await H.ready(g); await g.call('ai:key', { provider: 'gemini', key: S.ai }); await g.call('sentry:pin', { pin: PIN }); await g.call('sentry:auto', { minutes: 5 }); await page.reload(); await home(g);
     await page.evaluate(() => { const md = navigator.mediaDevices; window.__mics = []; md.getUserMedia = async () => { const c = new AudioContext(), s = c.createMediaStreamDestination().stream; window.__mics.push(...s.getTracks()); return s; }; }); await page.click('[aria-label="Call High John"]'); await page.waitForSelector('.john-call'); await page.waitForFunction(() => window.__mics.length === 1 && window.__mics[0].readyState === 'live');
     await g.app.evaluate(({ powerMonitor }) => { powerMonitor.emit('lock-screen'); }); await page.waitForSelector('#lock form'); await page.waitForFunction(() => window.__mics[0].readyState === 'ended'); assert.equal(await page.locator('.galaxy, #voice').count(), 0, 'nothing moves behind the lock'); assert.equal(await page.evaluate(async () => (await import('/shell/js/john-call.js')).live.on), false); await unlock(page); await g.close(); S.close();
+  },
+  async 'call: Escape hangs up, and the microphone is let go'() {
+    const { S, g, page, ended } = await calling(); await page.keyboard.press('Escape'); await ended('Escape'); await page.waitForSelector('.john-call', { state: 'detached' }); await page.waitForFunction(() => window.__mics.length === 1 && window.__mics[0].readyState === 'ended'); assert.deepEqual(g.errors, []); await g.close(); S.close();
+  },
+  async 'call: closing the window ends it at once'() {
+    // Golem itself stays on here, so it is the closing window that ends the call and not the end of the whole program.
+    const { S, g, ended } = await calling(); await g.call('prefs:set', { keepInTray: false }); await g.app.evaluate(({ app, BrowserWindow }) => { app.removeAllListeners('window-all-closed'); app.on('window-all-closed', () => {}); BrowserWindow.getAllWindows().find(x => x.webContents.getURL().endsWith('/shell/index.html')).close(); });
+    await ended('closing the window'); assert.ok(await g.app.evaluate(({ app }) => app.isReady())); await g.close(); S.close();
   }
 };
