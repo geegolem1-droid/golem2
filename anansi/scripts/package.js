@@ -23,10 +23,18 @@ if (!fs.existsSync(path.join(modules, '@koromix/koffi-win32-x64'))) {
   execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--os=win32', '--cpu=x64', `koffi@${read('koffi/package.json').version}`], { cwd: tmp, stdio: 'inherit' });
   modules = path.join(tmp, 'node_modules');
 }
-for (const m of ['koffi', '@koromix/koffi-win32-x64']) fs.cpSync(path.join(modules, m), path.join(stage, 'node_modules', m), { recursive: true, filter: (f) => !/[\\/](vendor|doc|\.bin)$|[\\/]koffi[\\/]src[\\/]koffi[\\/]src$|\.lib$/.test(f) });
+for (const m of ['koffi', '@koromix/koffi-win32-x64']) fs.cpSync(path.join(modules, m), path.join(stage, 'node_modules', m), { recursive: true, filter: (f) => !/[\\/](vendor|doc|\.bin)$|\.(cc|hh|inc|def|S|asm|lib)$/.test(f) });
 if (tmp) fs.rmSync(tmp, { recursive: true });
-// Catch a package that cannot load on Windows before it ships.
+// Catch a package that cannot load on Windows before it ships: every file that koffi asks for has to be there, and on Windows it is loaded for real.
 for (const f of ['koffi/src/koffi/index.cjs', '@koromix/koffi-win32-x64/win32_x64']) if (!fs.existsSync(path.join(stage, 'node_modules', f))) throw new Error(`The package is missing ${f}`);
+(function check(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) check(f);
+    else if (e.name.endsWith('.cjs')) for (const [, to] of fs.readFileSync(f, 'utf8').matchAll(/require\(["'](\.[^"']+)["']\)/g)) if (!fs.existsSync(path.join(dir, to)) && !fs.existsSync(path.join(dir, `${to}.js`))) throw new Error(`${path.relative(stage, f)} needs ${to}, which is not in the package`);
+  }
+})(path.join(stage, 'node_modules', 'koffi'));
+if (process.platform === 'win32') execFileSync(process.execPath, ['-e', `require(${JSON.stringify(path.join(stage, 'node_modules', 'koffi'))}).load('user32.dll')`], { stdio: 'inherit' });
 const version = read('electron/package.json').version, name = `electron-v${version}-win32-x64.zip`;
 const sha256 = read('electron/checksums.json')[name];
 if (!/^[0-9a-f]{64}$/.test(sha256 || '')) throw new Error('No checksum for this Electron version');

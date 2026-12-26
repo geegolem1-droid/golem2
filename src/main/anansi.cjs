@@ -56,10 +56,9 @@ class AnansiBridge {
     if (!this.link?.on || this.state().locked || !this.store.get(NOTES, []).length) return this.going || Promise.resolve();
     return this.going ||= (async () => { for (const row of [...this.store.get(NOTES, [])]) { await this.link.ask('note', row); this.store.update(NOTES, [], rows => { const i = rows.findIndex(r => r.id === row.id && r.text === row.text); if (i >= 0) rows.splice(i, 1); }); } })().catch(() => {}).finally(() => { this.going = null; });
   }
-  executable() {
-    const saved = this.store.get('anansi-executable', '');
-    return saved || (this.platform === 'win32' ? path.join(this.localAppData || path.join(this.home, 'AppData', 'Local'), 'Programs', 'Anansi', 'Anansi.exe') : '');
-  }
+  // Where Golem puts it, and where it is: the owner may have shown Golem another Anansi.exe.
+  own() { return this.platform === 'win32' ? path.join(this.localAppData || path.join(this.home, 'AppData', 'Local'), 'Programs', 'Anansi', 'Anansi.exe') : ''; }
+  executable() { return this.store.get('anansi-executable', '') || this.own(); }
   available() {
     const executable = this.executable();
     try { return !!executable && executableName(executable) === 'anansi.exe' && this.fs.statSync(executable).isFile(); }

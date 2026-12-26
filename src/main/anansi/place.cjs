@@ -11,10 +11,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), sha = f => createHash('s
 const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
 class AnansiPlace {
-  // pack: the folder with Anansi's files. list: what has to be in it, from inside Golem's own sealed code. where(): the folder with Anansi.exe.
+  // pack: the folder with Anansi's files. list: what has to be in it, from inside Golem's own sealed code. where(): Anansi's own folder, the only one
+  // that is ever moved or emptied. chosen(): an Anansi.exe that the owner showed Golem somewhere else; it is only looked at, closed and started.
   // tools: end(exe) closes Anansi by force, start(exe), unzip(zip, folder), links(exe, icon) makes the shortcuts, unlink() removes them.
-  constructor({ pack, list, where, data, copies, temp, link, store, audit, tools, fetcher = fetch, now = () => new Date(), start = START, tries = 40 }) {
-    Object.assign(this, { pack, list, where, data, copies, temp, link, store, audit, tools, fetcher, now, startWithin: start, tries }); this.doing = null; this.step = ''; this.percent = 0; this.onChange = () => {};
+  constructor({ pack, list, where, chosen = () => '', moved = () => {}, data, copies, temp, link, store, audit, tools, fetcher = fetch, now = () => new Date(), start = START, tries = 40 }) {
+    Object.assign(this, { pack, list, where, chosen, moved, data, copies, temp, link, store, audit, tools, fetcher, now, startWithin: start, tries }); this.doing = null; this.step = ''; this.percent = 0; this.onChange = () => {};
   }
   saved() { return { auto: true, bad: '', held: '', last: null, ...this.store.get('anansi-place', {}) }; }
   keep(p) { this.store.set('anansi-place', { ...this.saved(), ...p }); }
@@ -22,7 +23,8 @@ class AnansiPlace {
   app() { return path.join(this.where(), 'resources', 'app'); }
   exe() { return path.join(this.where(), 'Anansi.exe'); }
   installed() {
-    if (!fs.existsSync(this.exe())) return null; const about = json(path.join(this.app(), 'package.json')), mark = json(path.join(this.app(), 'pack.json'));
+    if (!fs.existsSync(this.exe())) { const exe = this.chosen(), app = exe && json(path.join(path.dirname(exe), 'resources', 'app', 'package.json')); return app?.name === 'Anansi' && fs.existsSync(exe) ? { version: String(app.version || ''), build: '', away: exe } : null; }
+    const about = json(path.join(this.app(), 'package.json')), mark = json(path.join(this.app(), 'pack.json'));
     return { version: String(about?.version || ''), build: mark && mark.version === about?.version ? String(mark.build || '') : '' };
   }
   // none: Golem has no Anansi with it. absent: Anansi is not on this PC. same, older, newer: the one on this PC against the one that came with Golem. other: the same number, but not the same program.
@@ -61,7 +63,7 @@ class AnansiPlace {
   // Asks Anansi to close. An Anansi from before the link cannot be asked, so it is ended.
   async close({ force = false } = {}) {
     if (this.link.on) { const r = await this.link.ask('close', {}).catch(() => null); if (r?.busy && !force) return r.busy; if (r?.closing) for (let i = 0; i < 40 && this.link.on; i++) await wait(100); }
-    await this.tools.end(this.exe()); return '';
+    const away = this.installed()?.away; await this.tools.end(this.exe()); if (away) await this.tools.end(away); return '';
   }
   async comesUp(version) { this.link.look(); for (const end = Date.now() + this.startWithin; Date.now() < end; await wait(200)) { this.link.look(); if (this.link.on && this.link.version === version) return true; } return false; }
   install(o) { this.doing ||= this.put(o).finally(() => { this.doing = null; this.tell(''); }); return this.doing; }
@@ -84,11 +86,12 @@ class AnansiPlace {
     if (!await this.comesUp(version)) {
       await this.tools.end(this.exe()); this.keep({ bad: build }); await this.back({ gone, here, bad: true }); const e = new Error(here ? `Anansi ${version} did not start, so Golem put ${here.version || 'the old one'} back.` : `Anansi ${version} did not start on this PC.`); this.audit.add({ actor: 'golem', action: 'New Anansi did not start', target: 'Anansi ' + version, outcome: 'failed' }); throw e;
     }
-    if (gone) fs.rmSync(gone, { recursive: true, force: true });
+    if (gone) fs.rmSync(gone, { recursive: true, force: true }); if (here?.away) this.moved();
     this.keep({ bad: '', held: '', last: { version, from: here?.version || '', at: this.now().toISOString(), copy } }); this.audit.add({ actor: byOwner ? 'owner' : 'golem', action: here ? 'Anansi updated' : 'Anansi installed', target: 'Anansi ' + version, detail: here?.version ? 'It was ' + here.version : '' }); return { done: version, from: here?.version || '' };
   }
   // The program from before the last change, exactly as it was.
   async back({ gone = '', here, bad = false }) {
+    if (here?.away) { fs.rmSync(this.where(), { recursive: true, force: true }); this.tools.start(here.away); return; }
     const app = this.app(), before = app + '.before';
     if (gone && fs.existsSync(gone)) { fs.rmSync(this.where(), { recursive: true, force: true }); await this.move(gone, this.where()); } else if (fs.existsSync(before) && (bad || !fs.existsSync(app))) { fs.rmSync(app, { recursive: true, force: true }); await this.move(before, app); }
     if (here && fs.existsSync(this.exe()) && fs.existsSync(app)) this.tools.start(this.exe());

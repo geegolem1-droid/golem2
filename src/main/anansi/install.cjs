@@ -8,7 +8,7 @@ function install({ core, ui, app, shell }) {
   const test = !app.isPackaged && process.env.GOLEM_TEST_ANANSI ? require(process.env.GOLEM_TEST_ANANSI) : null, windows = process.platform === 'win32', at = (...p) => path.join(...p);
   const roaming = test?.roaming || app.getPath('appData'), link = windows || test ? new AnansiLink({ dir: at(roaming, 'Anansi') }) : null; let bridge = null;
   const list = test ? test.list : app.isPackaged ? listOf() : null, pack = test ? test.pack : at(process.resourcesPath || '', 'anansi');
-  const place = link && (windows || test) ? new AnansiPlace({ pack, list, link, where: () => path.dirname(bridge.executable()), data: at(roaming, 'Anansi'), copies: at(roaming, 'Anansi copies'), temp: at(core.dir, 'anansi'), store: core.store, audit: core.audit, fetcher: core.fetcher,
+  const place = link && (windows || test) ? new AnansiPlace({ pack, list, link, where: () => path.dirname(bridge.own()), chosen: () => core.store.get('anansi-executable', ''), moved: () => core.store.set('anansi-executable', ''), data: at(roaming, 'Anansi'), copies: at(roaming, 'Anansi copies'), temp: at(core.dir, 'anansi'), store: core.store, audit: core.audit, fetcher: core.fetcher,
     tools: test ? test.tools : require('./windows.cjs')({ shell, folders: { programs: at(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desktop: app.getPath('desktop') } }), ...(test?.options || {}) }) : null;
   // Frozen counts as locked: nothing is sent then. call: who the owner is talking to in Golem, so that Anansi does not answer into it.
   const state = () => { const s = core.sentry.describe(), frozen = !!s.frozen; return { locked: s.locked || frozen, pin: s.set, call: core.talk?.on ? 'High John' : '', frozen }; };
