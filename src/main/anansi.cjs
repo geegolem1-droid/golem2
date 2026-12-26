@@ -6,11 +6,11 @@ const executableName = value => String(value || '').split(/[\\/]/).at(-1).toLowe
 const RAIL = [
   'Chats: start a new High John chat; chat with Apollo or Chronos from Agents.',
   'Systems: keys and accounts, AI provider, permissions, privacy, backups, activity, updates and About.',
-  'Modules: School, Grades, Classroom, Planner, Automations and Knowledge.',
+  'School: Planner, Briefing, School, Grades, Classroom and Recruiting. Tools: Knowledge, Automations, Research, Computer and Anansi.',
   'Email: inbox, approvals and update requests.',
   'Call: start a spoken conversation with an agent; optional local camera preview.',
   'Browser: web pages in tabs inside the Golem window, an account to sign in with, Apollo chat and missions, browser-session history.',
-  'URC: update request center. Develop: group chat, projects and agent team.',
+  'Tools, Request Center: updates to Golem. Agents: the agent team, the Productivity department, and the Development department with its group chat.',
   'Productivity: Apollo-team assignment chats and missions.'
 ];
 

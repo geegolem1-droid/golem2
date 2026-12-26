@@ -1,7 +1,7 @@
 import { h, fill, icon, toast, page, call, run, confirmBox, clock, dayName, ymd } from './lib.js';
 import { state, scope, on, nav } from './state.js';
 import { contact } from './team.js';
-import { converse, cancel, voiceState } from './voice.js';
+import { converse, cancel, voiceState, callStrip } from './voice.js';
 import { callButtons, oldHelper } from './texts.js';
 import { current } from './chat.js';
 
@@ -13,12 +13,12 @@ const time = () => { const s = Math.floor((Date.now() - talk.t) / 1000); return 
 const tick = () => { if (talk?.clock) talk.clock.textContent = time(); };
 const counted = n => { if (talk && n) { talk.tokens = spent(n); if (talk.meter) talk.meter.textContent = `${many(talk.tokens)} tokens so far`; } };
 async function hangUp() {
-  const was = talk; talk = null; if (!was) return; clearInterval(was.timer);
+  const was = talk; talk = null; if (strip) { strip = null; callStrip(null); } if (!was) return; clearInterval(was.timer);
   try { const { id } = await was.id; if (was.chatId) { await call('calls:chat', { id, chatId: was.chatId }); } await call('calls:end', { id }); } catch { /* the call itself is over either way */ }
 }
 on('chat', async e => { if (!talk || !e.chatId || e.chatId !== (talk.chatId || current.id)) return; talk.chatId = e.chatId; if (e.type !== 'done') return; try { const { id } = await talk.id; counted(await call('calls:chat', { id, chatId: e.chatId })); } catch { /* only the count is missing */ } });
 
-let stream = null, overlay = null, selected = 'orchestrator', startingCall = false;
+let stream = null, overlay = null, strip = null, selected = 'orchestrator', startingCall = false;
 const visibleAgents = () => [...state.team.agents, ...(state.team.staff || [])]
   .filter(a => (a.dept === 'productivity' || a.leads || a.id === 'chronos') && a.runs !== 'scripts');
 
@@ -29,11 +29,15 @@ function stopCamera() {
   overlay = null;
 }
 
+// The call itself lives in the notch: how long it takes, what it uses and the button to end it.
+function drawStrip() {
+  talk.clock = h('span.muted.counts', time()); talk.meter = h('span.muted.small.counts.tokens', { title: 'What your AI provider counted for this call. It goes up after each answer.' }, `${many(talk.tokens)} tokens so far`);
+  strip = h('div.call-float.incall', { role: 'group', 'aria-label': 'Call with ' + talk.name }, talk.clock, talk.meter, h('button.btn.sm.danger', { onclick: endCall }, 'End call')); callStrip(strip);
+}
 function drawOverlay() {
   if (!overlay) return;
   fill(overlay, stream && h('video', { autoplay: true, muted: true, playsinline: true, srcObject: stream }),
-    talk ? [h('b', talk.name), talk.clock = h('span.muted.meter', time()), talk.meter = h('span.muted.small.meter', { title: 'What your AI provider counted for this call. It goes up after each answer.' }, `${many(talk.tokens)} tokens so far`), h('button.btn.sm.danger', { onclick: endCall }, 'End call')]
-      : h('div.row', h('span.grow', 'Camera preview · stays on this PC'), h('button.btn.sm', { onclick: endCall }, 'Turn off')));
+      h('div.row', h('span.grow', 'Camera preview · stays on this PC'), h('button.btn.sm', { onclick: stopCamera }, 'Turn off')));
 }
 
 async function startCamera() {
@@ -54,13 +58,12 @@ function endCall() {
 function startCall() {
   startingCall = true; if (voiceState.talk) cancel(); hangUp();
   talk = { name: visibleAgents().find(a => a.id === selected)?.name || 'Voice call', t: Date.now(), tokens: 0, id: call('calls:begin', { agent: selected }), timer: setInterval(tick, 1000) }; talk.id.catch(() => {});
-  if (!overlay) { overlay = h('div.call-float.incall', { role: 'region', 'aria-label': 'Call' }); document.body.append(overlay); }
-  overlay.classList.add('incall'); drawOverlay();
+  drawStrip();
   contact(selected);
   converse();
   startingCall = false;
 }
-on('voice-state', v => { if (v.talk || v.on || startingCall) return; hangUp(); if (overlay) stopCamera(); });
+on('voice-state', v => { if (v.talk || v.on || startingCall) return; const called = !!talk; hangUp(); if (called) stopCamera(); });
 
 // One line per call. A press opens what was said.
 const about = r => [r.kind === 'video' ? 'Video call' : 'Voice call', r.device && `from ${r.device}`, clock(r.t)].filter(Boolean).join(' · ');
