@@ -9,7 +9,7 @@ const SHARES = { school: ['Schoolwork', 'What is due in the next two weeks and w
 const LATER = ['work', 'mail'], shared = (b, id) => LATER.includes(id) ? b.shares[id] === true : b.shares[id] !== false;
 const CALLED = { john: 'High John', tutor: 'Tutor bot', chronos: 'Chronos' };
 // The male voices that Gemini has, for Tutor bot. Google gives each a word and nothing about age or where somebody comes from. Algenib is first: the owner asked for
-// an older African American man, it is the deepest and roughest, and the rest of that is in what Tutor bot is told on a call.
+// an older African American man, Google calls it gravelly, and the rest of that is in what Tutor bot is told on a call.
 const VOICES = [['Algenib', 'Deep and rough'], ['Schedar', 'Calm and even'], ['Umbriel', 'Easy-going'], ['Algieba', 'Smooth'], ['Enceladus', 'Soft and breathy'], ['Iapetus', 'Clear'], ['Achird', 'Friendly'], ['Zubenelgenubi', 'Casual'], ['Sadaltager', 'Knowing'], ['Rasalgethi', 'Informative'], ['Charon', 'Informative, the voice of High John'], ['Alnilam', 'Firm'], ['Orus', 'Firm'], ['Puck', 'Upbeat'], ['Sadachbia', 'Lively'], ['Fenrir', 'Excitable']];
 const SAMPLE = 'Hi, I am Tutor bot. Show me the problem, and we will take it one step at a time. Et si tu veux, on peut aussi parler français ensemble.', SPEECH = 'gemini-3.8-flash-lite-tts';
 // How long a question from a text may take here, and how long the line to the helper may stay silent before a new one is made.
