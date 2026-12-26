@@ -125,13 +125,16 @@ class LiveCall {
   }
   drop(m) { m.el.remove(); this.marks = this.marks.filter(x => x !== m); }
   unmark(label = '') { const l = label.toLowerCase(), had = this.marks.length; for (const m of [...this.marks]) if (!l || m.label.toLowerCase() === l) this.drop(m); if (!l) this.film = null; if (had && this.live && !this.over) this.draw(); }
-  // About thirty pictures a second, and only while there is something to follow. A slow device gets fewer.
+  // Every picture that the camera shows, at the moment it is shown, and only while there is something to follow. A slow device gets fewer.
+  // Working it out takes a moment, so a mark is put where its thing has got to by then.
   run() {
     if (this.going) return; this.going = true; const tick = () => {
-      const follow = this.marks.filter(m => !m.plain); if (this.over || !this.cam || (!this.film && !follow.length)) { this.going = false; return; } const t = performance.now(), next = () => { const took = performance.now() - t; setTimeout(tick, Math.max(33 - took, took / 2)); };
+      const follow = this.marks.filter(m => !m.plain); if (this.over || !this.cam || (!this.film && !follow.length)) { this.going = false; return; } const t = performance.now(), next = () => { const took = performance.now() - t, v = this.video; this.took = (this.took ?? took) * 0.9 + took * 0.1; if (!v.requestVideoFrameCallback) { setTimeout(tick, Math.max(33 - took, took / 2)); return; } const wait = () => { let done = false; const go = () => { if (!done) { done = true; clearTimeout(late); tick(); } }, late = setTimeout(go, 250); v.requestVideoFrameCallback(go); }; if (took > 40) setTimeout(wait, took / 3); else wait(); };
       if (!this.video.videoWidth) { next(); return; } const p = this.grab(), old = this.film?.first || follow[0].track.p[0]; if (p.w !== old.w || p.h !== old.h) { this.unmark(); this.film = null; next(); return; } // the phone was turned
       if (this.film && (!this.film.rest.length || t - this.film.rest.at(-1).t > 60)) { this.film.rest.push({ p, t }); if (this.film.rest.length > 80) this.film.rest = this.film.rest.filter((_, i) => i % 2); } // a slow answer still finds its way: fewer pictures, never none
-      let gone = false; for (const m of follow) { const b = m.track.step(p, t); if (b) this.place(m, b, p.w, p.h); else m.el.hidden = true;
+      let gone = false, n = 0;
+      // The one that waited longest goes first. When there is no time left for the others, they go on as they were going, until the next picture.
+      for (const m of [...follow].sort((a, b) => (a.did || 0) - (b.did || 0))) { if (n && performance.now() - t > 22) { if (m.track.on && !m.el.hidden) this.place(m, m.track.ahead(performance.now() - m.did + 12), p.w, p.h); continue; } n++; m.did = t; const b = m.track.step(p, t); if (b) this.place(m, m.track.ahead(performance.now() - t + 12), p.w, p.h); else m.el.hidden = true;
         // Lost for a second: Gemini is asked where it is now, a few times and each time later. After half a minute it is given up.
         if (b) m.seen = t; else { if (t - m.seen > 1000 && m.asks < 4 && t > (m.next || 0)) { m.next = t + 3000 * 2 ** m.asks++; this.send(JSON.stringify({ t: 'lost', id: m.id, what: m.what, label: m.label, how: m.how })); } if (t - m.seen > 30000) { this.drop(m); gone = true; } } } if (gone) this.draw(); next();
     }; tick();

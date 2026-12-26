@@ -17,13 +17,20 @@ const at = (p, x, y) => { x = x < 0 ? 0 : x > p.w - 1.001 ? p.w - 1.001 : x; y =
 
 // ---- corners ----
 const SQ = (2 * R + 1) ** 2, fI = new Float32Array(SQ), fX = new Float32Array(SQ), fY = new Float32Array(SQ);
+// A block of a picture around a point, read in one go.
+const SPAN = 2 * R + 3, big = new Float32Array(SPAN * SPAN), blk = new Float32Array(SQ);
+function read(p, x, y, r, out) {
+  const { w, h, d } = p, n = 2 * r + 1; let X = Math.floor(x), Y = Math.floor(y); const a = x - X, b = y - Y, c0 = (1 - a) * (1 - b), c1 = a * (1 - b), c2 = (1 - a) * b, c3 = a * b; X -= r; Y -= r; let q = 0;
+  if (X >= 0 && Y >= 0 && X + n < w && Y + n < h) { for (let v = 0; v < n; v++) { let i = (Y + v) * w + X; for (let u = 0; u < n; u++, i++) out[q++] = d[i] * c0 + d[i + 1] * c1 + d[i + w] * c2 + d[i + w + 1] * c3; } return; }
+  for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) out[q++] = at(p, x + u, y + v);
+}
 // Where a point of one picture is in the next. Null when that cannot be told.
 function follow(A, B, x, y, gx = 0, gy = 0) {
   for (let l = A.length - 1; l >= 0; l--) {
-    const k = 1 / 2 ** l, a = A[l], b = B[l], px = x * k, py = y * k; let xx = 0, xy = 0, yy = 0, q = 0;
-    for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++, q++) { const ix = (at(a, px + u + 1, py + v) - at(a, px + u - 1, py + v)) / 2, iy = (at(a, px + u, py + v + 1) - at(a, px + u, py + v - 1)) / 2; fI[q] = at(a, px + u, py + v); fX[q] = ix; fY[q] = iy; xx += ix * ix; xy += ix * iy; yy += iy * iy; }
+    const k = 1 / 2 ** l, a = A[l], b = B[l], px = x * k, py = y * k; let xx = 0, xy = 0, yy = 0, q = 0; read(a, px, py, R + 1, big);
+    for (let v = 1; v <= 2 * R + 1; v++) for (let u = 1; u <= 2 * R + 1; u++, q++) { const i = v * SPAN + u, ix = (big[i + 1] - big[i - 1]) / 2, iy = (big[i + SPAN] - big[i - SPAN]) / 2; fI[q] = big[i]; fX[q] = ix; fY[q] = iy; xx += ix * ix; xy += ix * iy; yy += iy * iy; }
     const det = xx * yy - xy * xy; if (det < 1) { if (l) continue; return null; } let dx = gx * k, dy = gy * k;
-    for (let t = 0; t < TURNS; t++) { let ex = 0, ey = 0, i = 0; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++, i++) { const e = fI[i] - at(b, px + dx + u, py + dy + v); ex += e * fX[i]; ey += e * fY[i]; } const sx = (yy * ex - xy * ey) / det, sy = (xx * ey - xy * ex) / det; dx += sx; dy += sy; if (sx * sx + sy * sy < 0.0025) break; }
+    for (let t = 0; t < TURNS; t++) { let ex = 0, ey = 0; if (!(Math.abs(dx) <= b.w && Math.abs(dy) <= b.h)) return null; read(b, px + dx, py + dy, R, blk); for (let i = 0; i < SQ; i++) { const e = fI[i] - blk[i]; ex += e * fX[i]; ey += e * fY[i]; } const sx = (yy * ex - xy * ey) / det, sy = (xx * ey - xy * ex) / det; dx += sx; dy += sy; if (sx * sx + sy * sy < 0.0025) break; }
     if (!Number.isFinite(dx + dy) || Math.abs(dx) > b.w || Math.abs(dy) > b.h) return null; gx = dx / k; gy = dy / k;
   }
   const nx = x + gx, ny = y + gy; return nx < 0 || ny < 0 || nx >= B[0].w || ny >= B[0].h ? null : [nx, ny];
@@ -72,7 +79,7 @@ const wide = (b, k = 0.08) => ({ x: b.x - b.w * k, y: b.y - b.h * k, w: b.w * (1
 const inside = (b, w, h) => Math.max(0, Math.min(b.x + b.w, w) - Math.max(b.x, 0)) * Math.max(0, Math.min(b.y + b.h, h) - Math.max(b.y, 0)) / (b.w * b.h);
 const moved = (b, x, y, sx = 1, sy = sx) => ({ x: b.x + b.w / 2 + x - b.w * sx / 2, y: b.y + b.h / 2 + y - b.h * sy / 2, w: b.w * sx, h: b.h * sy });
 
-export const T = { mixC: 0.25, learn: 1.5, learnC: 0.8, good: 0.24, poor: 0.13, again: 0.3, home: 0.3, zp: 1, zl: 1, zc: 2.4, zt: 0.9, zs: 1.05, zg: 0.4, zk: 0.7, lows: 8, zr: 0.5, zu: 0.7, ut: 300, sc: 0.3 };
+export const T = { mixC: 0.25, learn: 0.8, learnC: 0.8, good: 0.24, poor: 0.13, again: 0.3, home: 0.3, zp: 1, zl: 1, zc: 2.4, zt: 0.9, zs: 1.05, zg: 0.4, zk: 0.7, lows: 8, zr: 0.5, zu: 0.7, ut: 300, rest: 0.1, sc: 0.3 };
 export class Track {
   // box: { x, y, w, h } in points of the picture it was seen in.
   constructor(p, box) {
@@ -110,10 +117,12 @@ export class Track {
     if (n.w < 7 || n.h < 7 || n.w > p.w * 1.7 || n.h > p.h * 1.7 || inside(n, p.w, p.h) < 0.35) return this.gone(t);
     if (!sure) { if (f.peak < T.poor || z < T.zg || ++this.low > T.lows) return this.gone(t); } else this.low = 0;
     if (sure && (!flow || (this.beat = (this.beat || 0) + 1) % 3 === 0)) n = this.size(L, n, f);
-    const a = 0.5; this.v = [(this.v[0] * a + (n.x + n.w / 2 - b.x - b.w / 2) / dt * (1 - a)), (this.v[1] * a + (n.y + n.h / 2 - b.y - b.h / 2) / dt * (1 - a))]; this.box = n;
+    { const q = Math.pow((n.w / n.h) / (this.start[0] / this.start[1]), T.rest * dt / 33); n = moved(n, 0, 0, 1 / Math.sqrt(q), Math.sqrt(q)); } const a = 0.5; this.v = [(this.v[0] * a + (n.x + n.w / 2 - b.x - b.w / 2) / dt * (1 - a)), (this.v[1] * a + (n.y + n.h / 2 - b.y - b.h / 2) / dt * (1 - a))]; this.box = n;
     this.usual += (z - this.usual) * Math.min(1, dt / T.ut); if (sure && f.peak > T.good && z > T.zt && z > this.usual * T.zu && inside(n, p.w, p.h) > 0.85) { cut(L, n); features(); if (like > 0.8 && (this.turn = (this.turn || 0) + 1) % 8 === 0) this.now = seen; this.train(T.learn * dt / 1000 * clamp(f.peak * 2, 0.5, 1.5), T.learnC * dt / 1000); }
     return this.box;
   }
+  // Where the box will be a moment later, going on as it does now.
+  ahead(ms) { const b = this.box, q = Math.min(ms, 120), most = 0.4; return { ...b, x: b.x + clamp(this.v[0] * q, -most * b.w, most * b.w), y: b.y + clamp(this.v[1] * q, -most * b.h, most * b.h) }; }
   // How the corners moved: the middle one of all, and how much farther apart they are now, sideways and up and down.
   flow(was, L, b, go) {
     let pts = corners(was[0], wide(b, -0.1)); if (pts.length < 8) pts = corners(was[0], wide(b, 0.02)); if (pts.length < 6) return null; const good = [];
