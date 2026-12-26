@@ -18,34 +18,36 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v
 
 // ---- the space: x to the right, y up, z away from you, in window points ----
 const EYE = 1700, plane = (up, roll) => { const u = up * RAD, r = roll * RAD; return [[Math.cos(r), Math.sin(r), 0], [-Math.sin(r) * Math.sin(u), Math.cos(r) * Math.sin(u), Math.cos(u)]]; };
-const LEAN = 34, DISC = plane(LEAN, 4), CLOSE = [norm([1, 0.12, 0.1]), norm([-0.1, 1, 0.52])], ROUND = [366, 372], NEAR = [162, 250];
-// Where each agent has its place. orbit: how far from the sun, at: where on the circle, in degrees. Found by trying a whole circle, so that nobody meets the dust round the black hole.
+const LEAN = 34, DISC = plane(LEAN, 4), SUNS = plane(42, 16), CLOSE = [norm([1, 0.12, 0.1]), norm([-0.1, 1, 0.52])], ROUND = [366, 372], NEAR = [162, 250];
+// Where each agent has its place. orbit: how far from the sun, at: where on the circle, in degrees. up and roll: how its circle is tipped against
+// the others, so that the galaxy has depth from every side. They were found by trying: as different as possible in space, but from the start view
+// every circle still lies inside the next one. at was found by trying a whole turn, so that nobody covers another for long or meets the dust.
 export const PLACES = {
   golem: { team: 'john' }, orchestrator: { team: 'productivity', lead: true }, titan: { team: 'development', lead: true },
-  'assignment-bot': { team: 'productivity', look: 'land', seed: 3, size: 25, orbit: 128, at: 37 },
-  'calendar-bot': { team: 'productivity', look: 'gas', seed: 11, size: 27, ring: true, orbit: 228, at: 106 },
-  'rubric-chaser': { team: 'productivity', look: 'lava', seed: 21, size: 23, orbit: 178, at: 240 },
-  gradebot: { team: 'productivity', look: 'rock', seed: 31, size: 24, orbit: 153, at: 168 },
-  coach: { team: 'productivity', look: 'gas', seed: 47, size: 29, orbit: 253, at: 283 },
-  'progress-report-bot': { team: 'productivity', look: 'rock', seed: 53, size: 22, orbit: 203, at: 319 },
-  researcher: { team: 'development', look: 'land', seed: 61, size: 27, orbit: 153, at: 24 },
-  writer: { team: 'development', look: 'gas', seed: 73, size: 28, ring: true, orbit: 253, at: 77 },
-  codebot: { team: 'development', look: 'lava', seed: 83, size: 23, orbit: 128, at: 141 },
-  planner: { team: 'development', look: 'rock', seed: 97, size: 22, orbit: 203, at: 221 },
-  reviewer: { team: 'development', look: 'gas', seed: 101, size: 26, orbit: 228, at: 262 },
-  operator: { team: 'development', look: 'land', seed: 113, size: 25, orbit: 178, at: 311 },
-  chronos: { team: 'staff', look: 'rock', seed: 127, size: 23, at: 90 },
-  eshu: { team: 'staff', look: 'rock', seed: 131, size: 23, at: 232 },
-  gidbot: { team: 'staff', look: 'rock', seed: 139, size: 23, at: 308 }
+  'assignment-bot': { team: 'productivity', look: 'land', seed: 3, size: 25, orbit: 128, up: -15, roll: -34, at: 148 },
+  'calendar-bot': { team: 'productivity', look: 'gas', seed: 11, size: 27, ring: true, orbit: 228, up: 20, roll: -34, at: 72 },
+  'rubric-chaser': { team: 'productivity', look: 'lava', seed: 21, size: 23, orbit: 178, up: -14, roll: -9, at: 188 },
+  gradebot: { team: 'productivity', look: 'rock', seed: 31, size: 24, orbit: 153, up: -15, roll: -21, at: 20 },
+  coach: { team: 'productivity', look: 'gas', seed: 47, size: 29, orbit: 253, up: 20, roll: 34, at: 272 },
+  'progress-report-bot': { team: 'productivity', look: 'rock', seed: 53, size: 22, orbit: 203, up: 6, roll: 34, at: 228 },
+  researcher: { team: 'development', look: 'land', seed: 61, size: 27, orbit: 153, up: -15, roll: -22, at: 184 },
+  writer: { team: 'development', look: 'gas', seed: 73, size: 28, ring: true, orbit: 253, up: 20, roll: -34, at: 320 },
+  codebot: { team: 'development', look: 'lava', seed: 83, size: 23, orbit: 128, up: -15, roll: -34, at: 4 },
+  planner: { team: 'development', look: 'rock', seed: 97, size: 22, orbit: 203, up: -1, roll: 34, at: 44 },
+  reviewer: { team: 'development', look: 'gas', seed: 101, size: 26, orbit: 228, up: 20, roll: 34, at: 84 },
+  operator: { team: 'development', look: 'land', seed: 113, size: 25, orbit: 178, up: 3, roll: 19, at: 228 },
+  chronos: { team: 'staff', look: 'rock', seed: 127, size: 23, at: 68 },
+  eshu: { team: 'staff', look: 'rock', seed: 131, size: 23, at: 260 },
+  gidbot: { team: 'staff', look: 'rock', seed: 139, size: 23, at: 144 }
 };
 // Agents the owner added, and Hermes: they circle further out, on both sides, where no team passes. Side, distance and angle of each place,
 // the emptiest first, found by trying a whole circle.
-const OUTER = [[1, 500, -0.05], [-1, 500, 0.6], [-1, 500, -0.5], [1, 500, 0.2], [1, 360, 0], [-1, 380, -0.6], [1, 500, -0.25], [-1, 500, 0.45]];
+const OUTER = [[1, 460, 0.5], [-1, 460, -0.25], [1, 540, 0.15], [-1, 540, -0.55], [-1, 540, 0.05], [1, 300, 0.65], [1, 540, -0.65], [-1, 300, -0.25]];
 export const GUESTS = OUTER.length;
 const on = (c, [e1, e2], [r1, r2], a) => [0, 1, 2].map(i => c[i] + r1 * Math.cos(a) * e1[i] + r2 * Math.sin(a) * e2[i]);
 export function place(agents, turn = 0) {
-  const big = Math.PI + turn * TAU + 0.06, /* the systems lie flatter while they pass the black hole, so their planets keep clear of it */ open = Math.abs(Math.cos(big)), tilt = 24 + (50 - 24) * open * open, wide = 0.68 + (1 - 0.68) * open, LEFT = plane(tilt, -10 * open), RIGHT = plane(tilt, 10 * open), suns = { productivity: on([0, 0, 0], DISC, ROUND, big), development: on([0, 0, 0], DISC, ROUND, big + Math.PI) };
-  return agents.map(a => { if (a.team === 'john') return { a, w: [0, 0, 0], r: 38 }; if (a.lead) return { a, w: suns[a.team], r: 40 }; if (a.team === 'guest') { const [side, r, off] = OUTER[a.slot % OUTER.length], th = big + side * (Math.PI / 2 + off); return { a, w: on([0, 0, 0], DISC, [r, r], th), r: a.size * 1.02, c: [0, 0, 0], basis: DISC, rad: [r, r], th }; } const staff = a.team === 'staff', c = staff ? [0, 0, 0] : suns[a.team], basis = staff ? CLOSE : a.team === 'productivity' ? LEFT : RIGHT, rad = staff ? NEAR : [a.orbit * wide, a.orbit * wide], th = a.at * RAD + turn * TAU * (staff ? 1 : 2); return { a, w: on(c, basis, rad, th), r: a.size * 1.02, c, basis, rad, th }; });
+  const big = Math.PI + turn * TAU + 0.06, /* the systems lie flatter while they pass the black hole, so their planets keep clear of it */ open = Math.abs(Math.cos(big)), tilt = 38 + (50 - 38) * open * open, wide = 0.68 + (1 - 0.68) * open, own = 0.8 + 0.2 * open * open, tip = a => plane(tilt + (a.up || 0) * own, (a.team === 'productivity' ? -10 : 10) * open + (a.roll || 0) * own), suns = { productivity: on([0, 0, 0], SUNS, ROUND, big), development: on([0, 0, 0], SUNS, ROUND, big + Math.PI) };
+  return agents.map(a => { if (a.team === 'john') return { a, w: [0, 0, 0], r: 38 }; if (a.lead) return { a, w: suns[a.team], r: 40 }; if (a.team === 'guest') { const [side, r, off] = OUTER[a.slot % OUTER.length], th = big + side * (Math.PI / 2 + off); return { a, w: on([0, 0, 0], DISC, [r, r], th), r: a.size * 1.02, c: [0, 0, 0], basis: DISC, rad: [r, r], th }; } const staff = a.team === 'staff', c = staff ? [0, 0, 0] : suns[a.team], basis = staff ? CLOSE : tip(a), rad = staff ? NEAR : [a.orbit * wide, a.orbit * wide], th = a.at * RAD + turn * TAU * (staff ? 1 : 2); return { a, w: on(c, basis, rad, th), r: a.size * 1.02, c, basis, rad, th }; });
 }
 
 // ---- the point of view ----
@@ -63,6 +65,13 @@ export function eyes(view = START, cx = 0, cy = 0) {
 }
 // Everybody as you see them now: where on the screen, how large, how far away.
 export const bodies = (agents, turn, E) => place(agents, turn).map(b => { const w = E.go(b.w), p = E.see(w); return { ...b, w, p, R: b.r * p.k, ...(b.c ? { c: E.go(b.c), basis: b.basis.map(E.go) } : {}) }; });
+
+// Whether something passes in front of the black hole. Where you look at it through the flat dust round the hole, it has to be on your side of
+// that dust. Everywhere else, and when you see the dust from its edge, what is nearer than the middle is in front.
+const before = (w, E) => { const N = E.go(AXIS), s = N[0] * w[0] + N[1] * w[1] + N[2] * w[2], e = -EYE * N[2]; if (Math.abs(N[2]) < 0.12 || e === s) return w[2] < 0; const t = e / (e - s); return t > 0 && Math.hypot(w[0] * t, w[1] * t, (w[2] + EYE) * t - EYE) < 160 ? s * e > 0 : w[2] < 0; };
+const overHole = (x, y, E, more = 0) => ((x - E.cx) / (HOLE * E.zoom * 0.95 + more)) ** 2 + ((y - E.cy) / (HOLE * E.zoom * (0.12 + Math.abs(Math.sin(E.up * RAD)) * 0.8) + more)) ** 2 < 1;
+// Everybody in the order to draw them: the far ones first, and High John's black hole between those behind its dust and those in front of it.
+export const order = (list, E) => { const front = b => b.a.team !== 'john' && (overHole(b.p.x, b.p.y, E, b.R) ? before(b.w, E) : b.w[2] < 0), far = (a, b) => b.w[2] - a.w[2], john = list.filter(b => b.a.team === 'john'), rest = list.filter(b => b.a.team !== 'john'); return [...rest.filter(b => !front(b)).sort(far), ...john, ...rest.filter(front).sort(far)]; };
 
 // ---- worked out once ----
 const HOLE = 131, GRAIN = 1.7, IN = 2.9, OUT = 12, paths = new Map();
@@ -91,7 +100,7 @@ export function prepare(W, H, P) { // the sky for one size of the window: stars 
   if (once && once.W === W && once.H === H && once.P === P) return once; const w = Math.ceil(W / P), h = Math.ceil(H / P), R = rand(4242), F = Math.max(W, H) * 0.95, count = Math.round(0.0062 * w * h * 4 * Math.PI * F * F / (W * H)), sky = new Float32Array(count * 3), tone = new Uint8Array(count);
   for (let i = 0; i < count; i++) { const y = R() * 2 - 1, a = R() * TAU, q = Math.sqrt(1 - y * y), b = R(); sky[i * 3] = Math.cos(a) * q; sky[i * 3 + 1] = y; sky[i * 3 + 2] = Math.sin(a) * q; tone[i] = i % 78 === 0 ? 9 : b < 0.55 ? 3 : b < 0.85 ? 4 : b < 0.97 ? 5 : 7; }
   const pr = Math.round(Math.max(W * 0.36, H * 0.58) / P), n = pr * 2 + 1, land = new Uint8Array(n * n).fill(255); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const nx = (x - pr) / pr, ny = -(y - pr) / pr, q = nx * nx + ny * ny; if (q > 1) continue; const nz = Math.sqrt(1 - q), v = fbm(nx * 3.1 + 4, ny * 3.1 + 7, nz * 3.1 + 2, 5), deep = (1 - Math.sqrt(q)) * pr; let c = deep < 1.1 ? 10 : deep < 2.4 ? 9 : v > 0.53 ? (v + dith(x, y) * 0.05 > 0.585 ? 4 : 3) : v + dith(x, y) * 0.06 > 0.47 ? 2 : 1; if (deep > 6 && v > 0.54 && fbm(nx * 17, ny * 17, 5, 2) > 0.57 && R() < 0.13) c = 10; land[y * n + x] = c; }
-  const S = rand(31), stars = Array.from({ length: 1500 }, (_, i) => { const r = 70 + 640 * Math.pow(S(), 0.8), loose = S() < 0.3; return { r, a: loose ? S() * TAU : arm(r) + (i % 2) * Math.PI + (S() + S() + S() - 1.5) * 0.55, y: (S() - 0.5) * 24, b: S() }; });
+  const S = rand(31), stars = Array.from({ length: 1500 }, (_, i) => { const r = 70 + 640 * Math.pow(S(), 0.8), loose = S() < 0.3; return { r, a: loose ? S() * TAU : arm(r) + (i % 2) * Math.PI + (S() + S() + S() - 1.5) * 0.55, y: (S() - 0.5) * (26 + 150 * Math.exp(-((r / 210) ** 2))), b: S() }; });
   return once = { W, H, P, w, h, F, sky, tone, land, pr, home: [W * 1.05, H * 0.79 + pr * P], stars, dust: dust(), out: new Uint8Array(w * h) };
 }
 
@@ -114,17 +123,16 @@ export function backdrop(O, E, { turn = 0, time = 0, cx = O.W / 2, cy = O.H / 2 
   return out;
 }
 const tones = a => a.state === 'off' ? GREY : a.state === 'idle' && REST[a.team] && !a.lead ? REST[a.team] : RAMP[a.team];
-// The circles that everybody follows, as single large pixels: [x, y, color, in front]. Each circle has its grid on its own sun, so it moves along with it.
+// The circles that everybody follows, as single large pixels: [x, y, color, in front]. In front means nearer than somebody it crosses, and nobody nearer covers it. Each circle has its grid on its own sun, so it moves along with it.
 export function circles(list, E, turn, P) {
   const out = [], big = Math.PI + turn * TAU + 0.06, busy = new Set(), room = list.map(b => ({ x: b.p.x, y: b.p.y, z: b.w[2], q: (b.a.team === 'john' ? 46 * E.zoom : b.R + P) ** 2 }));
-  const hole = { rx: HOLE * E.zoom * 0.95, ry: HOLE * E.zoom * (0.12 + Math.abs(Math.sin(E.up * RAD)) * 0.8) };
   const orbit = (c, basis, [r1, r2], th, ramp, { tail = 1.7, quiet = false } = {}) => {
     const o = E.see(c), [e1, e2] = basis, n = Math.min(1600, Math.ceil(TAU * Math.max(r1, r2) * o.k / P * 1.35)), pts = []; let z0 = -1e9, z1 = 1e9; busy.clear();
     for (let i = 0; i < n; i++) { const b = i / n * TAU, ca = Math.cos(th - b) * r1, sa = Math.sin(th - b) * r2, z = c[2] + ca * e1[2] + sa * e2[2], k = EYE / (EYE + z) * E.zoom; z0 = Math.max(z0, z); z1 = Math.min(z1, z); const x = Math.round((E.cx + (c[0] + ca * e1[0] + sa * e2[0]) * k - o.x) / P), y = Math.round((E.cy - (c[1] + ca * e1[1] + sa * e2[1]) * k - o.y) / P), key = (y + 2048) * 4096 + x + 2048; if (busy.has(key)) continue; busy.add(key); pts.push(x, y, z, b); }
     for (let i = 0; i < pts.length; i += 4) { const x = pts[i], y = pts[i + 1], z = pts[i + 2], t = tail ? 1 - pts[i + 3] / tail : -1, near = z < (z0 + z1) / 2; let c2; if (t > 0) c2 = ramp[t > 0.72 ? 3 : t > 0.38 ? 2 : 1]; else if (!quiet && (near || (x + y) % 3 === 0)) c2 = near ? ramp[0] : ramp[0] === 2 ? 3 : ramp[0]; else continue;
-      const X = o.x + x * P, Y = o.y + y * P; if (X < -P || Y < -P || X > E.W + P || Y > E.H + P) continue; let front = false; for (const b of room) { const d = b.q - (X - b.x) ** 2 - (Y - b.y) ** 2; if (d > 0 && z < b.z - Math.sqrt(d) / E.zoom) { front = true; break; } } if (!front && z < 0 && ((X - E.cx) / hole.rx) ** 2 + ((Y - E.cy) / hole.ry) ** 2 < 1) front = true; out.push([o.x, o.y, x, y, c2, front]); }
+      const X = o.x + x * P, Y = o.y + y * P; if (X < -P || Y < -P || X > E.W + P || Y > E.H + P) continue; let front = false, under = false; for (const b of room) { const d = b.q - (X - b.x) ** 2 - (Y - b.y) ** 2; if (d <= 0) continue; if (z < b.z - Math.sqrt(d) / E.zoom) front = true; else { under = true; break; } } if (!under && !front && overHole(X, Y, E)) { const k = (EYE + z) / EYE / E.zoom; front = before([(X - E.cx) * k, (E.cy - Y) * k, z], E); } if (under) front = false; out.push([o.x, o.y, x, y, c2, front, z]); }
   };
-  const O = E.go([0, 0, 0]), D = DISC.map(E.go); orbit(O, D, ROUND, big, SILVER, { tail: 1.5 }); orbit(O, D, ROUND, big + Math.PI, SILVER, { tail: 1.5, quiet: true });
+  const O = E.go([0, 0, 0]), D = SUNS.map(E.go); orbit(O, D, ROUND, big, SILVER, { tail: 1.5 }); orbit(O, D, ROUND, big + Math.PI, SILVER, { tail: 1.5, quiet: true });
   for (const b of list) if (b.c) { const a = b.a, asks = a.state === 'asks', ramp = tones(a); if (asks) orbit(b.c, b.basis, b.rad, b.th, ramp, { tail: 0 }); orbit(b.c, b.basis, b.rad, b.th, asks ? [ASK, ASK, ASK, ASK] : ramp, { tail: ['idle', 'off'].includes(a.state) ? 0 : a.team === 'staff' ? 0.9 : a.team === 'guest' ? 0.35 : 1.6, quiet: asks || a.team === 'guest' || (a.team === 'staff' && a.id !== 'chronos') }); } return out;
 }
 

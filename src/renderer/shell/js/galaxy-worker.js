@@ -2,7 +2,7 @@
 // and from where you look; between two messages this turns, flies the spaceships and lets the dust drift by itself.
 // The sky is drawn in large pixels. The suns, the planets and the ships are pixel pictures of their own, and those glide over it by parts of a dot
 // of the screen: that is why they move evenly and still look like pixels.
-import { RGB, START, eyes, bodies, prepare, backdrop, circles, hole, body, ship, tether, pointer, bend, bent } from './galaxy.js';
+import { RGB, START, eyes, bodies, order, prepare, backdrop, circles, hole, body, ship, tether, pointer, bend, bent } from './galaxy.js';
 export const HOUR = 3600e3, FLY = 2.6, CAST = 0.9; // one turn, and in seconds: a ship arrives, its line reaches the planet
 const ease = t => t * t * (3 - 2 * t), clamp = v => Math.max(0, Math.min(1, v)), soft = (from, to, k) => from === undefined ? to : from + (to - from) * k, INK = RGB.map(c => `rgb(${c})`);
 const REST = { sky: 500, golem: 130, sun: 170, planet: 320 }; // how long each kind of picture lasts, in thousandths of a second
@@ -18,7 +18,7 @@ function picture(id, tile) {
 function draw(turning) {
   if (!ctx || !set) return; const now = Date.now(), k = clamp((now - last) / 350), time = set.still ? 100 : (now - set.zero) / 1000, { P, W, H, dots, q } = set, turn = now % HOUR / HOUR; last = now; glow = soft(glow, loud, clamp(k * 2));
   const w = Math.round(W * q), h = Math.round(H * q); if (ctx.canvas.width !== w || ctx.canvas.height !== h) { ctx.canvas.width = w; ctx.canvas.height = h; sky = null; pics.clear(); }
-  const O = prepare(W, H, P), E = eyes(view, set.cx, set.cy); E.W = W; E.H = H; const list = bodies(set.agents, turn, E).sort((a, b) => b.w[2] - a.w[2]), by = new Map(list.map(b => [b.a.id, b]));
+  const O = prepare(W, H, P), E = eyes(view, set.cx, set.cy); E.W = W; E.H = H; const list = order(bodies(set.agents, turn, E), E), by = new Map(list.map(b => [b.a.id, b]));
 
   // The sky with the dust.
   if (!sky || turning || now - skyAt > REST.sky) { if (!sky || sky.canvas.width !== O.w || sky.canvas.height !== O.h) { sky = new OffscreenCanvas(O.w, O.h).getContext('2d', { willReadFrequently: false }); sky.img = sky.createImageData(O.w, O.h); sky.img.data.fill(255); } const out = backdrop(O, E, { turn, time, cx: set.cx, cy: set.cy }), d = sky.img.data; for (let i = 0, j = 0; i < out.length; i++, j += 4) { const c = RGB[out[i]]; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; } sky.putImageData(sky.img, 0, 0); skyAt = now; }
