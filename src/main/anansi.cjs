@@ -49,6 +49,8 @@ class AnansiBridge {
     if (!this.link.on) { await this.start(); for (let i = 0; i < 100 && !this.link.on; i++) { this.link.look(); await new Promise(r => setTimeout(r, 200)); } }
     if (!this.link.on) throw new Error('This Anansi cannot be reached from Golem. Press Update on this page, or open Anansi and choose Settings under its three dots.'); await this.link.ask('settings', {}); return this.status();
   }
+  // The owner is talking to Anansi at this moment, or it is talking. High John does not listen then, so only one of them answers.
+  get speaks() { return !!this.link?.on && this.link.state?.mine === true; }
   get reachable() { return !!this.link?.on && !this.state().locked; }
   // Something Anansi should know. It waits here until Anansi is open and Golem is unlocked. Resolves to true when Anansi has it.
   async note({ id, title, text }) { this.store.update(NOTES, [], rows => { const i = rows.findIndex(r => r.id === id); if (i >= 0) rows.splice(i, 1); rows.push({ id, title, text }); rows.splice(0, Math.max(0, rows.length - WAITS)); }); await this.deliver(); return !this.store.get(NOTES, []).some(r => r.id === id); }

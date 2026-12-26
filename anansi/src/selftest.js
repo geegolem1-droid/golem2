@@ -15,11 +15,14 @@ async function selfTest2({ BrowserWindow: BrowserWindow2, screen: screen2, compu
     if (only && !name.toLowerCase().includes(only)) return;
     const t2 = Date.now();
     try {
-      const detail = await fn();
+      // What hangs, for example without a microphone, must not keep the rest from being tested.
+      let late;
+      const detail = await Promise.race([fn(), new Promise((_, no) => { late = setTimeout(() => no(new Error("Took longer than 45 seconds")), 45e3); })]).finally(() => clearTimeout(late));
       results.push({ name, ok: true, ms: Date.now() - t2, detail });
     } catch (e2) {
       results.push({ name, ok: false, ms: Date.now() - t2, detail: tidy(e2.message) });
     }
+    fs3.writeFileSync(reportFile, JSON.stringify({ ok: false, unfinished: true, results }, null, 2));
   };
   const need = (ok, message) => {
     if (!ok) throw new Error(message);

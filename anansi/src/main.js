@@ -825,7 +825,7 @@ function onName(sound, sure) {
 var sentence = null; // { pieces, asking, over, at }
 var lastLeft = null;
 var leftOut = 0;
-var mustJudge = () => attention.answered && store.get("judge") && !practice;
+var mustJudge = () => attention.answered && !practice && (store.get("judge") || !!(golem?.here && golem.call));
 var micsAt = 0;
 var micsWas = [];
 async function otherMics() {
@@ -1653,7 +1653,8 @@ function handBack() {
 // Everything that Golem can ask for. Nothing here clicks, types, sends, approves, or gives away what was said or seen.
 function stateForGolem() {
   const mode = !hasAi() ? "no key" : approval ? "needs your OK" : ["thinking", "working"].includes(status) ? "working" : status === "paused" ? "paused" : speaking() ? "talking" : attention.on ? attention.staying ? "in a conversation" : "listening" : "asleep";
-  return { version: app.getVersion(), mode, listens: listening() && !earTrouble, watches: triggers ? triggers.list.filter((t) => !t.paused).length : 0, prompts: schedule ? schedule.list.filter((i2) => i2.job && !i2.paused).length : 0 };
+  // mine: somebody is talking to Anansi right now, or it is talking. After an answer that is only so once the name is said again.
+  return { version: app.getVersion(), mode, mine: speaking() || attention.on && !attention.answered, listens: listening() && !earTrouble, watches: triggers ? triggers.list.filter((t) => !t.paused).length : 0, prompts: schedule ? schedule.list.filter((i2) => i2.job && !i2.paused).length : 0 };
 }
 var DOES = {
   state: () => stateForGolem(),

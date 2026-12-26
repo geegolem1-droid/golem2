@@ -2,12 +2,13 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
-## 7.0.0
+## 8.0.0
 
 New
 - Anansi comes with Golem. Golem puts Anansi 3.0.0 in place by itself when an older or a changed one is on the PC, once it is not busy: it copies its settings first, checks every file, starts it, and brings the old one back if the new one does not start. On a PC without Anansi it is installed only from its page.
 - The Anansi page: version, update, go back, remove, and a switch for keeping it up to date.
 - Golem and Anansi are connected on this PC. The Anansi button starts it, or opens a conversation when it is running. The page opens Anansi's own settings and shows what it is doing.
+- On a call from Home only one of them answers: Anansi needs its name, and High John does not listen while Anansi is spoken to or talks.
 - Anansi gets the guide to Golem and a note about each finished project. While Golem is locked, frozen or closed, it keeps the project notes closed.
 
 Anansi 3.0.0

@@ -260,6 +260,7 @@ Anansi is an app of its own that sees your whole screen. It comes with Golem and
 - **Anansi's settings** opens its own settings window. Its keys are kept by Anansi, not by Golem.
 - **Remove** takes it off the PC. Its settings and keys stay unless you tick the box. Removing Golem does not remove Anansi.
 - **What they tell each other.** Golem gives Anansi a guide to its menus and the notes about finished projects, and tells it whether Golem is locked and whether you are on a call. Anansi tells Golem whether it sleeps, listens or works. Golem cannot make Anansi click, type or send, and Anansi cannot press anything in Golem through this.
+- **On a call with High John:** say "Anansi" first when you mean Anansi. High John then does not listen until Anansi is done. Everything else is for High John. He is for what is in Golem, Anansi for the rest of the PC.
 - **Locked or frozen:** Anansi does not show, say or use the project notes until Golem is open again.
 
 How to talk to it is in [Anansi's own guide](../anansi/README.md).

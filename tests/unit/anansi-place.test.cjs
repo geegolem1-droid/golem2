@@ -51,3 +51,7 @@ test('the door: only the real Anansi is believed, its settings open, and it hear
   assert.equal(await g.bridge.note({ id: 'p', title: 'Camp', text: 'Done' }), false); await wait(80); assert.ok(!w.got.some(x => x[0] === 'note'), 'nothing goes over while Golem is locked'); assert.equal(g.bridge.status().waiting, 1); g.sentry.locked = false; await until(() => w.got.some(x => x[0] === 'note')); await until(() => g.bridge.status().waiting === 0);
   w.running.link.tell('state', { mode: 'working' }); await until(() => g.bridge.status().now?.mode === 'working'); w.stop(); await until(() => !g.link.on); assert.equal(g.bridge.status().now, null);
 });
+test('on a call in Golem only one of them answers: High John hears nothing while Anansi is spoken to or talks', () => {
+  const { Talk } = require('../../src/main/home/talk.cjs'), sent = [], anansi = { speaks: false }, talk = new Talk({ core: { anansi }, send() {} }); talk.at = { ready: true, ws: { readyState: 1, send: v => sent.push(JSON.parse(v).realtimeInput) } }; const piece = new Uint8Array(320);
+  talk.sound(piece); assert.ok(sent.at(-1).audio); anansi.speaks = true; assert.equal(talk.sound(piece), true); talk.sound(piece); assert.deepEqual(sent.at(-1), { audioStreamEnd: true }); assert.equal(sent.length, 2); anansi.speaks = false; talk.sound(piece); assert.equal(sent.length, 3); assert.ok(sent.at(-1).audio); talk.at = null;
+});
