@@ -11,14 +11,14 @@ function world({ locked = false, pin = false } = {}) {
   class WebContentsView {
     constructor({ webPreferences }) {
       this.prefs = webPreferences; this.seen = true; const page = this.webContents = new EventEmitter();
-      Object.assign(page, { loads: [], closed: false, muted: false, focus() {}, reload() { page.loads.push('reload'); }, stop() {}, close() { page.closed = true; }, setAudioMuted(v) { page.muted = v; }, setWindowOpenHandler(f) { page.open = f; }, async loadURL(u) { page.loads.push(u); }, navigationHistory: { canGoBack: () => false, canGoForward: () => false } });
+      Object.assign(page, { loads: [], closed: false, muted: false, focus() {}, reload() { page.loads.push('reload'); }, stop() {}, close(o) { if (page.closed) return; if (o?.waitForBeforeUnload && (page.stuck || page.guards)) { if (page.guards) page.emit('will-prevent-unload', {}); return; } page.closed = true; page.emit('destroyed'); }, async executeJavaScriptInIsolatedWorld() { return !!page.signing; }, setAudioMuted(v) { page.muted = v; }, setWindowOpenHandler(f) { page.open = f; }, async loadURL(u) { page.loads.push(u); }, navigationHistory: { canGoBack: () => false, canGoForward: () => false, async restore(o) { page.restored = o; } } });
     }
     setBounds(b) { this.bounds = b; } setVisible(v) { this.seen = v; }
   }
   const win = { isDestroyed: () => false, isVisible: () => at.away !== 'tray', isMinimized: () => at.away === 'small', getContentBounds: () => ({ width: 1000, height: 700 }), webContents: { focus() {}, getZoomFactor: () => at.zoom || 1 }, contentView: { addChildView: v => kids.push(v), removeChildView: v => kids.splice(kids.indexOf(v), 1) } };
   const store = { get: (k, d) => structuredClone(saved.has(k) ? saved.get(k) : d), set: (k, v) => saved.set(k, structuredClone(v)), update(k, d, f) { const v = this.get(k, d); this.set(k, f(v) ?? v); } };
-  const b = new GolemBrowser({ WebContentsView, session, store, getWindow: () => win, send: (t, d) => sent.push([t, d]), show: v => shows.push(v), openOutside: u => outside.push(u), isLocked: () => at.locked, hasPin: () => at.pin });
-  return { b, jars, kids, sent, shows, outside, at, store };
+  const again = () => new GolemBrowser({ WebContentsView, session, store, getWindow: () => win, send: (t, d) => sent.push([t, d]), show: v => shows.push(v), openOutside: u => outside.push(u), isLocked: () => at.locked, hasPin: () => at.pin }), b = again();
+  return { b, again, jars, kids, sent, shows, outside, at, store };
 }
 const BOX = { x: 80, y: 100, width: 800, height: 500 };
 
@@ -86,6 +86,30 @@ test('Grade this takes the selected part, the document or the editor, and says w
   let r = await b.work(); assert.deepEqual([r.how, r.text], ['document', long.trim()]); assert.equal(asked[0], 'https://docs.google.com/document/d/abcdefghijklmnopqrstuvwxyz123/export?format=txt'); answer = () => new Response('<html>Sign in</html>', { headers: { 'content-type': 'text/html' } }); r = await b.work(); assert.equal(r.how, 'picture'); assert.match(r.picture, /^data:image\/jpeg/); assert.equal(r.text, '', 'not the page of a sign-in');
   got = { picked: long, text: '' }; r = await b.work(); assert.equal(r.how, 'selected'); assert.equal(asked.length, 2); b.tabs[0].url = 'https://school.instructure.com/courses/7/assignments/1'; got = { picked: '', text: long }; r = await b.work(); assert.equal(r.how, 'editor'); assert.equal(asked.length, 2, 'only Google Docs is asked for a document'); b.tabs[0].url = 'https://docs.google.com.evil.example/document/d/abcdefghijklmnopqrstuvwxyz123/edit'; await b.work(); assert.equal(asked.length, 2);
   b.tabs[0].url = 'https://accounts.google.com/x'; assert.equal((await b.work()).private, true); at.locked = true; assert.equal(await b.work(), null);
+});
+test('leaving the browser closes its pages and keeps the tabs, and coming back opens only the one in front', async () => {
+  const { b, kids, store, at } = world(), open = () => b.start(''), tick = () => new Promise(r => setTimeout(r, 5)), urls = () => b.state().tabs.map(t => t.url);
+  b.start('https://a.example/'); b.addTab('https://b.example/'); b.addTab('https://c.example/'); b.select(b.tabs[1].id); b.linkChat('chat1'); const ids = b.tabs.map(t => t.id), first = b.state().sessionId;
+  const entries = [{ url: 'about:blank' }, { url: 'https://b.example/old' }, { url: 'https://b.example/', pageState: 'typed words' }]; Object.assign(b.tabs[1].view.webContents.navigationHistory, { getAllEntries: () => entries, getActiveIndex: () => 2 });
+  b.leave(); assert.equal(b.state().sessionId, ''); assert.ok(kids.every(k => k.webContents.muted), 'silent at once'); await tick(); assert.equal(kids.length, 0); assert.deepEqual(b.logs().map(r => [r.id, r.active]), [[first, false]]); assert.equal(b.page(), null); assert.equal(await b.read(), null); b.leave(); assert.equal(b.logs().length, 1, 'leaving twice counts once');
+  open(); assert.equal(kids.length, 1); assert.deepEqual(b.tabs.map(t => t.id), ids); assert.equal(b.active, ids[1]); assert.deepEqual(kids[0].webContents.restored, { entries: entries.slice(1), index: 1 }, 'with its Back list and what was typed'); assert.notEqual(b.state().sessionId, first); assert.equal(b.state().chatId, 'chat1', 'the side chat is still there');
+  b.select(ids[0]); assert.deepEqual(kids[1].webContents.loads, ['https://a.example/'], 'the others open when they are picked'); assert.ok(!JSON.stringify(store.get('browser-tabs')).includes('typed words')); assert.ok(!JSON.stringify(store.get('browser-tabs')).includes('/old'), 'where a tab was before is not saved');
+  b.leave(); await tick(); b.start('https://link.example/', { reveal: true }); assert.deepEqual(urls(), ['https://a.example/', 'https://b.example/', 'https://c.example/', 'https://link.example/']); assert.equal(kids.length, 1); assert.equal(b.page().url, 'https://link.example/');
+  b.leave(); await tick(); b.isFrozen = () => true; assert.throws(() => b.start('https://x.example/'), /frozen/); open(); assert.equal(kids.length, 1, 'a frozen Golem shows the tab that was there'); b.isFrozen = () => false; at.locked = true; b.layout(); assert.equal(kids[0].webContents.muted, true);
+  b.end(); assert.deepEqual(urls(), []); b.leave(); open(); assert.equal(urls().length, 1); assert.match(urls()[0], /google/); assert.equal(b.state().chatId, '', 'ending the session forgets it all');
+});
+test('the tabs are there again after Golem was closed, each with its account', async () => {
+  const { b, store, again } = world(); b.start('https://a.example/'); await b.addAccount('School'); const school = b.book().current; b.addTab('https://s.example/'); b.addTab('https://t.example/'); b.select(b.tabs[1].id);
+  const was = b.state(); let n = again(); assert.deepEqual(n.state().tabs.map(t => [t.url, t.account]), was.tabs.map(t => [t.url, t.account]), 'also when Golem was not closed properly'); b.dispose(); n = again(); assert.ok(n.tabs.every(t => !t.view)); assert.equal(n.state().sessionId, ''); n.start(''); assert.equal(n.page().url, 'https://s.example/'); assert.equal(n.tabs[1].view.prefs.session.name, partition(school));
+  n.leave({ now: true }); await n.removeAccount(school); assert.deepEqual(n.state().tabs.map(t => t.url), ['https://a.example/']); assert.ok(!n.sessionRow, 'removing an account in Systems does not start the browser'); assert.equal(n.tabs[0].view, null);
+  store.set('browser-tabs', { active: 1, tabs: [{ url: 'file:///etc/passwd', account: 'main' }, { url: 'https://ok.example/', account: 'main' }, { url: 'https://x.example/', account: 'gone' }] }); assert.deepEqual(again().state().tabs.map(t => t.url), ['https://ok.example/']);
+});
+test('a page with unsaved work and a sign-in that waits for its code stay on leaving, without sound', async t => {
+  const { b, kids } = world(), pages = () => kids.map(k => k.webContents); b.start('https://essay.example/'); b.addTab('https://shop.example/login'); b.addTab('https://news.example/'); pages()[0].guards = true; pages()[1].signing = true;
+  t.mock.timers.enable({ apis: ['setTimeout'] }); const calm = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); }; b.leave(); await calm(); assert.deepEqual(b.tabs.map(x => !!x.view), [true, true, false]); assert.ok(pages().every(p => p.muted)); assert.ok(kids.every(k => !k.seen));
+  t.mock.timers.tick(9 * 60e3); assert.equal(kids.length, 2); b.start(''); b.select(b.tabs[0].id); assert.equal(pages()[0].loads.length, 1, 'the very same page'); assert.equal(pages()[0].muted, false); t.mock.timers.tick(5 * 60e3); assert.ok(b.tabs[1].view, 'the time of the first leaving does not count any more');
+  b.leave(); await calm(); t.mock.timers.tick(10 * 60e3); assert.deepEqual(b.tabs.map(x => !!x.view), [true, false, false], 'after ten minutes the sign-in ends'); b.start(''); pages()[0].guards = false; pages()[0].stuck = true; b.leave(); await calm(); assert.equal(kids.length, 1); t.mock.timers.tick(3000); assert.equal(kids.length, 0, 'a page that does not answer is closed');
+  b.start(''); b.addTab('https://popup.example/'); assert.equal(b.tabs.length, 4); const top = b.tabs.at(-1).view.webContents; top.close(); assert.equal(b.tabs.length, 3, 'a page that closes itself takes its tab along'); assert.ok(b.page());
 });
 test('the assignment that a page belongs to is guessed from its address, its document or its name', () => {
   const { guess } = require('../../src/main/school/beside.cjs'), rows = [{ id: 'cv:11', title: 'Frog essay', course: 'English 9', doc: '' }, { id: 'cv:1', title: 'Unit 4 review packet', course: 'Algebra', doc: 'abcdefghijklmnopqrstuvwxyz123' }, { id: 'm1', title: 'Lab notes', course: 'Science', doc: '' }];

@@ -148,7 +148,7 @@ function gradePart(sc, now) {
 
 function historyPage(root) {
   const out = h('div.cards'), draw = run(async () => { const rows = await call('browser:logs'); fill(out, rows.length ? rows.map(r => h('section.card', h('div.row', h('b.grow', new Date(r.startedAt).toLocaleString()), badge(r.active ? 'Active' : 'Ended', r.active ? 'ok' : '')), h('p.muted.small', `${r.active ? 'Time elapsed' : 'Session length'}: ${duration(r.lengthMs)}`), r.chatId && h('button.btn.sm', { onclick: () => nav.go('chat/' + r.chatId) }, 'Open the chat'))) : h('p.none', 'Browser sessions will be recorded here.')); });
-  root.append(page('Session history', 'When you used the browser, and the chats from there. Golem does not note which pages you opened.', h('div.row', h('button.btn.primary', { onclick: () => nav.go('browser') }, icon('plus', 16), 'Open the browser')), out));
+  root.append(page('Session history', 'When you used the browser, and the chats from there. It ends when you go to another menu, and your tabs come back when you open the browser again. Golem keeps the tabs that are open, and no list of the pages you were on.', h('div.row', h('button.btn.primary', { onclick: () => nav.go('browser') }, icon('plus', 16), 'Open the browser')), out));
   void draw(); const timer = setInterval(draw, 1000); return () => clearInterval(timer);
 }
 

@@ -68,6 +68,10 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 
 There is no telemetry and no crash report upload.
 
+## The browser's tabs
+
+On leaving the Browser its pages are closed, so no website goes on running behind Golem. Two kinds stay for a while, hidden and without sound: a page that says it has unsaved work, and for ten minutes a page with a field for a password or a code. The addresses and names of the open tabs are kept in Golem's encrypted data for the next start. Where a tab had been before and what was typed into it stay in memory only, and end with Golem. **End session and close all tabs** deletes both. Frozen, Golem shows the tabs that were open, and no other page opens.
+
 ## The side chat in the browser
 
 What a page says reaches the agent marked as outside content, so it cannot give orders. After reading a page, every change an agent wants to make is asked about first, and it may not open an address that only the page named. The text of a page is not kept in the chat.

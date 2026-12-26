@@ -70,6 +70,7 @@ function register(ipc, core, ui) {
     return { chatId: project.talkId, agentName: specialist.name, projectId: project.id };
   });
   on('browser:end', none, () => ui.browser.end());
+  on('browser:leave', none, () => ui.browser.leave());
   on('anansi:get', none, () => core.anansi.status());
   on('anansi:choose', none, () => core.anansi.choose());
   on('anansi:open', none, () => core.anansi.open());

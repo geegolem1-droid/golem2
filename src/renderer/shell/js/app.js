@@ -22,11 +22,11 @@ const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView,
 // Other parts of Golem add their own page with this.
 export const addView = (id, view) => { VIEWS[id] = view; };
 // The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Anansi and Systems stay at the foot.
-const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
+const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['calls', 'Calls', 'mic', 'call'], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
 const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
 const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['computer', 'Computer', 'computer']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
-const HOME = { home: 'home', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
+const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', browser: 'browser' };
 // More words that the search bar finds a page by.
 const MORE = [['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['anansi', 'Anansi settings', 'eye', 'anansi'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind']];
 // Links saved by older versions still lead somewhere sensible.
@@ -42,6 +42,7 @@ nav.go = (to, { quiet = false, back = false } = {}) => {
   route = to; if (PAGES.some(m => m[0] === to.split('/')[0])) lastIn[sectionNow()] = to.split('/')[0]; if (quiet) { sides(); return; }
   stop?.(); stop = null; const main = $('#main'), [id, ...rest] = to.split('/'); fill(main); main.scrollTop = 0; $('#stage').classList.remove('clear', 'night'); $('#head').hidden = true; $('#app').classList.toggle('at-home', id === 'home');
   try { stop = VIEWS[id](main, rest.join('/') || undefined) || null; } catch (e) { toast(e.message, { bad: true }); }
+  if (id !== 'browser') call('browser:leave').catch(() => {}); // the browser session ends there, and the browser remembers its tabs
   sides();
 };
 nav.back = () => { if (past.length) step(-1); else nav.go(sectionNow() === 'email' ? 'inbox' : 'chat'); };
@@ -93,7 +94,7 @@ const LISTS = {
       browsed && h('div.seg.chat-filter', ['all', 'normal', 'browser'].map((value, i) => h('button', { 'data-go': '', class: chatFilter === value ? 'on' : '', 'aria-pressed': String(chatFilter === value), onclick: () => { chatFilter = value; sides(); } }, ['All', 'Chats', 'Browser'][i]))),
       h('div.chat-list', { 'aria-label': 'Your chats' }, pinned.length > 0 && [heading('Pinned'), pinned.map(chatRow)], heading('Chats'), shown.length ? shown.map(chatRow) : h('p.none', 'Your chats show up here.'), rest.length > shown.length && h('button.nav.quiet', { onclick: () => nav.go('search') }, 'Find older chats')),
       h('div.links.fixed', heading('Agents', iconBtn('team', 'All agents', () => nav.go('team'))), link('chat', 'High John', 'orb', { on: fresh && !chat.current.agent, go: newChat }), leads.map(lead => link('chat', lead.name, lead.icon, { on: fresh && chat.current.agent === lead.id, go: () => contact(lead.id) })), state.team.staff.find(a => a.id === 'chronos') && link('chat', 'Chronos', 'clock', { on: fresh && chat.current.agent === 'chronos', go: () => contact('chronos') }),
-        h('hr'), link('projects', 'Projects', 'projects', { n: state.team.projects.filter(p => p.active).length }), link('creations', 'Creations', 'creations'), link('call', 'Calls', 'mic'))];
+        h('hr'), link('projects', 'Projects', 'projects', { n: state.team.projects.filter(p => p.active).length }), link('creations', 'Creations', 'creations'))];
   },
   // Everyone first, then one department at a time.
   agents() {
@@ -107,6 +108,7 @@ const LISTS = {
     return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => [h('button.nav.fold', { 'data-go': '', class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { systemsOpen = g.label === open ? 'none' : g.label; sides(); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }))])];
   },
   school() { return SCHOOL.map(m => m ? link(m[0], m[1], m[2], { on: route.split('/')[0] === m[0] }) : h('hr')); },
+  calls() { return [link('call', 'Calls', 'mic'), link('settings/texts', 'Texting and calls', 'settings')]; },
   anansi() { return [link('anansi', 'Anansi settings', 'settings'), h('button.nav', { onclick: startAnansi }, icon('eye', 18), h('span', 'Start Anansi')), h('hr'), link('knowledge', 'Knowledge', 'knowledge', { n: state.pendingMemories }), link('settings/keys', 'Supermemory key', 'memory')]; },
   tools() {
     const top = route.split('/')[0]; return [TOOLS.map(([id, label, ic]) => link(id, label, ic, { n: id === 'knowledge' ? state.pendingMemories : 0, on: top === id || (id === 'automations' && ['background', 'mind'].includes(route)) })), heading('Updates to Golem'), link('requests', 'Update Requests', 'edit'), link('urc', 'Request Center', 'branch', { on: route === 'urc' }), top === 'urc' && h('div.links.inner', link('urc/open', 'In progress', 'clock'), link('urc/finished', 'Finished', 'check'))];

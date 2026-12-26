@@ -1,5 +1,17 @@
 # Change log
 
+## 6.7.1
+
+Changed
+- Going to another menu ends the browser session: its pages close, with their sound. Opening the Browser again brings the tabs back in their order, with the one that was in front. The others load when they are clicked. Back, the place on the page and what was typed into ordinary forms come back too.
+- The tabs are there after Golem was closed as well, also when it was ended in the Task Manager. Then without Back and without typed words.
+- A page with unsaved work stays, without sound, until you are back. A sign-in stays for ten minutes, so that its code can be read in Email.
+- A download that has started goes on.
+- Calls has its own button in the main menu, right under Tools. It was the last line of the list under Chats.
+
+Fixed
+- A tab that closes itself, as some sign-ins do, is gone. Before, it stayed as an empty tab.
+
 ## 6.7.0
 
 New

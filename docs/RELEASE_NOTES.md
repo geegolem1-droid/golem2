@@ -1,3 +1,10 @@
+## New in 6.7.1
+- **The browser stops when you leave it.** Go to another menu and every page closes, so nothing plays or loads behind Golem. Open **Browser** again and your tabs are back, also after Golem was closed.
+- **Nothing you were writing gets lost on the way.** A page that says it has unsaved work waits without sound, and a sign-in waits ten minutes, so you can get its code from **Email**.
+- **Calls** has its own button in the main menu, right under **Tools**.
+
+Installing by hand: run `Golem-Setup-6.7.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 6.7
 - **Turn the galaxy.** Home is what Golem opens on now. Drag to turn and tilt it, scroll to come closer, drag with the right button to move it, and press 0 to go back. It sits farther back, and the planets glide.
 - **Anansi** has its own button above **Systems**. Click starts it, right-click opens its settings.

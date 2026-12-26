@@ -4,6 +4,7 @@
 const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
+const CODE_WAIT = 10 * 60e3, STUCK = 3000; // how long a sign-in may wait for its code, and how long a page may take to close
 const safeURL = value => {
   let url;
   try { url = new URL(String(value || '').trim()); } catch { throw new Error('Enter a complete website address.'); }
@@ -32,7 +33,9 @@ const WORK = `(() => {
   const docs = [document]; for (const f of document.querySelectorAll('iframe')) try { if (f.contentDocument?.body) docs.push(f.contentDocument); } catch { /* another website */ }
   const picked = docs.map(d => String(d.getSelection?.() || '')).join('\\n').trim(), boxes = docs.flatMap(d => [...(d.body?.isContentEditable || d.designMode === 'on' ? [d.body] : []), ...d.querySelectorAll('textarea,[contenteditable=""],[contenteditable=true],[role=textbox]')]).filter(e => e.tagName !== 'INPUT');
   const text = boxes.map(e => (e.value ?? e.innerText ?? '').trim()).sort((a, b) => b.length - a.length)[0] || ''; return { picked: picked.slice(0, 200000), text: text.slice(0, 200000) };
-})()`, FEW = 40, DOCUMENT = /^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,120})(?:[/?#]|$)/;
+})()`;
+// A sign-in that is under way: a field for a password or for a code that was just sent. Only whether there is one.
+const SIGNING = `[...document.querySelectorAll('input[type=password],input[autocomplete="one-time-code"]')].some(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; })`, FEW = 40, DOCUMENT = /^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,120})(?:[/?#]|$)/;
 const MOST_TEXT = 12000, THIN = 250;
 // A long page is cut to the part around what the owner sees, because every word of it counts at the AI.
 const around = (text, at) => { if (text.length <= MOST_TEXT) return text; const from = Math.max(0, Math.min(text.length - MOST_TEXT, Math.round(text.length * at) - 2000)); return (from ? '[…] ' : '') + text.slice(from, from + MOST_TEXT) + (from + MOST_TEXT < text.length ? ' […]' : ''); };
@@ -40,9 +43,11 @@ const around = (text, at) => { if (text.length <= MOST_TEXT) return text; const 
 class GolemBrowser {
   constructor({ WebContentsView, session, store, getWindow, send = () => {}, show = () => {}, openOutside = () => {}, isLocked = () => false, isFrozen = () => false, hasPin = () => false, home = HOME, signInAt = SIGN_IN }) {
     Object.assign(this, { WebContentsView, session, store, getWindow, send, show, openOutside, isLocked, isFrozen, hasPin, home, signInAt });
-    this.tabs = [];
+    this.tabs = []; // `view` is the page of a tab. It is null while the tab is only remembered.
     this.active = '';
     this.sessionRow = null;
+    this.lastChat = ''; // the side chat of the session before, so that it is still there on coming back
+    this.remember();
     this.shown = false; // only while the Browser page of the window is open and nothing of Golem lies over it
     this.bounds = { x: 0, y: 0, width: 0, height: 0 };
     this.here = false; // the Browser page is the one that is open, also while a menu lies over it
@@ -89,13 +94,13 @@ class GolemBrowser {
   // New tabs open with this account. A tab that is open keeps its own, because a page cannot change accounts without losing what is in it.
   useAccount(id) { this.account(id); this.save({ ...this.book(), current: id }); return this.accounts(); }
   async clear(id) { const ses = this.ses(id); await ses.clearStorageData(); await ses.clearCache(); await ses.clearAuthCache?.(); }
-  async signOut(id) { this.account(id); await this.clear(id); for (const t of this.tabs) if (t.account === id) t.view.webContents.reload(); this.emit(); return this.accounts(); }
+  async signOut(id) { this.account(id); await this.clear(id); for (const t of this.tabs) if (t.account === id) { t.kept = null; t.view?.webContents.reload(); } this.emit(); return this.accounts(); }
   async removeAccount(id) {
     this.account(id); if (id === MAIN) throw new Error('The first account stays. You can sign it out or rename it.');
     for (const t of this.tabs.filter(x => x.account === id)) this.drop(t);
     await this.clear(id); const book = this.book(), list = book.list.filter(a => a.id !== id);
     this.save({ list, current: book.current === id ? MAIN : book.current });
-    if (!this.tabs.length) this.end(); else this.select(this.active);
+    if (!this.tabs.length) this.end(); else if (this.sessionRow) this.select(this.active); else this.emit();
     return this.accounts();
   }
   // Google's own sign-in page, with the address filled in. Golem never sees the password.
@@ -111,22 +116,22 @@ class GolemBrowser {
       chatId: row.chatId || '', active: !!row.active
     }));
   }
-  begin() { if (!this.sessionRow) this.sessionRow = { id: newId('bs'), startedAt: nowIso(), chatId: '' }; }
+  begin() { if (!this.sessionRow) this.sessionRow = { id: newId('bs'), startedAt: nowIso(), chatId: this.lastChat }; }
   state() {
-    const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view.webContents.navigationHistory;
+    const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view?.webContents.navigationHistory;
     return {
       sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
       tabs: this.tabs.map(({ id, url, title, icon, loading, account, refused, error }) => ({ id, url, title, icon, loading, account, refused, error }))
     };
   }
-  emit() { this.send('browser-state', this.state()); }
+  emit() { this.keep(); this.send('browser-state', this.state()); }
   reveal() { if (!this.shown) this.show('browser'); }
   // Opens the browser, or a new tab in it. Links from other parts of Golem come here too.
   start(url = '', { reveal = false } = {}) {
-    const target = url && safeURL(url);
+    const target = url && safeURL(url); if (target && this.isFrozen()) throw Object.assign(new Error('Golem is frozen.'), { code: 'frozen' }); // the tabs that are there can be read, and no other page opens
     this.begin();
     if (reveal) this.reveal(); // first, so that there is a window to put the tab in
-    if (target) this.addTab(target); else if (!this.tabs.length) this.addTab();
+    if (target) this.addTab(target); else if (!this.tabs.length) this.addTab(); else this.select(this.active);
     this.emit();
     return this.state();
   }
@@ -135,15 +140,24 @@ class GolemBrowser {
   addTab(value, { account = this.book().current, behind = false } = {}) {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
-    const url = safeURL(value || this.home), id = newId('bt'), view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true } }), page = view.webContents;
-    const tab = { id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view };
+    const url = safeURL(value || this.home), id = newId('bt');
+    this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false });
+    if (!behind || !this.active) this.active = id;
+    this.wake(this.tabs.at(-1)); this.layout(); this.emit();
+    return id;
+  }
+  // Opens the page of a tab. A tab that was only remembered gets back the pages it had been on, where each was scrolled to, and what was typed.
+  wake(tab) {
+    if (tab.view || !this.sessionRow) return;
+    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true } }), page = view.webContents;
+    Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
       try { this.addTab(target, { account, behind: disposition === 'background-tab' }); } catch { /* The blocked target is not opened. */ }
       return { action: 'deny' };
     });
     page.on('will-navigate', (event, target) => { try { safeURL(target); } catch { event.preventDefault(); } });
-    const change = patch => { Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
+    const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
     page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
     page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
     const arrived = target => change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) });
@@ -152,13 +166,11 @@ class GolemBrowser {
     page.on('page-favicon-updated', (_event, list) => { void this.icon(tab, list?.[0]).then(icon => change({ icon })); });
     page.on('did-fail-load', (_event, code, _why, target, main) => { if (main && code !== -3) change({ url: target || tab.url, title: hostOf(target || tab.url), loading: false, error: code === -106 ? 'There is no internet connection.' : code === -105 ? 'No website was found at this address.' : 'This page could not be opened.' }); });
     page.on('render-process-gone', (_event, d) => { if (d.reason !== 'clean-exit') change({ loading: false, error: 'This page stopped working.' }); });
+    page.on('will-prevent-unload', () => { tab.stays = true; tab.leaving = false; });
+    page.once('destroyed', () => this.gone(tab, view));
     page.on('before-input-event', (event, input) => { if (this.key(input)) event.preventDefault(); });
-    this.tabs.push(tab);
     this.getWindow()?.contentView.addChildView(view);
-    if (!behind || !this.active) this.active = id;
-    page.loadURL(url).catch(() => {});
-    this.layout(); this.emit();
-    return id;
+    (kept ? page.navigationHistory.restore(kept) : page.loadURL(tab.url)).catch(() => {});
   }
   // The little picture of a website, fetched the way the page itself would and handed over as data, because Golem's own page has no internet.
   async icon(tab, url) {
@@ -177,16 +189,25 @@ class GolemBrowser {
   navigate(url, id = this.active) {
     const row = this.tab(id), target = safeURL(url);
     Object.assign(row, { url: target, error: '', refused: false });
+    if (!row.view) { row.kept = null; this.wake(row); return this.select(row.id); }
     row.view.webContents.loadURL(target).catch(() => {});
     this.layout(); if (this.shown) row.view.webContents.focus();
     this.emit();
     return this.state();
   }
-  select(id) { this.tab(id); this.active = id; this.layout(); this.emit(); return this.state(); }
+  select(id) { const row = this.tab(id); this.active = id; this.wake(row); this.layout(); this.emit(); return this.state(); }
   drop(row) {
     const i = this.tabs.indexOf(row); if (i < 0) return;
     this.tabs.splice(i, 1); if (this.active === row.id) this.active = (this.tabs[i] || this.tabs[i - 1])?.id || '';
-    try { this.getWindow()?.contentView.removeChildView(row.view); row.view.webContents.close(); } catch { /* The window may already be closing. */ }
+    this.shut(row);
+  }
+  // Ends the page of a tab at once.
+  shut(row) { const { view } = row; row.view = null; if (view) try { this.getWindow()?.contentView.removeChildView(view); view.webContents.close(); } catch { /* The window may already be closing. */ } }
+  // A page ended. One that closed itself, as a sign-in in a tab of its own does, takes its tab along. One that Golem closed on leaving is only
+  // remembered, and when the owner is back already, the tab in front opens again.
+  gone(row, view) {
+    if (row.view !== view) return; if (this.sessionRow && !row.leaving) { this.closeTab(row.id); return; } this.shut(row); row.loading = false;
+    if (this.sessionRow && this.tabs.includes(row)) this.select(this.active);
   }
   closeTab(id = this.active) {
     const row = this.tabs.find(x => x.id === id);
@@ -227,17 +248,17 @@ class GolemBrowser {
     const locked = this.isLocked();
     for (const t of this.tabs) try {
       const on = this.shown && !locked && t.id === this.active && !t.error && this.bounds.width > 0 && this.bounds.height > 0;
-      if (on) t.view.setBounds(this.bounds);
-      t.view.setVisible(on); t.view.webContents.setAudioMuted(locked);
+      if (!t.view) continue; if (on) t.view.setBounds(this.bounds);
+      t.view.setVisible(on); t.view.webContents.setAudioMuted(locked || !this.sessionRow);
     } catch { /* The window may already be closing. */ }
   }
   // A still picture of the page, shown while a menu or question of Golem lies over it.
-  async picture() { const t = this.tabs.find(x => x.id === this.active); if (!t || !this.shown || t.error) return ''; const img = await t.view.webContents.capturePage(); return img.isEmpty() ? '' : 'data:image/jpeg;base64,' + img.toJPEG(80).toString('base64'); }
+  async picture() { const t = this.tabs.find(x => x.id === this.active); if (!t?.view || !this.shown || t.error) return ''; const img = await t.view.webContents.capturePage(); return img.isEmpty() ? '' : 'data:image/jpeg;base64,' + img.toJPEG(80).toString('base64'); }
 
   // The page in the open tab, for an agent the owner asks something. Only that tab, and only at that moment. A page that shows no text of
   // its own, such as a Google Doc or a PDF, comes as a picture, unless it has a field for a password or a card.
   async read() {
-    const t = this.tabs.find(x => x.id === this.active); if (!t || t.error || this.isLocked()) return null; const page = t.view.webContents, host = hostOf(t.url), base = { url: t.url, host, title: t.title };
+    const t = this.tabs.find(x => x.id === this.active); if (!t?.view || t.error || this.isLocked()) return null; const page = t.view.webContents, host = hostOf(t.url), base = { url: t.url, host, title: t.title };
     if (host === hostOf(SIGN_IN)) return { ...base, private: true, text: '' };
     let got = null; try { got = await Promise.race([page.executeJavaScriptInIsolatedWorld(WORLD, [{ code: READ }]), new Promise(r => { setTimeout(r, 4000, null).unref?.(); })]); } catch { /* the page does not answer */ }
     const text = String(got?.text || ''), picked = clip(String(got?.picked || ''), MOST_TEXT), out = { ...base, text: picked || around(text, Number(got?.at) || 0), picked: !!picked, part: !picked && text.length > MOST_TEXT };
@@ -245,11 +266,11 @@ class GolemBrowser {
     return out;
   }
 
-  page() { const t = this.tabs.find(x => x.id === this.active); return t && !t.error ? { tab: t.id, url: t.url, title: t.title } : null; }
+  page() { const t = this.tabs.find(x => x.id === this.active); return t?.view && !t.error ? { tab: t.id, url: t.url, title: t.title } : null; }
   // The owner's work in the open tab, when they press Grade this. Google Docs draws its text as a picture, so the document comes as plain text
   // the way File, Download gives it, with the sign-in of that tab. When that is not allowed, GradeBot gets a picture of what shows.
   async work() {
-    const t = this.tabs.find(x => x.id === this.active); if (!t || t.error || this.isLocked()) return null; const base = { tab: t.id, url: t.url, title: t.title }, page = t.view.webContents; if (hostOf(t.url) === hostOf(SIGN_IN)) return { ...base, private: true };
+    const t = this.tabs.find(x => x.id === this.active); if (!t?.view || t.error || this.isLocked()) return null; const base = { tab: t.id, url: t.url, title: t.title }, page = t.view.webContents; if (hostOf(t.url) === hostOf(SIGN_IN)) return { ...base, private: true };
     let got = null; try { got = await Promise.race([page.executeJavaScriptInIsolatedWorld(WORLD, [{ code: WORK }]), new Promise(r => { setTimeout(r, 4000, null).unref?.(); })]); } catch { /* the page does not answer */ }
     if (got?.picked?.length >= FEW) return { ...base, text: got.picked, how: 'selected' }; const doc = DOCUMENT.exec(t.url)?.[1];
     if (doc) try { const r = await page.session.fetch(`https://docs.google.com/document/d/${doc}/export?format=txt`, { signal: AbortSignal.timeout(15000) }); if (r.ok && /^text\/plain/.test(r.headers.get('content-type') || '')) { const text = (await r.text()).replace(/^\uFEFF/, '').trim().slice(0, 200000); if (text) return { ...base, text, how: 'document' }; } } catch { /* then a picture */ }
@@ -262,16 +283,55 @@ class GolemBrowser {
     this.sessionRow.chatId = id;
     this.emit();
   }
-  end() {
-    if (!this.sessionRow) return;
+  log() {
     const row = { ...this.sessionRow, endedAt: nowIso() };
     this.store.update('browser-sessions', [], list => { list.unshift(row); list.splice(100); });
     this.sessionRow = null;
+  }
+  // The owner ends the session and closes all tabs, so nothing of them stays.
+  end() {
+    if (this.sessionRow) this.log();
     for (const tab of [...this.tabs]) this.drop(tab);
-    this.active = '';
+    this.active = this.lastChat = '';
     this.emit();
   }
-  dispose() { this.end(); }
+
+  // ---- leaving and coming back ----
+  // On any other page of Golem the browser session is over: the pages close, and only the tabs are remembered. Two kinds of page stay behind
+  // the scenes, without sound, because closing them would lose something: one that says it has unsaved work, and for ten minutes a sign-in,
+  // because its code may be in Golem's own Email. `now`: Golem itself is closing.
+  leave({ now = false } = {}) {
+    if (!this.sessionRow) { if (now) for (const t of this.tabs) this.shut(t); return; }
+    this.lastChat = this.sessionRow.chatId; this.log();
+    for (const t of this.tabs) { t.kept = this.past(t); if (now) this.shut(t); else if (t.view) void this.letGo(t, t.view); }
+    this.layout(); this.emit();
+  }
+  async letGo(t, view) {
+    const page = view.webContents, turn = t.turn = (t.turn || 0) + 1, back = () => this.sessionRow || t.view !== view || t.turn !== turn, close = () => { if (!back()) this.shut(t); };
+    const code = hostOf(t.url) === hostOf(SIGN_IN) || await Promise.race([page.executeJavaScriptInIsolatedWorld(WORLD, [{ code: SIGNING }]).catch(() => false), new Promise(r => { setTimeout(r, 1000, false).unref?.(); })]);
+    if (back()) return; if (code) { setTimeout(close, CODE_WAIT).unref?.(); return; }
+    t.stays = false; t.leaving = true; page.close({ waitForBeforeUnload: true }); setTimeout(() => { if (!t.stays) close(); }, STUCK).unref?.();
+  }
+  // Where a tab has been, for Back. What was typed is in it too, so this stays in memory and is never saved.
+  past(t) {
+    try {
+      const nav = t.view.webContents.navigationHistory, all = nav.getAllEntries(), at = all[nav.getActiveIndex()], entries = all.filter(e => /^https?:/.test(e.url));
+      return !t.error && at?.url === t.url && entries.includes(at) ? { entries, index: entries.indexOf(at) } : null;
+    } catch { return t.kept; }
+  }
+  // The open tabs, for the next start of Golem: address, name, account, their order and the one in front.
+  keep() {
+    const tabs = this.tabs.map(({ url, title, account }) => ({ url, title, account })), active = this.tabs.findIndex(t => t.id === this.active), is = JSON.stringify([active, tabs.map(t => [t.url, t.account])]);
+    if (is === this.saved) return; this.saved = is; this.store.set('browser-tabs', { tabs, active });
+  }
+  remember() {
+    const { tabs = [], active = 0 } = this.store.get('browser-tabs', {}), known = new Set(this.book().list.map(a => a.id));
+    for (const [i, { url, title, account }] of tabs.slice(0, MOST_TABS).entries()) try {
+      if (!known.has(account)) continue; const id = newId('bt');
+      this.tabs.push({ id, url: safeURL(url), title: clip(title || hostOf(url), 100), icon: '', loading: false, account, refused: false, error: '', from: '', view: null, kept: null, stays: false }); if (i === active || !this.active) this.active = id;
+    } catch { /* an address that does not open any more is left out */ }
+  }
+  dispose() { this.leave({ now: true }); }
 }
 
 module.exports = { GolemBrowser, around, READ, WORK, safeURL, signInPage, refusedPage, partition };
