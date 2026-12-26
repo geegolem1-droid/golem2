@@ -121,7 +121,9 @@ matchMedia('(max-width: 820px)').addEventListener('change', e => { if (e.matches
 // ---- lock, look, shortcuts ----
 function lockScreen() {
   const box = $('#lock'), msg = h('p.badtext', { role: 'alert' }), pin = h('input.input', { type: 'password', autocomplete: 'off', placeholder: 'PIN', 'aria-label': 'PIN', maxLength: 24 });
-  document.querySelectorAll('dialog').forEach(d => d.close()); $('#app').hidden = true; fill($('#main')); fill($('#sidebar')); box.hidden = false;
+  // Everything goes from the screen first, also what lies over the page. Then the open page ends, so nothing goes on behind the lock.
+  state.locked = true; $('#app').hidden = true; for (const el of [...document.body.children]) if (!el.matches('#sky, #frost, #app, #lock, #toasts, .lenses, script')) el.remove(); fill($('#toasts')); box.hidden = false;
+  try { stop?.(); } catch { /* it is gone from the screen in any case */ } stop = null; $('#stage').classList.remove('clear', 'night'); fill($('#main')); fill($('#sidebar')); fill($('#top')); fill($('#rail')); $('#head').hidden = true; $('#panel').hidden = true;
   fill(box, h('form', { onsubmit: async e => { e.preventDefault(); try { if (await call('sentry:unlock', { pin: pin.value })) { arm(); location.reload(); return; } msg.textContent = 'That is not the PIN.'; } catch (x) { msg.textContent = x.message; } pin.value = ''; pin.focus(); } }, h('span.mark', icon('lock', 30)), h('h1', 'Golem is locked'), pin, h('button.btn.primary', { type: 'submit' }, 'Unlock'), msg)); setTimeout(() => pin.focus(), 50);
 }
 function look(p) { const r = document.documentElement, light = p.theme === 'light' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches); r.dataset.theme = light ? 'light' : 'dark'; r.dataset.accent = p.accent; r.style.fontSize = (p.textSize || 1) * 100 + '%'; r.classList.toggle('still', !!p.reduceMotion); setGlass(p.glass); }
@@ -135,9 +137,13 @@ function keys(e) {
 }
 addEventListener('keydown', keys);
 
+// Golem is locked: the main part said so, or refused something because of it. The lock screen comes before anything else gets to know.
+function locked() { if (state.locked) return; lockScreen(); emit('locked'); }
+addEventListener('golem-locked', locked);
+
 // ---- start ----
 window.golem.on((type, data) => {
-  if (type === 'locked') { state.locked = true; emit('locked'); lockScreen(); return; }
+  if (type === 'locked') { locked(); return; }
   if (type === 'open') { nav.go(data); return; } if (type === 'browser-key' && data === 'lock') { if (state.sentry.set) run(() => call('sentry:lock'))(); return; } if (type === 'toast') { toast(data, { bad: true }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
@@ -153,4 +159,4 @@ async function start() {
   if (!state.prefs.setupDone) setupView(open); else open(); if (show) requestIdleCallback(() => shower(lock), { timeout: 300 }); // after everything is there, so it holds nothing up
 }
 function oldBanner() { const el = h('div.banner', icon('shield', 18), h('span.grow', 'Your Golem 2.2 data is now encrypted. The old unencrypted copies are still on this PC.'), h('button.btn.primary.sm', { onclick: async () => { await removeOld(); if (state.meta.oldCopies !== 'waiting') el.remove(); } }, 'Remove old copies'), h('button.btn.sm', { onclick: () => { sessionStorage.setItem('later', '1'); el.remove(); } }, 'Later')); $('#head').after(el); }
-start().catch(e => { document.body.append(h('p.badtext.pad', 'Golem could not start: ' + e.message)); });
+start().catch(e => { if (!state.locked) document.body.append(h('p.badtext.pad', 'Golem could not start: ' + e.message)); });

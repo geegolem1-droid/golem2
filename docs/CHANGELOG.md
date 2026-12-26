@@ -25,6 +25,14 @@ Fixed
 - A slow answer about where a thing is no longer loses the mark, and a second model is asked when the first is busy.
 - Systems, Texting and calls shows when marking last worked, or what went wrong.
 
+## 6.6.1
+
+Fixed
+- The lock screen comes first when Golem locks, at once and without loading the window again. Before, a problem while locking could leave Golem locked with the old page still showing, and then every button and web page was refused.
+- When the window finds out that Golem is locked and shows no lock screen, it shows it.
+- When Golem locks by itself or with Windows, the open page ends too. A call with High John ends, the microphone and the camera are let go, and the galaxy does not move on behind the lock screen.
+- Something that cannot be stopped no longer keeps the rest from stopping. It is written in the activity log.
+
 ## 6.6.0
 
 New

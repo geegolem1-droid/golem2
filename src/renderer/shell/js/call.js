@@ -63,7 +63,7 @@ function startCall() {
   converse();
   startingCall = false;
 }
-on('voice-state', v => { if (v.talk || v.on || startingCall) return; const called = !!talk; hangUp(); if (called) stopCamera(); });
+on('locked', () => stopCamera()); on('voice-state', v => { if (v.talk || v.on || startingCall) return; const called = !!talk; hangUp(); if (called) stopCamera(); });
 
 // One line per call. A press opens what was said.
 const about = r => [r.kind === 'video' ? 'Video call' : 'Voice call', r.device && `from ${r.device}`, clock(r.t)].filter(Boolean).join(' · ');
