@@ -8,7 +8,8 @@ const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; retu
 // Red, green, blue and alpha of a picture, as one brightness for each point.
 export function gray(rgba, w, h) { const d = new Float32Array(w * h); for (let i = 0, j = 0; i < d.length; i++, j += 4) d[i] = rgba[j] * 0.299 + rgba[j + 1] * 0.587 + rgba[j + 2] * 0.114; return { d, w, h }; }
 function half({ d, w, h }) { const W = w >> 1, H = h >> 1, o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * 2 * w + x * 2; o[y * W + x] = (d[i] + d[i + 1] + d[i + w] + d[i + w + 1]) / 4; } return { d: o, w: W, h: H }; }
-const levels = p => { const out = [p]; while (out.length < LEVELS && Math.min(out.at(-1).w, out.at(-1).h) > 40) out.push(half(out.at(-1))); return out; };
+// Several things can be followed at once, so the smaller copies of a picture are made once for all of them.
+const made = new WeakMap(), levels = p => { let out = made.get(p); if (!out) { out = [p]; while (out.length < LEVELS && Math.min(out.at(-1).w, out.at(-1).h) > 40) out.push(half(out.at(-1))); made.set(p, out); } return out; };
 const at = (p, x, y) => { x = x < 0 ? 0 : x > p.w - 1.001 ? p.w - 1.001 : x; y = y < 0 ? 0 : y > p.h - 1.001 ? p.h - 1.001 : y; const X = x | 0, Y = y | 0, a = x - X, b = y - Y, i = Y * p.w + X, d = p.d; return (d[i] * (1 - a) + d[i + 1] * a) * (1 - b) + (d[i + p.w] * (1 - a) + d[i + p.w + 1] * a) * b; };
 
 // Where a point of one picture is in the next. Null when that cannot be told.

@@ -1,3 +1,15 @@
+## New in 6.6
+- **High John knows his memory.** Ask him if he has Supermemory, in a chat, by text or on a call: he says how it stands, and looks things up. **Knowledge, High John's memory** shows with four lines what reaches him on calls.
+- **Arrows and highlights on video calls.** This did not work before; now it does with all three agents, also when one only talks about it. Say "put an arrow on the red mug", "highlight both cables" or "track the ball". Up to six marks follow their things, and a lost one is looked for again.
+- **Brainstorm with Chronos on a call.** He asks what you want to make, gives two or three ways, looks things up, and keeps the idea for your research notes.
+- **Use your GoPro.** HERO8 to HERO13 Black, with GoPro's own Webcam app and a USB cable. Press **Switch camera** on the call page.
+- **The token count** now stands first in the row of buttons.
+- **Press Set up again once** in **Systems, Texting and calls**, with a Cloudflare token. Until then calls stay as they were.
+
+Installing by hand: run `Golem-Setup-6.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+Tested with a pretend Gemini, Supermemory and cameras. A real call, a real GoPro and a real web look-up have not been tried. To test it, ask High John on a call: "Do you have Supermemory?"
+
 ## New in 6.4
 - **Tutor bot no longer guesses at algebra.** Before he says that a step is right or wrong, Golem works it out exactly, with real fractions. This works on calls and in the chat.
 - **Start right away.** On the call page, press **Math** or **French** under Tutor bot.

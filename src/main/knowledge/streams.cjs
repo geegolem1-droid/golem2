@@ -70,9 +70,19 @@ class Streams {
   // Everything, for the tool. Supermemory adds what it worked out and what other apps of the owner put there, such as Anansi.
   async look(query, { signal, where = '', limit = 10 } = {}) {
     const rows = this.hits(query, { limit, filter: d => !where || d.stream === where }).filter(r => !looksSecret(r.data.text.slice(0, 4000)) || r.data.stream !== 'chats').map(r => ({ from: STREAMS[r.data.stream][0], what: clip(r.data.title, 140), date: String(r.data.date || '').slice(0, 10), text: this.clean(snippet(r.data.text, query, 700)), ...(r.data.stream === 'review' ? { sure: 'no' } : {}) }));
-    if (!where && this.cloud?.on) { const far = await this.cloud.recall(query, { signal, known: rows.map(r => r.text), limit: 6 }); for (const f of far.facts) rows.push({ from: 'Supermemory', what: 'Worked out over time', date: '', text: this.clean(f.text), sure: 'no' }); for (const p of far.passages) if (!rows.some(r => similarity(r.text, p.text) > 0.7)) rows.push({ from: 'Supermemory', what: p.title, date: '', text: this.clean(clip(p.text, 700)) }); }
+    rows.cloud = this.cloud?.on ? where ? 'connected, but not asked, because only one kind was searched' : 'searched too' : 'not connected';
+    if (!where && this.cloud?.on) { const far = await this.cloud.recall(query, { signal, known: rows.map(r => r.text), limit: 6 }); if (far.bad) rows.cloud = 'connected, but it could not look just now: ' + far.bad; for (const f of far.facts) rows.push({ from: 'Supermemory', what: 'Worked out over time', date: '', text: this.clean(f.text), sure: 'no' }); for (const p of far.passages) if (!rows.some(r => similarity(r.text, p.text) > 0.7)) rows.push({ from: 'Supermemory', what: p.title, date: '', text: this.clean(clip(p.text, 700)) }); }
     return rows;
   }
+
+  // What High John is told about his own memory in Golem, with every question. Without it he only had the tool, and said "no" when he was
+  // asked whether he has a memory or Supermemory. bad: why Supermemory did not answer this time. secret: a private chat.
+  aboutMe({ bad = '', secret = false } = {}) {
+    const cloud = secret ? 'This is a private chat, so Supermemory is not asked here.' : !this.cloud?.on ? 'Supermemory is not connected. The owner connects it in Knowledge, Supermemory. Everything else works without it.' : bad || this.cloud.state().error ? `Supermemory is connected, but there is a problem with it now: ${clip(bad || this.cloud.state().error, 200)} Say so when they ask about it.` : 'The owner\'s Supermemory is connected too: Golem asks it for you with every question, and look_back searches it as well.';
+    return `You have a memory: what the owner saved, earlier chats with you and the other agents, notes, calls and texts. ${cloud} When they ask whether you remember, have a memory or can reach Supermemory, answer from these lines and never just say no. Before you say that you do not know something about them, use look_back.`;
+  }
+  // Whether Supermemory reaches texts and calls: on, off (connected here, but its switch for there is off), or none.
+  farAway() { return !this.cloud?.on ? 'none' : this.settings().away && this.settings().cloud ? 'on' : 'off'; }
 
   // ---- away from this PC ----
   // The copy for texts and calls: short pieces, the newest first, and no more than fits. s: the tutor may use it too. o: others wrote some of it.

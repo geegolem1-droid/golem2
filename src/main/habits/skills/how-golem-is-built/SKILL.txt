@@ -19,6 +19,8 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
   - `knowledge`: memory, library, Supermemory. `plugins`: skills and connections. `habits`: these habits
   - `creations`, `school`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
 - `src/renderer/shell`: the window. It has no internet and no file access. It asks the main part through named channels.
+- `src/main/texts`: the helper that runs in the owner's Cloudflare account. It stays old until the owner presses Set up again, so raise its version when it changes and say in the app what is missing until then.
+- An agent knows only what its instructions say. A new tool or connection also needs a line about how it stands now: on, off and where to switch it on, or not answering. "Could not look" and "found nothing" are two answers.
 - `src/phone`: the phone app. `helper`: the small C# program for using the computer.
 - `tests/unit`, `tests/e2e` (the whole app), `tests/windows`. `docs`: notes, change log, status.
 

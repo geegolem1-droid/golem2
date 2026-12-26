@@ -3,7 +3,7 @@
 // A video call comes from the helper online, also when it took place while this PC was off. A voice call in Golem is a talk in the chat of an
 // agent, so its words stay in that chat and are only looked up from here.
 const { newId, nowIso, clip } = require('../core/util.cjs');
-const BOOK = 'calls', MOST = 200, LINES = 600, NAME = { john: 'High John', tutor: 'Tutor bot' };
+const BOOK = 'calls', MOST = 200, LINES = 600, NAME = { john: 'High John', tutor: 'Tutor bot', chronos: 'Chronos' };
 const whole = n => Math.max(0, Math.round(Number(n) || 0));
 class Calls {
   constructor({ store, chats, audit, now = () => new Date() }) { Object.assign(this, { store, chats, audit, now }); this.listeners = new Set(); this.live = null; }

@@ -131,7 +131,7 @@ Open **Productivity**, **Research notes**, and type a topic. The browser opens w
 
 High John can use everything Golem keeps on your PC: saved memories, chats with every agent, projects, group chats, Classroom lessons, Knowledge, school, calls and texts. Ask him the way you would ask a person: "What did I say about the robotics fair?"
 
-- **Knowledge, High John's memory** has a switch for each kind, and a field to try what he finds.
+- **Knowledge, High John's memory** has a switch for each kind, and a field to try what he finds. **On calls right now** shows what is still missing before he remembers there, in the order to fix it.
 - Items marked **Private** stay out until you switch on **Private items too**. Keys, passwords and codes never go in.
 - **Memory in texts and calls** is off at first. Switched on, a small copy goes to your own Cloudflare account, so he remembers with your computer off. Tutor bot then finds your classes, your lessons and what you found hard before. Switching it off deletes the copy.
 - **Supermemory** is not needed. With a key connected in the tab next to it, he also finds what it worked out about you. Its terms say 18 or older, so ask a parent first if you are not.
@@ -148,18 +148,28 @@ You can text High John and get an answer while your computer is off.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
-### Video call High John or Tutor bot
+### Video call High John, Tutor bot or Chronos
 
 They hear you, see what your camera sees, and answer out loud. It is a private web page and not Apple's FaceTime.
 
 1. Set it up in **Systems, Texting and calls, Set up**. For calls alone, leave the Sendblue fields and your phone number empty and paste only the Cloudflare token.
-2. On your computer: open **Call** and press **High John** or **Tutor bot**. The page opens in your web browser and uses your webcam.
+2. On your computer: open **Call** and press **High John**, **Tutor bot** or **Chronos**. The page opens in your web browser and uses your webcam.
 3. On your phone: scan the code from **Call from your phone**, or text High John "video call" and open the link. To call again without a new link, press **Keep this device signed in** and save the page as a bookmark.
 4. Allow the microphone and the camera when the browser asks.
 
-Ask High John to point at something, such as "Which cable goes here?". He puts a ring around it, and the ring follows it. When it leaves the picture the ring goes away, and it comes back with the thing.
+**Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
 
-The number above the buttons is what Gemini counted for this call so far. It goes up after each answer.
+**Brainstorm with Chronos:** tell him what you want to make or get done, and show what you have. He gives a few ways, looks things up on the web when he has to, and keeps an idea when you like it. Golem then offers it with **Save to Research notes**. He sees your projects and research notes only when you switch on **Projects and research notes** in **Systems, Texting and calls**.
+
+**A GoPro or another camera:** press **Switch camera** and pick it. Golem remembers it for this computer.
+
+1. On the computer, install GoPro's own Webcam app. It works with HERO8 Black to HERO13 Black.
+2. On a HERO8 or HERO9, set **Preferences, Connections, USB Connection** to **GoPro Connect**.
+3. Connect the GoPro with its USB cable and wait until the app shows its picture. Then it is in the list. Its microphone cannot be used, so Golem hears you through the computer.
+
+**Sharper pictures for Gemini**, under Switch camera, helps with small print and small parts. Each picture then takes about four times as many tokens. The picture you see yourself is always the full one.
+
+**Tokens:** the first field in the row of buttons is what Gemini counted for this call so far. It goes up after each answer. Press it for more.
 
 **Tutor bot's voice:** open **Systems, Texting and calls**, press **Play** to hear a voice and press its name to choose it. It counts from the next call on.
 

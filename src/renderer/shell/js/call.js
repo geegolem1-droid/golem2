@@ -2,7 +2,7 @@ import { h, fill, icon, toast, page, call, run, confirmBox, clock, dayName, ymd 
 import { state, scope, on, nav } from './state.js';
 import { contact } from './team.js';
 import { converse, cancel, voiceState } from './voice.js';
-import { callButtons } from './texts.js';
+import { callButtons, oldHelper } from './texts.js';
 import { current } from './chat.js';
 
 // ---- a voice call: its place on the screen, its length and its tokens ----
@@ -77,7 +77,7 @@ function oneCall(root, id) {
 }
 function callView(root, id) {
   if (id) return oneCall(root, id);
-  let live = false; const sc = scope(), out = h('div.cards'), list = h('div.calls'), showCalls = rows => drawCalls(list, rows, run(async () => { if (await confirmBox('Empty the list of calls?', 'The words of video calls are deleted from this PC too. Chats stay.', 'Empty the list', true)) await call('calls:clear'); })), selectAgent = h('select.input', { 'aria-label': 'Agent to call', onchange: e => { selected = e.target.value; } });
+  let live = false, old = false; const sc = scope(), out = h('div.cards'), list = h('div.calls'), showCalls = rows => drawCalls(list, rows, run(async () => { if (await confirmBox('Empty the list of calls?', 'The words of video calls are deleted from this PC too. Chats stay.', 'Empty the list', true)) await call('calls:clear'); })), selectAgent = h('select.input', { 'aria-label': 'Agent to call', onchange: e => { selected = e.target.value; } });
   const draw = () => {
     const agents = visibleAgents();
     if (!agents.some(a => a.id === selected)) selected = agents[0]?.id || '';
@@ -86,16 +86,16 @@ function callView(root, id) {
       h('section.card', h('div.row', h('span.node-ic', icon('mic', 20)), h('div.grow', h('b', 'Talk to an agent'),
         h('p.muted.small', 'Uses Golem’s spoken-conversation feature and the selected agent chat.'))),
         h('div.row', h('button.btn.primary', { disabled: !agents.length, onclick: startCall }, icon('speaker', 16), 'Start voice call'), selectAgent)),
-      h('section.card', h('div.row', h('span.node-ic', icon('eye', 20)), h('div.grow', h('b', 'Video call with High John or Tutor bot'),
+      h('section.card', h('div.row', h('span.node-ic', icon('eye', 20)), h('div.grow', h('b', 'Video call with High John, Tutor bot or Chronos'),
         h('p.muted.small', live ? 'They hear you, see what your camera sees, and answer out loud. The call opens in your web browser. Pick who to call.' : 'They hear you, see what your camera sees, and answer out loud. Set it up once in Systems, Texting and calls.'))),
-        live ? callButtons('here') : h('div.row', h('button.btn', { onclick: () => nav.go('settings/texts') }, 'Set it up'))),
+        live ? [callButtons('here'), old && oldHelper()] : h('div.row', h('button.btn', { onclick: () => nav.go('settings/texts') }, 'Set it up'))),
       h('section.card', h('div.row', h('span.node-ic', icon('eye', 20)), h('div.grow', h('b', 'Try your camera'),
         h('p.muted.small', 'This preview stays on this PC and is not sent to an agent.'))),
         h('div.row', h('button.btn', { onclick: async () => { try { await startCamera(); draw(); } catch (e) { toast(e.message || 'Golem could not open the camera.', { bad: true }); } } }, stream ? 'Camera is on' : 'Start camera preview'),
           stream && h('button.btn.sm', { onclick: () => { stopCamera(); draw(); } }, 'Turn off camera'))));
   };
   root.append(page('Call', 'A voice conversation with a lead or an agent, or a video call.', out, list)); call('calls:list').then(showCalls).catch(() => {}); sc.on('calls', showCalls);
-  draw(); const look = st => { if (live !== !!st.calls) { live = !!st.calls; draw(); } }; call('texts:state').then(look).catch(() => {}); sc.on('texts', look);
+  draw(); const look = st => { if (live !== !!st.calls || old !== !!st.old) { live = !!st.calls; old = !!st.old; draw(); } }; call('texts:state').then(look).catch(() => {}); sc.on('texts', look);
   sc.on('team', draw);
   sc.add(() => { if (!startingCall && !voiceState.talk) stopCamera(); });
   return () => sc.end();

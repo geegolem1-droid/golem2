@@ -1,5 +1,27 @@
 # Change log
 
+## 6.6.0
+
+New
+- On a video call High John, Tutor bot and Chronos mark things with an arrow, a highlight or a ring, up to six at once. Each mark follows its thing. "Take the arrow off the mug" takes one away, Clear marks takes all.
+- Video calls with Chronos, to brainstorm how to do something. He can look things up on the web, mark things, read your projects and research notes when you share them (off), and keep an idea that Golem offers as a research note.
+- Switch camera on the call page: every camera of the computer, such as a GoPro through GoPro's own Webcam app. The choice is remembered, and the usual camera steps in when it is unplugged.
+- Sharper pictures for Gemini, a switch on the call page (off).
+- Knowledge, High John's memory shows what is on calls right now: the helper, his memory and Supermemory, as the helper itself reports it.
+
+Changed
+- High John knows that he has a memory, whether Supermemory is connected, and what is switched off, in chats, by text and on calls. Before, nothing told him, so he said no.
+- When Supermemory does not answer, he says so. Before, that looked like an empty memory.
+- The token count on a call stands beside Mute from the first second. A press shows what went in and what came out.
+- Golem says plainly, on the Call page and once in the inbox, when the helper online is from an older Golem. The call page says it too from now on.
+- The helper online is version 6: press Set up again once.
+
+Fixed
+- Highlighting on video calls. An agent could talk about a mark without making one, or say it cannot; now the helper makes it from the owner's words. Gemini waits for the mark before it says "done", and the page reports whether it is really there.
+- A thing that the camera lost is looked for again, up to four times. Before, its mark was gone for good after twelve seconds.
+- A slow answer about where a thing is no longer loses the mark, and a second model is asked when the first is busy.
+- Systems, Texting and calls shows when marking last worked, or what went wrong.
+
 ## 6.4.7
 
 New
