@@ -163,7 +163,15 @@ You can text High John and get an answer while your computer is off.
 
 High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
-**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing is changed, sent or approved by text.
+**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing in Golem is changed or approved by text.
+
+**Get a reminder by text:** text High John "remind me to charge my GoPro at 7 PM", "remind me in 20 minutes to stretch" or "remind me every weekday at 7 AM to pack my stick". He texts back the day and time he set, and the reminder comes as a text at that time, also while your computer is off. Golem does not remind you a second time on the screen.
+
+- **Times** are on the clock of the computer Golem runs on, also when the clocks change. An hour without AM or PM means the next one that comes, but not at night. When he cannot tell the day or time, he asks.
+- **See, change or cancel them:** text "what reminders do I have", "move the GoPro one to 8" or "cancel the GoPro reminder". The list is also in **Systems, Texting and calls**, with a **Cancel** button.
+- **When a text cannot go out,** he tries once more. If that fails too, Golem shows it and he tells you with his next answer. Up to 50 reminders at once, and a year ahead.
+
+**Get something by email:** text "email me my homework list". High John texts "Give me a moment.", Golem writes the email, Eshu sends it to your own address, and he texts you that it went out, or why not. It can never go to anybody else. Golem has to be open, like for other questions, and Eshu's inbox has to be switched on in his locker. Up to ten a day.
 
 The switches are in **Systems, Texting and calls**: **Look things up in Golem** is on. **Email in those answers** is off. For what you told him before, switch on **Memory in texts and calls** in **Knowledge, High John's memory**. Each question like this uses your AI a few times, and one more text at Sendblue.
 

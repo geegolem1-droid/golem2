@@ -61,7 +61,7 @@ class Post {
       } catch (e) { if (e.status && e.status < 500 && e.status !== 429) this.fail(r, e.message); else if (r.tries >= WAIT.length) this.fail(r, e.message); else this.set(r.id, { tries: r.tries + 1, next: this.now() + WAIT[r.tries] }); }
     }
   }
-  fail(r, why) { this.set(r.id, { state: 'failed', text: '' }); this.say(r.room, 'eshu', `My email "${r.title || r.subject}" could not be sent: ${clip(why, 200)}`); this.onFailed?.(r); }
+  fail(r, why) { this.set(r.id, { state: 'failed', text: '', why: clip(why, 200) }); this.say(r.room, 'eshu', `My email "${r.title || r.subject}" could not be sent: ${clip(why, 200)}`); this.onFailed?.(r); }
   // The email from Eshu that this one answers.
   answers(m) { const re = bare(m.in_reply_to); return re && this.book().out.find(x => x.sent && bare(x.sent) === re); }
 
