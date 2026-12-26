@@ -1,0 +1,6 @@
+/* The gold ring that shows what High John touches on a call. */
+.john-ring{position:fixed;inset:auto;margin:0;padding:0;border:2px solid var(--accent,#d8b45a);border-radius:12px;background:transparent;overflow:visible;pointer-events:none;opacity:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#d8b45a) 25%,transparent),0 0 18px color-mix(in srgb,var(--accent,#d8b45a) 45%,transparent);transition:left .3s cubic-bezier(.3,.7,.2,1),top .3s cubic-bezier(.3,.7,.2,1),width .3s,height .3s,opacity .2s}
+.john-ring.on{opacity:1}.john-ring.hit{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent,#d8b45a) 35%,transparent),0 0 30px color-mix(in srgb,var(--accent,#d8b45a) 70%,transparent)}
+.john-ring .tag{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:4px 11px;border-radius:9px;background:var(--accent,#d8b45a);color:#14120c;font-size:.8rem;font-weight:650;white-space:nowrap}.john-ring:not(.asks) .tag{display:none}.john-ring.side .tag{left:calc(100% + 10px);bottom:50%;transform:translateY(50%)}
+.john-ring.asks.on{animation:john-asks 1.6s ease-in-out infinite}@keyframes john-asks{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent,#d8b45a) 18%,transparent),0 0 26px color-mix(in srgb,var(--accent,#d8b45a) 60%,transparent)}}
+.still .john-ring{transition:none;animation:none!important}

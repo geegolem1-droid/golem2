@@ -189,6 +189,19 @@ The three buttons at the bottom right do the same. The planets always move by th
 
 **Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Calls**.
 
+#### High John gets around Golem for you
+
+On a call, ask High John to show you something or do it for you. He works only inside Golem's window; the rest of the PC is Anansi's part. A gold ring shows what he touches, and the call goes on while the page changes.
+
+- **Open anything by name:** "Open my planner", "Show me the text size", "Go to the history essay". It works for pages, settings, chats, assignments, projects, agents and their lockers, group chats, emails, creations, automations, research, notes and colleges. When two things fit, he asks which one.
+- **Move around:** "Scroll down", "Go back", "Close this", "Search for backups".
+- **Use a page:** "Add an assignment called Poster, due Friday", "Make it light", "Tick off the lab report".
+- **Ask how it works:** "How do I share my calendar with you?" He looks it up in this guide and can take you there.
+
+Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, he asks out loud. The ring then says **Say yes or no**, and Golem listens for your own yes. Anything unclear counts as no. Your mouse and keyboard keep working all the time.
+
+He never types a PIN, password or key, never presses **Allow** on a question from Golem, and cannot unlock or unfreeze Golem. He cannot read a website that is open in the Browser; the **Ask** button there can. Locking or freezing Golem ends the call.
+
 Golem opens on Home, also when you open it again from its icon next to the clock. If you had half a message in a field, it stays where you were. To open Golem on something else, go to **Systems, Look** and choose under **Start**.
 
 ### Video call High John, Tutor bot or Chronos
