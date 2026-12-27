@@ -1,11 +1,12 @@
 'use strict';
 // What a small model on this PC gets to read. It reads slowly: every thousand words it is sent are half a minute of waiting.
 // So in offline mode a question brings only the few tools that suit it, in short words, and the model can ask for others.
+const { ABOUT } = require('../know/about.cjs');
 const MORE = 'more_tools', MOST = 9;
 const DAY = ['get_overview', 'add_task', 'change_task'];
 // words that call for tools: [pattern, tools]. The first ones that fit win when there are too many.
 const KITS = [
-  [/\b(golem|high john|chronos|settings?|menus?|tabs?|switch(ed)? (on|off)|turn (on|off)|locks?|unlock|pin|freeze|version|automations?|checks?|which file|code of|texting|video calls?|anansi|where (do|can) i|where is the|how do i|what does \w+ do|which (agent|page|button))\b/i, ['look_at_golem_code']],
+  [ABOUT, ['look_at_golem_code']],
   [/\b(assignments?|homework|due|quiz|test|exam|canvas|class(es)?|school|teacher|essay|packet|portfolio)\b/i, ['add_assignment', 'finish_assignment', 'look_at_canvas', 'look_at_progress', 'set_progress']],
   [/\b(rubrics?|grade|graded|instructions)\b/i, ['look_at_rubric', 'look_at_progress']],
   [/\b(math|algebra|equations?|solve|factor|simplify|fractions?|polynomials?)\b|[\dxy)]\s*[=+*/^]\s*[\d(xy-]/i, ['check_math']],
