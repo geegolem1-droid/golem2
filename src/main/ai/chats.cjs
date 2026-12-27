@@ -19,7 +19,7 @@ const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
   // context: async query => [{ kind, title, text, ref, untrusted }] extra material picked for this question
   constructor({ store, ai, actions, memory, audit, prefs, now = () => new Date() }) {
-    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
+    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.studio = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
   }
   emit(e) { for (const fn of this.listeners) fn(e); }
   index() { return this.store.get('chats', []); }
@@ -92,9 +92,9 @@ class Chats {
   // Tries out what was just made, like a person would, and lets the AI fix what is wrong. For a page the AI first writes checks
   // from what the owner asked for, and Golem runs them. The creation is already saved, so a problem here never costs the answer.
   async polish({ chat, question, goal, talk, reply, steps, push, signal, ask, use, strong, taint }) {
-    if (!this.tryOut || !this.creations) return; const seen = new Map(), said = [], add = c => { if (['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); };
-    for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
-    const wish = clip(goal || question.text, 4000);
+    if (!this.creations) return; const seen = new Map(), scenes = new Map(), said = [], add = c => { if (this.tryOut && ['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); if (this.studio && ['video', 'model'].includes(c?.kind)) scenes.set(c.id, c.title); };
+    for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation', 'make_3d'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
+    const wish = clip(goal || question.text, 4000); for (const [id] of [...scenes].slice(-3)) { const t = await this.studio.look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool: this.actions.tool('change_creation') }); if (t) said.push(t); }
     for (const [id, title] of [...seen].slice(-3)) {
       const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = null, looks = [], missed = '', fixed = 0, best = null;
       const show = ran => { row.checks = ran.map(c => ({ name: c.name, ok: c.ok, why: c.ok ? '' : clip(c.why, 200) })); };
@@ -154,7 +154,7 @@ class Chats {
       const extra = [...far.passages.map(p => ({ kind: 'document', title: p.title, text: p.text, ref: p.ref, untrusted: !p.own })), ...(this.context && !question.mail && !question.texted ? (await this.context(question.text, { signal, chat })).filter(x => !far.passages.some(p => p.ref && p.ref === x.ref)) : []), ...material.map(m => ({ kind: m.kind || 'agent', title: m.title, text: m.text, untrusted: true })), ...(this.team?.about(chat) || []).filter(x => !question.mail || !x.untrusted), ...(question.mail ? [] : this.creations?.about(chat) || [])];
       for (const x of extra) used.push({ kind: x.kind, title: x.title, ref: x.ref || '' });
       // Projects, and chats that make something, use the stronger AI. pick: what the owner chose for this one project.
-      const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || this.boost.wants(question.text, !!this.creations?.about(chat).length));
+      const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || who === 'animation' || this.boost.wants(question.text, !!this.creations?.about(chat).length));
       const by = this.sourceOf(chat, who), reach = async (messages, more) => { const options = { from: by, ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
       const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };

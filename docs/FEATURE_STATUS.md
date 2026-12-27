@@ -6,7 +6,7 @@
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| Blender and Animation Agent | Needs you | Optional local Blender executable; creates bounded scenes, editable .blend files and previews, and checks MP4 and GLB exports separately. Needs Blender installed and a first real render checked on the owner's PC. |
+| Studio: videos, 3D models and games | Needs you | Needs Blender 4.2 or newer on the PC. Tested with a pretend AI, with a stand-in for Blender on Windows, and with real Blender: 4.2, 4.5, 5.0 and 5.3 on Linux, 4.5 and 5.3 on Windows, as its official Python module and not as blender.exe. How good a scene is depends on your AI. Drawing with a graphics card could not be tried; the processor takes over when it fails. Films have no sound. |
 | Inbox | Works | Email of all accounts and Golem's own updates in one list. |
 | Messages from the iPhone | Works, not tried with a real iPhone | Recent and new texts over Bluetooth, groups by name, answers to one person. Tested with a pretend iPhone that speaks the same language, on Windows too. No photos, nothing sent from the iPhone itself, no writing into groups. Needs Windows with Bluetooth, and Phone Link closed. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |

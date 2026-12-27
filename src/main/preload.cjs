@@ -8,7 +8,7 @@ const CHANNELS = new Set([
   'approvals:answer',
   'audit:list',
   'auto:copy', 'auto:delete', 'auto:describe', 'auto:get', 'auto:get-run', 'auto:kit', 'auto:list', 'auto:rollback', 'auto:run', 'auto:runs', 'auto:sample', 'auto:save', 'auto:state', 'auto:stop',
-  'backups:delete', 'backups:export', 'backups:import', 'backups:list', 'backups:now', 'backups:restore', 'blender:choose', 'blender:get',
+  'backups:delete', 'backups:export', 'backups:import', 'backups:list', 'backups:now', 'backups:restore',
   'browser:account-add', 'browser:account-remove', 'browser:account-rename', 'browser:account-sign-in', 'browser:account-sign-out', 'browser:account-use', 'browser:accounts', 'browser:ask', 'browser:back', 'browser:bounds', 'browser:deploy', 'browser:end', 'browser:forward', 'browser:here', 'browser:leave', 'browser:stay', 'browser:logs', 'browser:navigate', 'browser:next', 'browser:open', 'browser:outside', 'browser:picture', 'browser:reload', 'browser:state', 'browser:stop', 'browser:tab-close', 'browser:tab-new', 'browser:tab-select',
   'anansi:auto', 'anansi:back', 'anansi:choose', 'anansi:get', 'anansi:install', 'anansi:open', 'anansi:remove', 'anansi:settings', 'anansi:sync',
   'creations:has-data', 'creations:keep', 'fixes:copy', 'fixes:forget', 'fixes:learn', 'fixes:notes', 'fixes:paste',
@@ -37,7 +37,7 @@ const CHANNELS = new Set([
   'hub:graph', 'hub:info', 'hub:related', 'hub:search', 'hub:settings',
   'library:add', 'library:add-file', 'library:add-page', 'library:check-page', 'library:edit', 'library:get', 'library:link', 'library:list', 'library:save-as', 'library:status',
   'mail:check', 'mail:draft', 'mail:draft-delete', 'mail:draft-to-gmail', 'mail:file', 'mail:label', 'mail:list', 'mail:mark', 'mail:open', 'mail:search', 'mail:send-draft', 'mail:stamp',
-  'messages:close-phone-link', 'messages:connect', 'messages:drop', 'messages:find', 'messages:forget', 'messages:get', 'messages:log', 'messages:name', 'messages:phones', 'messages:read', 'messages:retry', 'messages:send', 'messages:set', 'messages:switch', 'messages:thread',
+  'messages:close-phone-link', 'messages:drop', 'messages:find', 'messages:forget', 'messages:get', 'messages:log', 'messages:name', 'messages:pair', 'messages:read', 'messages:retry', 'messages:send', 'messages:set', 'messages:switch', 'messages:thread',
   'memory:act', 'memory:add', 'memory:edit', 'memory:export', 'memory:list', 'memory:revert',
   'mind:get', 'mind:loop', 'mind:pick', 'mind:reset', 'mind:set', 'mind:unsettle', 'mind:unwatch', 'mind:watch',
   'notices:act', 'notices:clear', 'notices:read',
@@ -58,6 +58,7 @@ const CHANNELS = new Set([
   'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
   'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',
   'song:add', 'song:drop', 'song:get', 'song:move', 'song:pick', 'song:remove', 'song:rename', 'song:set', 'song:step', 'song:unlocked',
+  'studio:blend', 'studio:cancel', 'studio:connect', 'studio:frame', 'studio:get', 'studio:make', 'studio:pause', 'studio:pick', 'studio:resume', 'studio:settings', 'studio:site', 'studio:strip',
   'phone:state', 'phone:set', 'phone:relay', 'phone:relay-remove', 'phone:offer', 'phone:cancel', 'phone:answer', 'phone:shares', 'phone:revoke'
 ]);
 contextBridge.exposeInMainWorld('golem', {

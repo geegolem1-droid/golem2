@@ -185,6 +185,15 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - Golem's own page may write text to the clipboard. A creation may not, and nobody may read it.
 - An AI picked for projects gets what those projects need. A model on this PC never hands over to one on the internet.
 
+## Blender
+
+- No agent writes code for Blender. It writes a scene as text; `scene.cjs` takes only words and numbers it knows and refuses everything else, and sums are read by a small reader of their own, never run. What goes to Blender is a file of plain data and `stage.py`, which is part of Golem and written fresh for each job.
+- Blender starts without a window, with factory settings, without the owner's add-ons, without scripts from files and with its internet switched off. That switch is Blender's own, not a wall around it. It gets no key of Golem, works in a folder of its own with its own settings, has time limits, and ends when Golem ends.
+- Golem starts only a program that says itself that it is Blender. It never downloads or installs it. The owner points at it, or it is in one of the usual places.
+- While a film is made, its pictures lie in Golem's data folder and are not encrypted. They are deleted when the film is ready or cancelled. That also holds for a film from a private chat; its finished file stays in memory only. Finished films, models and scenes are encrypted like other files.
+- A model is opened by three.js inside the same closed frame as every creation, without internet.
+- Something from outside in the chat marks the scene as from outside, and this goes on to who reads it later.
+
 ## Removing access
 
 - Google: Settings, Accounts, Disconnect. Golem also withdraws the access at Google. Check at [myaccount.google.com/connections](https://myaccount.google.com/connections).
