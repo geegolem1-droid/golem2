@@ -53,7 +53,7 @@ try:
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    try:\n        scene.render.engine = "BLENDER_EEVEE_NEXT"\n    except Exception:\n        scene.render.engine = "BLENDER_EEVEE"
     scene.render.resolution_x = spec["width"]
     scene.render.resolution_y = spec["height"]
     scene.render.resolution_percentage = 100
