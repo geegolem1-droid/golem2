@@ -6,6 +6,8 @@
 
 | Capability | Status | Notes |
 | --- | --- | --- |
+| Offline mode | Needs you | Needs Ollama, a model from the page, and enough free memory. The models were tried with Golem's own chat on a Windows machine without a graphics card; the switch and the download were tested in the app against a pretend Ollama. How fast it is on the owner's PC was not tried. |
+| GitHub Copilot for code | Needs you | Needs a GitHub account with a Copilot plan, such as the student plan. Tested with a stand-in, and with the real program and a pretend GitHub. Not tried: a real sign-in, a real plan, a real answer, and what one job costs in credits. |
 | Studio: videos, 3D models and games | Needs you | Needs Blender 4.2 or newer on the PC. Tested with a pretend AI, with a stand-in for Blender on Windows, and with real Blender: 4.2, 4.5, 5.0 and 5.3 on Linux, 4.5 and 5.3 on Windows, as its official Python module and not as blender.exe. How good a scene is depends on your AI. Drawing with a graphics card could not be tried; the processor takes over when it fails. Films have no sound. |
 | Inbox | Works | Email of all accounts and Golem's own updates in one list. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |

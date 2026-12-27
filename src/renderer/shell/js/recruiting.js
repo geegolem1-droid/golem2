@@ -2,13 +2,14 @@
 import { h, fill, icon, iconBtn, call, run, toast, badge, select, menu, dialog, confirmBox, promptBox, ago, dayName, plural, empty, page, safeLink } from './lib.js';
 import { state, nav, scope } from './state.js';
 import { compose } from './mail.js';
+import { needAI } from './need.js';
 const usd = n => n === null || n === undefined ? 'Not known' : '$' + Math.round(n).toLocaleString('en-US'), pct = n => n === null || n === undefined ? 'Not known' : Math.round(n * 100) + '%', nr = n => n === null || n === undefined ? 'Not known' : n.toLocaleString('en-US');
 const FIT = { 'Strong fit': 'ok', 'Some fit': 'accent', 'Weak fit': 'warn' }, KIND = { intro: 'First email', followup: 'Follow-up', reply: 'Answer a coach', camp: 'Ask about a camp', update: 'Season or film update', thanks: 'Thank you' }, LOG = { email: 'Email', call: 'Call', text: 'Text', visit: 'Visit', camp: 'Camp', social: 'Social', note: 'Note', status: 'Status', change: 'Page change' }, DIVS = ['D1', 'D2', 'D3', 'NAIA', 'JUCO', 'Club'];
 const OK = label => [{ label: 'Cancel', value: false }, { label, value: true, primary: true }], STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '), sel = new Set();
 const tabs = on => h('div.seg', [['recruiting', 'Schools'], ['recruiting/find', 'Find colleges'], ['recruiting/profile', 'Athlete profile'], ['recruiting/timeline', 'Timeline']].map(([k, l]) => h('button', { class: k === on ? 'on' : '', onclick: () => nav.go(k) }, l)));
 const need = (x, t) => h('div.callout', t + ' ', h('button.link', { onclick: () => nav.go('recruiting/profile') }, x));
 const picks = (all, chosen, change) => { const set = new Set(chosen), box = h('div.chips'); const draw = () => fill(box, all.map(([v, l]) => h('button.chip', { class: set.has(v) ? 'on' : '', 'aria-pressed': String(set.has(v)), onclick: () => { if (set.has(v)) set.delete(v); else set.add(v); change([...set]); draw(); } }, l))); draw(); return box; };
-const ready = () => { if (state.ai.ready) return true; nav.go('settings/ai'); return false; };
+const ready = () => { if (state.ai.ready) return true; needAI(); return false; };
 
 function schools(root, sc) {
   const q = h('input.input', { type: 'search', placeholder: 'Filter by name', oninput: () => draw() }), list = h('div.list'), bar = h('div.row.wrap'), extra = h('div'); let d = null, st = '', by = 'fit'; root.append(h('div.page', h('div.page-head', h('div', h('h1', 'Recruiting'), h('p.muted', 'Your schools, what is known about them and what to do next.')), h('div.row', h('button.btn', { onclick: addOne }, icon('plus', 15), 'Add a school'), h('button.btn.primary', { onclick: () => nav.go('recruiting/find') }, icon('search', 15), 'Find colleges'))), tabs('recruiting'), extra, bar, list));

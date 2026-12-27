@@ -6,6 +6,7 @@ Golem ships these packages. All allow this use. Checked on 2026-12-22 from `pack
 | --- | --- |
 | MIT, inside `src/main/blender/golem3d.txt` with its licence text | three.js 0.188.0 |
 | MIT (Electron and Chromium add their own notices next to `Golem.exe`) | Electron, fflate, qrcode-generator, selfsigned, htmlparser2, @noble/hashes, @peculiar/*, @napi-rs/canvas, dom-serializer, html-escaper, pvtsutils, pvutils, tsyringe, zod, jose, eventsource, eventsource-parser, pkce-challenge, cross-spawn, path-key, shebang-command, shebang-regex |
+| MIT, from GitHub and Microsoft | @microsoft/copilot-sdk, vscode-jsonrpc, and lossless-json |
 | Apache-2.0 | pdfjs-dist, @mozilla/readability, cssomnom, reflect-metadata, @modelcontextprotocol/client, @modelcontextprotocol/core, @opentelemetry/api |
 | BSD-2-Clause, BSD-3-Clause | css-select, css-what, domelementtype, domhandler, domutils, entities, nth-check, asn1js, bytestreamjs, pkijs |
 | ISC, 0BSD | linkedom, boolbase, uhyphen, tslib, isexe, which |
@@ -13,6 +14,8 @@ Golem ships these packages. All allow this use. Checked on 2026-12-22 from `pack
 | SIL Open Font License 1.1 | Inter, Source Serif 4, JetBrains Mono, Cinzel, Cormorant Garamond, Jost, Jersey 10, 15, 20 and 25 (texts in `src/renderer/assets/fonts/LICENSES.txt`) |
 
 Anansi, which ships inside Golem, has its own packages: @google/genai and jsQR (Apache-2.0; the text of jsQR is in `anansi/ui/jsqr-license.txt`), koffi, @modelcontextprotocol/sdk and what they use (MIT, ISC, BSD, Apache-2.0), and Electron. Checked on 2026-12-26 from `anansi/package-lock.json`.
+
+GitHub's Copilot program (`@microsoft/copilot-sdk-win32-x64`, MIT) is not in the installer. Golem downloads it from npm when the owner connects Copilot. Using it falls under GitHub's own terms. Checked on 2026-12-27.
 
 The eight menu sounds in `src/renderer/assets/sounds` were made for Golem by code, from noise and sine waves. Nothing in them comes from anybody else. Each file carries a signed note that Claude made it.
 

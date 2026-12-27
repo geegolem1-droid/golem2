@@ -3,6 +3,7 @@
 import { h, fill, icon, call, run, toast, row, toggle, select, ago, plural, confirmBox } from './lib.js';
 import { state, on, nav, scope, emit } from './state.js';
 import { addSection } from './settings.js';
+import { needAI } from './need.js';
 export const AGENT = 'animation', CELLS = 12;
 let studio = null, asking = null, made = null; const rows = new Map(), strips = new Map();
 const take = v => { if (v) { studio = v; emit('studio-shown', v); } return v; };
@@ -67,7 +68,7 @@ function studioView(root) {
   const sc = scope(), screen = h('div.screen'), under = h('div.screen-under'), jobs = h('section.group.jobs'), hung = h('div'), about = h('section.group'), drawn = new Map(); let kind = 'video', text = '', onScreen = '', shape = '';
   const field = h('textarea', { rows: 1, maxLength: 6000, 'aria-label': 'What to make', oninput: () => { text = field.value; field.style.height = 'auto'; field.style.height = Math.min(field.scrollHeight, 180) + 'px'; send.disabled = text.trim().length < 3; }, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) go(); } } });
   const send = h('button.btn.primary', { disabled: true, onclick: () => go() }, 'Make it'), seg = h('div.seg', { role: 'group', 'aria-label': 'What to make' }), ideas = h('div.ideas'), pick = k => { kind = k; field.placeholder = WANT[k][1]; fill(seg, Object.entries(WANT).map(([id, [l]]) => h('button', { class: id === k ? 'on' : '', 'aria-pressed': String(id === k), onclick: () => pick(id) }, l))); }; pick(kind);
-  const go = run(async () => { if (!state.ai.ready) { nav.go('settings/ai'); toast('Choose an AI provider first.'); return; } send.disabled = true; try { const chat = await call('chats:send', { text: WANT[kind][2] + text.trim(), agent: AGENT }); field.value = text = ''; nav.go('chat/' + chat.id); } finally { send.disabled = text.trim().length < 3; } });
+  const go = run(async () => { if (!state.ai.ready) { needAI(); return; } send.disabled = true; try { const chat = await call('chats:send', { text: WANT[kind][2] + text.trim(), agent: AGENT }); field.value = text = ''; nav.go('chat/' + chat.id); } finally { send.disabled = text.trim().length < 3; } });
   const composer = h('div.st-ask', field, h('div.row', seg, h('span.grow'), send));
 
   const setup = () => {

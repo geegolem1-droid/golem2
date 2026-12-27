@@ -102,7 +102,7 @@ class Threads {
   // One request to the AI. What comes back goes along with the request, see ai/providers.cjs.
   ask(run) { run.think = this.add(run.th, 'think', { live: true }); run.from = this.now(); run.text = undefined; const own = run.think; return { deeper: this.settings().deeper, onThought: t => { if (run.think === own) { run.text = t; this.touch(run.th, own); } } }; }
   asked(run, r) {
-    const s = run.think; if (!s) return; if (r?.thought) run.text = r.thought; this.write(run); run.think = null; delete s.live; delete s.writing; s.ms = this.now() - run.from; if (r) { s.by = clip(r.model ?? this.model(), 80); run.th.ai = r.by?.split('|')[0] || this.chats.ai.config().provider; } if (!r) s.failed = true; run.th.size = (run.th.size || 0) + (s.text || '').length; this.touch(run.th, s);
+    const s = run.think; if (!s) return; if (r?.thought) run.text = r.thought; this.write(run); run.think = null; delete s.live; delete s.writing; s.ms = this.now() - run.from; if (r) { s.by = clip(r.served || (r.model ?? this.model()), 80); run.th.ai = r.served ? 'copilot' : r.by?.split('|')[0] || this.chats.ai.config().provider; } if (!r) s.failed = true; run.th.size = (run.th.size || 0) + (s.text || '').length; this.touch(run.th, s);
     if (r?.toolCalls?.length && r.text?.trim()) { this.add(run.th, 'say', { text: clean(r.text, SAID) }); (run.said ||= []).push(r.text.trim()); }
   }
   model() { const c = this.chats.ai.config(); return c.model || c.provider; }
