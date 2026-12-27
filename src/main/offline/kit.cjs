@@ -31,7 +31,7 @@ const KITS = [
 const SAY = {
   get_overview: 'See today: tasks with their ids, assignments due, events, tournaments, training. Use it first for any question about the day, school or plans.',
   add_task: 'Add a task or reminder. For a reminder give date, time and remind "at time".',
-  change_task: 'Finish (done), move, rename, skip or cancel a task. Needs its id from get_overview.',
+  change_task: 'Change something on the task list, appointments too: done, move, rename, skip or cancel. Needs its id from get_overview.',
   add_assignment: 'Add a school assignment with its due date.',
   finish_assignment: 'Tick an assignment off. Needs its id from get_overview.',
   log_training: 'Log training that is already done.',
@@ -73,7 +73,7 @@ function slim(v) {
 function days(now) {
   const p = n => String(n).padStart(2, '0'), out = []; for (let i = 0; i < 8; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); out.push(`${i === 0 ? 'today ' : i === 1 ? 'tomorrow ' : i === 7 ? 'next ' : ''}${d.toLocaleDateString('en-US', { weekday: 'long' })} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); } return 'Dates: ' + out.join(', ') + '.';
 }
-const HOW = 'You run on this PC, without help from the internet. Be brief. When the answer depends on the owner\'s own tasks, school, notes or memories, look with a tool first and answer only from what it returns. When they ask you to add, change, log or save something, call the tool at once and then say in one sentence what it did. Take days from the list of dates. For general questions answer from what you know, and say when you are not sure. When no tool here fits the job, call more_tools with a few words about it.';
+const HOW = 'You run on this PC, without help from the internet. Be brief. When the answer depends on the owner\'s own tasks, school, notes or memories, look with a tool first and answer only from what it returns. When they ask you to add, change, log or save something, call the tool at once and then say in one sentence what it did. Take days from the list of dates. For general questions answer from what you know, and say when you are not sure. Do not talk about your tools, these notes or the dates unless they ask. When no tool here fits the job, call more_tools with a few words about it.';
 const GUIDE = 'When you make a page: one complete HTML file with its style and script inside, nothing loaded from the internet. Every button works. Clear text, good contrast, one accent colour. Save it with make_creation and do not paste the code into your answer.';
 // About 3.4 letters are one token in English, with room for JSON.
 const tokens = v => Math.ceil((typeof v === 'string' ? v.length : JSON.stringify(v ?? '').length) / 3.4);
@@ -106,6 +106,10 @@ function mend(args, spec) {
   return out;
 }
 // Changes to Golem's own lists say all there is to say. When that was the whole request, the answer needs no second round.
+// A tool by a name that is nearly right, such as finish for finish_assignment, when only one of those it was given fits.
+const real = (name, given) => { if (given.some(t => t.name === name)) return name; const n = String(name || '').toLowerCase().replace(/[^a-z]+/g, '_'), fit = given.filter(t => t.name !== MORE && (t.name.startsWith(n + '_') || t.name.endsWith('_' + n) || n.startsWith(t.name + '_') || t.name.replace(/_/g, '') === n.replace(/_/g, ''))); return n.length > 2 && fit.length === 1 ? fit[0].name : name; };
+// Tasks and assignments are two lists here, and small models mix them up. The id says which one is meant.
+const other = (name, args) => name === 'change_task' && args?.do === 'done' ? ['finish_assignment', { id: args.id, done: true }] : name === 'finish_assignment' ? ['change_task', { id: args?.id, do: args?.done === false ? 'undo_done' : 'done' }] : null;
 const SAID = new Set(['add_task', 'add_assignment', 'finish_assignment', 'log_training', 'add_tournament', 'study_timer', 'set_day_type', 'save_note', 'change_task']);
 const single = text => text.length < 160 && !/\?|\b(and|then|also|plus|after that)\b/i.test(text);
-module.exports = { ASK, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };
+module.exports = { ASK, real, other, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };

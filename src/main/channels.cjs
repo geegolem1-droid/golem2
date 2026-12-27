@@ -16,7 +16,7 @@ function register(ipc, core, ui) {
   const meta = () => store.get('meta', {});
 
   on('app:state', none, () => sentry.locked ? { locked: true, sentry: sentry.describe(), app: ui.about(), look: (({ theme, accent, glass, textSize, reduceMotion }) => ({ theme, accent, glass, textSize, reduceMotion }))(prefs.get()) }
-    : { locked: false, sentry: sentry.describe(), app: ui.about(), prefs: prefs.get(), ai: ai.describe(), permissions: permissions.describe(), approvals: permissions.pending(), chats: chats.list(), notices: notices.list().slice(0, 100), meta: meta(), problems: store.problems, today: store.get('today', null), time: store.get('time-tracking', { appSeconds: 0, agentSeconds: 0 }), pendingMemories: memory.list({ status: 'pending' }).length }, true);
+    : { locked: false, sentry: sentry.describe(), app: ui.about(), prefs: prefs.get(), ai: ai.describe(), offline: core.offline?.describe() || null, permissions: permissions.describe(), approvals: permissions.pending(), chats: chats.list(), notices: notices.list().slice(0, 100), meta: meta(), problems: store.problems, today: store.get('today', null), time: store.get('time-tracking', { appSeconds: 0, agentSeconds: 0 }), pendingMemories: memory.list({ status: 'pending' }).length }, true);
   on('app:open', s.obj({ url: s.str({ max: 2000, pattern: /^https:\/\// }) }), ({ url }) => ui.openLink(url));
   on('blender:get', none, () => core.blender.status());
   on('blender:choose', none, () => core.blender.choose());
