@@ -12,8 +12,8 @@ const OUTSIDE = /(^|\.)(generativelanguage\.googleapis\.com|api\.anthropic\.com|
 const guard = (ai, go) => (url, init) => { let host = ''; try { host = new URL(String(url?.url || url)).hostname; } catch { /* the request itself will say so */ } return ai().offline && OUTSIDE.test(host) ? Promise.reject(Object.assign(new Error('Offline mode is on, so Golem asks no AI on the internet.'), { code: 'private' })) : go(url, init); };
 
 class Offline {
-  constructor({ store, ai, audit, fetcher = localFetch, run = spawn, home = os.homedir(), programs = process.env.LOCALAPPDATA || '', windows = process.platform === 'win32', memory = () => ({ total: os.totalmem(), free: os.freemem() }), online = () => true, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
-    Object.assign(this, { store, ai, audit, fetcher, run, home, programs, windows, memory, online, wait }); this.listeners = new Set(); this.seen = { running: false, version: '', models: [], loaded: '' }; this.job = null; this.mine = null; this.disk = 0; this.eyes = new Map();
+  constructor({ store, ai, audit, fetcher = localFetch, run = spawn, home = os.homedir(), programs = process.env.LOCALAPPDATA || '', windows = process.platform === 'win32', memory = () => ({ total: os.totalmem(), free: os.freemem() }), online = () => true, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now }) {
+    Object.assign(this, { store, ai, audit, fetcher, run, home, programs, windows, memory, online, wait, now }); this.listeners = new Set(); this.seen = { running: false, version: '', models: [], loaded: '' }; this.job = null; this.mine = null; this.disk = 0; this.eyes = new Map(); this.going = null; this.doing = '';
     ai.title = id => MODELS.find(m => m.id === id)?.name || id; ai.sees = model => this.sees(model); ai.fits = model => this.fits(model); ai.wake = signal => this.start(signal); ai.loaded = model => { this.seen.loaded = model; this.at = Date.now(); };
   }
   get base() { return (this.ai.local().base || HERE).replace(/\/+$/, ''); }
@@ -43,14 +43,19 @@ class Offline {
   fits(model) { const s = this.size(model); return !!s && ((this.seen.loaded === model && Date.now() - (this.at || 0) < 9 * 60e3) || this.memory().free > s * 1.15 + 1.2 * GB); }
   describe() {
     const s = this.saved(), m = this.memory(), l = this.ai.local(), row = (id, more = {}) => ({ id, size: this.size(id), have: !!this.has(id), fits: this.fits(id), ...more });
-    return { on: this.ai.offline, ready: !!l.fast && (!this.seen.running || !!this.has(l.fast)), running: this.seen.running, version: this.seen.version, program: !!this.program() || this.seen.running, site: SITE, fast: l.fast, deep: s.deep, memory: { total: m.total, free: m.free }, disk: this.disk, online: this.online(), job: this.job && { model: this.job.model, percent: this.job.percent, got: this.job.got, all: this.job.all, state: this.job.state, error: this.job.error },
+    return { on: this.ai.offline, ready: !!l.fast && (!this.seen.running || !!this.has(l.fast)), running: this.seen.running, version: this.seen.version, program: !!this.program() || this.seen.running, site: SITE, fast: l.fast, deep: s.deep, memory: { total: m.total, free: m.free }, disk: this.disk, online: this.online(), doing: this.doing, job: this.job && { model: this.job.model, percent: this.job.percent, got: this.job.got, all: this.job.all, state: this.job.state, error: this.job.error },
       models: [...MODELS.map(x => row(x.id, { name: x.name, about: x.about, role: x.role, sees: !!x.sees, terms: x.terms, page: x.page })), ...this.seen.models.filter(x => !MODELS.some(y => y.id === x.name || y.id + ':latest' === x.name)).map(x => row(x.name, { name: x.name, about: 'You put this one in Ollama yourself.', role: '', own: true }))] };
   }
+  // What it is busy with, for the button at the top. Empty when it is done.
+  say(what) { if (this.doing !== what) { this.doing = what; this.emit(); } }
   // Ollama answers, or Golem starts it. Says plainly when it is not on this PC.
   async start(signal) {
-    if ((await this.look()).running) return true; const exe = this.program(); if (!exe) throw Object.assign(new Error('Ollama is not on this PC yet. Get it in Systems, Offline mode.'), { code: 'no-ollama' });
+    if ((await this.look()).running) return true; signal?.throwIfAborted(); const exe = this.program(); if (!exe) throw Object.assign(new Error('Ollama is not on this PC yet. Get it in Systems, Offline mode.'), { code: 'no-ollama' });
+    if (this.going) this.say('Starting Ollama');
     if (!this.mine) { const p = this.mine = this.run(exe, ['serve'], { env: { ...process.env, ...ENV }, stdio: 'ignore', windowsHide: true }); p.once('exit', () => { if (this.mine === p) this.mine = null; }); p.once('error', () => { if (this.mine === p) this.mine = null; }); }
-    for (let i = 0; i < 40; i++) { signal?.throwIfAborted(); await this.wait(500); if ((await this.look()).running) return true; } throw new Error('Ollama did not start. Open it from the Start menu and try again.');
+    // By the clock and not by tries: on Windows a try at an address where nobody answers can take seconds. When it closed itself, waiting longer does not help.
+    const p = this.mine, till = this.now() + 40e3; for (let ended = 0; this.now() < till && ended < 4; ended += this.mine !== p) { signal?.throwIfAborted(); await this.wait(500); if ((await this.look()).running) return true; }
+    signal?.throwIfAborted(); throw Object.assign(new Error('Ollama did not start. Open Ollama from the Start menu, then try again.'), { code: 'no-start' });
   }
   // Fetches a model. Ollama checks every piece it gets, and carries on where it stopped when it is started again.
   async get(model) {
@@ -76,15 +81,26 @@ class Offline {
   }
   // fast: the one that answers. deep: the one for bigger jobs; empty for none.
   choose(patch) { const s = this.saved(); for (const k of ['fast', 'deep']) if (patch[k] !== undefined) { if (patch[k] && !this.has(patch[k])) throw new Error('That model is not on this PC yet.'); s[k] = patch[k]; } this.store.set('offline', s); return this.emit(); }
+  // On: Ollama has to answer and a model has to be there before anything changes, so a switch that fails leaves Golem online.
+  // Off while it is still being switched on stops that.
   async turn(on) {
-    if (on) {
-      if (!this.ai.offline) { await this.start(); const { fast } = this.ai.local(); if (!fast || !this.has(fast)) throw Object.assign(new Error('Offline mode needs a model on this PC first. Get one in Systems, Offline mode.'), { code: 'no-model' }); }
-      this.ai.save({ privateMode: true }); this.turned?.(true); this.audit.add({ actor: 'owner', action: 'Offline mode switched on', target: this.ai.local().fast }); this.warm();
-    } else { this.ai.save({ privateMode: false }); this.turned?.(false); this.audit.add({ actor: 'owner', action: 'Offline mode switched off' }); await this.rest(); }
-    return this.look();
+    if (this.going) { const g = this.going; if (on) return g.done; g.stop.abort(Object.assign(new Error('Stopped. Golem stays online.'), { code: 'stopped' })); await g.done.catch(() => {}); if (!this.ai.offline) return this.describe(); }
+    if (!on) { this.ai.save({ privateMode: false }); this.turned?.(false); this.audit.add({ actor: 'owner', action: 'Offline mode switched off' }); this.say(''); await this.rest(); return this.look(); }
+    const g = this.going = { stop: new AbortController() }; g.done = this.on(g.stop.signal).finally(() => { this.going = null; }); return g.done;
+  }
+  async on(signal) {
+    try {
+      if (!this.ai.offline) {
+        this.say('Looking for the model'); await Promise.race([this.start(signal), new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason), { once: true }))]); // a stop counts at once, also while Ollama does not answer
+        let { fast } = this.ai.local(); signal.throwIfAborted();
+        // The one that was chosen is gone, or none was: another one that is on this PC does as well.
+        if (!fast || !this.has(fast)) { fast = (MODELS.find(m => m.role === 'fast' && this.has(m.id)) || MODELS.find(m => this.has(m.id)))?.id || ''; if (!fast) throw Object.assign(new Error(this.seen.models.length ? 'Choose first which of the models on this PC should answer.' : 'Offline mode needs a model on this PC first.'), { code: 'no-model' }); this.choose({ fast, ...(this.saved().deep === fast ? { deep: '' } : {}) }); }
+      }
+      this.ai.save({ privateMode: true }); this.turned?.(true); this.audit.add({ actor: 'owner', action: 'Offline mode switched on', target: this.ai.local().fast }); this.warm(); return await this.look();
+    } catch (e) { this.audit.add({ actor: 'owner', action: 'Offline mode did not switch on', outcome: 'failed', detail: clip(e.message, 200) }); this.say(''); if (e.code === 'stopped' && !this.job) this.end(); throw e; }
   }
   // Puts the model into memory now, so the first answer does not wait for it.
-  warm() { const { fast } = this.ai.local(); if (fast) this.ask('/api/generate', { model: fast, keep_alive: '10m', options: { num_ctx: 8192 } }, { timeout: 120000 }).then(() => this.look()).catch(() => {}); }
+  warm() { const { fast } = this.ai.local(); if (!fast || this.seen.loaded === fast) { this.say(''); return; } this.say('Loading the model'); this.ask('/api/generate', { model: fast, keep_alive: '10m', options: { num_ctx: 8192 } }, { timeout: 120000 }).catch(() => {}).then(() => { this.say(''); return this.look(); }).catch(() => {}); }
   // Lets go of the memory. An Ollama that Golem started ends with it; one the owner started stays.
   async rest() { if (this.seen.loaded) await this.ask('/api/generate', { model: this.seen.loaded, keep_alive: 0 }).catch(() => {}); if (!this.job) this.end(); }
   end() { const p = this.mine; this.mine = null; if (!p?.pid) return; if (this.windows) execFile('taskkill', ['/T', '/F', '/PID', String(p.pid)], { windowsHide: true }, () => {}); else p.kill(); }

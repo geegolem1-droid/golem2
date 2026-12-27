@@ -84,3 +84,11 @@ test('the bigger model works only while there is memory for it, and a picture is
 test('Ollama is woken up when it sleeps, and its own reasons reach the owner in plain words', async () => {
   const w = await build(); w.o.running = false; let started = 0; w.core.offline.run = () => { started++; setTimeout(() => { w.o.running = true; }, 10); return { once() {}, pid: 0, kill() {} }; }; assert.equal((await w.say('hello')).text, 'Hello from this PC.'); assert.equal(started, 1); w.o.reply = () => ({ status: 500, text: 'model requires more system memory (5.1 GiB) than is available (2.0 GiB)' }); const r = await w.say('hello'); assert.match(r.error, /memory/i); w.close();
 });
+
+test('offline: a switch that hangs ends by the clock or at once with a stop, and never leaves offline mode half on', async () => {
+  const { Offline } = require('../../src/main/offline/offline.cjs'), make = more => { let mode = {}; const said = [], saved = {}, ai = { get offline() { return !!mode.privateMode; }, local: () => ({ fast: saved.offline?.fast || '', deep: '' }), save: v => { mode = { ...mode, ...v }; } }; const o = new Offline({ store: { get: (k, d) => saved[k] ?? d, set: (k, v) => { saved[k] = v; } }, ai, audit: { add() {} }, windows: true, ...more }); o.listeners.add(v => { if (said.at(-1) !== v.doing) said.push(v.doing); }); return { o, ai, said }; };
+  let t = 0; const dead = make({ fetcher: async () => { t += 2500; throw new Error('refused'); }, now: () => t, wait: async ms => { t += ms; }, run: () => ({ once() {} }) }); dead.o.program = () => 'ollama.exe';
+  await assert.rejects(dead.o.turn(true), e => e.code === 'no-start'); assert.ok(t < 50e3, `${t} ms`); assert.equal(dead.ai.offline, false); assert.ok(dead.said.includes('Starting Ollama')); assert.equal(dead.said.at(-1), '');
+  const hung = make({ fetcher: () => new Promise(() => {}) }), first = hung.o.turn(true), at = Date.now(); first.catch(() => {}); assert.equal((await hung.o.turn(false)).on, false); await assert.rejects(first, e => e.code === 'stopped'); assert.ok(Date.now() - at < 1000); assert.equal(hung.ai.offline, false);
+  const gone = make({ fetcher: async () => { throw new Error('refused'); } }); gone.o.program = () => ''; await assert.rejects(gone.o.turn(true), e => e.code === 'no-ollama');
+});
