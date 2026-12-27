@@ -2,6 +2,14 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 8.3.0 (in development)
+
+New
+- Adds an optional Blender connection in Systems and an Animation Agent in Development.
+- Creates bounded primitive-based 3D scenes with editable .blend projects, PNG previews, and optional MP4 and GLB exports for game assets.
+- Blender remains a separate installation; Golem does not bundle it or execute arbitrary user-provided scripts.
+
+
 ## 8.2.0
 
 New

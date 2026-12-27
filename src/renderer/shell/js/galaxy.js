@@ -21,7 +21,7 @@ const EYE = 1700, plane = (up, roll) => { const u = up * RAD, r = roll * RAD; re
 const LEAN = 34, DISC = plane(LEAN, 4), SUNS = plane(42, 16), CLOSE = [norm([1, 0.12, 0.1]), norm([-0.1, 1, 0.52])], ROUND = [366, 372], NEAR = [162, 250];
 // Where each agent has its place. orbit: how far from the sun, at: where on the circle, in degrees. up and roll: how its circle is tipped against
 // the others, so that the galaxy has depth from every side. They were found by trying: as different as possible in space, but from the start view
-// every circle still lies inside the next one. at was found by trying a whole turn, so that nobody covers another for long or meets the dust.
+// every circle still lies inside the next one. The Development system has seven distinct radii, including the Animation Agent's outer orbit. at was found by trying a whole turn, so that nobody covers another for long or meets the dust.
 export const PLACES = {
   golem: { team: 'john' }, orchestrator: { team: 'productivity', lead: true }, titan: { team: 'development', lead: true },
   'assignment-bot': { team: 'productivity', look: 'land', seed: 3, size: 25, orbit: 128, up: -15, roll: -34, at: 148 },
@@ -36,6 +36,7 @@ export const PLACES = {
   planner: { team: 'development', look: 'rock', seed: 97, size: 22, orbit: 203, up: -1, roll: 34, at: 44 },
   reviewer: { team: 'development', look: 'gas', seed: 101, size: 26, orbit: 228, up: 20, roll: 34, at: 84 },
   operator: { team: 'development', look: 'land', seed: 113, size: 25, orbit: 178, up: 3, roll: 19, at: 228 },
+  animation: { team: 'development', look: 'gas', seed: 149, size: 24, orbit: 278, up: 28, roll: -27, at: 272 },
   chronos: { team: 'staff', look: 'rock', seed: 127, size: 23, at: 68 },
   eshu: { team: 'staff', look: 'rock', seed: 131, size: 23, at: 260 },
   gidbot: { team: 'staff', look: 'rock', seed: 139, size: 23, at: 144 }
