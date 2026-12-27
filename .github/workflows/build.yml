@@ -58,6 +58,19 @@ jobs:
         timeout-minutes: 10
         run: npm run test:e2e
         env: { E2E_AT_ONCE: 2, E2E_PART: '${{ matrix.part }}/2' }
+      # Last, because it moves the real mouse and opens windows, which the app tests above would notice.
+      - name: Anansi, packed for the installer, and its own tests
+        if: ${{ matrix.part == 2 }}
+        run: |
+          npm run anansi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm --prefix anansi audit --omit=dev
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm --prefix anansi test
+      - name: Golem puts Anansi in place on real Windows
+        if: ${{ matrix.part == 2 }}
+        timeout-minutes: 8
+        run: npm run test:anansi
       - name: What is still running
         if: ${{ always() }}
         shell: pwsh

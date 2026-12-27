@@ -10,3 +10,5 @@ golem-local.js
 test-results/
 helper/bin/
 helper/obj/
+src/main/anansi/pack.json
+anansi/release/

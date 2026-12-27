@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/tingostone92-hue/golem2",
@@ -13,10 +13,12 @@
     "start": "electron .",
     "test": "node --test --test-reporter=spec tests/unit/*.test.cjs",
     "test:e2e": "node tests/e2e/run.cjs",
-    "dist": "npm run helper && electron-builder --win nsis --publish never",
+    "anansi": "npm --prefix anansi ci --no-audit --no-fund && npm --prefix anansi run package && node tools/anansi-list.cjs",
+    "dist": "npm run helper && npm run anansi && electron-builder --win nsis --publish never",
     "dist:old": "electron-builder --win nsis --publish never -c.directories.output=dist-old -c.extraMetadata.version=3.0.0 -c.extraMetadata.golemUpdates=http://127.0.0.1:47831",
     "helper": "dotnet build helper/GolemControl.csproj -c Release -o helper/bin",
     "test:windows": "node --test --test-reporter=spec tests/windows/helper.test.cjs",
+    "test:anansi": "node tests/windows/anansi.cjs",
     "test:installed": "node tests/windows/installed.cjs",
     "test:live": "node tests/live/web.cjs"
   },
@@ -72,6 +74,14 @@
       {
         "from": "helper/bin/GolemControl.exe",
         "to": "helper/GolemControl.exe"
+      },
+      {
+        "from": "anansi/release/pack/app",
+        "to": "anansi"
+      },
+      {
+        "from": "anansi/release/pack/app/node_modules",
+        "to": "anansi/node_modules"
       }
     ],
     "electronFuses": {

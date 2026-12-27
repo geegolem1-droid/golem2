@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Anansi</title><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="panel.css">
+<canvas id="glass" aria-hidden="true"></canvas>
+<main id="shell" data-status="off">
+<div id="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="body">
+  <header id="exchange" hidden>
+    <div id="head"><p id="said"></p>
+      <button id="speak" class="drop round" title="Read answers out loud" aria-label="Read answers out loud" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm11.5 3a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5zm-2-7.8v2a6 6 0 0 1 0 11.6v2a8 8 0 0 0 0-15.6z"/></svg></button></div>
+    <div id="answer" class="scroll" aria-live="polite"></div>
+    <div id="sources" hidden></div>
+    <small id="by" hidden></small>
+    <div id="after" hidden><button id="open" class="drop">Open answer</button><button id="copy" class="drop">Copy</button></div>
+  </header>
+  <section id="approval" class="card" hidden>
+    <strong id="ap-action" class="scroll"></strong><p id="ap-reason"></p>
+    <div><button id="deny" class="drop">Don't allow</button><button id="allow" class="drop gold" disabled>Allow</button></div>
+  </section>
+  <section id="reminder" class="card" hidden><strong></strong><p></p><div><button id="later" class="drop">In 10 minutes</button><button id="done" class="drop main">Done</button></div></section>
+  <section id="trouble" class="card" hidden><strong>Anansi cannot hear you</strong><p>Pick another microphone, or check that it is not muted in Windows.</p><select id="mics" aria-label="Microphone"></select><div><button id="sound" class="drop">Windows sound settings</button><button id="fine" class="drop main">Close</button></div></section>
+  <section id="setup" class="card" hidden><p>Anansi needs a key for the AI that does the thinking.</p><div><button id="add-key" class="drop main">Add a key</button></div></section>
+  <section id="super" class="card" hidden><strong>Connect Supermemory</strong><p>Anansi can then use what you told your other AI apps. You sign in on their page in your browser.</p><div><button id="super-no" class="drop">Not now</button><button id="super-yes" class="drop main">Sign in</button></div></section>
+  <section id="lesson" class="card" hidden><strong></strong><p></p><div><button id="undo" class="drop">Undo</button><button id="right" class="drop main">OK</button></div></section>
+  <section id="watches" aria-label="What Anansi watches for" hidden></section>
+  <section id="displays" class="scroll" aria-label="Your displays" hidden></section>
+  <section id="log" class="scroll" aria-label="Conversation" hidden></section>
+  <ul id="menu" class="scroll" hidden></ul>
+  <div id="extras" hidden>
+    <button id="screens" class="drop" aria-expanded="false">Displays</button><button id="talk" class="drop" aria-expanded="false">Conversation</button><button id="fresh" class="drop">New</button><button id="planned" class="drop" title="Scheduled prompts">Schedule</button><button id="gear" class="drop">Settings</button><button id="hide" class="drop">Close</button>
+  </div>
+  <div id="entry">
+    <img id="logo" src="../assets/logo.svg" alt="Anansi" title="Drag to move" draggable="false">
+    <span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div id="field"><textarea id="box" rows="1" placeholder=" " autocomplete="off" spellcheck="false" aria-label="Message Anansi"></textarea><span id="line" role="status"></span></div>
+    <button id="more" class="drop round" title="More" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+    <button id="mic" class="drop round" title="Listen now" aria-label="Listen now" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-12 0H4.3a7.7 7.7 0 0 0 6.8 7.6V22h1.8v-2.9a7.7 7.7 0 0 0 6.8-7.6Z"/><path id="slash" d="m3.5 2.300 18.200 18.200-1.400 1.400L2.100 3.700z"/></svg></button>
+    <button id="stop" class="drop round" title="Stop (press Esc twice)" aria-label="Stop" hidden><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
+  </div>
+</div></main>
+<script src="glass.js"></script><script src="spring.js"></script><script src="markdown.js"></script><script src="panel.js"></script></html>

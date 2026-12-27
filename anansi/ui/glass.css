@@ -1,0 +1,31 @@
+/* What sits on the silver glass. Light words with a soft shadow stay readable over anything. */
+:root { --on-glass: #fbfcff; --on-glass-2: rgb(226 233 244 / .76); --edge: rgb(226 236 250 / .26); --lift: rgb(222 232 248 / .13); --lift-2: rgb(222 232 248 / .23); --sink: rgb(8 11 16 / .32); --accent: #dfe8f6; }
+html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; color: var(--on-glass); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
+#glass { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+button { text-shadow: inherit; }
+button svg { width: 17px; height: 17px; fill: currentColor; display: block; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+/* Without a graphics card. */
+.plain #shell { background: linear-gradient(170deg, #7d838e, #3b3f47 60%, #535862); box-shadow: inset 0 0 0 1px rgb(236 242 252 / .55), inset 0 1px 0 #fff; }
+/* Small pieces of clear glass that lie on the big one. */
+.drop { border: 0; border-radius: 99px; background: var(--lift); color: var(--on-glass); box-shadow: inset 0 1px 0 rgb(248 251 255 / .42), inset 0 -1px 0 rgb(226 236 250 / .12), inset 0 0 0 .5px var(--edge), 0 1px 4px rgb(0 0 0 / .22); transition: background .18s, transform .28s cubic-bezier(.3, 1.7, .5, 1); }
+.drop:hover { background: var(--lift-2); }
+.drop:active { transform: scale(.93); }
+.drop:disabled { opacity: .45; cursor: default; }
+.main { background: linear-gradient(180deg, #ffffff, #d3dae5 48%, #a3acba); color: #12151b; text-shadow: none; font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 1px 5px rgb(0 0 0 / .35); }
+.main:hover { background: linear-gradient(180deg, #ffffff, #e2e8f1 48%, #b4bdca); }
+.gold { background: linear-gradient(180deg, #fdeeb9, #e6b84b 46%, #bd8926); color: #231a05; text-shadow: none; box-shadow: inset 0 1px 0 #fffbe9, 0 1px 5px rgb(0 0 0 / .35); }
+.gold:hover { background: linear-gradient(180deg, #fff4cc, #efc55c 46%, #c89330); }
+.gold svg, .main svg { filter: none; }
+.scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(222 232 248 / .4) transparent; }
+.md { line-height: 1.46; overflow-wrap: anywhere; user-select: text; }
+.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md pre, .md table, .md blockquote { margin: 0 0 8px; }
+.md h3 { margin: 12px 0 5px; font-size: 1.05em; font-weight: 650; }
+.md ul, .md ol { padding-left: 20px; } .md li { margin: 3px 0; } .md li > ul, .md li > ol { margin: 3px 0; }
+.md a { color: #cfe0ff; text-decoration-color: rgb(207 224 255 / .5); text-underline-offset: 2px; }
+.md code, .md pre { font: 12.5px/1.45 "Cascadia Mono", Consolas, monospace; background: var(--sink); border-radius: 7px; }
+.md code { padding: 1px 5px; } .md pre { padding: 9px 11px; white-space: pre-wrap; }
+.md hr { border: 0; border-top: 1px solid var(--edge); }
+.md table { border-collapse: collapse; } .md th, .md td { padding: 4px 10px 4px 0; text-align: left; border-bottom: 1px solid var(--edge); vertical-align: top; }
+.md blockquote { padding-left: 11px; border-left: 2px solid var(--silver); color: var(--on-glass-2); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

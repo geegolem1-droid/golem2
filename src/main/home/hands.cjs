@@ -27,7 +27,7 @@ const FREE = new Set(['chats:search', 'mail:search', 'hub:search', 'groupchat:se
   'voice:info', 'voice:stop', 'chats:stop', 'groupchat:stop', 'research:stop', 'team:stop', 'classroom:stop', 'auto:stop', 'work:stop', 'ai:ask-stop', 'recruit:stop', 'computer:stop', 'computer:pause', 'computer:end']);
 // The owner does these by hand: approval cards, what unlocks Golem, keys and passwords, and what reaches past Golem's own window.
 const NEVER = new Set(['approvals:answer', 'requests:approve', 'sentry:unlock', 'sentry:pin', 'supermemory:key', 'agentmail:key', 'ai:key', 'calendar:key', 'canvas:token', 'canvas:feed', 'usage:key', 'google:client', 'boost:key', 'crew:key', 'crew:password', 'research:key', 'recruit:key', 'updates:key', 'texts:setup', 'hermes:connect',
-  'phone:relay', 'phone:offer', 'phone:answer', 'backups:export', 'backups:import', 'windows:open', 'app:folder', 'anansi:choose', 'computer:start', 'computer:go', 'computer:resume', 'computer:plan-answer', 'computer:replan', 'computer:tell', 'computer:config']);
+  'phone:relay', 'phone:offer', 'phone:answer', 'backups:export', 'backups:import', 'windows:open', 'app:folder', 'anansi:choose', 'anansi:remove', 'computer:start', 'computer:go', 'computer:resume', 'computer:plan-answer', 'computer:replan', 'computer:tell', 'computer:config']);
 const LOOKS = new Set(['nick', 'sass', 'theme', 'accent', 'glass', 'textSize', 'reduceMotion', 'unlockShow', 'startPage', 'homeFirst', 'startupAsked']); // of prefs:set
 const MARKS = new Set(['read', 'unread', 'star', 'unstar']), PLAN = new Set(['done', 'undo_done', 'skip', 'move']);
 // Pages whose links Golem or the school put there. In an email or a chat a link can come from anybody, so there it asks.

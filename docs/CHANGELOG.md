@@ -1,5 +1,27 @@
 # Change log
 
+Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
+
+## 8.0.0
+
+New
+- Anansi comes with Golem. Golem puts Anansi 3.0.0 in place by itself when an older or a changed one is on the PC, once it is not busy: it copies its settings first, checks every file, starts it, and brings the old one back if the new one does not start. On a PC without Anansi it is installed only from its page.
+- The Anansi page: version, update, go back, remove, and a switch for keeping it up to date.
+- Golem and Anansi are connected on this PC. The Anansi button starts it, or opens a conversation when it is running. The page opens Anansi's own settings and shows what it is doing.
+- On a call from Home only one of them answers: Anansi needs its name, and High John does not listen while Anansi is spoken to or talks.
+- Anansi gets the guide to Golem and a note about each finished project. While Golem is locked, frozen or closed, it keeps the project notes closed.
+
+Anansi 3.0.0
+- Conversations: opened by the button, the shortcut, Golem or "let's talk". Each sentence without the name is judged first, by its sound, the screen and what was said before, and talk meant for others goes no further.
+- While another app or a call in Golem uses the microphone, it answers only to its name.
+- Practise its name: five times "Anansi" set how sure Windows has to be with your voice.
+- What it remembers is read out only after an OK on the screen when somebody asks out loud.
+
+Changed
+- The code of Anansi is in this repository, in `anansi`, and goes through the same tests on Windows before a release.
+- Requests to ChatGPT may not touch how Anansi is packed, and any change to Anansi needs a second yes.
+- Going back to an older Golem on GitHub takes the Anansi of that version along.
+
 ## 7.0.0
 
 New

@@ -1,0 +1,15 @@
+:root {
+  --ink: #0b0b0d; --ink-2: #141417; --ink-3: #1f2024;
+  --gold: #e0b040; --gold-hi: #fbe7a6; --gold-lo: #97691a;
+  --silver: #c3c9d2; --silver-hi: #f4f6f9; --silver-lo: #8b929e;
+  --danger: #f08a7c;
+  --metal-gold: linear-gradient(180deg, #fbe7a6, #e0b040 48%, #b98524);
+  --metal-silver: linear-gradient(180deg, #fff, #c3c9d2 48%, #8b929e);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--silver-hi); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }

@@ -1,3 +1,17 @@
+## New in 8.0
+- **Anansi now comes with Golem.** When Golem updates, Anansi updates too. There are no more zips to install. Your keys, settings, notes and schedules stay, and Golem copies them first. If the new Anansi does not start, the old one comes back by itself.
+- **The first time:** open Golem and leave it open for a minute. Golem closes the old Anansi, puts **Anansi 3.0.0** in place, starts it, and tells you in your inbox.
+- **The Anansi button** starts it. When it is running, a click opens a conversation. Right-click for its page: version, update, go back, remove, and **Anansi's settings**.
+- **Talk without the name.** Open a conversation with the button, Ctrl + Shift + Space, or "Anansi, let's talk". Then just talk. It works out from the sound, the screen and the talk so far whether you mean it, and stays out of what you say to others. Say "that's all" to end it. It cannot tell whose voice it is, so sending, buying and deleting still ask on the screen.
+- **It hears its name better.** In Anansi's settings, press **Start** beside **Practise its name** and say "Anansi" five times.
+- **Everything from Anansi 2.1 and 2.2** arrives with it: the big view only when you press the mouse against the top edge, the clear silver island, better aim, dragging, QR codes, watching for something and acting on it, prompts at set times, and passing on what a chat says.
+- **On a call with High John**, say "Anansi" first when you mean Anansi. Only one of them answers.
+- **When Golem is locked or frozen**, Anansi keeps the notes about your projects to itself.
+
+Installing by hand: run `Golem-Setup-8.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+Tested on real Windows: an old Anansi replaced by the new one, a new one that does not start taken out again, going back, removing, the top edge, and 60 of 60 small buttons hit. Tested with a pretend Gemini and a pretend microphone: conversations, the name, watching, chats, prompts and QR codes. Not tried: a real voice, a real Gemini key, and the glass over your own windows. To try it, press **Anansi** and say "What is on my screen?"
+
 ## New in 7.0
 - **High John works Golem for you.** On the voice call from **Home**, ask him to open any page or setting, scroll, search, press a button or fill something in. A ring shows what he touches. Before anything that sends, deletes, publishes, installs, pays or changes an account he asks out loud and waits for a spoken yes. His own voice from the loudspeakers cannot count as one.
 - **Marks one by one on video calls.** "Highlight this" moves the mark to the new thing. "Also highlight this", "and can you highlight this" or "in addition" keeps the ones you have and adds another. Up to six at once.

@@ -26,7 +26,7 @@ class Talk {
     return `You are High John, the voice of the owner's own app Golem, on a voice call with the owner at their computer.
 ${p.nick ? `They like to be called "${p.nick}". ` : ''}When the call started it was ${when}.
 Talk like on the phone: warm, short, one thing at a time, with no lists and no symbols that nobody would say out loud. Answer in the language they speak. You hear them. You do not see them or their room, but you can look at Golem's window.
-Their agents work in two teams. Apollo leads Productivity: school, the calendar and scheduling. Titan leads Development: projects, research, writing and code. Chronos, Eshu and Gid Bot are the staff around them.
+${core.anansi?.link?.on ? 'They also have Anansi, an assistant of its own for the rest of their PC: other apps, windows and the screen. You are for what is in Golem. What begins with "Anansi" is not for you: say nothing and wait. When they ask you for something outside Golem, tell them to ask Anansi.\n' : ''}Their agents work in two teams. Apollo leads Productivity: school, the calendar and scheduling. Titan leads Development: projects, research, writing and code. Chronos, Eshu and Gid Bot are the staff around them.
 ${this.closed() ? CLOSED : core.streams?.aboutMe({ call: true }) || ''}
 Use your tools instead of guessing, and say a few words such as "Let me look" before one that takes a moment. Say plainly when you do not know something. When ask_golem needs their yes, tell them to press Allow on the screen; there a yes said out loud does not count.
 ${this.hands.brief()}
@@ -48,7 +48,7 @@ Never ask for passwords or codes. If they may be in danger or talk about hurting
   }
   say(c, v) { if (c.ready && c.ws?.readyState === 1) c.ws.send(JSON.stringify(v)); else { c.held.push(v); if (c.held.length > HELD) c.held.shift(); } }
   // Sound from the microphone, 16 kHz. Nothing in it means only that the window is still there.
-  sound(u) { const c = this.at; if (!c) return false; c.seen = this.now(); if (u.length) this.say(c, { realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64(this.hands.sound(c, u)) } } }); return true; }
+  sound(u) { const c = this.at; if (!c) return false; c.seen = this.now(); const other = !!this.core.anansi?.speaks; if (other !== !!c.other) { c.other = other; if (other) this.mute(); } if (u.length && !other) this.say(c, { realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64(this.hands.sound(c, u)) } } }); return true; }
   mute() { if (this.at) this.say(this.at, { realtimeInput: { audioStreamEnd: true } }); }
   hear(c, me, m) {
     if (this.at !== c || c.me !== me) return;

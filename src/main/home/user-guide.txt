@@ -298,7 +298,21 @@ Golem checks the sender, the question, the time and the password, and each answe
 
 The shared memory of Chronos and Gid Bot is off. Its switch is in Chronos' locker, with the expected use of your free Supermemory credit. It holds the Group Chat without keys and passwords.
 
-After each project Chronos writes a short briefing for Anansi. Golem cannot reach Anansi yet, so you find it as a note in **Knowledge**.
+After each project Chronos writes a short briefing for Anansi. Anansi gets it as soon as it runs while Golem is unlocked. It is also a note in **Knowledge**.
+
+### Anansi
+
+Anansi is an app of its own that sees your whole screen. It comes with Golem and is kept up to date by it.
+
+- **Click Anansi** in the main menu to start it, or to talk to it when it is running. **Right-click** it for its page.
+- **Update.** When Golem brings a newer Anansi, it is put in place within a few minutes, once Anansi is not busy. Its settings are copied first, to `%APPDATA%\Anansi copies`. **Go back** brings the one from before back, and it then stays until Golem brings a newer one.
+- **Anansi's settings** opens its own settings window. Its keys are kept by Anansi, not by Golem.
+- **Remove** takes it off the PC. Its settings and keys stay unless you tick the box. Removing Golem does not remove Anansi.
+- **What they tell each other.** Golem gives Anansi a guide to its menus and the notes about finished projects, and tells it whether Golem is locked and whether you are on a call. Anansi tells Golem whether it sleeps, listens or works. Golem cannot make Anansi click, type or send, and Anansi cannot press anything in Golem through this.
+- **On a call with High John:** say "Anansi" first when you mean Anansi. High John then does not listen until Anansi is done. Everything else is for High John. He is for what is in Golem, Anansi for the rest of the PC.
+- **Locked or frozen:** Anansi does not show, say or use the project notes until Golem is open again.
+
+How to talk to it is in [Anansi's own guide](../anansi/README.md).
 
 ### Which AI your projects use
 
