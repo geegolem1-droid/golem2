@@ -86,6 +86,8 @@ const ui = {
   launchAnansi: executable => shell.openPath(executable),
   async save(name, data) { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(name)) }); if (r.canceled || !r.filePath) return false; await fs.promises.writeFile(r.filePath, data); return true; },
   async pick(filters) { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters }); if (r.canceled || !r.filePaths[0]) return null; return { name: path.basename(r.filePaths[0]), data: await fs.promises.readFile(r.filePaths[0]) }; },
+  // A small copy of one of Golem's own pictures, for a strip or a card.
+  thumb: (file, width) => { try { const p = nativeImage.createFromPath(file); return p.isEmpty() ? '' : 'data:image/jpeg;base64,' + p.resize({ width }).toJPEG(74).toString('base64'); } catch { return ''; } },
   // Only the paths, so that many large files are read one at a time. Opens where downloads land.
   async pickPaths({ folder = false, filters }) { const r = await dialog.showOpenDialog(win, { defaultPath: app.getPath('downloads'), properties: folder ? ['openDirectory'] : ['openFile', 'multiSelections'], ...(folder ? {} : { filters }) }); return r.canceled ? [] : r.filePaths; },
   removeOldCopies: () => removeOld(core)
@@ -132,7 +134,7 @@ async function start() {
   try { tls.setDefaultCACertificates([...tls.getCACertificates('bundled'), ...tls.getCACertificates('system')]); } catch { /* managed school PCs may add their own certificates to Windows */ }
   lockSession();
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
-  protocol.handle('golem', handler({ blobs: id => { if (core.sentry.locked) throw new Error('locked'); const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); } }));
+  protocol.handle('golem', handler({ blobs: id => { if (core.sentry.locked) throw new Error('locked'); const apart = core.studio?.blob(id); if (apart) return { type: apart.type, name: apart.name, show: core.files.canShow(apart.type), data: apart.data }; const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
   const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
