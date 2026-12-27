@@ -4,6 +4,8 @@ import { h, fill, call, run, toast, dialog, menu, toggle, badge, ago, safeLink, 
 import { on, emit, nav } from './state.js';
 import { qr } from './phone.js';
 import { addSection } from './settings.js';
+import { offline } from './need.js';
+import { turnOffline } from './offline.js';
 const CF = 'https://dash.cloudflare.com/profile/api-tokens', BLUE = 'https://dashboard.sendblue.com', show = n => /^\+1\d{10}$/.test(n) ? `(${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
 const secret = (label, placeholder) => h('input.input', { type: 'password', autocomplete: 'off', maxLength: 300, 'aria-label': label, placeholder }), field = (label, el) => h('label.field', label, el), errors = fn => async () => { try { return await fn(); } catch (e) { toast(e.message, { bad: true }); return undefined; } };
 const cloudflare = token => h('li', h('b', 'Cloudflare. '), 'Make a free account, or sign in: ', safeLink('https://dash.cloudflare.com/sign-up', 'dash.cloudflare.com'), '. No card is needed. Open ', safeLink(CF, 'API Tokens'), ', press Create Token, choose the template "Edit Cloudflare Workers", then your account and All zones. Golem uses the token once and does not save it.', field('Cloudflare token', token));
@@ -20,6 +22,7 @@ export const callButtons = (where, onerror = e => toast(e.message, { bad: true }
 const SINCE = { chronos: 6 }; // the first helper that knows this agent; an older one would let High John answer
 export async function askVideo(anchor, who) {
   let st = await call('texts:state'); const name = WHO[who], again = () => setup(st, () => {}), stuck = !!st.on && (!!st.error || !st.calls); if (stuck) st = await call('texts:sync').catch(() => call('texts:state')); const ask = async (title, text, label, go, more = []) => { const v = await dialog({ title, body: h('p', text), actions: [{ label: 'Not now', value: null }, ...more, { label, value: 'go', primary: true }] }); if (v === 'go') await go(); else if (v === 'again') await again(); };
+  if (offline()) return ask('Offline mode is on', `Video calls with ${name} run on Gemini. Switch offline mode off to call.`, 'Switch it off', async () => { await turnOffline(false); if (!offline()) await askVideo(anchor, who); });
   if (!st.on) return st.gemini ? ask('Set up video calls first', `${name} can talk with you on a video call and see what your camera sees. That needs a small helper in your own free Cloudflare account, set up once.`, 'Set up', again) : ask('Add your Gemini key first', `On a video call ${name} thinks with Gemini. Add the key in Systems, AI provider, and then press Video call again.`, 'Add the key', () => nav.go('settings/ai'));
   if (st.helper && st.helper < (SINCE[who] || 0)) return ask(`Set up again to call ${name}`, `Your helper online is from an older Golem that does not know ${name} yet, so High John would answer instead. Setting it up again takes a Cloudflare token and about a minute.`, 'Set up again', again);
   if (st.error || !st.calls) return ask('The helper online does not answer', `${st.error || 'It was just set up, and a new one can take a few minutes.'} If it stays like this, set it up again.`, 'Try again', () => askVideo(anchor, who), [{ label: 'Set up again', value: 'again' }]);
