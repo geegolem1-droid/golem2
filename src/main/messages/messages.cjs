@@ -32,7 +32,7 @@ function groupOf(sub, title) {
 
 class Messages extends EventEmitter {
   constructor({ helper, store, audit, notify = () => {}, held = () => false, now = () => Date.now(), every = {} }) {
-    super(); Object.assign(this, { helper, store, audit, notify, held, now }); this.every = { news: 20000, quiet: 8000, pause: 5000, back: 10000, asks: 15000, busy: 30000, none: 60000, alert: 3000, ...every };
+    super(); Object.assign(this, { helper, store, audit, notify, held, now }); this.every = { news: 20000, quiet: 8000, pause: 5000, back: 10000, asks: 15000, busy: 30000, none: 60000, notes: 20000, alert: 3000, ...every };
     this.status = 'off'; this.turn = 0; this.news = false; this.noted = false; this.notes = []; this.handles = new Map(); this.alerts = []; this.trace = []; this.wake = null; this.again = false; this.book = null; this.step = null;
     helper.on('news', e => { this.news = !!e.on; if (e.on) this.poke(); }); helper.on('notes', e => { this.noted = !!e.on; this.tell(); }); helper.on('changed', () => this.poke()); helper.on('note', e => this.heard(e)); helper.on('guide', e => this.guided(e)); helper.on('gone', () => { this.news = this.noted = false; if (this.step) { this.step = null; this.tell(); } this.poke(); });
   }
@@ -66,9 +66,11 @@ class Messages extends EventEmitter {
   }
   async join() {
     const h = this.helper; await h.start(); const { bluetooth } = await h.call('hello'); if (bluetooth !== 'on') throw Object.assign(new Error('Bluetooth'), { state: bluetooth === 'none' ? 'nobt' : 'btoff' });
-    this.news = false; await h.call('connect', { phone: this.doc.phone.id }, ASK); this.handles.clear(); h.call('notes', { phone: this.doc.phone.id }, ASK).catch(() => {}); // the group names; the texts come without them too
+    this.news = false; await h.call('connect', { phone: this.doc.phone.id }, ASK); this.handles.clear(); this.linked = false; this.askNotes();
   }
-  async listen(mine) { while (mine() && !this.held()) { await this.pull(mine); if (!mine()) return; await this.nap(this.news ? this.every.news : this.every.quiet); } }
+  // The group names. The texts come without them too. A real iPhone is often not to be reached for them at first, and is a moment later, so Golem asks again until it answers.
+  askNotes() { this.askedAt = this.now(); this.helper.call('notes', { phone: this.doc.phone.id }, ASK).then(() => { this.linked = true; }, () => {}); }
+  async listen(mine) { while (mine() && !this.held()) { await this.pull(mine); if (!mine()) return; if (!this.linked && this.now() - this.askedAt >= this.every.notes) this.askNotes(); await this.nap(this.news ? this.every.news : this.every.quiet); } }
   // What stands in the way, and how long to wait before the next try.
   async why(e, fails) {
     if (e.state) { this.set(e.state); return e.state === 'nobt' ? this.every.none : this.every.back; } if ((e.code & 0x7f) === CLOSED) { this.set('asks'); return this.every.asks; }

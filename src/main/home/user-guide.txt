@@ -90,7 +90,7 @@ Microsoft's Phone Link has to be closed, because only one app at a time gets an 
 
 **What you can do**
 
-- **Read** recent messages and every new one, by person and by group. The box at the top searches names and words.
+- **Read** your messages by person and by group. An iPhone gives about its last day. From then on Golem keeps every new one. The box at the top searches names and words.
 - **Answer** one person. Write below the conversation and press Enter, or the arrow. Shift + Enter starts a new line. The pencil writes to somebody new, by phone number or email address. The iPhone sends it, as an iMessage or as a text.
 - **Give a name** to a number, under the three dots of a conversation. It counts only in Golem.
 - The gear holds the rest: whether Golem tells you about new messages, whether opening one here also marks it as read on the iPhone, and **Copy log** for when something does not work.
@@ -98,7 +98,7 @@ Microsoft's Phone Link has to be closed, because only one app at a time gets an 
 **What an iPhone does not give over Bluetooth**
 
 - Photos and other attachments. Golem says that one came, and you look at it on the iPhone.
-- What you send from the iPhone itself, and history from before you connected, apart from recent messages.
+- What you send from the iPhone itself, and history from before you connected, apart from about the last day.
 - Writing into group chats. You can read them here and answer on the iPhone.
 - Whether a text came from a group, while Share System Notifications is off. Then it stands under the person who wrote it, and Golem warns you that an answer goes to that person alone.
 
