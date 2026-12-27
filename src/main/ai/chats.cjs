@@ -19,7 +19,7 @@ const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
   // context: async query => [{ kind, title, text, ref, untrusted }] extra material picked for this question
   constructor({ store, ai, actions, memory, audit, prefs, now = () => new Date() }) {
-    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.online = () => true; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
+    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.online = () => true; this.idle = () => false; this.open = () => []; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
   }
   emit(e) { for (const fn of this.listeners) fn(e); }
   index() { return this.store.get('chats', []); }
@@ -184,10 +184,10 @@ class Chats {
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
       const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: `<app_notes>\n${facts}\n</app_notes>\n\n${question.text || 'Look at this picture.'}`, images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
-      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name)); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
+      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
       let given = [];
       const use = async call => {
-        signal.throwIfAborted(); if (near) call.name = small.real(call.name, given);
+        signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now)); }
         if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
         const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
@@ -197,8 +197,6 @@ class Chats {
           if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin')) throw new Error('That action is not available in chat.');
           if (near && spec) call.args = small.mend(call.args, spec.input.json());
           out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
-          const swap = near && out.status === 'failed' && /no task with that id|Only assignments typed/.test(out.message) ? small.other(call.name, call.args) : null;
-          if (swap && may(swap[0])) { const again = await this.actions.execute(swap[0], swap[1], { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who }); if (again.status === 'done') { out = again; [call.name, call.args] = swap; spec = this.actions.get(call.name); row.action = call.name; row.title = spec.title; } }
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
         row.status = out.status; delete row.approvalId;
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;
