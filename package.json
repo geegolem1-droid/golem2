@@ -50,6 +50,10 @@
       "anansi/{src,ui}/**",
       "package.json",
       "!**/*.{md,map,ts}",
+      "!node_modules/@microsoft/copilot-sdk-*/**",
+      "!node_modules/@microsoft/copilot-sdk/docs/**",
+      "!node_modules/koffi/**",
+      "!node_modules/@koromix/**",
       "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
       "anansi/README.md"
     ],
