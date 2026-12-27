@@ -19,6 +19,7 @@ Changed
 Fixed
 - A tab that closes itself, as some sign-ins do, is gone. Before, it stayed as an empty tab.
 - Two saves in the same thousandth of a second: the later one counts.
+- Knowledge, High John's memory: a change draws the page once, not twice, and the number of private items is right while texting is set up.
 
 Needs Set up again in Systems, Texting and calls (helper version 7).
 
