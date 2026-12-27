@@ -36,7 +36,7 @@ export const PLACES = {
   planner: { team: 'development', look: 'rock', seed: 97, size: 22, orbit: 203, up: -1, roll: 34, at: 44 },
   reviewer: { team: 'development', look: 'gas', seed: 101, size: 26, orbit: 228, up: 20, roll: 34, at: 84 },
   operator: { team: 'development', look: 'land', seed: 113, size: 25, orbit: 178, up: 3, roll: 19, at: 228 },
-  animation: { team: 'development', look: 'gas', seed: 149, size: 24, orbit: 178, up: -14, roll: -9, at: 272 },
+  animation: { team: 'development', look: 'gas', seed: 149, size: 24, orbit: 278, up: 28, roll: -27, at: 272 },
   chronos: { team: 'staff', look: 'rock', seed: 127, size: 23, at: 68 },
   eshu: { team: 'staff', look: 'rock', seed: 131, size: 23, at: 260 },
   gidbot: { team: 'staff', look: 'rock', seed: 139, size: 23, at: 144 }
