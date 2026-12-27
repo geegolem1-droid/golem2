@@ -6,6 +6,7 @@ import { tint, groupOf, loadGroups, groupRooms } from './groupchat.js';
 import { approvalCard } from './chat.js';
 import { stateBadge } from './team.js';
 import { loader } from './loaders.js';
+import { needAI } from './need.js';
 
 const NS = 'http://www.w3.org/2000/svg', s = (tag, set = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(set)) el.setAttribute(k, v); el.append(...kids); return el; };
 const agent = id => state.team.agents.find(a => a.id === id) || (state.team.staff || []).find(a => a.id === id), name = id => ({ you: 'you', table: 'the table' }[id] || agent(id)?.name || 'Somebody');
@@ -92,7 +93,7 @@ function tableView(root, where) {
   };
   const field = h('textarea', { rows: 1, maxLength: 6000, 'aria-label': 'A job for the Round Table', placeholder: 'What should the table work on?', oninput: () => { text = field.value; field.style.height = 'auto'; field.style.height = Math.min(field.scrollHeight, 180) + 'px'; send.disabled = text.trim().length < 3; }, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) hand(); } } });
   const send = h('button.btn.primary', { disabled: true, onclick: () => hand() }, 'Give it to Chronos');
-  const hand = run(async () => { if (!state.ai.ready) { nav.go('settings/ai'); toast('Choose an AI provider first.'); return; } send.disabled = true; const { room } = await call('table:ask', { text: text.trim() }); asked = { room, t: Date.now(), had: v.jobs[0]?.id || '' }; field.value = text = ''; field.style.height = 'auto'; await loadGroups(); setTimeout(draw, 1600); if (where) nav.go('table'); else draw(); });
+  const hand = run(async () => { if (!state.ai.ready) { needAI(); return; } send.disabled = true; const { room } = await call('table:ask', { text: text.trim() }); asked = { room, t: Date.now(), had: v.jobs[0]?.id || '' }; field.value = text = ''; field.style.height = 'auto'; await loadGroups(); setTimeout(draw, 1600); if (where) nav.go('table'); else draw(); });
   const limits = h('div.seg'), composer = h('div.rt-ask', field, h('div.row', h('span.muted.small', 'At most'), limits, h('span.muted.small.grow', 'AI requests for one job'), send)), earlier = h('section.group'), result = h('section.rt-result');
   const drawAfter = () => {
     fill(limits, v.limits.map(n => h('button', { class: n === v.limit ? 'on' : '', 'aria-pressed': String(n === v.limit), onclick: run(async () => { await call('table:limit', { limit: n }); }) }, String(n))));

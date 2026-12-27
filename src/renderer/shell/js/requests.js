@@ -3,6 +3,7 @@
 import { h, fill, icon, call, run, toast, dialog, confirmBox, promptBox, iconBtn, badge, empty, ago, stamp, plural, row, toggle } from './lib.js';
 import { state, nav, scope } from './state.js';
 import { loader } from './loaders.js';
+import { needAI } from './need.js';
 const SITES = { keys: 'https://github.com/settings/personal-access-tokens', chatgpt: 'https://chatgpt.com/' };
 const WORD = { writing: ['Writing prompt', 'accent'], sent: ['Sent', ''], waiting: ['Waiting for code', ''], checking: ['Checking', 'accent'], ready: ['Needs approval', 'ok'], merging: ['Merging', 'accent'], publishing: ['Publishing', 'accent'], done: ['Done', 'ok'], failed: ['Failed', 'bad'], cancelled: ['Cancelled', ''] };
 const MAIL = { sending: 'being sent', sent: 'sent', unsure: 'may or may not have been sent', failed: 'not sent' };
@@ -11,7 +12,7 @@ const redOnes = j => (j.found || []).filter(f => f.level === 'flag');
 
 function home(root) {
   const sc = scope(), list = h('div'), top = h('div'), mail = h('div'), card = h('div'), back = h('div'), wish = h('textarea.input', { rows: 5, maxLength: 6000, 'aria-label': 'What should change in Golem?', placeholder: 'For example: add a button on the Planner page that copies today\'s plan.' });
-  const go = h('button.btn.primary', { onclick: run(async () => { if (!state.ai.ready) { nav.go('settings/ai'); toast('Choose an AI provider first.'); return; } if (wish.value.trim().length < 5) { toast('Write what should change first.', { bad: true }); return; } const j = await call('requests:start', { wish: wish.value.trim() }); wish.value = ''; nav.go('requests/' + j.id); }) }, icon('send', 15), 'Send request');
+  const go = h('button.btn.primary', { onclick: run(async () => { if (!state.ai.ready) { needAI(); return; } if (wish.value.trim().length < 5) { toast('Write what should change first.', { bad: true }); return; } const j = await call('requests:start', { wish: wish.value.trim() }); wish.value = ''; nav.go('requests/' + j.id); }) }, icon('send', 15), 'Send request');
   root.append(h('div.page.requests', h('div.page-head', h('div', h('h1', 'Update Requests'), h('p.muted', 'Ask for a change to Golem. CodeBot writes the prompt, ChatGPT writes the code, CodeBot checks it, and nothing goes in without your yes.'))), top, h('section.card.rq-ask', h('label.field', h('span', 'What should change in Golem?'), wish), h('div.row.between', h('span.muted.small', 'One change at a time works best.'), go)), list, card, mail, back));
   const draw = d => {
     fill(top, !d.hasKey && h('div.callout', h('p', 'Golem needs its GitHub key to see what ChatGPT did.'), h('button.btn.sm', { onclick: () => nav.go('settings/updates') }, 'Add the key')));

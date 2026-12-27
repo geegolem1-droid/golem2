@@ -35,7 +35,7 @@ class Lockers {
     for (const [k, v] of Object.entries(patch)) {
       if (v === undefined) continue; if (this.locked(id)[k]) throw new Error(this.locked(id)[k]);
       if (k === 'levels') { const next = { ...old.levels }; for (const [scope, n] of Object.entries(v)) { if (!this.scopes[scope] || !Number.isInteger(n) || n < 0 || n > FULL) throw new Error('That level is not allowed here.'); next[scope] = n; } put.levels = next; }
-      else if (k === 'no') put.no = [...new Set(v)].filter(x => this.actions.map.has(x)); else if (k === 'ai') put.ai = v?.provider ? this.boost.valid(v) : null; else if (k === 'extra') put.extra = clip(v.trim(), 4000); else if (Object.hasOwn(NEW, k)) put[k] = !!v; else { const f = this.field(id, k); if (typeof v !== typeof f.start) throw new Error('That does not fit here.'); f.check?.(v); put[k] = v; }
+      else if (k === 'no') put.no = [...new Set(v)].filter(x => this.actions.map.has(x)); else if (k === 'ai') put.ai = v?.provider ? this.boost.valid(v, { code: this.team.codes({ who: id }) }) : null; else if (k === 'extra') put.extra = clip(v.trim(), 4000); else if (Object.hasOwn(NEW, k)) put[k] = !!v; else { const f = this.field(id, k); if (typeof v !== typeof f.start) throw new Error('That does not fit here.'); f.check?.(v); put[k] = v; }
     }
     return this.put(id, a.name, old, put);
   }

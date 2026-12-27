@@ -401,6 +401,23 @@ Is it still not right? Let Claude fix it:
 
 A page made here has no internet, so it cannot load outside pictures, maps or scripts. Golem keeps what you type into it, up to 200 KB for each page, if the page saves it. To start fresh: the three dots, **Clear what is saved in it**. A downloaded copy in your browser has its own memory. React components and Mermaid diagrams, which Claude can show, are kept as code but not shown as a preview.
 
+### GitHub Copilot, for code
+
+The agents of your Development team can write code with GitHub Copilot, on the plan of your own GitHub account. The student plan works.
+
+1. Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. Golem downloads GitHub's own Copilot program, about 97 MB.
+2. GitHub's page opens in your usual browser. Sign in and allow it. It also asks for access to your repositories and gists: GitHub asks that of everybody who uses this program, and Golem gives Copilot nothing to open or change them with.
+3. If Golem says **Copilot is not on yet**, follow the steps it shows, then press **Check again**. GitHub may ask you to sign in once more. If GitHub only offers plans that cost money, do not buy one: the student plan can take some days.
+4. Switch it on for an agent. CodeBot is the one to start with. For a single project, open it and press its AI button.
+
+Good to know:
+
+- **Credits.** Your plan has a set amount for each month, and the page shows what is left. A big page can use many. When they are gone, Golem's own AI carries on and says so.
+- **Which model** answers is Copilot's choice on the student plan. The answer says which one it was.
+- **It asks like the others.** Copilot cannot run commands or open files by itself. It has the tools of that agent, and your permissions count as always.
+- **Offline mode** switches it off.
+- **Disconnect** signs out, removes the program, and gives the agents back what they had.
+
 ### The Studio: videos, 3D models and games
 
 Your **Animation Agent** in the Development team makes videos, 3D models and games with Blender. Blender is a free program that runs on your PC. Golem finds it by itself when it is installed.
@@ -480,9 +497,27 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 
 - **Google Gemini** has a free tier and can also listen to your voice. Google's terms say you must be 18 or older to use the API, and text sent on the free tier may be read by people at Google and used to improve its products. Decide this with a parent.
 - **Anthropic, OpenAI, OpenRouter** cost money per use and have their own age rules.
-- **Ollama** runs on your PC and sends nothing out. It needs a model on the PC and is slow without a graphics card.
+- **Ollama** runs on your PC and sends nothing out. It needs a model on the PC and is slow without a graphics card. To use it only now and then, see [Offline mode](#offline-mode).
 
 Without an AI, the lists, planner, reminders, Canvas link, email and phone sync still work. Chat, research summaries and drafts do not.
+
+## Offline mode
+
+With offline mode, a model on this PC does the thinking, in place of Gemini or any other AI on the internet. It works with and without internet, it is free, and what you ask stays on the PC.
+
+**Set it up once, while you have internet:**
+
+1. Open **Systems, Offline mode** and press **Open the Ollama page**. Ollama is the free program that runs the model. Download it there, run its installer, and press **Check again** in Golem.
+2. Press **Get it** on a model. The button says how big it is. You can keep using Golem, stop the download, and carry on later from the same place.
+3. Close big apps and browser tabs you do not need. The model has to fit in the memory that is free, and the page says whether it does.
+
+**Switch it on and off** on that page, or with the button that says **Active** at the top. It says **Offline** while the mode is on. When the internet drops, Golem offers to switch.
+
+**What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, the Classroom and work in the background. One model answers one thing at a time, and you go first. When you have both models, the quick one answers most things, and the bigger one takes algebra, languages, writing, projects, creations and pictures while there is memory for it. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
+
+**Works without internet:** chats, School, Planner, reminders, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
+
+**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 
 ## What Golem may do
 
