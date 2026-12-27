@@ -60,7 +60,7 @@ export async function openThread(room, id) {
     phase: s => h('li.th-phase', h('span', s.text)),
     read: s => h('li.th-step', icon('knowledge', 15), h('details.th-read', h('summary', `Started with ${plural(s.used.length, 'thing')} it had`), Object.entries(Object.groupBy(s.used, u => WHAT[u.kind] || 'Also')).map(([name, l]) => h('div', h('span.muted.small', name), l.map(u => h('p', u.title)))))),
     think: s => {
-      if (s.live) tall.add(s.id); const words = s.live ? s.writing ? 'Writing' : 'Thinking' : `${s.failed ? 'Asked the AI, without an answer' : s.text ? 'Thought' : 'Asked the AI'}${took(s.ms) ? ` for ${took(s.ms)}` : ''}`;
+      if (s.live) tall.add(s.id); const words = s.live ? s.writing ? 'Writing' : 'Thinking' : `${s.text ? 'Thought' : s.failed ? 'Asked the AI, without an answer' : 'Asked the AI'}${took(s.ms) ? ` for ${took(s.ms)}` : ''}`;
       return h('li.th-step.th-think', { class: s.live ? 'at-work' : s.text ? '' : 'quiet' }, s.live ? loader(t.who, { size: 15 }) : icon('orb', 15), h('div', h('span.th-label', { title: s.by ? 'With ' + s.by : null }, words), s.text && text(s, markdown(s.text))));
     },
     say: s => h('li.th-step.th-say', icon('chats', 15), h('div', h('span.th-label', 'Says'), text(s, markdown(s.text)))),
