@@ -7,14 +7,14 @@ function install({ core, on, ui, app }) {
   on('blender:get', s.none(), () => blender.status());
   on('blender:choose', s.none(), () => blender.choose());
 
-  const vector = s.arr(s.num({ min: -100, max: 100 }), { min: 3, max: 3 });
+  const vector = s.arr(s.num({ min: -100, max: 100 }), { max: 3 });
   const object = s.obj({
     name: s.str({ min: 1, max: 48 }),
     shape: s.str({ enum: ['cube', 'sphere', 'cylinder', 'cone', 'torus'] }),
     color: s.str({ max: 7, optional: true }),
     start: vector,
     end: vector,
-    scale: vector.optional ? vector : vector
+    scale: s.arr(s.num({ min: 0.01, max: 20 }), { max: 3, optional: true })
   });
   core.actions.add({
     id: 'blender_status', title: 'Check Blender', scope: 'golem', level: 1, untrusted: true, use: ['chat'],
@@ -26,9 +26,9 @@ function install({ core, on, ui, app }) {
     input: s.obj({
       title: s.str({ min: 1, max: 80 }),
       seconds: s.num({ min: 1, max: 20, int: true, optional: true }),
-      fps: s.num({ enum: [24, 30, 60], int: true, optional: true }),
-      width: s.num({ enum: [640, 1280, 1920], int: true, optional: true }),
-      height: s.num({ enum: [360, 720, 1080], int: true, optional: true }),
+      fps: s.num({ min: 24, max: 60, int: true, optional: true }),
+      width: s.num({ min: 640, max: 1920, int: true, optional: true }),
+      height: s.num({ min: 360, max: 1080, int: true, optional: true }),
       objects: s.arr(s.obj({
         name: s.str({ min: 1, max: 48 }),
         shape: s.str({ enum: ['cube', 'sphere', 'cylinder', 'cone', 'torus'] }),
