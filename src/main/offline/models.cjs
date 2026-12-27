@@ -5,6 +5,6 @@ const MODELS = [
   { id: 'lfm3:1.7b', name: 'LFM3 1.7B', role: 'fast', size: 1099638680, sees: false, terms: 'By Liquid AI. Free for personal use.', page: 'https://ollama.com/library/lfm3',
     about: 'Small and quick, for every day. In the test it got 61 of 66 jobs with your tasks, school and notes right, most of them in about 5 seconds. It cannot look at pictures, and it slips on tricky questions.' },
   { id: 'qwen3.5:4b', name: 'Qwen3.5 4B', role: 'deep', size: 3324173934, sees: true, terms: 'By Alibaba. Free, open licence.', page: 'https://ollama.com/library/qwen3.5',
-    about: 'Thinks better and can look at pictures, but slower. In the test it got 79 of 88 of the same jobs right, in 33 to 47 seconds each, and 7 of 9 hard questions. Golem uses it for projects and creations while there is memory for it.' }
+    about: 'Thinks better and can look at pictures, but slower. In the test it got 79 of 88 of the same jobs right, in 33 to 47 seconds each, and 7 of 9 hard questions. Golem uses it for algebra, languages, writing, projects and creations while there is memory for it.' }
 ];
 module.exports = { MODELS };

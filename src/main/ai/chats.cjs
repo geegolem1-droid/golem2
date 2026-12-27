@@ -156,7 +156,8 @@ class Chats {
       for (const x of extra) used.push({ kind: x.kind, title: x.title, ref: x.ref || '' });
       // Projects, and chats that make something, use the stronger AI. pick: what the owner chose for this one project.
       const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || who === 'animation' || this.boost.wants(question.text, !!this.creations?.about(chat).length));
-      const by = this.sourceOf(chat, who), reach = async (messages, more) => { const options = { from: by, front: !chat.project || !!chat.talk, ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
+      const by = this.sourceOf(chat, who), { deep } = this.ai.offline ? this.ai.local() : {}, bigger = deep && !boosted && small.hard(question.text) && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null; if (bigger) reply.model = this.ai.title?.(deep) || deep;
+      const reach = async (messages, more) => { const options = { from: by, front: !chat.project || !!chat.talk, ...(bigger ? { use: bigger } : {}), ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
       const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
@@ -186,8 +187,11 @@ class Chats {
       // Plugin tools that suit the question, and any the AI looked up on the way.
       const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
       let given = [];
+      const did = new Set(); let twice = false;
       const use = async call => {
-        signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now)); }
+        signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now));
+          // Small models can ask the same thing again and again. The second time they are told to answer.
+          const key = call.name + JSON.stringify(call.args || {}); if (did.has(key)) { twice = true; talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: 'You did this already, and the result is above. Answer now with what you know.' }); return; } did.add(key); }
         if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
         const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
@@ -214,13 +218,13 @@ class Chats {
       push(); const last = near ? NEAR.steps : MAX_STEPS;
       for (let step = 0; ; step++) {
         const before = reply.text ? reply.text + '\n\n' : '';
-        const tools = given = kit(), say = list => ask(talk, { signal, tools: step < last && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
+        const tools = given = kit(), say = list => ask(talk, { signal, tools: step < last && !twice && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
         // Not every model can see. The question matters more than the picture of the page next to it.
         if (glance.length && !step) try { r = await say(tools); } catch (e) { if (e.code !== 'request') throw e; const last = talk.at(-1); last.images = question.images; last.content += '\n\n[Your AI model could not look at the picture of the page. Say so.]'; r = null; } if (!r)
         // A provider refuses the whole message over one tool it dislikes. Plugins must never take the chat down with them.
         try { r = await say(tools); } catch (e) { if (e.code !== 'request' || !extras || !this.plugins?.pick(about, found).length || talk.some(m => m.role === 'tool')) throw e; extras = false; r = await say(kit()); reply.note = 'Your AI provider did not accept the plugin tools, so Golem answered without them.'; }
         reply.text = (before + r.text).trim(); if (r.cut) reply.cut = true;
-        if (!r.toolCalls.length || step >= last) break;
+        if (!r.toolCalls.length || step >= last || twice) break;
         talk.push({ role: 'assistant', content: r.text, toolCalls: r.toolCalls, raw: r.raw, by: r.by });
         for (const call of r.toolCalls) await use(call);
         // A tool that already says everything there is to say ends the answer, which saves one request.

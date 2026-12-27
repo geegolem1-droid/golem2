@@ -60,6 +60,9 @@ test('a request always fits: the rules and the question stay, old talk goes firs
   const long = 'word '.repeat(9000), talk = [{ role: 'system', content: 'RULES' }, { role: 'user', content: 'old ' + long }, { role: 'assistant', content: 'old answer' }, { role: 'user', content: 'QUESTION' }, { role: 'assistant', content: '', toolCalls: [{ id: '1', name: 'x', args: {} }] }, { role: 'tool', name: 'x', toolCallId: '1', content: long }]; const f = K.fit(talk, [], 6000); assert.ok(f.reduce((n, m) => n + K.tokens(m.content), 0) <= 6000); assert.deepEqual(f.map(m => m.role), ['system', 'user', 'assistant', 'tool']); assert.equal(f[0].content, 'RULES'); assert.equal(f[1].content, 'QUESTION'); assert.match(f[3].content, /shortened to fit/); assert.equal(talk[5].content, long, 'the original stays whole');
   const doc = K.fit([{ role: 'system', content: 'RULES' }, { role: 'user', content: long + 'What does it say?' }], [], 3000); assert.match(doc[1].content, /What does it say\?$/);
 });
+test('a model that goes round in circles is stopped, and the owner always gets an answer', async () => {
+  const w = await build({ reply: b => b.tools?.length ? use('get_overview', {}) : { text: 'Nothing is due.' } }), r = await w.say('What is due today?'); assert.equal(r.text, 'Nothing is due.'); assert.equal(w.o.seen.length, 3); w.o.reply = () => ({ text: '' }); assert.match((await w.say('What is due today?')).error, /smaller steps/); w.close();
+});
 test('thoughts that a model writes into its answer are left out', async () => {
   const w = await build({ reply: () => ({ text: '<think> The owner says hello. I should </think> Hello, Gee.' }) }); assert.equal((await w.say('hello')).text, 'Hello, Gee.'); w.close();
 });
@@ -68,6 +71,7 @@ test('one answer at a time, and the owner goes first', async () => {
 });
 test('the bigger model works only while there is memory for it, and a picture is told about when the model cannot see', async () => {
   const deep = { id: 'big-one', size: 6e9 }, w = await build({ models: [FAST, deep], free: 20e9 }); await w.call('offline:choose', { deep: 'big-one' }); assert.equal(w.core.ai.fits('big-one'), true); w.core.offline.memory = () => ({ total: 16e9, free: 3e9 }); w.core.offline.seen.loaded = FAST.id; assert.equal(w.core.ai.fits('big-one'), false); assert.equal(w.core.ai.fits(FAST.id), true, 'the one that is loaded has its place');
+  w.core.offline.memory = () => ({ total: 16e9, free: 12e9 }); const r = await w.say('Correct my French: je suis mangé'); assert.equal(w.o.seen.at(-1).model, 'big-one'); assert.equal(r.model, 'big-one'); w.core.offline.memory = () => ({ total: 16e9, free: 1e9 }); assert.equal(w.core.ai.fits('big-one'), true, 'it is loaded now'); await w.say('Hello again'); assert.equal(w.o.seen.at(-1).model, FAST.id); await w.say('Correct my French: je suis mangé'); assert.equal(w.o.seen.at(-1).model, FAST.id, 'no room for it');
   w.core.offline.eyes.set(FAST.id, false); await w.say('What is this?', { images: ['data:image/png;base64,iVBORw0KGgo='] }); const q = w.o.seen.at(-1); assert.ok(!q.messages.some(m => m.images)); assert.match(user(q), /cannot look at pictures/); w.core.offline.eyes.set(FAST.id, true); await w.say('And now?', { images: ['data:image/png;base64,iVBORw0KGgo='] }); assert.ok(w.o.seen.at(-1).messages.some(m => m.images)); w.close();
 });
 test('Ollama is woken up when it sleeps, and its own reasons reach the owner in plain words', async () => {

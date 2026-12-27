@@ -14,7 +14,7 @@ const guard = (ai, go) => (url, init) => { let host = ''; try { host = new URL(S
 class Offline {
   constructor({ store, ai, audit, fetcher = localFetch, run = spawn, home = os.homedir(), programs = process.env.LOCALAPPDATA || '', windows = process.platform === 'win32', memory = () => ({ total: os.totalmem(), free: os.freemem() }), online = () => true, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
     Object.assign(this, { store, ai, audit, fetcher, run, home, programs, windows, memory, online, wait }); this.listeners = new Set(); this.seen = { running: false, version: '', models: [], loaded: '' }; this.job = null; this.mine = null; this.disk = 0; this.eyes = new Map();
-    ai.sees = model => this.sees(model); ai.fits = model => this.fits(model); ai.wake = signal => this.start(signal);
+    ai.title = id => MODELS.find(m => m.id === id)?.name || id; ai.sees = model => this.sees(model); ai.fits = model => this.fits(model); ai.wake = signal => this.start(signal); ai.loaded = model => { this.seen.loaded = model; this.at = Date.now(); };
   }
   get base() { return (this.ai.local().base || HERE).replace(/\/+$/, ''); }
   emit() { const v = this.describe(); for (const fn of this.listeners) fn(v); return v; }
@@ -32,7 +32,7 @@ class Offline {
       // One with a remote address runs on somebody else's computer, so it is not for offline mode.
       now = { running: true, version: String(version).slice(0, 20), models: models.filter(m => m?.name && !m.remote_host && !m.remote_model && m.size > 1e7).map(m => ({ name: String(m.name), size: m.size })), loaded: ps.models?.[0]?.name || '' };
     } catch { /* not there */ }
-    this.seen = now; const { fast } = this.ai.local(), { deep } = this.saved(); if (now.running) for (const m of [fast, deep]) if (m && this.has(m) && !this.eyes.has(m)) try { const { capabilities } = await (await this.ask('/api/show', { model: m })).json(); if (Array.isArray(capabilities)) this.eyes.set(m, capabilities.includes('vision')); } catch { /* an older Ollama does not say */ }
+    this.seen = now; if (now.loaded) this.at = Date.now(); const { fast } = this.ai.local(), { deep } = this.saved(); if (now.running) for (const m of [fast, deep]) if (m && this.has(m) && !this.eyes.has(m)) try { const { capabilities } = await (await this.ask('/api/show', { model: m })).json(); if (Array.isArray(capabilities)) this.eyes.set(m, capabilities.includes('vision')); } catch { /* an older Ollama does not say */ }
     try { const s = await fs.promises.statfs(this.home); this.disk = s.bavail * s.bsize; } catch { this.disk = 0; } return this.emit();
   }
   program() { if (!this.windows || !this.programs) return ''; const exe = path.join(this.programs, 'Programs', 'Ollama', 'ollama.exe'); try { return fs.statSync(exe).isFile() ? exe : ''; } catch { return ''; } }
@@ -40,7 +40,7 @@ class Offline {
   sees(model) { return this.eyes.get(model) ?? MODELS.find(m => m.id === model)?.sees ?? true; }
   size(model) { return this.has(model)?.size || MODELS.find(m => m.id === model)?.size || 0; }
   // Enough free memory for this one? The one that is loaded already has its place.
-  fits(model) { const s = this.size(model); return !!s && (this.seen.loaded === model || this.memory().free > s * 1.15 + 1.2 * GB); }
+  fits(model) { const s = this.size(model); return !!s && ((this.seen.loaded === model && Date.now() - (this.at || 0) < 9 * 60e3) || this.memory().free > s * 1.15 + 1.2 * GB); }
   describe() {
     const s = this.saved(), m = this.memory(), l = this.ai.local(), row = (id, more = {}) => ({ id, size: this.size(id), have: !!this.has(id), fits: this.fits(id), ...more });
     return { on: this.ai.offline, ready: !!l.fast && (!this.seen.running || !!this.has(l.fast)), running: this.seen.running, version: this.seen.version, program: !!this.program() || this.seen.running, site: SITE, fast: l.fast, deep: s.deep, memory: { total: m.total, free: m.free }, disk: this.disk, online: this.online(), job: this.job && { model: this.job.model, percent: this.job.percent, got: this.job.got, all: this.job.all, state: this.job.state, error: this.job.error },
