@@ -77,6 +77,6 @@ function install({ core, on, ui, app, getWindow }) {
   const watch = c => { const n = c.id; c.on('audio-state-changed', e => { if (c === getWindow()?.webContents) return; if (e.audible) heard.add(n); else heard.delete(n); tell(); }); c.once('destroyed', () => { heard.delete(n); tell(); }); };
   app.on('web-contents-created', (_e, c) => watch(c));
   app.on('browser-window-created', (_e, w) => { for (const [type, now] of [['hide', true], ['minimize', true], ['show', false], ['restore', false]]) w.on(type, () => { if (w === getWindow()) { shut = now; tell(); } }); });
-  setInterval(() => { if (songs.row().at) tell(); }, 700).unref?.(); // Anansi has no event for it
+  setInterval(() => { if (songs.row().at || core.prefs.get().menuSounds) tell(); }, 700).unref?.(); // Anansi has no event for it
 }
 module.exports = { install, Songs, soundType, tags, inside };

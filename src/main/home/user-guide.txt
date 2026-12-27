@@ -48,6 +48,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
+- **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
@@ -64,9 +65,39 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 
 While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
 
+## Messages from your iPhone
+
+**Messages**, right under Email, shows the texts and iMessages your iPhone gets. Golem reads them straight from the phone over Bluetooth, the way a car does. It needs no Apple password, and nothing passes through the internet.
+
+**Setting it up**
+
+1. Press **Open Bluetooth settings** and pair your iPhone with this PC. Keep Settings, Bluetooth open on the iPhone while you do it.
+2. Press **Look for my iPhone** and choose it.
+3. On the iPhone, open **Settings, Bluetooth** and press the **i** beside this PC. Turn on **Show Message Notifications**, which brings the messages, and **Share System Notifications**, which brings the names of group chats. The switches can take a minute to appear.
+
+Microsoft's Phone Link has to be closed, because only one app at a time gets an iPhone's messages. If it is open, Golem says so and offers to close it.
+
+**What you can do**
+
+- **Read** recent messages and every new one, by person and by group. The box at the top searches names and words.
+- **Answer** one person. Write below the conversation and press Enter, or the arrow. Shift + Enter starts a new line. The pencil writes to somebody new, by phone number or email address. The iPhone sends it, as an iMessage or as a text.
+- **Give a name** to a number, under the three dots of a conversation. It counts only in Golem.
+- The gear holds the rest: whether Golem tells you about new messages, whether opening one here also marks it as read on the iPhone, and **Copy log** for when something does not work.
+
+**What an iPhone does not give over Bluetooth**
+
+- Photos and other attachments. Golem says that one came, and you look at it on the iPhone.
+- What you send from the iPhone itself, and history from before you connected, apart from recent messages.
+- Writing into group chats. You can read them here and answer on the iPhone.
+- Whether a text came from a group, while Share System Notifications is off. Then it stands under the person who wrote it, and Golem warns you that an answer goes to that person alone.
+
+If Golem is not sure that a message went out, it says so and does not send it again by itself. Look on the iPhone first.
+
+**Who sees them.** Only you. The messages stay on this PC, encrypted. High John and the other agents never get them, also not when they look at the page during a call, and only your own press sends one. Backups leave them out. **Forget everything**, under the gear, deletes them here and stops asking for more.
+
 ## The calendar
 
-**Calendar**, right under Email, shows the events of every calendar you connected, by **Month**, **Week** or as a **List**. Golem remembers which one you used. The arrows go back and ahead, **Today** brings you back, and a press on a day's number lists that day. On the left you switch each calendar on and off. A small lock means that Golem can only read it.
+**Calendar**, right under Messages, shows the events of every calendar you connected, by **Month**, **Week** or as a **List**. Golem remembers which one you used. The arrows go back and ahead, **Today** brings you back, and a press on a day's number lists that day. On the left you switch each calendar on and off. A small lock means that Golem can only read it.
 
 **Click an event** to see all of it: time, place, details, guests and every link in it.
 
@@ -423,6 +454,14 @@ Add your songs under **Systems, Songs**: press **Add songs** and pick as many as
 - **With "Hey Golem" on**, loud music from your speakers can keep Golem from hearing you. Headphones or a lower volume help.
 
 The songs stay on this PC, encrypted like your other files. They are not in the backups you export, so keep your own copies.
+
+### Menu sounds
+
+Menus, buttons and switches click like machined metal. There are eight sounds: the mouse moving onto a menu button, a click, a menu that opens or closes, a switch that goes on or off, something that worked, and a mistake.
+
+- **Louder, quieter or off:** **Systems, Menu sounds**. They are on at first, at half volume.
+- **With a song:** they play over it and do not stop it.
+- **When they are silent:** while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
 
 ## Choose an AI
 

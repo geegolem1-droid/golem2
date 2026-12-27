@@ -10,6 +10,7 @@ import { installSlash } from './slash.js';
 import { installInbox } from './inbox.js';
 import { installMail } from './mail.js';
 import { installCalendar } from './calendar.js';
+import { installMessages } from './messages.js';
 import { installTeam } from './team.js';
 import { installSchool } from './school.js';
 import { installPlanner } from './planner.js';
@@ -32,11 +33,12 @@ import { installBrowserPage } from './browser-page.js';
 import { installAnansiPage } from './anansi-page.js';
 import { installHome } from './galaxy-home.js';
 import { installSong } from './song.js';
+import { installSounds } from './sounds.js';
 import { installBlender } from './blender.js';
 import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPhone(); installTexts(); installUpdates(); installKeys();
-  for (const install of [installHome, installInbox, installMail, installCalendar, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installProductivity, installCall, installBrowserPage, installAnansiPage]) install(addView);
-  loadAccounts(); installSong(); installBlender();
+  for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installProductivity, installCall, installBrowserPage, installAnansiPage]) install(addView);
+  loadAccounts(); installSong(); installSounds(); installBlender();
 }

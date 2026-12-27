@@ -37,6 +37,7 @@ const CHANNELS = new Set([
   'hub:graph', 'hub:info', 'hub:related', 'hub:search', 'hub:settings',
   'library:add', 'library:add-file', 'library:add-page', 'library:check-page', 'library:edit', 'library:get', 'library:link', 'library:list', 'library:save-as', 'library:status',
   'mail:check', 'mail:draft', 'mail:draft-delete', 'mail:draft-to-gmail', 'mail:file', 'mail:label', 'mail:list', 'mail:mark', 'mail:open', 'mail:search', 'mail:send-draft', 'mail:stamp',
+  'messages:close-phone-link', 'messages:connect', 'messages:drop', 'messages:find', 'messages:forget', 'messages:get', 'messages:log', 'messages:name', 'messages:phones', 'messages:read', 'messages:retry', 'messages:send', 'messages:set', 'messages:switch', 'messages:thread',
   'memory:act', 'memory:add', 'memory:edit', 'memory:export', 'memory:list', 'memory:revert',
   'mind:get', 'mind:loop', 'mind:pick', 'mind:reset', 'mind:set', 'mind:unsettle', 'mind:unwatch', 'mind:watch',
   'notices:act', 'notices:clear', 'notices:read',

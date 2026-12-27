@@ -1,6 +1,6 @@
 // Small helpers shared by every view: building elements, icons, talking to the main process, dialogs, dates, Markdown.
-// The window puts its glass lens here. The phone page uses these helpers too, without the glass.
-export const effects = { lens() {} };
+// The window puts its glass lens and its menu sounds here. The phone page uses these helpers too, without the glass.
+export const effects = { lens() {}, sound() {} };
 // Less movement, asked for in Golem or in Windows
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -31,6 +31,7 @@ export function h(spec, ...args) {
 const ICONS = {
   table: 'M12 8.500c4.700 0 8.500 1.600 8.500 3.500s-3.800 3.500-8.500 3.500-8.500-1.600-8.500-3.500S7.300 8.500 12 8.500zM12 4.500h.01M5.500 6h.01M18.500 6h.01M12 19.500h.01M5.500 18h.01M18.500 18h.01', film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4',
   calendar: 'M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01', video: 'M3 7h12v10H3zM15 11l6-3.500v9L15 13z', place: 'M12 3a6.500 6.500 0 00-6.500 6.500C5.500 14 12 21 12 21s6.500-7 6.500-11.500A6.500 6.500 0 0012 3zM12 7a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
+  messages: 'M12 4.500c5 0 8.500 2.900 8.500 6.700S17 18 12 18c-.9 0-1.700-.1-2.500-.300L5 20l.9-3.700c-1.500-1.300-2.400-3-2.400-5.100C3.500 7.400 7 4.500 12 4.500z',
   next: 'M6 5l9 7-9 7zM18.500 5v14',
   music: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 16a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z',
   home: 'M4 11.500L12 4l8 7.500V20h-5.500v-5.500h-5V20H4z',
@@ -67,10 +68,10 @@ export async function call(channel, input) {
 // Runs something from a button and shows the problem if it fails.
 export const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message, { bad: true }); return undefined; } };
 
-export function toast(text, { bad = false, action, onaction, ms = bad ? 7000 : 3500 } = {}) {
+export function toast(text, { bad = false, action, onaction, ms = bad ? 7000 : 3500, sound = bad ? 'error' : 'done' } = {}) {
   if (bad && text === 'Golem is frozen.') { dispatchEvent(new Event('golem-frozen')); return; } // the note at the top says it already
   const el = h('div.toast', { class: bad ? 'bad' : '' }, h('span', text), action && h('button.link', { onclick: () => { el.remove(); onaction(); } }, action), iconBtn('close', 'Dismiss', () => el.remove()));
-  $('#toasts').append(el); effects.lens(el); setTimeout(() => el.remove(), ms); while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+  $('#toasts').append(el); effects.lens(el); if (sound) effects.sound(sound, text); setTimeout(() => el.remove(), ms); while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
 }
 
 // dialog({ title, body, actions: [{ label, value, primary, danger }] }) resolves with the chosen value, or null
@@ -80,7 +81,7 @@ export function dialog({ title, body, actions = [{ label: 'Close', value: null }
     const close = v => { answer = v; d.close(); };
     d.append(h('h2', title), h('div.modal-body', typeof body === 'function' ? body(close) : body), h('div.modal-actions', actions.map(a => h('button.btn', { class: a.primary ? 'primary' : a.danger ? 'danger' : '', onclick: async () => { const v = typeof a.value === 'function' ? await a.value() : a.value; if (v !== undefined) close(v); } }, a.label))));
     d.addEventListener('close', () => { d.remove(); resolve(answer); }); d.addEventListener('click', e => { if (e.target === d) d.close(); });
-    document.body.append(d); d.showModal(); effects.lens(d, { blur: 14 }); onopen?.(d);
+    document.body.append(d); d.showModal(); effects.lens(d, { blur: 14 }); effects.sound('open'); onopen?.(d);
   });
 }
 export const confirmBox = (title, text, label = 'OK', danger = false) => dialog({ title, body: h('p', text), actions: [{ label: 'Cancel', value: false }, { label, value: true, primary: !danger, danger }] });
@@ -93,7 +94,7 @@ export function menu(anchor, items) {
   $('.popmenu')?.remove();
   const m = h('div.popmenu', { role: 'menu' }, items.filter(Boolean).map(i => i === '-' ? h('hr') : h('button', { role: 'menuitem', class: i.danger ? 'danger' : '', onclick: () => { m.remove(); i.run(); } }, i.icon ? icon(i.icon, 16) : h('span.noicon'), h('span', i.label), i.on && icon('check', 15))));
   document.body.append(m); const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, bottom: anchor.y, top: anchor.y };
-  const b = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + 'px'; m.style.top = (r.bottom + b.height + 8 > innerHeight ? Math.max(8, r.top - b.height - 4) : r.bottom + 4) + 'px'; effects.lens(m);
+  const b = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + 'px'; m.style.top = (r.bottom + b.height + 8 > innerHeight ? Math.max(8, r.top - b.height - 4) : r.bottom + 4) + 'px'; effects.lens(m); effects.sound('open');
   const off = e => { if (!m.contains(e.target)) close(); }, key = e => { const all = [...m.querySelectorAll('button')], i = all.indexOf(document.activeElement); if (e.key === 'Escape') { close(); anchor.focus?.(); } else if (e.key === 'ArrowDown') { e.preventDefault(); all[(i + 1) % all.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); } };
   const close = () => { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); removeEventListener('blur', close); };
   addEventListener('pointerdown', off, true); addEventListener('keydown', key, true); addEventListener('blur', close); $('button', m)?.focus();
