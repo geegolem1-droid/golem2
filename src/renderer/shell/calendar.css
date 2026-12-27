@@ -23,6 +23,6 @@
 /* The list on the left has the same button; this one is for when it is tucked away. */
 #app:not(.side-off) .cal-add{display:none}
 @media(max-width:900px){.cal-head{flex-wrap:wrap;gap:6px 10px}.cal-head h1{min-width:0}.cal-when{display:none}.cal-of{display:none}.cal-line time{flex-basis:118px}.ev-tag time{display:none}}@media(max-width:700px){.ev-when{grid-template-columns:1fr 1fr}}
-@media(max-height:620px){#rail{gap:2px;padding-bottom:6px}.glass #rail{padding-top:6px}#rail .pill{height:25px}}
+@media(max-height:720px){#rail{gap:2px;padding-bottom:6px}.glass #rail{padding-top:6px}#rail .pill{height:25px}}
 /* The boxes lie over a page full of words, so nothing of it may show through. */
 .glass .modal:is(.event,.over-days,:has(.ev-when)){background-color:var(--solid)}

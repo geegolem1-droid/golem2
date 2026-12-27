@@ -2,6 +2,20 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.6.0
+
+New
+- A Drive tab: pick Docs, Sheets, Slides or all files. Lists with search inside files, Recent, My Drive, Shared with me, Starred and the Bin, as lines or as pictures, for every connected Google account. Without internet the last list stays.
+- Google Docs open in Golem and can be edited there: words, headings, lists, links, tables. It saves while you type, only the letters that changed, so what others write at the same time stays.
+- Google Sheets with typing, sums, paste, undo, ticks, looks, lines, columns and pages.
+- Google Slides with the words, the speaker notes, new slides, their order, and Present on the whole screen.
+- New files and folders, files from the PC into Drive, rename, star, move, copy, save as Word, Excel, PowerPoint or PDF, and the bin with Undo. Golem never deletes a file for good.
+- Permissions one at a time: looking first, editing at the first press on Edit, and the one for other files only when it is needed.
+- The whole look of the tab stands in one file, `drive.css`, so that it can be given another one.
+
+Fixed
+- A new version of a creation, or a 3D model in the Studio, could stay blank when the PC was busy. It now loads once more by itself.
+
 ## 9.5.0
 
 New

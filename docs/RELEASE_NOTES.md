@@ -1,3 +1,17 @@
+## New in 9.6
+- **Google Drive has its own tab.** Press **Drive** on the left and pick **Docs**, **Sheets**, **Slides** or **All files**. Search also finds words inside your files.
+- **Edit right in Golem.** Open a file and press **Edit**. It saves to Google while you type.
+- **Present your Slides** on the whole screen, with your notes beside them while you write.
+- **New** makes a Doc, Sheet, Slides or folder. Drop a file on the page to put it in Drive.
+- **Star, rename, move, copy, save as Word or PDF, bin:** right-click a file. The bin asks first and can be undone.
+- **Fixed:** a 3D model or a creation no longer stays blank when your PC is busy.
+
+If Drive is not connected yet, press **Connect Google Drive** in the tab. The first time you press **Edit**, press **Open Google** once more and leave the boxes ticked. A school can block this for its accounts; then the globe opens Google's own page in Golem's Browser.
+
+Comments, suggestions, sharing and charts stay on Google's own page.
+
+Installing by hand: run `Golem-Setup-9.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.5
 - **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
 - **See who wrote.** Press the name of a sender for the real address, whether Google could confirm it, and **Block** or **Unsubscribe**.

@@ -90,6 +90,20 @@ What you press here changes the mailbox at Google or AgentMail itself, so your p
 - **"This file is not shared with you":** press **Ask them to share it**. The answer is written, and you send it.
 - **Links:** they open in Golem's Browser. Right-click one to copy it or open it in your usual browser. A link whose words name another address says where it really goes.
 
+## Google Drive
+
+Press **Drive** on the left, then pick **Docs**, **Sheets**, **Slides** or **All files**. If your Google account is not connected for Drive yet, press **Connect Google Drive**, then **Open Google**, and leave the box there ticked. If you gave Golem Drive for Email before, your files are there at once.
+
+- **Finding:** the search box also finds words inside files. On the left are Recent, My Drive, Shared with me, Starred and the Bin. The two small buttons above a list switch between lines and pictures. With several accounts, press one of them, or **All accounts**.
+- **Docs, Sheets and Slides** open in Golem. Press **Edit** to type. Everything saves to Google by itself, and what others write at the same time stays. In Slides, change the words and your notes on the right, and press **Present** for the whole screen.
+- **New:** makes a Doc, a Sheet, Slides or a folder, or puts a file from your PC in Drive. You can also drop files on the page, up to 200 MB each.
+- **Right-click a file,** or press its three dots: star, rename, move, make a copy, save it on this PC (Word, Excel, PowerPoint or PDF), or move it to the bin. The bin asks first, and you can bring a file back for 30 days. Golem never deletes one for good.
+- **Permissions, one at a time:** looking needs one. The first time you press **Edit** or make a file, Golem asks for the second. Renaming, starring, moving, copying or the bin for a file that Golem did not make needs a third. Google has no small one for that, so it covers the whole Drive. You can say **Not now**, or press **Do it on Google's page**.
+- **"Docs is still switched off in your Google project"** (or Sheets, or Slides): press **Open that page**, press **Enable** at Google, wait a minute, then **Try again**.
+- **A school account** can be blocked by the school. Then press the globe. Google's own page opens in Golem's Browser, and you sign in there.
+
+**Only on Google's own page:** comments, suggested changes, sharing, version history, charts, putting in pictures, and moving things around on a slide. The globe at the top of an open file takes you there.
+
 ## Messages from your iPhone
 
 **Messages**, right under Email, shows the texts and iMessages your iPhone gets. Golem reads them straight from the phone over Bluetooth, the way a car does. It needs no Apple password, and nothing passes through the internet.
