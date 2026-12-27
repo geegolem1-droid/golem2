@@ -11,6 +11,7 @@ class Session {
   async send(m) { if (this.client.dead) throw new Error('Connection is closed.'); this.prompts.push(m); this.go(m.prompt); return 'm1'; }
   async go(text) {
     await wait(1); const r = await world.answer({ text, results: this.results, tools: this.config.tools.definitions, session: this }); if (this.closed || !r) return; if (r.error) { this.tell('session.error', r.error); this.tell('session.idle'); return; }
+    if (r.think) { for (const w of r.think.split(/(?<= )/)) this.tell('assistant.reasoning_delta', { reasoningId: 'r', deltaContent: w }); this.tell('assistant.reasoning', { reasoningId: 'r', content: r.think }); }
     for (const w of (r.text || '').split(/(?<= )/)) { this.tell('assistant.message_delta', { deltaContent: w }); if (world.slow) await wait(20); } this.tell('assistant.usage', { model: 'gpt-pretend', modelDisplayName: 'GPT Pretend', inputTokens: 100, outputTokens: 20 }); world.left -= 2;
     const calls = (r.tools || []).map((t, i) => ({ toolCallId: `c${world.sessions.indexOf(this)}-${this.results.length + i}`, name: t.name, arguments: t.args })); this.tell('assistant.message', { content: r.text || '', toolRequests: calls }); if (!calls.length) { this.tell('session.idle'); return; }
     const out = await Promise.all(calls.map(async c => { const t = this.config.tools.definitions.find(x => x.name === c.name); return { name: c.name, text: t ? await t.handler(c.arguments, c) : `Tool '${c.name}' does not exist.` }; })); this.results.push(...out); if (!this.closed) this.go(text);

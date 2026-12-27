@@ -35,6 +35,12 @@ test('what Copilot keeps of a conversation is only in memory', async () => {
   await d.rename('/state/a', '/state/c'); assert.equal(await d.exists('/state/a'), false); assert.equal(await d.readFile('/state/c/b.json'), 'xyz'); assert.deepEqual([...(await d.readFileRange('/state/c/b.json', 1, 1)).content], [121]); await assert.rejects(d.readFile('/none'), { code: 'ENOENT' }); await d.rm('/state', true, false); assert.equal(await d.exists('/state/c/b.json'), false); await d.rm('/state', true, true); await assert.rejects(d.rm('/state', true, false), { code: 'ENOENT' });
 });
 
+test('what a model of Copilot gives of its thinking is heard while it comes, stays out of the answer, and belongs to its own step', async () => {
+  const { core } = await ready({ answer: ({ results }) => results.length ? { think: 'Now I know it.', text: 'It is blue.' } : { think: 'I have to look first.', text: '', tools: [{ name: 'look', args: { what: 'sky' } }] } }), heard = [], onThought = t => heard.push(t);
+  const a = await chat(core, [user('What color is the sky?')], { tools: [TOOL], onThought }); assert.equal(a.thought, 'I have to look first.'); assert.equal(a.text, ''); assert.equal(heard[0], 'I '); assert.equal(heard.at(-1), a.thought); heard.length = 0;
+  const b = await chat(core, [user('What color is the sky?'), { role: 'assistant', content: '', toolCalls: a.toolCalls, raw: a.raw }, { role: 'tool', name: 'look', toolCallId: a.toolCalls[0].id, content: 'blue' }], { tools: [TOOL], onThought }); assert.equal(b.thought, 'Now I know it.'); assert.equal(b.text, 'It is blue.'); assert.equal(heard[0], 'Now '); core.copilot?.end?.();
+});
+
 // ---- connecting ----
 test('connecting downloads, opens GitHub\'s own page, and says when the plan is not on yet', async () => {
   const { core, call, sent } = build({ have: false, signedIn: false, on: false }); let v = await call('copilot:get'); assert.equal(v.ready, false); assert.equal(v.here, false); v = await call('copilot:connect'); assert.equal(v.signedIn, true); assert.equal(v.ready, false); assert.equal(v.why, '403 No access to Copilot'); assert.equal(v.busy, ''); assert.equal(world.opened.length, 1); assert.match(world.opened[0], /^https:\/\/github\.com\/login\/oauth/);
