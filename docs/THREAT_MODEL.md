@@ -52,7 +52,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 
 | To | What | When |
 | --- | --- | --- |
-| Your AI provider | The question, matching memories and notes that are not private, text it was asked to work on, screen pictures during a computer session, sound when you talk | Only when you use it. "Local-only mode" allows only an AI on this PC. |
+| Your AI provider | The question, matching memories and notes that are not private, text it was asked to work on, screen pictures during a computer session, sound when you talk | Only when you use it. In offline mode only a model on this PC is asked. |
 | Search service | Search words | Search and research |
 | Websites | A normal page request that says it is Golem | Search and research |
 | Google, Canvas, College Scorecard | What the feature needs | After you connect or use it |
@@ -72,6 +72,14 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Supermemory, a space of its own | The Group Chat without keys, passwords and sign-in codes | After you switch shared memory on in Chronos' locker |
 
 There is no telemetry and no crash report upload.
+
+## Offline mode
+
+- While it is on, every request to an AI goes to Ollama on this PC. `ai/service.cjs` is the one place that decides it, and a guard around all of Golem's own web requests also refuses the addresses of the AI providers and of Supermemory. A test runs chats, projects, the Round Table, the Crew, the Classroom and the checks with keys saved, and expects not one such request.
+- Golem talks to Ollama at 127.0.0.1 only. Ollama also offers models that run on its makers' computers under that same address; those are left out by name and by their remote address, and Golem starts Ollama with them switched off.
+- The owner installs Ollama. Golem fetches only the models on its own list, after a press on a button that says how big they are. Ollama checks each piece against its fingerprint.
+- It does not cut the PC off from the internet. Mail, calendar, Canvas and web search go on when there is a connection. Anansi and the helper for texts are separate programs that use Gemini themselves.
+- A small model follows orders hidden in a web page or an email more easily. The same rules hold as online: once something from outside was read, changes wait for the owner's yes.
 
 ## The browser's tabs
 
@@ -105,7 +113,7 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - The microphone is open only during the call, and the call is always shown with a Hang up button. The lock, a pause, closing Golem and three minutes without a word end it. The most is 30 minutes.
 - His tools go through the same permission check as in a chat. What he hands to the rest of Golem asks on the screen, and a yes that is said out loud does not count there. Once something from outside came up in a call, every such change asks.
 - Sound is never written down. The words stay in the list of calls until the owner deletes them.
-- Local-only mode refuses the call.
+- Offline mode refuses the call.
 
 **His hands in Golem's window.** On a call High John can open pages, press buttons and fill in fields (`hands.cjs`, `john-hands.js`). The AI only names what it wants; Golem decides.
 

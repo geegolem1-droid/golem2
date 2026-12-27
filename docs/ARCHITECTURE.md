@@ -31,6 +31,7 @@ flowchart LR
 | Folder | Holds |
 | --- | --- |
 | `src/main/core` | Store, vault, permissions, actions, audit log, backups, move from 2.2, IPC gate |
+| `src/main/offline` | Offline mode. `offline.cjs` finds and starts Ollama, fetches and removes models, and holds the switch (`store.ai.privateMode`). `models.cjs` lists what Golem offers. `kit.cjs` makes requests short enough for a small model: a few fitting tools in short words, `more_tools` for others, the dates by name, and small slips put right. `line.cjs` talks only to this PC and lets one request through at a time, the owner's first. Which AI is asked is still decided in one place, `ai/service.cjs` |
 | `src/main/ai` | Providers, chat loop, fixed instructions. `boost.cjs` picks the model for projects and creations and moves on at a limit |
 | `src/main/creations` | What Golem makes, with versions. `tryout.cjs` tests a page in a hidden window with its own empty session, `checks.cjs` holds what is checked, `fixes.cjs` takes a fixed version back and keeps the notes |
 | `src/main/classroom` | Lessons (`lessons.cjs`), the group chat with the Teacher (`class.cjs`) and the test (`proof.cjs`). `team.brief()` adds an agent's lessons wherever it works |
