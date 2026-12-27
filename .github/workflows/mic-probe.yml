@@ -1,0 +1,51 @@
+name: Microphone and offline switch, tried by hand
+# Test branch only. Nothing is published from here.
+on:
+  push:
+    branches: ['claude/mic-probe']
+permissions:
+  contents: read
+concurrency: { group: mic-probe, cancel-in-progress: true }
+jobs:
+  mic:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run helper
+      - run: node --test --test-reporter=spec tests/windows/helper.test.cjs
+        continue-on-error: true
+      - run: node tests/e2e/run.cjs phase72
+        continue-on-error: true
+      - name: What Windows says about the switches
+        shell: pwsh
+        run: |
+          reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone" /s
+          reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone" /s
+          node -e "require('./src/main/voice/mic.cjs').micFacts({}).then(f=>console.log(f))"
+          exit 0
+  offline:
+    strategy: { fail-fast: false, matrix: { way: [none, running] } }
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run helper
+      - name: Install Ollama the way its installer leaves it
+        if: ${{ matrix.way != 'none' }}
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
+          $p = Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru; $p.WaitForExit(); Start-Sleep 5
+          Get-Process | ? { $_.Name -match 'ollama' } | Format-Table Name, Path; Get-ChildItem $env:LOCALAPPDATA\Programs\Ollama | Format-Table Name
+      - run: node tests/live/offline-switch.cjs ${{ matrix.way }}
