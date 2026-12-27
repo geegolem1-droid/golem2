@@ -18,5 +18,6 @@ function install({ core, on, ui }) {
   const num = s.num({ int: true, min: 0, max: 1e9, optional: true });
   on('groupchat:get', s.none(), () => chat.view()); on('groupchat:page', s.obj({ id: id(), before: num, after: num, around: num }), v => chat.page(v.id, v)); on('groupchat:message', s.obj({ room: id(), id: id() }), v => chat.message(v.room, v.id)); on('groupchat:search', s.obj({ query: s.str({ max: 200 }) }), v => chat.search(v.query));
   on('groupchat:say', s.obj({ id: id(), text: s.str({ min: 1, max: 20000 }), to: s.str({ max: 80, optional: true }) }), v => chat.say(v.id, v.text, v.to)); on('groupchat:stop', byId, v => chat.stop(v.id)); on('groupchat:new', s.none(), () => chat.show(chat.fresh())); on('groupchat:follow', byId, v => chat.follow(v.id)); on('groupchat:delete', byId, v => chat.remove(v.id));
+  on('groupchat:consults', s.none(), () => ({ rows: chat.consults().map(({ ids, end, ...q }) => q), far: chat.far?.() || '' })); on('groupchat:forget', s.obj({ ids: s.arr(id(), { max: 5000 }) }), v => chat.forget(v.ids));
 }
 module.exports = { install };

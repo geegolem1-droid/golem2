@@ -38,7 +38,7 @@ function messageEl(m, live = false) {
   if (m.text) el.append(markdown(m.text));
   if (m.creations?.length) el.append(h('div.madecards', m.creations.map(state.features.madeCard)));
   if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` }), offline() && h('span.muted.small.slowly', 'Thinking on this PC. The first answer takes the longest.')));
-  const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); if (m.model && !live) el.append(h('p.muted.small.madeby', `Written with ${m.model}${habit ? ' · ' + habit.title : ''}`));
+  const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); const place = m.by && (m.by.here ? ' · on this PC' : ' · over the internet'); if ((m.model || m.by) && !live) el.append(h('p.muted.small.madeby', (m.model ? `Written with ${m.model}` : m.by.model) + (place || '') + (habit && m.model ? ' · ' + habit.title : '')));
   if (m.note) el.append(h('p.muted.small', m.note));
   if (m.cut) el.append(h('p.muted.small', 'The answer hit the length limit. Ask Golem to carry on.'));
   if (m.stopped) el.append(h('p.muted.small', 'You stopped this reply.'));
@@ -134,7 +134,7 @@ on('team', () => { const c = current.chat; if (!list || !c || c.talk || nav.curr
 // above: something to show over the conversation. ready: called with the chat once it is there.
 export function chatView(root, id, { above, ready } = {}) {
   const sc = scope(), at = nav.current(); box = buildBox(); list = h('div.messages', { role: 'log' }); desk = h('div.desk', list); scroller = h('div.scroll', desk); if (above) root.append(above); root.append(scroller, box.wrap); emit('composer', box);
-  sc.on('ai', drawBox); sc.on('today', () => ball?.update());
+  sc.on('ai', () => { drawBox(); if (!current.chat && list?.querySelector('.welcome')) fill(list, welcome()); }); sc.on('offline', drawBox); sc.on('today', () => ball?.update());
   if (id) { current.chat = null; current.id = ''; call('chats:get', { id }).then(c => { if (nav.current() !== at) return; if (!ready && homeOf(c) !== at) { nav.go(homeOf(c)); return; } show(c); ready?.(c); box.input.value = drafts.get(id) || ''; box.size(); drawBox(); }).catch(e => { toast(e.message, { bad: true }); nav.go('chat'); }); }
   else { show(null); box.input.value = drafts.get('') || ''; box.size(); drawBox(); }
   setTimeout(() => box?.input.focus(), 30);

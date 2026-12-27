@@ -67,9 +67,9 @@ class Team {
   // Whom a lead hands work to: the own team and the agents the owner added. A project from before the departments keeps everybody.
   crew(p) { const all = this.list().filter(a => !this.leads(a.id) && a.id !== HERMES.id && !a.staff && !this.off(a.id)), dept = p.lead && Object.keys(DEPTS).find(k => DEPTS[k].lead === p.lead); return { own: dept ? all.filter(a => !a.dept || a.dept === dept) : all, rest: dept ? all.filter(a => a.dept && a.dept !== dept) : [] }; }
   // High John asks a lead. One answer, in a chat that is not kept; the question and the answer are in the Group Chat.
-  // hush: he was asked in a private chat, so nothing of it is written down.
-  async ask(lead, question, { signal, outside = false, texted = null, hush = false } = {}) {
-    this.ready(lead); const name = this.named(lead), c = this.chats.create({ title: 'High John asks ' + name, isPrivate: true, agent: lead }); c.asked = true; this.chats.put(c); const stop = () => this.chats.stop(c.id), told = m => { if (!hush) this.asked?.(m); }; told({ to: lead, text: question });
+  // chatId: where the owner asked him. When that is a private chat, nothing of it is written down.
+  async ask(lead, question, { signal, outside = false, texted = null, chatId = '' } = {}) {
+    this.ready(lead); const hush = this.chats.hushed(chatId), told = m => { if (!hush) this.asked?.({ ...m, chatId }); }, name = this.named(lead), c = this.chats.create({ title: 'High John asks ' + name, isPrivate: true, agent: lead }); c.asked = true; if (hush) c.hush = true; this.chats.put(c); const stop = () => this.chats.stop(c.id); told({ to: lead, text: question });
     try { signal?.addEventListener('abort', stop, { once: true }); const r = await this.chats.send({ chatId: c.id, text: `High John asks you this for the owner. Look it up with your tools, then answer in a few plain sentences. Say where it comes from and what you could not see. You cannot start or change anything from here.\n\n${question}`, outside, texted }).done; signal?.throwIfAborted(); if (r.error || !r.text) throw new Error(r.error || `${name} gave no answer.`); told({ from: lead, text: r.text, outside: !!r.outside }); return { name, text: r.text }; }
     catch (e) { told({ from: lead, error: signal?.aborted ? 'It was stopped.' : e.message }); throw e; } finally { signal?.removeEventListener('abort', stop); this.chats.remove(c.id); }
   }

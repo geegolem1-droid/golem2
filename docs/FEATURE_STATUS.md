@@ -10,6 +10,7 @@
 | GitHub Copilot for code | Needs you | Needs a GitHub account with a Copilot plan, such as the student plan. Tested with a stand-in, and with the real program and a pretend GitHub. Not tried: a real sign-in, a real plan, a real answer, and what one job costs in credits. |
 | Studio: videos, 3D models and games | Needs you | Needs Blender 4.2 or newer on the PC. Tested with a pretend AI, with a stand-in for Blender on Windows, and with real Blender: 4.2, 4.5, 5.0 and 5.3 on Linux, 4.5 and 5.3 on Windows, as its official Python module and not as blender.exe. How good a scene is depends on your AI. Drawing with a graphics card could not be tried; the processor takes over when it fails. Films have no sound. |
 | Inbox | Works | Email of all accounts and Golem's own updates in one list. |
+| Messages from the iPhone | Works | Recent and new texts over Bluetooth, groups by name, answers to one person. Pairing, reading, a new text and sending were tried with the owner's iPhone, through the small check. The page itself was tested with a pretend iPhone. No photos, nothing sent from the iPhone itself, no writing into groups. Needs Windows with Bluetooth, and Phone Link closed. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |
 | Round Table | Works, needs an AI key | Jobs across both teams, with a browser for each agent on this PC. Tested from start to end in the app with a pretend AI and a pretend website. How good the plan and the result are depends on your AI. A job of four seats used 10 requests in the test. |
 | Group Chat | Works, needs an AI key | Every message between agents that passes through Golem, by project. Tested with a pretend AI, Hermes and AgentMail, and with 5,000 messages. Emails that AgentMail sends later on a schedule do not show. |
@@ -59,7 +60,7 @@
 | Memory review, versions, conflicts | Works | |
 | Research assistant | Works, add a free search key | Web search itself has not been confirmed live: the online check hit Tavily's limit without a key. Quotes are checked against the page. Does not run pages that need JavaScript, and does not pass sign-ins, paywalls or robots rules. |
 | Computer control | Works, one check open | The real helper is tested on Windows with Notepad. Taking over with a real mouse has not been tried by a person. |
-| Voice, push to talk | Needs you | Tested with pretend sound. A real microphone has not been tried. |
+| Voice, push to talk | Needs you | Tested with pretend sound, also on Windows, and Windows' speech with a spoken recording there. A real microphone has not been tried. |
 | "Hey Golem" | Experimental, off | Not tested with a real voice. |
 | Recruiting Center | Works | Live college sites and the live Scorecard answer in the online check, but no full research on real colleges has been reviewed by a person. |
 | Reminders, briefings, checks | Works | Runs while Golem is open or by the clock. Not when the PC is off. |
