@@ -7,9 +7,9 @@ const FREE = {
 };
 const MAIL = { day: 100, month: 3000 }, BRAVE = 1000, OPENROUTER = 50;
 const PREPAID = new Set(['anthropic', 'openai', 'xai', 'deepseek']);
-const PAGES = { gemini: 'https://aistudio.google.com/rate-limit', groq: 'https://console.groq.com/settings/limits', openrouter: 'https://openrouter.ai/settings/keys', anthropic: 'https://platform.claude.com/settings/billing', openai: 'https://platform.openai.com/usage', xai: 'https://console.x.ai', deepseek: 'https://platform.deepseek.com/usage', brave: 'https://api-dashboard.search.brave.com', agentmail: 'https://console.agentmail.to', supermemory: 'https://console.supermemory.ai' };
+const PAGES = { gemini: 'https://aistudio.google.com/rate-limit', groq: 'https://console.groq.com/settings/limits', openrouter: 'https://openrouter.ai/settings/keys', anthropic: 'https://platform.claude.com/settings/billing', openai: 'https://platform.openai.com/usage', xai: 'https://console.x.ai', deepseek: 'https://platform.deepseek.com/usage', brave: 'https://api-dashboard.search.brave.com', agentmail: 'https://console.agentmail.to', supermemory: 'https://console.supermemory.ai', copilot: 'https://github.com/settings/copilot' };
 // rows: { name, used, max, sure }. sure: the service said the number itself.
-function limitOf(id, { counted, thisMonth, learned = {}, check = null, own = '', mail = null }) {
+function limitOf(id, { counted, thisMonth, learned = {}, check = null, own = '', mail = null, quota = null }) {
   const today = model => counted.models.find(m => m.model === model)?.today || 0;
   if (id === 'gemini' || id === 'groq') {
     const free = FREE[id], named = Object.keys(free).filter(m => m !== '*'), seen = counted.models.filter(m => m.month).map(m => m.model);
@@ -20,6 +20,7 @@ function limitOf(id, { counted, thisMonth, learned = {}, check = null, own = '',
   if (id === 'brave') return { rows: [{ name: 'Searches', used: thisMonth, max: BRAVE, sure: false }], per: 'month', note: 'Brave gives $5 of credit each month, which is about 1,000 searches.' };
   if (id === 'agentmail') return { rows: [{ name: 'Emails sent today', used: mail.day, max: MAIL.day, sure: true }, { name: 'Emails sent this month', used: mail.month, max: MAIL.month, sure: true }], per: '', note: 'This is AgentMail\'s free plan. Only emails that Golem sent are counted here.' };
   if (id === 'supermemory') return { rows: [], note: 'The free plan has $5 of credit each month. Only Supermemory\'s own page shows how much is left.' };
+  if (id === 'copilot') return { rows: quota && !quota.unlimited ? [{ name: 'Copilot credits', used: quota.used, max: quota.max, sure: true }] : [], per: 'month', note: 'Counted by GitHub, for everything that uses your Copilot plan, when Golem last asked. Your plan sets how many there are.' };
   if (PREPAID.has(id)) return { rows: [], note: 'This key has no free limit. You pay for what you use, until the credit you bought is gone.' };
   return { rows: [], note: id === 'ollama' ? 'Runs on this PC, so there is no limit.' : 'Golem does not know this server\'s limit.' };
 }

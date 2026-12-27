@@ -40,6 +40,7 @@ class Classroom {
   // Claude unless the owner picked somebody else. While the picked one has no key, Golem's own AI stands in, and the window says so.
   teacherNow() {
     const saved = this.store.get('classroom-teacher', {}), pick = TEACHERS[saved.pick] ? saved.pick : 'anthropic', model = saved.model || '', own = this.ai.settings().provider, name = id => TEACHERS[id]?.name || SPECS[id]?.label || 'Golem';
+    if (this.ai.offline) return { pick, name: 'The model on this PC', model: '', standIn: false, use: null }; // offline mode: nobody else can teach
     if (pick === 'golem') return { pick, name: name(own), model: '', standIn: false, use: null }; if (SPECS[pick].needsKey && !this.ai.vault.has(pick)) return { pick, name: name(own), model: '', standIn: true, wanted: name(pick), use: null };
     return { pick, name: name(pick), model, standIn: false, use: { provider: pick, model } };
   }
@@ -47,7 +48,7 @@ class Classroom {
   async setTeacher({ pick, model = '', key = '' }) {
     const t = TEACHERS[pick], spec = SPECS[pick]; if (!t) throw new Error('That AI cannot teach here.'); if (key && !spec?.needsKey) throw new Error('This one needs no key.');
     if (spec?.needsKey && !key && !this.ai.vault.has(pick) && pick !== 'anthropic') throw new Error(`${t.name} needs a key first.`); if (spec && !spec.model && !model.trim()) throw new Error('Write the name of the model.');
-    if (key) { if (this.ai.settings().privateMode) throw new Error('Local-only mode is on, so Golem cannot check a key on the internet.'); await this.ai.checkKey(pick, key); this.ai.setKey(pick, key); } // a key that does not work is not saved
+    if (key) { await this.ai.checkKey(pick, key); this.ai.setKey(pick, key); } // a key that does not work is not saved
     this.store.set('classroom-teacher', { pick, model: model.trim() === spec?.model ? '' : model.trim() }); this.audit.add({ actor: 'owner', action: 'Classroom Teacher picked', target: t.name }); this.emit({ type: 'change' });
   }
 

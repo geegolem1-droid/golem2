@@ -13,6 +13,8 @@ const SPECS = {
   deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', kind: 'compatible', model: 'deepseek-flash', needsKey: true, note: 'Paid by use. The company and its servers are in China, so its own data rules apply.' },
   groq: { label: 'Groq', dayHeader: 'x-ratelimit-limit-requests', base: 'https://api.groq.com/openai/v1', kind: 'compatible', model: 'openai/gpt-oss-120b', needsKey: true, note: 'Has a free plan without a card, with a small limit for each day. Runs open models such as OpenAI\'s gpt-oss. Not the same as Grok.' },
   openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', kind: 'compatible', model: 'openrouter/free', keyCheck: '/key', needsKey: true, note: 'A gateway to many models. Each one has its own price and data rules. openrouter/free picks one of the models that are free that day.' },
+  // code: only for the Development agents, and the owner picks it for each of them. It goes through GitHub's own SDK, see src/main/copilot.
+  copilot: { label: 'GitHub Copilot', base: '', kind: 'copilot', model: 'auto', needsKey: false, code: true, note: 'Uses the Copilot plan of your GitHub account, which has a set amount of credits for each month. Only for the agents of the Development team and their projects.' },
   custom: { label: 'Compatible endpoint', base: '', kind: 'compatible', model: '', needsKey: false, note: 'Any service that speaks the OpenAI chat format.' }
 };
 class ProviderError extends Error { constructor(message, code) { super(message); this.name = 'ProviderError'; this.code = code; } }
@@ -40,7 +42,7 @@ function resolve(config = {}) {
 async function checked(response, label) {
   if (response.ok) return response;
   let detail = '', info = null;
-  try { const e = JSON.parse(await response.text())?.error; detail = e?.message || ''; info = Array.isArray(e?.details) ? e.details : null; } catch { /* body is optional */ }
+  try { const e = JSON.parse(await response.text())?.error; detail = typeof e === 'string' ? e : e?.message || ''; info = Array.isArray(e?.details) ? e.details : null; } catch { /* body is optional */ }
   const s = response.status, more = detail ? ` (${detail.slice(0, 200)})` : '';
   // Google words every limit as "exceeded your current quota". Its details say which one: for a minute, or for the day.
   const quota = s === 429 && info?.find(d => /QuotaFailure/.test(d?.['@type'] || ''));
@@ -54,6 +56,7 @@ async function checked(response, label) {
   if (s === 401 || s === 403 || (s === 400 && /api key/i.test(detail))) throw new ProviderError(`${label} refused the key. Check it in Systems.${more}`, 'auth');
   if (s === 404) throw new ProviderError(`${label} does not know that model. Pick another one in Systems.${more}`, 'model');
   if (s === 429) throw new ProviderError(`${label} says you have hit its limit. Wait a bit and try again.${more}`, 'limit');
+  if (/system memory|out of memory|failed to allocate|unable to allocate/i.test(detail)) throw new ProviderError('The model does not fit in the memory that is free now. Close some apps and try again, or pick a smaller model in Systems, Offline mode.', 'memory');
   if (s >= 500) throw new ProviderError(`${label} is having problems right now (error ${s}). Try again shortly.`, 'down');
   throw new ProviderError(`${label} could not handle that request (error ${s}).${more}`, 'request');
 }
@@ -129,7 +132,7 @@ function bodyFor(p, config, messages, options = {}) {
   });
   const body = { model, stream: true, messages: list };
   if (tools) body.tools = tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
-  if (p.kind === 'ollama') { if (options.json) body.format = 'json'; return { path: '/api/chat', body, format: 'ndjson' }; }
+  if (p.kind === 'ollama') { if (options.json) body.format = 'json'; if (options.local) { const { keep, think, ...rest } = options.local; body.options = { ...rest, ...(options.maxTokens ? { num_predict: options.maxTokens } : {}) }; if (keep) body.keep_alive = keep; if (think !== undefined) body.think = think; } return { path: '/api/chat', body, format: 'ndjson' }; }
   if (options.maxTokens) body.max_tokens = options.maxTokens;
   if (options.json) body.response_format = { type: 'json_object' };
   return { path: '/chat/completions', body, format: 'sse' };
@@ -186,7 +189,7 @@ async function chat(config, messages, { signal, onText, fetcher = fetch, ...opti
       if (x.delta?.type === 'input_json_delta' && calls.has(x.index)) calls.get(x.index).args += x.delta.partial_json;
       if (x.delta?.stop_reason) finish = x.delta.stop_reason;
     } else if (p.kind === 'ollama') {
-      say(x.message?.content); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; }
+      say(x.message?.content); if (x.message?.thinking) options.onThinking?.(); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; usage.time = { load: x.load_duration || 0, read: x.prompt_eval_duration || 0, write: x.eval_duration || 0 }; }
       for (const t of x.message?.tool_calls || []) calls.set(calls.size, { id: `local-${calls.size + 1}`, name: t.function?.name, args: t.function?.arguments || {} });
       if (x.done_reason) finish = x.done_reason;
     } else {

@@ -31,6 +31,8 @@ Personal data (memories, chats, school, training, recruiting), account sign-ins 
 | A changed Anansi is put in place | Every file is compared with a SHA-256 inside Golem's sealed code, before and after copying. The runtime comes from Electron's releases and must match its SHA-256 | Once it is in place, a program that runs in your account can change it, as with any app installed for one user. Golem notices another version, not a changed file |
 | Somebody else in the room talks to Anansi | In a conversation, sentences are judged by the sound, the screen and the talk so far. Sending, buying, deleting and reading out what it remembers ask on the screen | It cannot tell voices apart |
 | A bad change from ChatGPT, or someone in ChatGPT's place | ChatGPT only gets a separate copy (ChatGPT-Workspace) without keys. Plain code refuses changes to the updater, the packages, the jobs on GitHub and the rules themselves, hidden characters and key-like text. It marks changes to security, keys, permissions, existing tests, new addresses, new channels and everything the prompt did not name; these need a second yes. The publish job runs these rules again from main. All tests run in the workshop and again before publishing. The owner approves one exact commit. The job that may write runs none of the new code. Golem can read GitHub and start the Publish job of main, nothing else. No agent can approve; only the button can | The rules read text, so a misleading label or a button moved to a bad place can pass them. The owner has to look at the change. ChatGPT must not be connected to golem2: its commits look like the owner's |
+| A file in an email or in Drive is harmful | It lies in memory under a random name and is gone when the viewer closes. The first bytes decide what it is, not only its name. Only pictures, video, sound and text are shown, with a policy that lets nothing run. A PDF is drawn in a frame of its own: another origin, no bridge to Golem, no internet, no scripts of the file. Programs are never opened, and saving one asks | A flaw in Chromium or pdf.js. A saved file is outside Golem's care |
+| A link in an email lies | Its real address is on it, words that name another address say so, and only http and https open, in the Browser that has no bridge to Golem | A real-looking page can still ask for a password |
 | Emails that go out by themselves | One switch, with its own question, allows only the prompts of update requests, only to one address. The program picks the text and the address, no agent does. Every prompt is marked on the disk before it is sent, and carries a fixed number, so it goes out once. A request from a chat waits for the owner's Send. Keys are taken out of the text | Who can read that inbox can read the prompts, which describe Golem's code |
 | Computer control does the wrong thing | Plan first, heavy words on a button always ask, terminals and password managers refused, stop key, stops on your own mouse or keyboard | A button without a clear name can fool it. Watch it. |
 | Data loss | Previous copy of each file, daily locked backups, exports with a passphrase, backup before big changes | If Windows is reinstalled and there is no export, the data cannot be opened |
@@ -54,7 +56,9 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 
 | To | What | When |
 | --- | --- | --- |
-| Your AI provider | The question, matching memories and notes that are not private, text it was asked to work on, screen pictures during a computer session, sound when you talk | Only when you use it. "Local-only mode" allows only an AI on this PC. |
+| Your AI provider | The question, matching memories and notes that are not private, text it was asked to work on, screen pictures during a computer session, sound when you talk | Only when you use it. In offline mode only a model on this PC is asked. |
+| GitHub Copilot | The same as your AI provider gets, for the agents and projects that use it | Only after you connected it and picked it for them. Never in Offline mode |
+| npm, where GitHub keeps its programs | A request for one fixed file | When you press Connect GitHub Copilot |
 | Search service | Search words | Search and research |
 | Websites | A normal page request that says it is Golem | Search and research |
 | Google, Canvas, College Scorecard | What the feature needs | After you connect or use it |
@@ -74,6 +78,14 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Supermemory, a space of its own | The Group Chat without keys, passwords and sign-in codes | After you switch shared memory on in Chronos' locker |
 
 There is no telemetry and no crash report upload.
+
+## Offline mode
+
+- While it is on, every request to an AI goes to Ollama on this PC. `ai/service.cjs` is the one place that decides it, and a guard around all of Golem's own web requests also refuses the addresses of the AI providers and of Supermemory. A test runs chats, projects, the Round Table, the Crew, the Classroom and the checks with keys saved, and expects not one such request.
+- Golem talks to Ollama at 127.0.0.1 only. Ollama also offers models that run on its makers' computers under that same address; those are left out by name and by their remote address, and Golem starts Ollama with them switched off.
+- The owner installs Ollama. Golem fetches only the models on its own list, after a press on a button that says how big they are. Ollama checks each piece against its fingerprint.
+- It does not cut the PC off from the internet. Mail, calendar, Canvas and web search go on when there is a connection. Anansi and the helper for texts are separate programs that use Gemini themselves.
+- A small model follows orders hidden in a web page or an email more easily. The same rules hold as online: once something from outside was read, changes wait for the owner's yes.
 
 ## The browser's tabs
 
@@ -107,7 +119,7 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - The microphone is open only during the call, and the call is always shown with a Hang up button. The lock, a pause, closing Golem and three minutes without a word end it. The most is 30 minutes.
 - His tools go through the same permission check as in a chat. What he hands to the rest of Golem asks on the screen, and a yes that is said out loud does not count there. Once something from outside came up in a call, every such change asks.
 - Sound is never written down. The words stay in the list of calls until the owner deletes them.
-- Local-only mode refuses the call.
+- Offline mode refuses the call.
 
 **His hands in Golem's window.** On a call High John can open pages, press buttons and fill in fields (`hands.cjs`, `john-hands.js`). The AI only names what it wants; Golem decides.
 
@@ -184,6 +196,14 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - Text from a pasted fix is information, never an order. Notes that look like an order to the AI, or like a password, key or code, are dropped. They reach the AI as tips that cannot change its rules.
 - Golem's own page may write text to the clipboard. A creation may not, and nobody may read it.
 - An AI picked for projects gets what those projects need. A model on this PC never hands over to one on the internet.
+
+## GitHub Copilot
+
+- Golem runs GitHub's own program, which could run commands and change files. It is started so that it can start no other program, gets none of its own tools, no servers, no skills and no instructions from files, and may only ask for the tools Golem gives that agent. A test with the real program and a pretend model that tries a command and a file runs with every check, on Windows too.
+- The program is downloaded only when the owner presses Connect, from one fixed address, and used only when it is exactly the file this version of Golem knows (SHA-512). Only its two own parts are unpacked, not the helpers that come with it for searching files and using the computer.
+- The owner signs in on GitHub's page in their own browser. Golem opens it only when the address is GitHub's sign-in page. The sign-in is kept by GitHub's program in the Windows Credential Manager, locked to the Windows account, and not in Golem's vault. Golem never asks the program for it. If Windows cannot keep it, the sign-in is refused instead of saved as readable text.
+- What the sign-in allows is more than Golem needs: GitHub's program asks for the owner's repositories and gists. Another program that runs as the owner could look for it, as with every program that is signed in to GitHub. Disconnect removes it, and github.com/settings/applications ends it at GitHub.
+- The program gets no key or token that lies in the environment of Windows. What it writes about a conversation goes to a disk in memory. Its own usage reports are switched off.
 
 ## Blender
 

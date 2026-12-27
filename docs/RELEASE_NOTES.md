@@ -1,3 +1,37 @@
+## New in 9.3
+- **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
+- **Answer from your PC.** Write below a conversation and press Enter, and your iPhone sends it. Golem writes to one person at a time. Group chats you read here and answer on the iPhone.
+- **Set up with one button.** Press **Connect my iPhone**. Golem tells you each tap on the iPhone and notices when you have done it. If you connected it with the small check before, this goes quickly.
+- **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
+
+It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.2
+- **Offline mode.** One switch, and Golem thinks with a model on your PC in place of Gemini or any other AI on the internet. It is free, works on a plane or when the internet is down, and nothing you ask leaves the PC. Your chats, agents, projects, Round Table, Crew and Classroom all use it.
+- **Easy to switch.** Press **Active** at the top and choose **Switch to offline mode**. It says **Offline** while it is on.
+- **Two models to choose from.** LFM3 1.7B (1.1 GB) is quick, for every day. Qwen3.5 4B (3.3 GB) is slower and thinks better, for bigger jobs and pictures. Both were tried with Golem's own tools. You see the size before you download anything.
+- **Honest about its limits.** The page in **Systems, Offline mode** lists what works without internet, what shows the last saved copy, and what has to wait. The live voice call with High John needs Gemini, so it is off in this mode.
+- **GitHub Copilot writes code.** Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. You sign in on GitHub's own page, and then you switch it on for CodeBot or another agent of your Development team.
+- **Works with the student plan.** If the plan is not on yet, the page tells you where to switch it on, and **Check again** looks once more. It also shows how many credits you have left this month.
+- **You stay in charge.** Nothing uses Copilot until you pick it. It cannot run commands or open files by itself, and your permissions count as always.
+
+For offline mode: open **Systems, Offline mode**, press **Open the Ollama page** and install Ollama, press **Check again**, then **Get it** on a model.
+
+For Copilot: switch it on for your GitHub account first (with the student plan, in your GitHub Education benefits), then press **Connect GitHub Copilot** and switch it on for CodeBot. Copilot rests while offline mode is on.
+
+Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.1.1
+- **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
+- **Google Drive videos play in Golem.** Press the link or the Drive button in the email. Google Docs, Sheets, Slides and folders open too.
+- **Links work.** Press one to open it in Golem's Browser. Right-click it to copy it or use your usual browser.
+
+The first time, Golem may say that it may not open Drive files yet. Press **Allow Drive files**, then **Open Google**, and leave **See and download all your Google Drive files** ticked. Golem may then see all files in that Google Drive and what others shared with you. It cannot change, delete or share any of them. If you do not press it, email works as before.
+
+Installing by hand: run `Golem-Setup-9.1.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1
 - **The Studio.** Open **Tools, Studio**, say what should happen, and press **Make it**. Your Animation Agent writes the scene, looks at test pictures, fixes them, and Blender makes the film on your PC. You see it grow picture by picture and it plays right there when it is ready.
 - **Videos that work.** Players who run, shoot and celebrate, words in gold, confetti, rain, cars, cities, balls that really fall: up to a minute long and in up to full HD, saved as MP4. This takes the place of the simple video part of 8.3, which could not finish a video.
