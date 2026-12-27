@@ -33,8 +33,8 @@ function groupOf(sub, title) {
 class Messages extends EventEmitter {
   constructor({ helper, store, audit, notify = () => {}, held = () => false, now = () => Date.now(), every = {} }) {
     super(); Object.assign(this, { helper, store, audit, notify, held, now }); this.every = { news: 20000, quiet: 8000, pause: 5000, back: 10000, asks: 15000, busy: 30000, none: 60000, alert: 3000, ...every };
-    this.status = 'off'; this.turn = 0; this.news = false; this.noted = false; this.notes = []; this.handles = new Map(); this.alerts = []; this.trace = []; this.wake = null; this.again = false; this.book = null;
-    helper.on('news', e => { this.news = !!e.on; if (e.on) this.poke(); }); helper.on('notes', e => { this.noted = !!e.on; this.tell(); }); helper.on('changed', () => this.poke()); helper.on('note', e => this.heard(e)); helper.on('gone', () => { this.news = this.noted = false; this.poke(); });
+    this.status = 'off'; this.turn = 0; this.news = false; this.noted = false; this.notes = []; this.handles = new Map(); this.alerts = []; this.trace = []; this.wake = null; this.again = false; this.book = null; this.step = null;
+    helper.on('news', e => { this.news = !!e.on; if (e.on) this.poke(); }); helper.on('notes', e => { this.noted = !!e.on; this.tell(); }); helper.on('changed', () => this.poke()); helper.on('note', e => this.heard(e)); helper.on('guide', e => this.guided(e)); helper.on('gone', () => { this.news = this.noted = false; if (this.step) { this.step = null; this.tell(); } this.poke(); });
   }
   // ---- what is kept ----
   get doc() {
@@ -77,17 +77,23 @@ class Messages extends EventEmitter {
   async keepLog() { try { if (this.helper.proc) this.trace = await this.helper.call('log', {}, 1500); } catch { /* the last one stays */ } }
   async log() { await this.keepLog(); return [`Golem's line to the iPhone: ${this.status}, news ${this.news ? 'on' : 'off'}, notifications ${this.noted ? 'on' : 'off'}`, ...this.trace].join('\n'); }
 
-  // ---- choosing the iPhone ----
-  async phones() { const h = this.helper; if (!h.available) throw new Error(h.says.off); await h.start(); const { bluetooth } = await h.call('hello'); if (bluetooth !== 'on') return { bluetooth, phones: [] }; await h.call('ready').catch(() => {}); this.idle(); return { bluetooth, phones: (await h.call('phones', {}, 40000)).map(p => ({ id: String(p.id), name: line(p.name, 80) || 'Phone', connected: !!p.connected, phone: !!p.phone })).sort((a, b) => b.phone - a.phone || b.connected - a.connected).slice(0, 30) }; }
-  // Looking for phones needs the helper only as long as somebody looks.
-  idle() { clearTimeout(this.rest); this.rest = setTimeout(() => { if (!this.running) this.helper.stop(); }, 180000); this.rest.unref?.(); }
-  async connect({ id, name }) {
-    const d = this.doc, other = d.phone && d.phone.id !== id; if (other && d.messages.length) throw new Error('Golem keeps the messages of one iPhone. Press Forget everything first, then connect the other one.');
-    if (this.running) { this.turn++; this.running = null; this.poke(); this.helper.stop(); } d.phone = { id, name: line(name, 80) || 'iPhone' }; d.on = true; this.save(); this.audit.add({ actor: 'owner', action: 'iPhone messages switched on' }); this.status = 'off'; this.start(); this.tell(); return this.view();
+  // ---- pairing, one thing to do at a time ----
+  // The helper knows the way (helper/phone/Guide.cs): it finds the iPhone, sees whether both halves of Bluetooth are paired, and waits for the switches. Here is only what it asks for now, for the page.
+  async pair(what) {
+    const h = this.helper; if (!h.available) throw new Error(h.says.off); if (what !== 'start') { if (!this.step || !h.proc) return this.view(); await h.call({ next: 'guide_next', no: 'guide_next', afresh: 'guide_afresh', stop: 'guide_stop' }[what], { yes: what === 'next' }); return this.view(); }
+    if (this.held()) throw new Error('Golem is paused. Resume it first.'); if (this.step) return this.view(); this.halt(); this.step = { step: 'look', more: '' }; this.tell(); try { await h.start(); await h.call('guide'); } catch (e) { this.step = null; this.tell(); throw e; } return this.view();
+  }
+  guided(e) {
+    if (!this.step) return; if (e.step === 'ready') { this.step = null; this.connect({ id: String(e.more), name: e.name }); return; }
+    if (e.step !== 'end') { this.step = { step: String(e.step), more: line(e.more, 80) }; this.tell(); return; } const last = this.step.step; this.step = null; if (last === 'nobt') this.status = 'nobt'; if (!this.running) { if (this.doc.on && this.doc.phone) this.start(); else this.keepLog().finally(() => { if (!this.running && !this.step) this.helper.stop(); }); } this.tell();
+  }
+  halt() { if (this.running) { this.turn++; this.running = null; this.poke(); this.helper.stop(); } }
+  connect({ id, name }) {
+    const d = this.doc; this.halt(); d.phone = { id, name: line(name, 80) || 'iPhone' }; d.on = true; this.save(); this.audit.add({ actor: 'owner', action: 'iPhone messages switched on' }); this.status = 'off'; this.start(); this.tell(); return this.view();
   }
   turnOn(on) { this.doc.on = !!on; this.save(); this.audit.add({ actor: 'owner', action: `iPhone messages switched ${on ? 'on' : 'off'}` }); if (on) this.start(); else this.stop(); this.tell(); return this.view(); }
   change(v) { for (const k of ['alerts', 'markRead']) if (v[k] !== undefined) this.doc[k] = v[k]; this.save(); this.tell(); return this.view(); }
-  forget() { this.stop(); this.book = null; this.notes = []; this.alerts = []; this.handles.clear(); this.trace = []; this.store.delete(BOOK); this.audit.add({ actor: 'owner', action: 'iPhone messages forgotten' }); this.tell(); return this.view(); }
+  forget() { this.step = null; this.stop(); this.book = null; this.notes = []; this.alerts = []; this.handles.clear(); this.trace = []; this.store.delete(BOOK); this.audit.add({ actor: 'owner', action: 'iPhone messages forgotten' }); this.tell(); return this.view(); }
   async closeLink() { const n = await this.helper.call('phonelink_close', {}, 30000); this.audit.add({ actor: 'owner', action: 'Phone Link closed' }); this.poke(); return n; }
 
   // ---- reading ----
@@ -156,7 +162,7 @@ class Messages extends EventEmitter {
   view() {
     const threads = new Map(); for (const m of this.doc.messages) { const t = threads.get(m.key) || { key: m.key, n: 0, unread: 0, last: null }; t.n++; if (!m.mine && !m.read) t.unread++; if (!t.last || m.at >= t.last.at) t.last = m; threads.set(m.key, t); }
     const list = [...threads.values()].sort((a, b) => b.last.at - a.last.at).slice(0, 400).map(t => ({ key: t.key, title: this.title(t.key, t.last), group: t.key.startsWith('g:'), unread: t.unread, at: new Date(t.last.at).toISOString(), last: { mine: t.last.mine, state: t.last.state || '', photo: !!t.last.photo && !t.last.text, who: t.key.startsWith('g:') && !t.last.mine ? this.who(t.last) : '', text: line(t.last.text, 160) } }));
-    return { available: this.helper.available, status: this.status, news: this.news, notes: this.noted, settings: this.settings(), imported: this.doc.imported, total: this.doc.messages.length, unread: this.unread(), threads: list };
+    return { available: this.helper.available, status: this.status, guide: this.step, news: this.news, notes: this.noted, settings: this.settings(), imported: this.doc.imported, total: this.doc.messages.length, unread: this.unread(), threads: list };
   }
   thread(key) {
     const all = this.doc.messages.filter(m => m.key === key).sort((a, b) => a.at - b.at), last = all.filter(m => !m.mine).at(-1), to = key.startsWith('a:') ? key.slice(2) : ''; if (!all.length && !to) return null;
