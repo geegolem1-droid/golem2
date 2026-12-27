@@ -4,7 +4,7 @@
 
 ## Requested capabilities
 
-| Capability | Status | Notes |
+| Capability | Status | Notes |\n| Blender and Animation Agent | Works when Blender is installed | Optional local executable; creates bounded scenes, editable .blend files and previews; MP4 and GLB exports are checked separately. Requires Blender on this PC. |
 | --- | --- | --- |
 | Inbox | Works | Email of all accounts and Golem's own updates in one list. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |
