@@ -5,6 +5,8 @@ const { newId } = require('../core/util.cjs'), { fit } = require('../offline/kit
 const ROOM = 8192, ANSWER = 1800, SLOW = 20 * 60e3, KEEP = '10m'; // how much the model on this PC holds, what is kept free for its answer, and how long it may take
 // Ollama also offers models that run on its makers' computers, under the same address on this PC. Their names end in "cloud".
 const NO_MODEL = 'Offline mode is on, but there is no model on this PC yet. Get one in Systems, Offline mode, or turn offline mode off.';
+// Some models write their thoughts into the answer. The owner asked for the answer.
+const quiet = t => String(t || '').replace(/^\s*<think>[\s\S]*?(<\/think>\s*|$)/, '');
 const FAR = /(^|[:-])cloud$/i;
 
 class AI {
@@ -57,13 +59,15 @@ class AI {
     if (near) {
       if (!config.model) throw new ProviderError(NO_MODEL, 'private');
       if (messages.some(m => m.audio)) throw new ProviderError('The model on this PC cannot listen to sound.', 'private');
+      // A picture goes to the other model when that one can see and there is memory for it.
+      if (messages.some(m => m.images?.length) && !this.sees(config.model)) { const { deep } = this.local(); if (deep && deep !== config.model && this.sees(deep) && this.fits(deep)) config.model = deep; }
       if (!this.sees(config.model)) messages = messages.map(m => m.images?.length ? { ...m, images: undefined, content: `${m.content || ''}\n[A picture came with this. The model on this PC cannot look at pictures. Tell the owner so, and ask them to describe it.]` } : m);
       const big = !!this.local().deep && config.model === this.local().deep, room = big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
     }
     onStart?.(); const id = newId('r'), ctl = new AbortController(), late = () => ctl.abort(new ProviderError('The AI took too long to answer.', 'timeout')); let timer = near ? null : setTimeout(late, timeout), mine = false;
     const stop = () => ctl.abort(signal.reason); if (signal?.aborted) stop(); signal?.addEventListener('abort', stop, { once: true });
     this.running.set(id, ctl);
-    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const go = () => chat(config, messages, { ...options, signal: ctl.signal, onText, fetcher: near ? this.near : this.fetcher }), r = await go().catch(async e => { if (!near || e.code !== 'network' || !this.wake) throw e; await this.wake(ctl.signal); return go(); }); this.used?.(config.provider, { ...r.usage, from, model: config.model }); return r; }
+    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const go = () => chat(config, messages, { ...options, signal: ctl.signal, onText: near && onText ? t => onText(quiet(t)) : onText, fetcher: near ? this.near : this.fetcher }), r = await go().catch(async e => { if (!near || e.code !== 'network' || !this.wake) throw e; await this.wake(ctl.signal); return go(); }); if (near) r.text = quiet(r.text); this.used?.(config.provider, { ...r.usage, from, model: config.model }); return r; }
     catch (e) { if (e.code === 'limit') this.used?.(config.provider, { limited: true, from, model: config.model, max: e.max }); if (ctl.signal.aborted) throw ctl.signal.reason instanceof Error ? ctl.signal.reason : Object.assign(new Error('Stopped.'), { name: 'AbortError' }); throw e; }
     finally { if (mine) this.line.done(); clearTimeout(timer); signal?.removeEventListener('abort', stop); this.running.delete(id); }
   }

@@ -5,13 +5,13 @@ on:
     branches: ['claude/offline-bench']
 permissions:
   contents: read
-concurrency: { group: offline-bench-3, cancel-in-progress: true }
+concurrency: { group: offline-bench-4, cancel-in-progress: true }
 jobs:
   try:
     strategy:
       fail-fast: false
       matrix:
-        run: ['lfm3:1.7b 2 hard', 'lfm2.5:8b 1 hard', 'qwen3.5:4b 1 hard', 'qwen3.5:9b 1 hard', 'gemma4:e2b 1 hard']
+        run: ['lfm3:1.7b 3', 'lfm3:1.7b 3 hard project', 'lfm3:1.7b 2 hard word,order,read,bug,fr,essay,factor,days', 'qwen3.5:4b 1 hard project']
     runs-on: windows-latest
     timeout-minutes: 170
     steps:
