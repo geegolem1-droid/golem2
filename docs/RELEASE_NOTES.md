@@ -1,3 +1,17 @@
+## New in 9.5
+- **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
+- **See who wrote.** Press the name of a sender for the real address, whether Google could confirm it, and **Block** or **Unsubscribe**.
+- **Emails look the way they were made,** with their pictures when you press **Show pictures**.
+- **A real writing window** with bold, colors, lists, links, files up to 25 MB and your signature. After **Send** you have 5 seconds to take it back.
+- **Word, Excel and PowerPoint files open in Golem.**
+- **Email settings** at the bottom of the menu on the left: labels, rules, away reply and shortcuts.
+
+If delete, archive or star are missing for a Gmail account, open **Systems, Accounts**, press the three dots beside that account, **Change permissions**, and tick **Labels and read marks**. The rules and the away reply ask for one more permission the first time you use them.
+
+Google does not let other apps mute a conversation, report phishing, schedule an email in Gmail or delete for good. Those stay in Gmail itself.
+
+Installing by hand: run `Golem-Setup-9.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1.1
 - **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
 - **Google Drive videos play in Golem.** Press the link or the Drive button in the email. Google Docs, Sheets, Slides and folders open too.

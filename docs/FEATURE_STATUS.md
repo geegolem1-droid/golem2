@@ -42,7 +42,8 @@
 | Browser in tabs | Works | Inside Golem's window. Tested with a small website of its own, not on real websites. Downloads and pop-up sign-ins were not tested. |
 | Side chat with the open page | Works, needs an AI key | Researcher, Chronos and Apollo. Tested with small pages and a pretend AI. A page drawn as a picture needs an AI that can see. |
 | Browser accounts | Works, one check open | Separate sign-ins were tested with a pretend website. Google's own page opened with the address filled in; signing in to a real account was not tried, and Google may refuse it. |
-| Email | Needs you | Your Google sign-in for each account. Reading, searching, folders, star, archive, drafts and sending were tested against a pretend Google with three accounts. A list shows the newest 200 emails; search reaches the rest. A school can block its account. |
+| Email | Needs you | Your Google sign-in for each account. Reading, searching, every button of the list and of an open email, labels, rules, the away reply, drafts and sending were tested against a pretend Google and a pretend AgentMail. No real mailbox was changed. Google has no way for other apps to mute, report phishing, send later or delete for good. A school can block its account. |
+| Word, Excel and PowerPoint files | Works | Text, tables, pictures, lists and slides, in the look of the file. Charts, drawings made of many shapes, and videos in slides are left out. The old kinds (doc, xls, ppt) can only be saved. |
 | Progress, targets and the check before work is due | Works | Needs the Canvas access token to know what is turned in. Linking a Google Doc needs Google Docs in Plugins, and is not tried with a school account. |
 | Idea to project, with CodeBot or ChatGPT | Works, needs an AI key | Golem does not talk to ChatGPT itself. You copy the prompt and paste the answer. |
 | Research notes | Works, needs an AI key | Kept in Knowledge, shown under Productivity. |

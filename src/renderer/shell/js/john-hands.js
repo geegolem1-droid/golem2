@@ -7,7 +7,7 @@ import { collect, pagesNow, openSearch } from './finder.js';
 import { pick } from './john-find.js';
 import { SYSTEMS, ABOUT, sectionOf } from './settings.js';
 import { contact } from './team.js';
-import { FOLDERS } from './mail.js';
+import { FOLDERS, MORE } from './mail.js';
 import { live } from './john-call.js';
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 // Pages whose words are all Golem's own. Everywhere else can stand what other people wrote.
@@ -28,7 +28,7 @@ async function everything() {
   for (const c of made || []) add('Creation', c.title, 'creations/' + c.id, c.kind, 'creation'); for (const f of flows?.flows || []) add('Automation', f.name, 'automations/' + f.id, '', 'automation');
   for (const j of research?.jobs || []) add('Research', j.question, 'research/' + j.id, '', 'research'); for (const d of notes || []) if (d.status === 'active') add('Note', d.title, 'knowledge/library/' + d.id, 'in Knowledge', 'note document');
   for (const c of colleges?.schools || []) add('College', c.name, 'recruiting/' + c.id, 'in Recruiting', 'college school');
-  for (const [id, label] of FOLDERS) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email');
+  for (const [id, label] of [...FOLDERS, ...MORE]) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email');
   for (const m of mail?.items || []) add('Email', m.subject || 'No subject', `email/open/${m.account}/${m.threadId}`, 'from ' + clip(String(m.from).replace(/<.*/, '').replace(/"/g, ''), 40), 'mail email ' + m.from, { lift: -3 });
   // Of an event that comes again and again only the next one, or its name would never be clear.
   const had = new Set(); for (const e of agenda?.events || []) if (!had.has(e.title)) { had.add(e.title); add('Event', e.title, ['calendar/event', e.account, encodeURIComponent(e.calendarId), encodeURIComponent(e.id)].join('/'), DAY(e.day + 'T12:00') + ', in Calendar', 'event calendar appointment', { lift: -1 }); }

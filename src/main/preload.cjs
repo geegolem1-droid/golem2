@@ -37,7 +37,7 @@ const CHANNELS = new Set([
   'habits:back', 'habits:get',
   'hub:graph', 'hub:info', 'hub:related', 'hub:search', 'hub:settings',
   'library:add', 'library:add-file', 'library:add-page', 'library:check-page', 'library:edit', 'library:get', 'library:link', 'library:list', 'library:save-as', 'library:status',
-  'mail:check', 'mail:draft', 'mail:draft-delete', 'mail:draft-to-gmail', 'mail:file', 'mail:go', 'mail:label', 'mail:list', 'mail:mark', 'mail:open', 'mail:search', 'mail:send-draft', 'mail:stamp',
+  'mail:act', 'mail:away', 'mail:check', 'mail:draft', 'mail:draft-delete', 'mail:draft-drop', 'mail:draft-open', 'mail:draft-to-gmail', 'mail:drafts', 'mail:feed', 'mail:file', 'mail:go', 'mail:label', 'mail:label-remove', 'mail:label-save', 'mail:labels', 'mail:leave', 'mail:letter', 'mail:list', 'mail:mark', 'mail:open', 'mail:options', 'mail:options-get', 'mail:original', 'mail:people', 'mail:print', 'mail:reveal', 'mail:rule-add', 'mail:rule-remove', 'mail:rules', 'mail:search', 'mail:send-draft', 'mail:sender', 'mail:signature', 'mail:snooze', 'mail:stamp', 'mail:undo',
   'memory:act', 'memory:add', 'memory:edit', 'memory:export', 'memory:list', 'memory:revert',
   'mind:get', 'mind:loop', 'mind:pick', 'mind:reset', 'mind:set', 'mind:unsettle', 'mind:unwatch', 'mind:watch',
   'notices:act', 'notices:clear', 'notices:read',
