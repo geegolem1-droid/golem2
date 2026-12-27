@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['lfm3:1.7b 5 easy', 'lfm3:1.7b 2', 'qwen3.5:4b 1 easy']
-        code: ['7857cb7535c4d85838df8ce85a573af0666708e4']
+        run: ['lfm3:1.7b 5 easy', 'lfm3:1.7b 3', 'qwen3.5:4b 1 easy lax,who,sum1,sum8,states,add,hi']
+        code: ['7e18d3b65c2c40f7de183225d9282411d01fcf36']
     runs-on: windows-latest
     timeout-minutes: 170
     steps:
