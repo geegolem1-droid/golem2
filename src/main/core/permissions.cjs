@@ -93,7 +93,7 @@ class Permissions {
       this.waiting.set(id, finish);
     });
   }
-  // by: who answered, when it was not the owner in Golem itself: 'email' (the owner, by email) or 'gidbot'.
+  // by: who answered, when it was not the owner in Golem itself: 'email' or 'text' (the owner, by email or by text) or 'gidbot'.
   close(id, status, detail = '', by = '') {
     let row = null;
     this.store.update('approvals', [], rows => { const r = rows.find(a => a.id === id); if (r && r.status === 'waiting') { r.status = status; r.closed = nowIso(); if (by) { r.by = by; r.said = detail; } row = { ...r }; } });

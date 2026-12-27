@@ -32,8 +32,8 @@ function createCore({ dir, protector, fetcher, showNotice = () => {}, now = () =
   // One that fails is written down and never keeps the others from stopping.
   const each = (...stops) => { for (const stop of stops) try { stop(); } catch (e) { try { audit.add({ action: 'Something could not be stopped', outcome: 'failed', detail: String(e.stack || e.message) }); } catch { /* the next one still has to stop */ } } };
   core.stopEverything = why => each(() => core.team?.stopAll(), () => core.classroom?.stopAll(why), () => chats.stopAll(), () => core.research?.stopAll(), () => core.automations?.stopAll(), () => core.computer?.stop(why), () => core.desks?.closeAll());
-  // Sentry hides the screen, so what the owner was watching stops. Background work they switched on carries on.
-  core.stopForLock = () => each(() => core.team?.stopAll('Golem was locked.'), () => core.classroom?.stopAll('Golem was locked.'), () => chats.stopAll(), () => core.computer?.stop('Golem was locked'), () => core.desks?.closeAll());
+  // Sentry hides the screen, so what the owner was watching stops. Background work they switched on carries on, and so does what they started by text from their phone.
+  core.stopForLock = () => each(() => core.team?.stopAll('Golem was locked.', { far: false }), () => core.classroom?.stopAll('Golem was locked.'), () => chats.stopAll({ far: false }), () => core.computer?.stop('Golem was locked'), () => core.desks?.closeAll());
   // The one way to lock, for the owner, the clock and Windows. The lock screen comes first and waits for nothing: were Golem locked while the
   // window still showed the old page, every button and every web page in it would be dead.
   core.showLock = () => {};

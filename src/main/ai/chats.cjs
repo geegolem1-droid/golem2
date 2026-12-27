@@ -14,7 +14,10 @@ const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', '
 // What may be looked at for a text from the owner's phone. Everything else is out: a text can look, never change, start or send. A word names
 // what has to be switched on for it in Systems, Texting and calls or in High John's memory; day: schoolwork, calendar and tasks together.
 const TEXTED = { look_at_golem_code: '', check_projects: '', ask_lead: '', list_colleges: '', look_at_college: '', check_math: '', web_search: '', read_page: '', look_at_canvas: 'school', look_at_progress: 'school', look_at_rubric: 'school', list_events: 'calendar', get_overview: 'day', briefing: 'day', look_at_research_notes: 'work', look_back: 'memory', search_mail: 'mail', read_mail: 'mail' };
-const texts = (name, on) => Object.hasOwn(TEXTED, name) && (!TEXTED[name] || (TEXTED[name] === 'day' ? on.school && on.calendar && on.tasks : !!on[TEXTED[name]]));
+// A text that does things (do) gets what a chat in Golem gets. What was switched off for texts stays closed, and what has no use on a phone.
+const FAR = { search_memory: 'memory', search_knowledge: 'memory', briefing: 'day' }, NOT_FAR = new Set(['text_me', 'hand_to_computer', 'make_plugin', 'loop_in_agent', 'offer_research']);
+const day = on => on.school && on.calendar && on.tasks, open = (need, on) => !need || (need === 'day' ? day(on) : !!on[need]);
+const texts = (name, on) => on.do ? !NOT_FAR.has(name) && open(TEXTED[name] ?? FAR[name], on) : Object.hasOwn(TEXTED, name) && (!TEXTED[name] || (TEXTED[name] === 'day' ? on.school && on.calendar && on.tasks : !!on[TEXTED[name]]));
 const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
   // context: async query => [{ kind, title, text, ref, untrusted }] extra material picked for this question
@@ -45,7 +48,8 @@ class Chats {
     }).filter(Boolean).slice(0, 40);
   }
   stop(id) { const run = this.live.get(id); if (run) run.abort(Object.assign(new Error('Stopped.'), { name: 'AbortError' })); return !!run; }
-  stopAll() { for (const id of this.live.keys()) this.stop(id); }
+  // far: also what a text from the owner's phone started. The lock leaves that alone, because the lock is for whoever stands at this PC.
+  stopAll({ far = true } = {}) { for (const [id, c] of this.live) if (far || !c.far) this.stop(id); }
   // Starts a reply and returns the chat at once; progress arrives as events.
   // agent: who answers. to: which agent of a project should answer this one message. material: earlier results a project
   // hands over, always treated as outside text. outside: the text itself came from somebody else, so changes ask first.
@@ -53,18 +57,19 @@ class Chats {
   // glance: pictures for this one answer that are not kept. beside: the website that was open next to the chat.
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
-  // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null }) {
+  // texted: the answer goes to the owner's phone as a text. It says what is switched on for that. Nothing but looking is possible, unless it says
+  // do: then it is the owner's own text, and phone checks every step once more (texts/doing.cjs).
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, phone = null }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId });
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
-    if (this.live.has(chat.id)) throw new Error('Golem is still answering. Stop it first.'); const asked = to === 'golem' ? 'golem' : to || chat.agent || 'golem'; if (this.lockers?.off(asked)) throw new Error(`${this.lockers.who(asked).name} is switched off. Switch it on in its locker, in the Group Chat.`); if (asked !== 'golem' && this.team?.list().find(a => a.id === asked)?.runs === 'scripts') throw new Error('This one works with scripts. Write to it in the Group Chat.');
+    if (texted?.do && !phone && !chat.asked) throw new Error('A text can only do things through its own check.'); if (this.live.has(chat.id)) throw new Error('Golem is still answering. Stop it first.'); const asked = to === 'golem' ? 'golem' : to || chat.agent || 'golem'; if (this.lockers?.off(asked)) throw new Error(`${this.lockers.who(asked).name} is switched off. Switch it on in its locker, in the Group Chat.`); if (asked !== 'golem' && this.team?.list().find(a => a.id === asked)?.runs === 'scripts') throw new Error('This one works with scripts. Write to it in the Group Chat.');
     const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}) };
     chat.messages.push(mine); chat.updated = mine.t; this.put(chat); this.emit({ type: 'sent', chatId: chat.id, message: mine, ...(again ? { again } : {}) });
     const suggestions = [];
     if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
-    const ctl = new AbortController(); this.live.set(chat.id, ctl);
-    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
+    const ctl = new AbortController(); ctl.far = !!texted?.do || !!(chat.project && this.team?.settings(chat.project).far); this.live.set(chat.id, ctl);
+    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, phone).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
   }
   retry(id) {
@@ -138,7 +143,7 @@ class Chats {
   }
   // Who a request counts for on the Usage page.
   sourceOf(chat, who) { let name = 'Golem chat'; if (who) try { name = this.team.get(who).name; } catch { /* removed since */ } return chat.project ? `${name}, in projects` : name; }
-  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null) {
+  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null, phone = null) {
     const question = chat.messages.at(-1), used = [], steps = [];
     const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}) };
     const run = this.live.get(chat.id), push = () => { run.partial = reply; this.emit({ type: 'delta', chatId: chat.id, message: { ...reply } }); };
@@ -152,7 +157,7 @@ class Chats {
       for (const f of [...far.about, ...far.facts]) used.push({ kind: 'memory', title: f.text, ref: '' });
       // High John also gets a few short pieces of what the owner said before, wherever that was. Only the owner's own words, so nobody else speaks here.
       let back = []; if (open && !who && !chat.project) try { back = this.streams?.few(question.text, { chatId: chat.id, known: [...notes.map(m => m.text), ...far.facts.map(f => f.text)] }) || []; } catch { /* the answer matters more */ } for (const b of back) used.push({ kind: 'memory', title: `${b.title}${b.date ? `, ${b.date}` : ''}`, ref: '' });
-      const extra = [...far.passages.map(p => ({ kind: 'document', title: p.title, text: p.text, ref: p.ref, untrusted: !p.own })), ...(this.context && !question.mail && !question.texted ? (await this.context(question.text, { signal, chat })).filter(x => !far.passages.some(p => p.ref && p.ref === x.ref)) : []), ...material.map(m => ({ kind: m.kind || 'agent', title: m.title, text: m.text, untrusted: true })), ...(this.team?.about(chat) || []).filter(x => !question.mail || !x.untrusted), ...(question.mail ? [] : this.creations?.about(chat) || [])];
+      const extra = [...far.passages.map(p => ({ kind: 'document', title: p.title, text: p.text, ref: p.ref, untrusted: !p.own })), ...(this.context && !question.mail && (!question.texted || (question.texted.do && question.texted.memory)) ? (await this.context(question.text, { signal, chat })).filter(x => !far.passages.some(p => p.ref && p.ref === x.ref)) : []), ...material.map(m => ({ kind: m.kind || 'agent', title: m.title, text: m.text, untrusted: true })), ...(this.team?.about(chat) || []).filter(x => !question.mail || !x.untrusted), ...(question.mail ? [] : this.creations?.about(chat) || [])];
       for (const x of extra) used.push({ kind: x.kind, title: x.title, ref: x.ref || '' });
       // Projects, and chats that make something, use the stronger AI. pick: what the owner chose for this one project.
       const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || who === 'animation' || this.boost.wants(question.text, !!this.creations?.about(chat).length));
@@ -168,11 +173,11 @@ class Chats {
       const guided = !!(boosted && this.boost.settings().on), habit = this.habits?.forChat(cmd ? '' : question.text, { found: far.habits, skip: guided ? ['make-creations'] : [] }); if (habit?.title) used.push({ kind: 'plugin', title: habit.title, ref: '' });
       // High John always hears what memory he has. Any other agent hears it when the owner asks about it.
       const known = !question.mail && open && this.streams && (!who || /\bmemor|supermemory|\bremember/i.test(question.text)) ? !who ? this.streams.aboutMe(question.texted ? { call: true } : { bad: far.bad, secret: !!chat.private }) : this.streams.cloud?.on ? 'The owner\'s Supermemory is connected. What fits their question was looked up there for you' + (far.bad ? ', but it did not answer this time.' : '.') : 'Supermemory is not connected.' : !who && question.texted && !open ? 'Your memory is not switched on for texts, so you cannot look back here. They switch it on in Golem: Knowledge, High John\'s memory, Memory in texts and calls. Say so when they ask about it.' : !who && !open && !question.mail ? 'The owner closed your memory in your locker. When they ask about it, say so.' : '';
-      const facts = near ? [small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, !this.online() && 'There is no internet now: no web, new email, new calendar or Canvas news, texts or calls. What Golem saved is there. Say so when they ask for one of these.', question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', boosted && small.GUIDE,
+      const facts = near ? [small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, !this.online() && 'There is no internet now: no web, new email, new calendar or Canvas news, texts or calls. What Golem saved is there. Say so when they ask for one of these.', question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', phone?.how, boosted && small.GUIDE,
         cmd && `The owner started "${cmd.title}" from a plugin. Do what it says, within your rules:\n${clip(cmd.text, 5000)}`,
         (notes.length > 0 || back.length > 0) && 'You remember about the owner:\n' + [...notes.map(m => `- ${m.text}`), ...back.map(b => `- ${b.text}`)].slice(0, 8).map(t => clip(t, 220)).join('\n'),
         ...extra.slice(0, 5).map(x => x.untrusted ? fence(x.title, clip(x.text, 1500)) : `${x.title}:\n${clip(x.text, 1500)}`)].filter(Boolean).join('\n') : [question.mail && 'The owner asked this by email, and your answer goes back by email. Keep it short and in plain text. Never put keys, passwords or the content of private files in it; say that it is in Golem instead. You cannot start or approve anything from here.', `Right now it is ${now.toLocaleString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.`,
-        known, guided && GUIDE, tips.length && this.fixes.text(tips), this.plugins?.note(), this.packs?.note(), habit?.text,
+        phone?.how, known, guided && GUIDE, tips.length && this.fixes.text(tips), this.plugins?.note(), this.packs?.note(), habit?.text,
         cmd && `The owner started "${cmd.title}" from a plugin they installed. Do what it says, within your rules:\n<plugin_instructions>\n${cmd.text}\n</plugin_instructions>${cmd.files.length ? `\nIts files, readable with use_skill (${cmd.full}): ${cmd.files.join(', ')}` : ''}`,
         notes.length && 'Things you remember about the owner that may matter here:\n' + notes.map(m => `- ${m.text}${m.confirmed ? '' : ' (not confirmed)'}`).join('\n'),
         (far.about.length > 0 || far.facts.length > 0) && 'What you learned about the owner over time (worked out from what they said, so not confirmed):\n' + [...far.about, ...far.facts].map(f => '- ' + f.text).join('\n'),
@@ -185,7 +190,7 @@ class Chats {
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
       const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: `<app_notes>\n${facts}\n</app_notes>\n\n${question.text || 'Look at this picture.'}`, images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
-      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
+      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(!question.texted?.do && this.actions.map.get(name)?.use?.includes('text')) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = [...this.actions.tools('chat'), ...(question.texted?.do ? this.actions.tools('text') : [])].filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted || !!(question.texted.do && question.texted.plugins); const all = () => [...base, ...((!question.texted || question.texted.do) && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
       let given = [];
       const did = new Set(); let twice = false;
       const use = async call => {
@@ -194,13 +199,13 @@ class Chats {
           const key = call.name + JSON.stringify(call.args || {}); if (did.has(key)) { twice = true; talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: 'You did this already, and the result is above. Answer now with what you know.' }); return; } did.add(key); }
         if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
-        const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
+        const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push(); phone?.step(row.title);
         let out;
         try {
           if (spec && !may(call.name)) throw new Error('This agent may not use that tool.');
-          if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin')) throw new Error('That action is not available in chat.');
+          if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin' || (u === 'text' && question.texted?.do))) throw new Error('That action is not available in chat.');
           if (near && spec) call.args = small.mend(call.args, spec.input.json());
-          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
+          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, ...(question.texted ? { texted: question.texted } : {}), ...(phone ? { far: phone } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
         row.status = out.status; delete row.approvalId;
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;

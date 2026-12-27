@@ -142,7 +142,8 @@ class Team {
     const ctl = this.running.get(id); if (!ctl || ctl.signal.aborted) return; ctl.note = note; const lead = this.lead(id), busy = this.project(id).tasks.filter(x => ['working', 'waiting'].includes(x.status)); this.tell(id, { type: 'stop', from: by, to: lead, text: by === 'you' ? 'Stop the project.' : `Stop the project. ${note}` }); for (const t of busy) this.tell(id, { type: 'stop', from: lead, to: t.agent, text: `Stop working on "${t.title}".` });
     ctl.abort(); for (const t of busy) if (t.chatId) this.chats.stop(t.chatId);
   }
-  stopAll(note = 'Golem was stopped.') { for (const id of [...this.running.keys()]) this.stop(id, note, 'golem'); }
+  // far: also projects that a text from the owner's phone started.
+  stopAll(note = 'Golem was stopped.', { far = true } = {}) { for (const id of [...this.running.keys()]) if (far || !this.settings(id).far) this.stop(id, note, 'golem'); }
   // Ends a project that is not finished for good. What was done and said so far is kept.
   cancel(id) {
     const p = this.project(id); if (['done', 'cancelled'].includes(p.status) && !p.active) throw new Error('This project is over already.'); this.audit.add({ actor: 'owner', action: 'Project cancelled', target: p.title });

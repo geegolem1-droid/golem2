@@ -1,6 +1,8 @@
 'use strict';
 // Texting and video calls with High John: channels for Systems, Texting and calls, and the tool to text the owner.
-const { s } = require('../core/schema.cjs'), { clip } = require('../core/util.cjs'), { Texts, SHARES, VOICES, CALLED } = require('./texts.cjs'), { Calls } = require('../voice/calls.cjs'), { code } = require('../phone/install.cjs');
+const { s } = require('../core/schema.cjs'), { clip } = require('../core/util.cjs'), { Texts, SHARES, VOICES, CALLED } = require('./texts.cjs'), { Doing, BY_TEXT } = require('./doing.cjs'), far = require('./far-tools.cjs'), { Calls } = require('../voice/calls.cjs'), { code } = require('../phone/install.cjs');
+// Keeps the PC from falling asleep while it works on a text.
+function awake() { try { const { powerSaveBlocker } = require('electron'), n = powerSaveBlocker?.start('prevent-app-suspension'); return () => { if (n !== undefined) powerSaveBlocker.stop(n); }; } catch { return () => {}; } }
 function install({ core, on, ui, app }) {
   const test = !app?.isPackaged && process.env.GOLEM_TEST_TEXTS ? JSON.parse(process.env.GOLEM_TEST_TEXTS) : null, real = core.fetcher || ((...a) => fetch(...a));
   // Automated tests answer for Cloudflare and the worker too.
@@ -31,15 +33,19 @@ function install({ core, on, ui, app }) {
     return { text: s.state === 'sent' ? `I emailed it to you: "${subject}". It comes from Eshu.` : s.state === 'waiting' ? `I wrote "${subject}", but Eshu can't reach AgentMail right now. Eshu keeps trying for about an hour, and you get it once.` : `I wrote "${subject}", but it could not be emailed. ${s.why || 'Look at Eshu\'s locker in Golem.'}` };
   };
   texts.recall = () => core.lockers?.get('chronos').memory === true;
-  const tell = () => { if (!core.sentry.locked) ui.send('texts', texts.describe()); }; texts.listeners.add(tell); core.addJob('texts with high john', 1, () => texts.on ? texts.sync().catch(() => {}) : undefined);
-  on('texts:state', s.none(), () => texts.describe()); on('texts:setup', s.obj({ token: TOKEN(), id: KEY(), secret: KEY(), line: s.str({ max: 30, optional: true }), owner: s.str({ max: 30, optional: true }) }), v => texts.setup(v)); on('texts:remove', s.obj({ token: TOKEN() }), v => texts.remove(v.token));
-  on('texts:share', s.obj({ id: s.str({ enum: Object.keys(SHARES) }), on: s.bool() }), async v => { texts.share(v.id, v.on); if (texts.on) await texts.sync().catch(() => {}); return texts.describe(); }); on('texts:sync', s.none(), async () => { await texts.sync(); return texts.describe(); }); on('texts:clear', s.none(), () => { texts.save({ log: [] }); return texts.describe(); });
+  const doing = core.doing = texts.doing = new Doing({ core, texts, ...(test?.doing || {}), awake }), about = () => ({ ...texts.describe(), doing: doing.describe() }); far.install({ core, texts, doing });
+  const tell = () => { if (!core.sentry.locked) ui.send('texts', about()); }; texts.listeners.add(tell); core.addJob('texts with high john', 1, () => texts.on ? texts.sync().catch(() => {}) : undefined);
+  on('texts:state', s.none(), () => about()); on('texts:setup', s.obj({ token: TOKEN(), id: KEY(), secret: KEY(), line: s.str({ max: 30, optional: true }), owner: s.str({ max: 30, optional: true }), doing: s.bool({ optional: true }) }), async v => { await texts.setup(v); return about(); }); on('texts:remove', s.obj({ token: TOKEN() }), async v => { await texts.remove(v.token); return about(); });
+  on('texts:share', s.obj({ id: s.str({ enum: Object.keys(SHARES) }), on: s.bool() }), async v => { texts.share(v.id, v.on); if (texts.on) await texts.sync().catch(() => {}); return about(); }); on('texts:sync', s.none(), async () => { await texts.sync(); return about(); }); on('texts:clear', s.none(), () => { texts.save({ log: [] }); return about(); });
   // here: opens the call page in this PC's own browser, because Golem's browser never gets the camera. phone: a code to scan.
   on('texts:call', s.obj({ who: s.str({ enum: Object.keys(CALLED) }), where: s.str({ enum: ['here', 'phone'] }) }), async v => { if (core.ai.offline) throw new Error('Offline mode is on, and video calls run on Gemini. Turn it off for a call.'); const url = await texts.callLink(v.who); if (v.where === 'phone') return { code: code(url) }; if (test) texts.opened = globalThis.__golemCall = url; else ui.callPage(url); return { opened: true }; });
-  on('texts:voice', s.obj({ name: s.str({ enum: VOICES.map(v => v[0]) }) }), async v => { texts.setVoice(v.name); if (texts.on) await texts.sync().catch(() => {}); return texts.describe(); }); on('texts:sample', s.obj({ name: s.str({ enum: VOICES.map(v => v[0]) }) }), v => texts.sample(v.name));
-  on('texts:forget', s.obj({ id: s.str({ max: 20, pattern: /^[\w-]+$/ }) }), v => texts.forget(v.id));
-  on('texts:unremind', s.obj({ id: s.str({ max: 60, pattern: /^[\w-]+$/ }) }), v => texts.unremind(v.id));
-  on('texts:test', s.none(), async () => { await texts.text('This is High John. Text me back and I will answer, also when your computer is off.'); return texts.describe(); });
+  on('texts:voice', s.obj({ name: s.str({ enum: VOICES.map(v => v[0]) }) }), async v => { texts.setVoice(v.name); if (texts.on) await texts.sync().catch(() => {}); return about(); }); on('texts:sample', s.obj({ name: s.str({ enum: VOICES.map(v => v[0]) }) }), v => texts.sample(v.name));
+  on('texts:forget', s.obj({ id: s.str({ max: 20, pattern: /^[\w-]+$/ }) }), async v => { await texts.forget(v.id); return about(); });
+  on('texts:unremind', s.obj({ id: s.str({ max: 60, pattern: /^[\w-]+$/ }) }), async v => { await texts.unremind(v.id); return about(); });
+  // What texts may do. Only the owner's own hand in this window changes it: not a text, not an agent, not High John on a call.
+  const now = async () => { if (texts.on) await texts.sync().catch(() => {}); return about(); };
+  on('texts:doing', s.obj({ on: s.bool() }), v => { doing.setOn(v.on); return now(); }); on('texts:doing-kind', s.obj({ id: s.str({ enum: Object.keys(BY_TEXT) }), on: s.bool() }), v => { doing.setKind(v.id, v.on); return about(); }); on('texts:doing-most', s.obj({ n: s.num({ int: true, min: 1, max: 1000 }) }), v => { doing.setMost(v.n); return about(); }); on('texts:doing-stop', s.none(), () => { doing.halt('Stopped, in Golem.'); return about(); }); on('texts:doing-clear', s.none(), () => { doing.clear(); return about(); });
+  on('texts:test', s.none(), async () => { await texts.text('This is High John. Text me back and I will answer, also when your computer is off.'); return about(); });
   core.actions.add({ id: 'text_me', title: 'Text the owner', about: 'Send the owner one short text message to their own phone. Use it only when the owner asks to be texted something. It can never write to anybody else.', scope: 'mail', level: 1, use: ['chat'], input: s.obj({ text: s.str({ min: 1, max: 1000, description: 'Plain text, short' }) }), summary: i => i.text.slice(0, 120), run: async (i, ctx) => { await texts.text(i.text, { tainted: !!ctx.tainted }); return { note: 'Sent to the owner\'s phone.' }; } });
 }
 module.exports = { install };
