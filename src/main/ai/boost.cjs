@@ -46,12 +46,17 @@ class Boost {
   label({ provider, model }) { return !provider ? 'Best free one' : provider === 'golem' ? 'Same as Golem' : `${SPECS[provider].label}${model ? ': ' + model : ''}`; }
   // The models for one request, best first. pick: what a single project uses instead of the setting for all projects.
   list(pick = null) {
-    const set = this.settings(), own = this.ai.config(), mine = { provider: own.provider, model: own.model }; if (!set.on && !pick?.provider) return [mine]; const { provider, model } = pick?.provider ? pick : set; if (provider === 'golem') return [mine];
+    const set = this.settings(), own = this.ai.config(), mine = { provider: own.provider, model: own.model }; if (this.ai.offline) return this.near(mine, pick || set); if (!set.on && !pick?.provider) return [mine]; const { provider, model } = pick?.provider ? pick : set; if (provider === 'golem') return [mine];
     // One the owner picked on this PC stays on this PC, whatever happens.
     if (provider && SPECS[provider].local) return [{ provider, model: model || SPECS[provider].model }]; let out;
     if (provider) out = [...(model ? [model] : STRONG[provider] || [SPECS[provider].model]).map(m => ({ provider, model: m })), ...(model && STRONG[provider] && own.provider !== provider ? [{ provider, model: STRONG[provider].at(-1) }] : []), mine];
     else out = !STRONG[mine.provider] ? [mine] : LIGHT.test(mine.model) ? [...STRONG[mine.provider].map(m => ({ provider: mine.provider, model: m })), mine] : [mine, ...STRONG[mine.provider].map(m => ({ provider: mine.provider, model: m }))];
     return out.filter((u, i) => out.findIndex(x => idOf(x) === idOf(u)) === i);
+  }
+  // Offline: the bigger model on this PC while there is memory for it, then the everyday one. A model that was picked by name in Ollama comes first.
+  near(mine, pick) {
+    const { deep } = this.ai.local(), named = pick?.provider === 'ollama' && pick.model ? { provider: 'ollama', model: this.ai.config(pick).model } : null, big = deep && this.settings().on && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null;
+    return [named, big, mine].filter((u, i, l) => u?.model && l.findIndex(x => x?.model === u.model) === i).slice(0, named ? 1 : 2);
   }
   // Is there something better than Golem's own AI to ask?
   strong(pick) { const l = this.list(pick), own = this.ai.config(); return l.length > 1 || idOf(l[0]) !== idOf(own); }

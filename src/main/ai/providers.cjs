@@ -129,7 +129,7 @@ function bodyFor(p, config, messages, options = {}) {
   });
   const body = { model, stream: true, messages: list };
   if (tools) body.tools = tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
-  if (p.kind === 'ollama') { if (options.json) body.format = 'json'; return { path: '/api/chat', body, format: 'ndjson' }; }
+  if (p.kind === 'ollama') { if (options.json) body.format = 'json'; if (options.local) { const { keep, think, ...rest } = options.local; body.options = { ...rest, ...(options.maxTokens ? { num_predict: options.maxTokens } : {}) }; if (keep) body.keep_alive = keep; if (think !== undefined) body.think = think; } return { path: '/api/chat', body, format: 'ndjson' }; }
   if (options.maxTokens) body.max_tokens = options.maxTokens;
   if (options.json) body.response_format = { type: 'json_object' };
   return { path: '/chat/completions', body, format: 'sse' };
@@ -186,7 +186,7 @@ async function chat(config, messages, { signal, onText, fetcher = fetch, ...opti
       if (x.delta?.type === 'input_json_delta' && calls.has(x.index)) calls.get(x.index).args += x.delta.partial_json;
       if (x.delta?.stop_reason) finish = x.delta.stop_reason;
     } else if (p.kind === 'ollama') {
-      say(x.message?.content); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; }
+      say(x.message?.content); if (x.message?.thinking) options.onThinking?.(); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; usage.time = { load: x.load_duration || 0, read: x.prompt_eval_duration || 0, write: x.eval_duration || 0 }; }
       for (const t of x.message?.tool_calls || []) calls.set(calls.size, { id: `local-${calls.size + 1}`, name: t.function?.name, args: t.function?.arguments || {} });
       if (x.done_reason) finish = x.done_reason;
     } else {
