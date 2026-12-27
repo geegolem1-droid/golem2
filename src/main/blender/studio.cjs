@@ -11,7 +11,7 @@ const long = s => s < 50 ? 'less than a minute' : s < 90 ? 'about a minute' : s 
 
 class Studio {
   constructor({ dir, store, audit, files, creations, paused = () => false, awake = () => () => {}, start, env = process.env, platform = process.platform, least = LEAST, given = null }) {
-    Object.assign(this, { dir: path.join(dir, 'blender'), store, audit, files, creations, paused, awake, start, env, platform, least, given }); this.listeners = new Set(); this.done = new Set(); this.live = new Map(); this.secret = new Map(); this.hidden = []; this.lane = Promise.resolve(); this.wanted = 0; this.film_ = null; this.state = ''; this.closing = false; this.seen = new Map();
+    Object.assign(this, { dir: path.join(dir, 'blender'), store, audit, files, creations, paused, awake, start, env, platform, least, given }); this.listeners = new Set(); this.done = new Set(); this.live = new Map(); this.secret = new Map(); this.hidden = []; this.lane = Promise.resolve(); this.wanted = 0; this.film_ = null; this.state = ''; this.closing = false; this.seen = new Map(); this.trying = new Set();
     fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 }); this.wake();
   }
   emit() { for (const fn of this.listeners) fn(); }
@@ -85,7 +85,7 @@ class Studio {
   // Lets the agent see its own scene before the owner does, and put right what is wrong. One request for the look, and one more only when
   // something is still plainly wrong after the change.
   async look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool }) {
-    if (!this.on) return ''; const c = this.creations.at(id), title = c.title, model = c.kind === 'model', row = { id: newId('s'), action: 'test_creation', title: `Test pictures of "${clip(title, 60)}"`, status: 'running', detail: 'Blender is building the scene' }; steps.push(row); push(); let fixed = 0, r = null, seen = 0;
+    if (!this.on) return ''; const c = this.creations.at(id), title = c.title, model = c.kind === 'model', row = { id: newId('s'), action: 'test_creation', title: `Test pictures of "${clip(title, 60)}"`, status: 'running', detail: 'Blender is building the scene' }; steps.push(row); push(); let fixed = 0, r = null, seen = 0; this.trying.add(id); this.emit();
     const base = () => [...talk, ...(talk.at(-1).role === 'user' ? [] : reply.text && talk.at(-1).role === 'tool' ? [{ role: 'assistant', content: reply.text }] : [])], say = t => { row.detail = t; push(); }; let out = '';
     try {
       for (let round = 0; ; round++) {
@@ -98,8 +98,8 @@ class Studio {
         const call = a.toolCalls.find(x => x.name === 'change_creation'); if (!call) { end(r.wrong.length); break; } say('Changing the scene');
         talk.push({ role: 'assistant', content: a.text, toolCalls: [call], raw: a.toolCalls.length === 1 ? a.raw : null, by: a.toolCalls.length === 1 ? a.by : 'mixed' }); await use({ ...call, args: { ...call.args, id } }); if (this.creations.at(id).version !== seen) fixed++; else if (steps.at(-1).status !== 'done') { end(r.wrong.length); break; }
       }
-    } catch (e) { if (signal.aborted) throw e; row.status = 'failed'; row.detail = r ? 'Could not finish looking at it: ' + clip(e.message, 160) : clip(e.message, 200); out = r ? `Golem could not finish looking at "${title}".` : `Blender could not build "${title}": ${clip(e.message, 200)}`; if (!r) row.broken = true; }
-    try { row.tests = { id, version: this.creations.at(id).version }; } catch { /* deleted meanwhile */ } push(); return out;
+    } catch (e) { if (signal.aborted) { this.trying.delete(id); this.emit(); throw e; } row.status = 'failed'; row.detail = r ? 'Could not finish looking at it: ' + clip(e.message, 160) : clip(e.message, 200); out = r ? `Golem could not finish looking at "${title}".` : `Blender could not build "${title}": ${clip(e.message, 200)}`; if (!r) row.broken = true; }
+    try { row.tests = { id, version: this.creations.at(id).version }; } catch { /* deleted meanwhile */ } this.trying.delete(id); this.emit(); push(); return out;
   }
   // What stage.py saw, in words, and what is plainly wrong with it.
   telling(rows, plan) {
@@ -172,7 +172,7 @@ class Studio {
 
   // ---- for the page and for projects ----
   shown(j) { const l = this.live.get(j.id), left = l ? Math.max(0, (l.all - l.done) * l.each) + (l.step === 'build' ? 15 : 0) + l.all * 0.02 : j.all * j.each, done = l?.done || 0; return { ...j, done, step: j.state === 'working' ? l?.step || 'build' : '', left: Math.round(left), leftText: long(left) }; }
-  view() { const b = this.book(); return { on: this.on, state: this.state, lost: this.lost || '', looked: !!b.looked, version: b.version || (this.given && this.on ? 'test' : ''), path: b.command, engine: this.engine(), speed: b.speed, settings: { ...START.settings, ...b.settings }, jobs: this.jobs().map(j => this.shown(j)), sizes: Object.entries(SIZES).map(([id, z]) => ({ id, name: z.name, px: z.px })) }; }
+  view() { const b = this.book(); return { on: this.on, state: this.state, lost: this.lost || '', looked: !!b.looked, version: b.version || (this.given && this.on ? 'test' : ''), path: b.command, engine: this.engine(), speed: b.speed, settings: { ...START.settings, ...b.settings }, jobs: this.jobs().map(j => this.shown(j)), trying: [...this.trying], sizes: Object.entries(SIZES).map(([id, z]) => ({ id, name: z.name, px: z.px })) }; }
   // Waits until nothing of a project is being made any more. A film that is paused or has a problem is not waited for.
   async settle(project, signal) { while (this.on && this.jobs().some(j => j.project === project && ['waiting', 'working'].includes(j.state))) await new Promise((ok, no) => { const over = () => { clearTimeout(t); this.listeners.delete(look); signal?.removeEventListener('abort', stop); }, look = () => { over(); ok(); }, stop = () => { over(); no(stopped()); }, t = setTimeout(look, 5000); if (signal?.aborted) { stop(); return; } signal?.addEventListener('abort', stop, { once: true }); this.listeners.add(look); }); }
   close() { this.closing = true; this.film_?.ctl.abort(stopped('closing')); }

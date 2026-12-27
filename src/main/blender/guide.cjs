@@ -10,7 +10,7 @@ const EXAMPLES = {
     { "id": "ball", "make": "ball", "r": 0.05, "color": "white", "at": [0.3, -6.4, 1.7], "from": 2, "pop": false, "move": [ { "t": 2, "at": [0.3, -6.4, 1.7] }, { "t": 2.5, "at": [0.5, 0.7, 1.1], "ease": "linear" } ] },
     { "id": "goal", "make": "goal", "at": [0, 0] },
     { "id": "trees", "make": "tree", "background": true, "copies": { "count": 9, "as": "line", "gap": 5, "vary": 0.25 }, "at": [0, 16] } ],
-  "camera": [ { "from": 0, "to": 2.8, "on": ["player", "goal"], "side": -40, "height": 10, "move": "push", "amount": 0.25 }, { "from": 2.8, "to": 6, "on": ["player"], "side": 160, "height": 6, "move": "orbit", "amount": 40, "blur": 0.4 } ],
+  "camera": [ { "from": 0, "to": 2.8, "on": ["player", "goal"], "side": -40, "height": 10, "move": "push", "amount": 0.25 }, { "from": 2.8, "to": 6, "on": ["player"], "side": 128, "height": 7, "move": "orbit", "amount": 14, "blur": 0.4 } ],
   "words": [ { "text": "Goal!", "from": 2.9, "to": 6, "size": "big", "place": "bottom" } ],
   "effects": [ { "kind": "confetti", "at": [0, -7, 2.4], "from": 2.8 } ] }`,
   title: `{ "look": "dark", "seconds": 5,
