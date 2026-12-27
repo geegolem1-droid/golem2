@@ -168,7 +168,7 @@ window.golem.on((type, data) => {
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });
-on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat', 'calendar-shown']) on(t, sides);
+on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat', 'threads', 'calendar-shown']) on(t, sides);
 on('notices', () => { const n = state.notices[0]; if (n && !n.read && n.open?.startsWith('projects/') && n.open === route && document.hasFocus()) { call('notices:read', { id: n.id }).catch(() => {}); return; } if (n && !n.read && Date.now() - Date.parse(n.t) < 3000 && n.important && document.hasFocus()) toast(n.title, { action: 'Open', onaction: () => nav.go(n.open || 'inbox'), ms: 9000, sound: '' }); });
 async function start() {
   const sky = () => startSky($('#sky'), () => refreshGlass({ sky: true })), lock = armed() ? cover() : null; if (lock) sky(); // the lock screen stays in sight until the asteroids hit it

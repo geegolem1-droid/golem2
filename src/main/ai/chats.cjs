@@ -52,14 +52,15 @@ class Chats {
   // only: that agent gets what was said between it and the owner, not the whole conversation.
   // glance: pictures for this one answer that are not kept. beside: the website that was open next to the chat.
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
+  // thread: the message in the Group Chat in whose thread this was said, see src/main/groupchat/threads.cjs.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, thread = '' }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId });
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
     if (this.live.has(chat.id)) throw new Error('Golem is still answering. Stop it first.'); const asked = to === 'golem' ? 'golem' : to || chat.agent || 'golem'; if (this.lockers?.off(asked)) throw new Error(`${this.lockers.who(asked).name} is switched off. Switch it on in its locker, in the Group Chat.`); if (asked !== 'golem' && this.team?.list().find(a => a.id === asked)?.runs === 'scripts') throw new Error('This one works with scripts. Write to it in the Group Chat.');
-    const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}) };
+    const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}), ...(thread ? { thread } : {}) };
     chat.messages.push(mine); chat.updated = mine.t; this.put(chat); this.emit({ type: 'sent', chatId: chat.id, message: mine, ...(again ? { again } : {}) });
     const suggestions = [];
     if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
@@ -139,7 +140,7 @@ class Chats {
   sourceOf(chat, who) { let name = 'Golem chat'; if (who) try { name = this.team.get(who).name; } catch { /* removed since */ } return chat.project ? `${name}, in projects` : name; }
   async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null) {
     const question = chat.messages.at(-1), used = [], steps = [];
-    const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}) };
+    const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}), ...(question.thread ? { thread: question.thread } : {}) }, seen = this.watch?.(chat, question) || null; // seen: writes the thread of this answer
     const run = this.live.get(chat.id), push = () => { run.partial = reply; this.emit({ type: 'delta', chatId: chat.id, message: { ...reply } }); };
     let tainted = outside, closing = '';
     try {
@@ -157,7 +158,7 @@ class Chats {
       const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || who === 'animation' || this.boost.wants(question.text, !!this.creations?.about(chat).length));
       const by = this.sourceOf(chat, who), reach = async (messages, more) => { const options = { from: by, ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
-      const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
+      const ask = async (messages, more) => { const a = [messages, { ...more, ...seen?.ask() }]; let r; try { r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); } catch (e) { seen?.failed(); throw e; } seen?.done(r); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
       const now = this.now();
       // A message like /plugin:command starts something from a plugin. Text by other people makes changes ask first.
@@ -184,7 +185,7 @@ class Chats {
       const use = async call => {
         signal.throwIfAborted();
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
-        const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
+        const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push(); seen?.raw(row.id, call.args);
         let out;
         try {
           if (spec && !may(call.name)) throw new Error('This agent may not use that tool.');
@@ -201,18 +202,18 @@ class Chats {
         if (out.untrusted && out.status === 'done') { tainted = true; if (looksLikeSteering(content)) row.warning = 'This page or message contains text that tries to give Golem orders. Golem treats it as plain text.'; content = fence(row.title, content); }
         if (out.result?.outsideAuthor) tainted = true; // a skill somebody else wrote
         if (out.outside) { tainted = true; content += '\n' + fence(row.title, out.outside); }
-        talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content }); push();
+        talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content }); push(); seen?.raw(row.id, undefined, content);
       };
       push();
       for (let step = 0; ; step++) {
-        const before = reply.text ? reply.text + '\n\n' : '';
+        const before = reply.text ? reply.text + '\n\n' : ''; for (const t of seen?.notes() || []) talk.push({ role: 'user', content: `The owner wrote this to you while you work:\n${t}` });
         const tools = kit(), say = list => ask(talk, { signal, tools: step < MAX_STEPS && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
         // Not every model can see. The question matters more than the picture of the page next to it.
         if (glance.length && !step) try { r = await say(tools); } catch (e) { if (e.code !== 'request') throw e; const last = talk.at(-1); last.images = question.images; last.content += '\n\n[Your AI model could not look at the picture of the page. Say so.]'; r = null; } if (!r)
         // A provider refuses the whole message over one tool it dislikes. Plugins must never take the chat down with them.
         try { r = await say(tools); } catch (e) { if (e.code !== 'request' || !extras || !this.plugins?.pick(about, found).length || talk.some(m => m.role === 'tool')) throw e; extras = false; r = await say(kit()); reply.note = 'Your AI provider did not accept the plugin tools, so Golem answered without them.'; }
         reply.text = (before + r.text).trim(); if (r.cut) reply.cut = true;
-        if (!r.toolCalls.length || step >= MAX_STEPS) break;
+        if (!r.toolCalls.length && step < MAX_STEPS && seen?.more()) { talk.push({ role: 'assistant', content: r.text, raw: r.raw, by: r.by }); continue; } if (!r.toolCalls.length || step >= MAX_STEPS) break;
         talk.push({ role: 'assistant', content: r.text, toolCalls: r.toolCalls, raw: r.raw, by: r.by });
         for (const call of r.toolCalls) await use(call);
         // A tool that already says everything there is to say ends the answer, which saves one request.

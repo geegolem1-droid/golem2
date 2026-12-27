@@ -28,7 +28,7 @@ const CHANNELS = new Set([
   'view:close', 'view:drive', 'view:file', 'view:save',
   'usage:get', 'usage:key', 'usage:refresh',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
-  'groupchat:delete', 'groupchat:follow', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop',
+  'groupchat:delete', 'groupchat:follow', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop', 'groupchat:thinking', 'groupchat:thread', 'groupchat:thread-raw', 'groupchat:thread-say', 'groupchat:thread-stop', 'groupchat:threads',
   'table:ask', 'table:get', 'table:limit', 'table:more', 'table:watch',
   'files:add', 'files:pdf-text', 'files:remove', 'files:save-as', 'files:save-text',
   'google:cancel', 'google:check', 'google:client', 'google:connect', 'google:disconnect', 'google:pause', 'google:state', 'google:switches',

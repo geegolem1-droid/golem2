@@ -23,7 +23,7 @@ async function guarded(fn, ms) {
 }
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'golem-e2e-'));
 
-// reply(body) returns { text, tools: [{ name, args }], delay }. Speaks the Ollama protocol.
+// reply(body) returns { text, tools: [{ name, args }], delay, think }. think: what the model thinks first, word by word. Speaks the Ollama protocol.
 async function fakeAI(reply, { briefing = false } = {}) {
   const seen = [], server = http.createServer(async (req, res) => {
     let raw = ''; for await (const c of req) raw += c;
@@ -32,6 +32,7 @@ async function fakeAI(reply, { briefing = false } = {}) {
     const r = own ? { text: '{}' } : await reply(body, seen.length);
     if (r.status) { res.writeHead(r.status); res.end(JSON.stringify({ error: r.text })); return; }
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+    for (const word of (r.think || '').split(/(?<= )/).filter(Boolean)) { if (res.destroyed) return; res.write(JSON.stringify({ message: { role: 'assistant', content: '', thinking: word }, done: false }) + '\n'); if (r.delay) await new Promise(k => setTimeout(k, r.delay)); }
     for (const word of (r.text || '').split(/(?<= )/)) { if (res.destroyed) return; res.write(JSON.stringify({ message: { role: 'assistant', content: word }, done: false }) + '\n'); if (r.delay) await new Promise(k => setTimeout(k, r.delay)); }
     res.end(JSON.stringify({ message: { role: 'assistant', content: '', ...(r.tools ? { tool_calls: r.tools.map(t => ({ function: { name: t.name, arguments: t.args } })) } : {}) }, done: true, done_reason: 'stop', ...(r.use || {}) }) + '\n');
   });

@@ -20,7 +20,7 @@ const DAY = 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', MINUTE = 'Gener
 test('projects use the strong model with deep thinking, other chats do not', async () => {
   const { core, seen, models } = build((m, b) => b.generationConfig.responseMimeType ? { text: '{"tasks":[{"title":"Plan","agent":"planner","brief":"plan it"}]}' } : { text: 'Fine.' });
   await core.chats.send({ text: 'What is due tomorrow?' }).done; assert.deepEqual(models(), ['gemini-3.5-flash-lite']); assert.equal(seen[0].body.generationConfig.thinkingConfig, undefined);
-  const p = core.team.start({ goal: 'Plan my tournament week' }); assert.equal((await settled(core, p.id)).status, 'done'); assert.deepEqual(models().slice(1), ['gemini-4-hydrogen', 'gemini-4-hydrogen']); assert.deepEqual(seen[2].body.generationConfig.thinkingConfig, { thinkingLevel: 'high' });
+  const p = core.team.start({ goal: 'Plan my tournament week' }); assert.equal((await settled(core, p.id)).status, 'done'); assert.deepEqual(models().slice(1), ['gemini-4-hydrogen', 'gemini-4-hydrogen']); assert.deepEqual(seen[2].body.generationConfig.thinkingConfig, { thinkingLevel: 'high', includeThoughts: true });
   await core.chats.send({ text: 'Make me a quiz page about France' }).done; assert.equal(models().at(-1), 'gemini-4-hydrogen'); core.boost.save({ on: false }); await core.chats.send({ text: 'Make me a quiz page about Spain' }).done; assert.equal(models().at(-1), 'gemini-3.5-flash-lite');
 });
 test('a used up day moves on to the next model, says so, and does not ask that model again until midnight', async () => {

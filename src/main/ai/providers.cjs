@@ -10,7 +10,7 @@ const SPECS = {
     note: 'Paid by use. API accounts are for people 18 or older.' },
   openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', kind: 'compatible', model: 'gpt-6-luna', needsKey: true, note: 'Paid by use. Check the provider\'s age and parental permission rules.' },
   xai: { label: 'xAI Grok', base: 'https://api.x.ai/v1', kind: 'compatible', model: 'grok-4.7', needsKey: true, note: 'Paid by use. Check the provider\'s age and parental permission rules.' },
-  deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', kind: 'compatible', model: 'deepseek-flash', needsKey: true, note: 'Paid by use. The company and its servers are in China, so its own data rules apply.' },
+  deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', kind: 'compatible', model: 'deepseek-flash', needsKey: true, echo: true, note: 'Paid by use. The company and its servers are in China, so its own data rules apply.' },
   groq: { label: 'Groq', dayHeader: 'x-ratelimit-limit-requests', base: 'https://api.groq.com/openai/v1', kind: 'compatible', model: 'openai/gpt-oss-120b', needsKey: true, note: 'Has a free plan without a card, with a small limit for each day. Runs open models such as OpenAI\'s gpt-oss. Not the same as Grok.' },
   openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', kind: 'compatible', model: 'openrouter/free', keyCheck: '/key', needsKey: true, note: 'A gateway to many models. Each one has its own price and data rules. openrouter/free picks one of the models that are free that day.' },
   custom: { label: 'Compatible endpoint', base: '', kind: 'compatible', model: '', needsKey: false, note: 'Any service that speaks the OpenAI chat format.' }
@@ -79,6 +79,9 @@ function dataPart(url, kinds) {
 }
 const pics = m => (m.images || []).map(i => dataPart(i, /^image\/(png|jpeg|webp)$/)).filter(Boolean);
 const text = m => String(m.content ?? '').slice(0, 120000);
+// Which models give a readable summary of what they think, and take the wish for it. Asking changes nothing about how they think or what it costs.
+const shows = { gemini: m => { const v = /^(?:models\/)?gemini-(\d+)(?:\.(\d+))?/.exec(m); return !!v && +v[1] + (+v[2] || 0) / 10 >= 2.5; }, anthropic: m => +(/^claude-[a-z]+-(\d+)/.exec(m)?.[1] || 0) >= 5 };
+const NO_SHOW = new Set(); // models that refused that wish since Golem started
 // Gemini accepts a subset of JSON Schema, and one bad tool makes it refuse the whole message.
 const plainSchema = v => Array.isArray(v) ? v.map(plainSchema) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !['additionalProperties', '$schema', 'default'].includes(k)).map(([k, x]) => [k, plainSchema(x)])) : v;
 
@@ -87,7 +90,7 @@ function bodyFor(p, config, messages, options = {}) {
   if (!model) throw new ProviderError('Choose a model in Systems first.', 'config');
   const system = messages.filter(m => m.role === 'system').map(text).join('\n\n'), rest = messages.filter(m => m.role !== 'system');
   if (!rest.length) throw new ProviderError('There is no message to send.', 'request');
-  const tools = options.tools?.length ? options.tools : null;
+  const tools = options.tools?.length ? options.tools : null, show = !!options.onThought && !!shows[p.kind]?.(model) && !NO_SHOW.has(p.kind + model);
   if (p.kind === 'gemini') {
     const contents = [];
     for (const m of rest) {
@@ -103,7 +106,9 @@ function bodyFor(p, config, messages, options = {}) {
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (tools) body.tools = [{ functionDeclarations: tools.map(t => ({ name: t.name, description: t.description, ...(Object.keys(t.parameters?.properties || {}).length ? { parameters: plainSchema(t.parameters) } : {}) })) }];
     if (options.searchWeb && !tools) body.tools = [{ google_search: {} }];
-    body.generationConfig = { ...(options.json ? { responseMimeType: 'application/json' } : {}), ...(options.maxTokens ? { maxOutputTokens: options.maxTokens } : {}), ...(options.thinking && /^(models\/)?gemini-([3-9]|\d\d)/.test(model) ? { thinkingConfig: { thinkingLevel: options.thinking } } : {}) };
+    // The light models hardly think by themselves. deeper: the owner wants to see them think, see src/main/groupchat/threads.cjs.
+    const level = /^(models\/)?gemini-([3-9]|\d\d)/.test(model) ? options.thinking || (show && options.deeper && /flash-lite/.test(model) ? 'low' : '') : '';
+    body.generationConfig = { ...(options.json ? { responseMimeType: 'application/json' } : {}), ...(options.maxTokens ? { maxOutputTokens: options.maxTokens } : {}), ...(level || show ? { thinkingConfig: { ...(level ? { thinkingLevel: level } : {}), ...(show ? { includeThoughts: true } : {}) } } : {}) };
     return { path: `/models/${encodeURIComponent(model.replace(/^models\//, ''))}:streamGenerateContent?alt=sse`, body, format: 'sse' };
   }
   if (p.kind === 'anthropic') {
@@ -117,14 +122,14 @@ function bodyFor(p, config, messages, options = {}) {
       if (out.at(-1)?.role === role) out.at(-1).content.push(...content); else out.push({ role, content });
     }
     const body = { model, stream: true, max_tokens: options.maxTokens || 16000, messages: out };
-    if (system) body.system = system;
+    if (system) body.system = system; if (show) body.thinking = { type: 'adaptive', display: 'summarized' };
     if (tools) body.tools = tools.map(t => ({ name: t.name, description: t.description, input_schema: t.parameters }));
     return { path: '/messages', body, format: 'sse' };
   }
   const list = messages.filter(m => text(m) || m.toolCalls?.length || m.role === 'tool' || m.images?.length).map(m => {
     if (p.kind === 'ollama') return { role: m.role, content: text(m), ...(pics(m).length ? { images: pics(m).map(x => x.data) } : {}), ...(m.toolCalls?.length ? { tool_calls: m.toolCalls.map(t => ({ function: { name: t.name, arguments: t.args } })) } : {}), ...(m.role === 'tool' ? { tool_name: m.name } : {}) };
     if (m.role === 'tool') return { role: 'tool', tool_call_id: m.toolCallId, content: text(m) };
-    if (m.toolCalls?.length) return { role: 'assistant', content: text(m) || null, tool_calls: m.toolCalls.map(t => ({ id: t.id, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args) } })) };
+    if (m.toolCalls?.length) return { role: 'assistant', content: text(m) || null, ...(p.echo && m.raw?.kind === 'compatible' ? { reasoning_content: m.raw.thought } : {}), tool_calls: m.toolCalls.map(t => ({ id: t.id, type: 'function', function: { name: t.name, arguments: JSON.stringify(t.args) } })) };
     return { role: m.role, content: pics(m).length ? [{ type: 'text', text: text(m) }, ...pics(m).map(x => ({ type: 'image_url', image_url: { url: `data:${x.mime};base64,${x.data}` } }))] : text(m) };
   });
   const body = { model, stream: true, messages: list };
@@ -154,12 +159,17 @@ async function* records(response, format) {
   } finally { reader.releaseLock(); }
 }
 const safeArgs = v => { if (v && typeof v === 'object') return v; try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return { _unreadable: true }; } };
-// Streams a reply. onText gets the full text so far. Resolves to { text, toolCalls, raw, sources, stopped }.
+// Some open models write what they think into the answer, between two marks. The owner asked for the answer.
+const marked = /^\s*<think(?:ing)?>/i, apart = t => { if (!marked.test(t)) return ['', t]; const m = /<\/think(?:ing)?>\s*/i.exec(t); return m ? [t.slice(0, m.index).replace(marked, '').trim(), t.slice(m.index + m[0].length)] : [t.replace(marked, '').trim(), '']; };
+// Streams a reply. onText gets the full text so far, onThought the readable thinking so far, from the services that give one.
+// Resolves to { text, thought, toolCalls, raw, sources, stopped }.
 async function chat(config, messages, { signal, onText, fetcher = fetch, ...options } = {}) {
-  const p = resolve(config), req = bodyFor(p, config, messages, options);
-  const response = await call(p, req.path, { method: 'POST', body: JSON.stringify(req.body), signal }, fetcher);
+  const p = resolve(config), { onThought } = options, post = () => { const req = bodyFor(p, config, messages, options); return call(p, req.path, { method: 'POST', body: JSON.stringify(req.body), signal }, fetcher).then(response => ({ req, response })); }, about = p.kind + String(config.model || p.model || '').trim();
+  // A model that does not know the wish for readable thinking refuses the whole message. Then it goes out once more without it.
+  const { req, response } = await post().catch(e => { if (e.code !== 'request' || !onThought || !shows[p.kind]?.(about.slice(p.kind.length)) || NO_SHOW.has(about)) throw e; NO_SHOW.add(about); return post().catch(x => { NO_SHOW.delete(about); throw x; }); });
   let out = '', finish = ''; const usage = { input: 0, output: 0 }, max = p.dayHeader ? Number(response.headers?.get(p.dayHeader)) : 0; if (max > 0) usage.max = max; const calls = new Map(), parts = [], sources = [];
-  const say = t => { if (t) { out += t; onText?.(out); } };
+  let thought = '', told = ''; const think = t => { if (t) { thought += t; onThought?.(thought); } };
+  const say = t => { if (!t) return; out += t; if (!marked.test(out)) { onText?.(out); return; } const [a, b] = apart(out); if (a !== told) { told = a; onThought?.(a); } if (b) onText?.(b); };
   for await (const x of records(response, req.format)) {
     if (x.error) throw new ProviderError(`${p.label} reported an error${x.error.message ? ': ' + String(x.error.message).slice(0, 200) : '.'}`, 'stream');
     if (p.kind === 'gemini') {
@@ -170,7 +180,7 @@ async function chat(config, messages, { signal, onText, fetcher = fetch, ...opti
         const last = parts.at(-1);
         // Signatures must go back exactly as they came, so only plain text pieces are merged.
         if (part.text !== undefined && !part.thoughtSignature && last && last.text !== undefined && !last.thoughtSignature && !!last.thought === !!part.thought) last.text += part.text; else parts.push({ ...part });
-        if (part.text && !part.thought) say(part.text);
+        if (part.text) (part.thought ? think : say)(part.text);
         if (part.functionCall) calls.set(calls.size, { id: part.functionCall.id || `local-${calls.size + 1}`, name: part.functionCall.name, args: part.functionCall.args || {} });
       }
       for (const g of c?.groundingMetadata?.groundingChunks || []) if (g.web?.uri) sources.push({ url: g.web.uri, title: g.web.title || '' });
@@ -182,16 +192,17 @@ async function chat(config, messages, { signal, onText, fetcher = fetch, ...opti
       if (block && x.delta?.type === 'text_delta') block.text = (block.text || '') + x.delta.text;
       if (block && x.delta?.type === 'thinking_delta') block.thinking = (block.thinking || '') + x.delta.thinking;
       if (block && x.delta?.type === 'signature_delta') block.signature = (block.signature || '') + x.delta.signature;
-      if (x.delta?.type === 'text_delta') say(x.delta.text);
+      if (x.delta?.type === 'text_delta') say(x.delta.text); if (x.delta?.type === 'thinking_delta') think(x.delta.thinking);
       if (x.delta?.type === 'input_json_delta' && calls.has(x.index)) calls.get(x.index).args += x.delta.partial_json;
       if (x.delta?.stop_reason) finish = x.delta.stop_reason;
     } else if (p.kind === 'ollama') {
-      say(x.message?.content); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; }
+      think(x.message?.thinking); say(x.message?.content); if (x.done) { usage.input = x.prompt_eval_count || 0; usage.output = x.eval_count || 0; }
       for (const t of x.message?.tool_calls || []) calls.set(calls.size, { id: `local-${calls.size + 1}`, name: t.function?.name, args: t.function?.arguments || {} });
       if (x.done_reason) finish = x.done_reason;
     } else {
       if (x.usage) { usage.input = x.usage.prompt_tokens || 0; usage.output = x.usage.completion_tokens || 0; }
-      const c = x.choices?.[0]; say(c?.delta?.content); if (c?.finish_reason) finish = c.finish_reason;
+      // Three names for the same thing: DeepSeek's, the one of Groq and OpenRouter, and OpenRouter's list of parts.
+      const c = x.choices?.[0], d = c?.delta; think(d?.reasoning_content || d?.reasoning || (Array.isArray(d?.reasoning_details) ? d.reasoning_details.map(y => y?.text || y?.summary || '').join('') : '')); say(d?.content); if (c?.finish_reason) finish = c.finish_reason;
       for (const t of c?.delta?.tool_calls || []) {
         const i = t.index ?? calls.size, cur = calls.get(i) || { id: '', name: '', args: '' };
         cur.id = t.id || cur.id; cur.name += t.function?.name || ''; cur.args += t.function?.arguments || ''; calls.set(i, cur);
@@ -204,7 +215,9 @@ async function chat(config, messages, { signal, onText, fetcher = fetch, ...opti
     for (const [i, c] of calls) parts[i].input = safeArgs(c.args);
   }
   const toolCalls = [...calls.values()].filter(c => c.name).map((c, i) => ({ id: c.id || `local-${i + 1}`, name: c.name, args: safeArgs(c.args) }));
+  if (marked.test(out)) { const [a, b] = apart(out); thought ||= a; out = b; }
   if (!out && !toolCalls.length) throw new ProviderError(/safety|blocked|prohibited/i.test(finish) ? `${p.label} declined to answer that.` : `${p.label} sent an empty reply. Try again.`, 'empty');
-  return { text: out, toolCalls, raw: p.kind === 'gemini' || p.kind === 'anthropic' ? { kind: p.kind, parts: parts.filter(b => b && (b.type !== 'text' || b.text)) } : null, sources, usage, cut: /max|length/i.test(finish) };
+  // What was only shown does not go back to Gemini: it would count as input, and only the signatures matter there.
+  return { text: out, ...(thought ? { thought } : {}), toolCalls, raw: p.kind === 'gemini' || p.kind === 'anthropic' ? { kind: p.kind, parts: parts.filter(b => b && (b.type !== 'text' || b.text) && !(p.kind === 'gemini' && b.thought && !b.thoughtSignature)) } : p.echo && thought ? { kind: 'compatible', thought } : null, sources, usage, cut: /max|length/i.test(finish) };
 }
 module.exports = { SPECS, ProviderError, resolve, models, checkKey, bodyFor, chat, records, isLoopback };

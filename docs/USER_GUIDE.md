@@ -149,6 +149,17 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 - **Not part of a project** holds messages that belong to none, such as those with Hermes, update requests and the Classroom.
 - Private chats never appear. Showing messages costs no AI requests.
 
+#### Threads
+
+Below each message that an agent worked on is a small line, such as **Thread, 6 steps, working**. Press it, and the thread opens beside the chat. There you see in order what the agent thinks, which tools it uses and what came back, whom it asks, and its result. While it works, you can watch. Afterwards everything stays there to read.
+
+- **How it got there:** what a tool got and gave back is folded. Press **Details** to see it. Keys, passwords and codes are taken out.
+- **Write to the agent:** use the box at the bottom of the thread. While the agent works, it reads your message before its next step. Afterwards it answers in the thread, and the finished project stays as it is. To change the project, write in the chat or press **Follow up**.
+- **Find a thread:** press **3 threads** at the top of the chat, or open the threads under the chat in the list on the left.
+- **What your AI shows:** Gemini, Claude, DeepSeek, Groq and local models give a readable version of their thinking. OpenAI gives none here, so you see the steps alone, and the thread says why. Golem never makes up any thinking.
+- **What it costs:** no more requests. Light Gemini models hardly think by themselves, so **Think longer in group chats** makes them think first. Answers then take a bit longer. It never uses more of your free requests for the day. On a paid key an answer costs a little more. To switch it off, press the three dots at the top of a thread.
+- Private chats have no threads. A thread is deleted together with its chat.
+
 ### Round Table
 
 Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The **Round Table** is for those. Open **Agents, Round Table**.

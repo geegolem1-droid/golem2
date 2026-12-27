@@ -2,14 +2,14 @@
 // The Group Chat: every message between agents, and between them and the owner, written down by the code at the moment it happens.
 // No AI writes here, and showing a message costs nothing. Messages are kept in small encrypted parts, so adding one stays fast.
 const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = require('../core/redact.cjs'), { tokens } = require('../knowledge/search.cjs');
-const { LEAD, DEV } = require('../agents/team.cjs');
+const { LEAD, DEV } = require('../agents/team.cjs'), { Threads } = require('./threads.cjs');
 const KNOWS = 'chronos', BOOK = 'groupchat', SIDE = 'other', COLORS = 40, PART = 200, PART_SIZE = 300000, PAGE = 100, SHORT = 1200, LONGEST = 60000;
 // Everybody who can be named in a message and is not on the agent team.
 const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
 const part = (room, i) => `gc-${room}-${i}`, line = (t, n) => clip(String(t || '').replace(/\s+/g, ' ').trim(), n);
 
 class GroupChat {
-  constructor({ store, chats, team, audit, permissions }) { Object.assign(this, { store, chats, team, audit, permissions }); this.listeners = new Set(); this.crew = {}; this.side(); this.heal(); this.meet(); }
+  constructor({ store, chats, team, audit, permissions }) { Object.assign(this, { store, chats, team, audit, permissions }); this.listeners = new Set(); this.crew = {}; this.side(); this.heal(); this.meet(); this.threads = new Threads({ group: this, store, chats, team }); }
   emit(e) { for (const fn of this.listeners) fn(e); }
 
   // ---- the chats ----
@@ -73,7 +73,7 @@ class GroupChat {
   // A page of messages: the newest, the ones before or after a number, or the ones around it.
   page(id, { before, after, around } = {}) {
     const r = this.room(id), all = this.count(r); let a = Math.max(0, (before ?? all) - PAGE), z = before ?? all; if (after !== undefined) { a = after + 1; z = Math.min(all, a + PAGE); } if (around !== undefined) { a = Math.max(0, around - PAGE / 2); z = Math.min(all, a + PAGE); }
-    return { room: this.show(r), messages: this.slice(r.id, a, z).map(m => this.brief(m)), older: a > 0, newer: z < all };
+    const threads = this.threads.list(r.id); return { room: this.show(r), messages: this.slice(r.id, a, z).map(m => ({ ...this.brief(m), ...(threads[m.id] ? { thread: threads[m.id] } : {}) })), older: a > 0, newer: z < all };
   }
   message(id, mid) { const r = this.room(id); for (let i = r.parts.length - 1; i >= 0; i--) { const m = this.store.get(part(r.id, i), []).find(x => x.id === mid); if (m) return m.text; } throw new Error('That message is gone.'); }
   search(query) {
@@ -117,7 +117,7 @@ class GroupChat {
   stop(id) { const r = this.room(id); if (r.chatId) this.chats.stop(r.chatId); }
   follow(id) { const r = this.room(id); if (r.state === 'open') throw new Error('This chat is still open.'); return this.show(this.fresh({ from: r.id })); }
   remove(id) {
-    const r = this.room(id); if (r.project && r.state === 'open') throw new Error('Its project is not finished. Cancel the project first.'); r.parts.forEach((_, i) => this.store.delete(part(id, i)));
+    const r = this.room(id); if (r.project && r.state === 'open') throw new Error('Its project is not finished. Cancel the project first.'); r.parts.forEach((_, i) => this.store.delete(part(id, i))); this.threads.drop(id);
     this.change(b => { b.rooms = b.rooms.filter(x => x.id !== id); for (const [k, a] of Object.entries(b.asks)) if (a.room === id) delete b.asks[k]; for (const [k, o] of Object.entries(b.offers || {})) if (o.room === id) delete b.offers[k]; }); this.onRemove?.(id); if (r.kind === 'open' && r.chatId) this.chats.remove(r.chatId); this.audit.add({ actor: 'owner', action: 'Group chat deleted', target: r.title || 'New chat' }); this.emit({ type: 'rooms' });
   }
 
@@ -139,19 +139,22 @@ class GroupChat {
   heard(e) {
     if (e.type === 'end') { if (this.rooms().some(r => r.chatId === e.chatId)) this.emit({ type: 'rooms' }); return; } if (!['sent', 'done', 'add'].includes(e.type)) return;
     const c = this.store.get('chat-' + e.chatId); if (!c || c.private || !(c.talk || c.room)) return; const r = this.place(e.chatId); if (!r) return;
-    if (e.type === 'sent' && e.again) this.tell(r, { from: 'you', to: e.message.to || c.agent || 'golem', kind: 'status', text: 'Try that again.' }); else this.said(r, c, e.message); this.emit({ type: 'rooms' });
+    if (e.message.thread) { this.emit({ type: 'rooms' }); return; } // said in a thread, so it stays there
+    const m = e.type === 'sent' && e.again ? this.tell(r, { from: 'you', to: e.message.to || c.agent || 'golem', kind: 'status', text: 'Try that again.' }) : this.said(r, c, e.message); if (e.type === 'sent') this.threads.aim('chat|' + e.chatId, r, m); this.emit({ type: 'rooms' });
   }
   // Events of the team, see Team.say().
   project(id, { type, text = '', ...m }) {
     const LEADER = this.team.lead(id);
     if (type === 'gone') { const r = this.ofProject(id); if (r) { this.tell(r, { from: 'you', to: LEADER, kind: 'stop', text: 'The project was deleted.' }); if (r.state === 'open') this.end(id, 'cancelled', 'The project was deleted.'); this.patch(r.id, { lost: true }); } return; }
     if (type === 'dropped') { const r = this.ofProject(id); if (r) { if (r.state === 'open') this.end(id, 'cancelled', 'It was never finished.'); this.patch(r.id, { lost: true }); } return; }
-    if (type === 'begin') { const r = this.begin(this.team.project(id)), had = this.page(r.id).messages.some(x => x.text === m.goal?.trim()); const self = m.from === LEADER;
-      if (m.table) { const { tasks } = this.team.project(id); this.tell(r, { from: LEADER, to: 'table', kind: 'start', text: `A job for the Round Table: "${r.title}".\n\n${m.goal}\n\nWho does what:\n${tasks.map((t, i) => `${i + 1}. ${t.agentName}: ${t.title}${t.needs.length ? `, after ${t.needs.map(n => tasks.findIndex(x => x.id === n) + 1).join(' and ')}` : ''}`).join('\n')}`, ref: { open: 'table/' + id } }); return; }
-      if (m.via) { this.tell(r, { from: 'you', to: m.via, kind: 'start', text: `Yes, start the project "${r.title}".`, ref: { project: id } }); this.tell(r, { from: m.via, to: LEADER, kind: 'start', text: `Start the project "${r.title}". The owner pressed "Start project".\n\n${m.goal}`, ref: { project: id } }); return; }
-      this.tell(r, { from: m.from, to: self ? 'you' : LEADER, kind: 'start', text: `${self ? 'I started' : 'Start'} the project "${r.title}".${had ? '' : '\n\n' + m.goal}`, ref: { project: id } }); return; }
+    if (type === 'begin') { const r = this.begin(this.team.project(id)), had = this.page(r.id).messages.some(x => x.text === m.goal?.trim()); const self = m.from === LEADER, lead = x => this.threads.aim('lead|' + id, r, x, { project: id, who: LEADER, title: r.title });
+      if (m.table) { const { tasks } = this.team.project(id); lead(this.tell(r, { from: LEADER, to: 'table', kind: 'start', text: `A job for the Round Table: "${r.title}".\n\n${m.goal}\n\nWho does what:\n${tasks.map((t, i) => `${i + 1}. ${t.agentName}: ${t.title}${t.needs.length ? `, after ${t.needs.map(n => tasks.findIndex(x => x.id === n) + 1).join(' and ')}` : ''}`).join('\n')}`, ref: { open: 'table/' + id } })); return; }
+      if (m.via) { this.tell(r, { from: 'you', to: m.via, kind: 'start', text: `Yes, start the project "${r.title}".`, ref: { project: id } }); lead(this.tell(r, { from: m.via, to: LEADER, kind: 'start', text: `Start the project "${r.title}". The owner pressed "Start project".\n\n${m.goal}`, ref: { project: id } })); return; }
+      lead(this.tell(r, { from: m.from, to: self ? 'you' : LEADER, kind: 'start', text: `${self ? 'I started' : 'Start'} the project "${r.title}".${had ? '' : '\n\n' + m.goal}`, ref: { project: id } })); return; }
     const r = this.forProject(id); if (['working', 'start'].includes(type) && r.state !== 'open') this.patch(r.id, { state: 'open', ended: '', result: '' }); if (type === 'working') return;
-    if (type === 'saved') { this.end(id, m.state, text); return; } this.tell(r, { kind: type, text, ...m });
+    if (type === 'saved') { this.end(id, m.state, text); return; } const row = this.tell(r, { kind: type, text, ...m });
+    // What the agent does for it, and what its lead does for the project, goes into the thread of that message.
+    if (type === 'task') this.threads.aim(`task|${id}|${m.to}`, r, row, { project: id, task: m.ref?.task }); if (type === 'start' && m.to === LEADER) this.threads.aim('lead|' + id, r, row, { project: id, title: r.title });
   }
 
   // ---- approvals ----
@@ -173,7 +176,7 @@ class GroupChat {
     const room = this.place(ctx.ref?.chatId), who = ctx.who || 'golem'; if (!room) return; if (prompt) this.tell(room, { from: who, to: 'hermes', text: prompt }); else if (error) this.tell(room, { from: 'golem', to: who, kind: 'status', text: 'No answer from Hermes: ' + error }); else this.tell(room, { from: 'hermes', to: who, kind: question ? 'question' : 'result', text: question || answer });
   }
   // High John and a lead.
-  consulted({ to = '', from = '', text = '', error = '', outside = false }) { this.tell(this.side(), to ? { from: 'golem', to, kind: 'question', text } : { from, to: 'golem', kind: error ? 'status' : 'result', text: error ? 'No answer: ' + error : text, outside }); }
+  consulted({ to = '', from = '', text = '', error = '', outside = false }) { const m = this.tell(this.side(), to ? { from: 'golem', to, kind: 'question', text } : { from, to: 'golem', kind: error ? 'status' : 'result', text: error ? 'No answer: ' + error : text, outside }); if (to) this.threads.aim('ask|' + to, this.side(), m); }
   // Update requests: the lines of their history, with the whole prompt where one was handed over.
   update(job, [who, what, { to = '', text = '' } = {}]) {
     const id = { You: 'you', Golem: 'golem', 'High John': 'golem', Orchestrator: LEAD, Apollo: LEAD, Titan: DEV, CodeBot: 'codebot', ChatGPT: 'chatgpt' }[who]; if (!id) return; const said = clip(what, 1000);
