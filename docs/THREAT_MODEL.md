@@ -101,6 +101,14 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - Memory in texts and calls is off until the owner switches it on. Then up to 150,000 letters of saved facts, lessons, notes and the owner's own words lie in the owner's Cloudflare account. Whoever can sign in there can read them. The Supermemory key goes there only with a second switch. Switching off deletes both at the next contact.
 - Tutor bot gets only pieces about school and learning.
 
+## Threads in the Group Chat
+
+- A thread holds what the AI service gives for reading of its thinking, the tools an agent used and what went in and out of them, cut to 4,000 letters each. It lies encrypted on this PC and is deleted with its chat.
+- What looks like a password, key or code is taken out before anything is saved or shown. Pages and messages by others can stand in it, and are shown as plain text.
+- Private chats have no threads. What High John asks a lead for a private chat is not written down either.
+- What the owner writes in a thread is the owner's word, like in the chat. It gives an agent no right it did not have: changes still wait for a yes.
+- High John's memory gets what the owner and the agent said to each other in a thread, never the thinking and never what a tool gave.
+
 ## Calls with High John from Home
 
 - The line goes from the main process straight to Google. The key never reaches the window, and the window still has no internet.
