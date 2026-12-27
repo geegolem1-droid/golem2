@@ -22,9 +22,9 @@ function install({ core, on, ui, app }) {
 
   // Everything that changes goes out together a few times a second, and pictures only while somebody watches.
   let timer = null, watching = false; const tell = () => { timer ||= setTimeout(() => { timer = null; if (!core.sentry.locked) ui.send('table', table.view()); }, 80); timer.unref?.(); }; table.listeners.add(tell); team.listeners.add(tell);
-  desks.listeners.add((who, what) => { if (what === 'shot' && watching && !core.sentry.locked) ui.send('table-shot', { who, shot: desks.get(who)?.shot || '' }); });
+  const shot = table.shot = who => { if (watching && !core.sentry.locked) ui.send('table-shot', { who, shot: table.desk(who)?.shot || '' }); }; desks.listeners.add((who, what) => { if (what === 'shot') shot(who); });
   const byId = s.obj({ id: id() }); on('table:get', s.none(), () => table.view());
-  on('table:watch', s.obj({ on: s.bool(), who: s.str({ max: 80, optional: true }) }), v => { watching = v.on; desks.watch(v.on ? v.who || '' : ''); return v.on ? table.shots() : {}; });
+  on('table:watch', s.obj({ on: s.bool(), who: s.str({ max: 80, optional: true }) }), v => { watching = v.on; desks.watch(v.on ? v.who || '' : ''); core.canvasWeb?.watch(v.on ? v.who || '' : ''); return v.on ? table.shots() : {}; });
   on('table:limit', s.obj({ limit: s.num({ int: true, min: LIMITS[0], max: LIMITS.at(-1) }) }), v => table.save(v)); on('table:more', byId, v => { table.extend(v.id); return table.view(); });
   // The owner gives a job from the page itself. It goes to Chronos like any other message, in a chat of its own.
   on('table:ask', s.obj({ text: s.str({ min: 3, max: 6000 }) }), v => { team.ready('chronos'); const room = groupchat.fresh(); groupchat.say(room.id, 'For the Round Table: ' + v.text, 'chronos'); return { room: room.id }; });

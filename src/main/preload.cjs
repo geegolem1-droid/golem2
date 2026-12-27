@@ -28,6 +28,7 @@ const CHANNELS = new Set([
   'usage:get', 'usage:key', 'usage:refresh',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
   'groupchat:delete', 'groupchat:follow', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop',
+  'canvasweb:class', 'canvasweb:get', 'canvasweb:open', 'canvasweb:read', 'canvasweb:remove', 'canvasweb:setup', 'canvasweb:signin', 'canvasweb:signout', 'canvasweb:stop', 'canvasweb:watch',
   'table:ask', 'table:get', 'table:limit', 'table:more', 'table:watch',
   'files:add', 'files:pdf-text', 'files:remove', 'files:save-as', 'files:save-text',
   'google:cancel', 'google:check', 'google:client', 'google:connect', 'google:disconnect', 'google:pause', 'google:state', 'google:switches',

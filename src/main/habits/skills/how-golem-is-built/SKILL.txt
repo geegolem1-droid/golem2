@@ -17,7 +17,7 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
   - `core`: encrypted store, vault for keys, permissions, actions, activity log, backups
   - `ai`: providers and the chat loop. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot. `home`: the galaxy of agents and the quick call
   - `knowledge`: memory, library, Supermemory. `plugins`: skills and connections. `habits`: these habits
-  - `creations`, `school`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
+  - `school`: also the agents' browsers for Canvas, which only read. `creations`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
 - `src/renderer/shell`: the window. It has no internet and no file access. It asks the main part through named channels.
 - `src/main/texts`: the helper that runs in the owner's Cloudflare account. It stays old until the owner presses Set up again, so raise its version when it changes and say in the app what is missing until then.
 - An agent knows only what its instructions say. A new tool or connection also needs a line about how it stands now: on, off and where to switch it on, or not answering. "Could not look" and "found nothing" are two answers.
@@ -28,7 +28,7 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
 1. A new part gets its own folder and plugs in with one line in `src/main/features.cjs` and one in `src/renderer/shell/js/features.js`.
 2. Everything Golem can do is an action with a checked input and a level. Every use passes the permission check and lands in the log. Never go around it.
 3. Every channel from the window checks its input and is listed in `src/main/preload.cjs`.
-4. Keys stay in the vault. Text from outside is fenced and makes changes ask first.
+4. Keys stay in the vault. Text from outside is fenced and makes changes ask first. The owner signs in by hand on the real page; Golem never sees a password. When a site says no, say so and stop.
 5. The PC holds the original of all data. Old data must keep working.
 6. A new setting is also added to `settings-list.js`, so the search finds it.
 7. Nothing may need administrator rights. Nothing may cost money without the owner choosing it.

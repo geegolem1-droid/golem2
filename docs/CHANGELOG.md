@@ -2,6 +2,24 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.2.0
+
+New
+- Canvas, under School: the Apollo agents read your Canvas from its real pages, each in a browser of its own, without an access token. You sign in once, by hand, on your school's own page in Golem's Browser. Golem never sees, asks for or keeps the password.
+- Apollo reads your classes, Assignment bot the assignments and when they open, GradeBot due times, marks and what is turned in, Calendar bot the announcements, and RubricChaser instructions, rubrics and files. Progress report bot looks once more before work is due. All of it feeds School, the calendar, rubrics and the turned-in check. No AI is used for it.
+- The page shows what every agent has open, live, and what was found in each class. Classes can be left out.
+- The seven Apollo agents can look something up in Canvas while you chat, with `look_in_canvas`: a class page, modules, an announcement, a file. At the Round Table such a browser is private.
+- The page of an assignment shows your teacher's comments and the files that belong to it.
+- When a school hides the Grades page of a class, the agents look at the page of each assignment instead.
+
+Safe
+- These browsers only read. Golem blocks everything a page tries to send while an agent has it open, also what Canvas itself would send. The one exception are the questions with which Canvas loads its newer pages. Quizzes, submitting, messages, settings and other websites cannot be opened.
+- When the school's site or its sign-in says no, a check for humans shows or Canvas slows Golem down, the agents stop and say so. Nothing goes round it.
+- Pages that an agent opens count as opened by you in Canvas.
+
+Better
+- When one way into Canvas fails, Golem uses the next one: the pages, then the access token, then the calendar link.
+
 ## 9.1.0
 
 New

@@ -18,8 +18,8 @@ class School {
   constructor({ store, records, calendar, now = () => new Date() }) { Object.assign(this, { store, records, calendar, now }); }
   ext() { return this.store.get('ext', {}); }
   events() { const c = this.calendar(); return c || []; }
-  // Without the access token nobody looks any more, so "nothing is turned in" from before counts as not known.
-  unlocks() { const looks = !!this.store.get('canvas', {}).token; return list(this.ext().canvasUnlocks?.items).filter(u => u.title && !IGNORE(u)).map(u => looks || u.state !== 'open' ? u : { ...u, state: '' }); }
+  // Without the access token or a sign-in nobody looks any more, so "nothing is turned in" from before counts as not known.
+  unlocks() { const c = this.store.get('canvas', {}), looks = !!(c.token || (c.web && c.webIn)); return list(this.ext().canvasUnlocks?.items).filter(u => u.title && !IGNORE(u)).map(u => looks || u.state !== 'open' ? u : { ...u, state: '' }); }
   // An assignment stays hidden until two days before it opens.
   hidden(u, now) { const opens = u.assignedKind === 'available' && when(u.unlock); if (!opens) return false; const from = new Date(opens); from.setHours(0, 0, 0, 0); return now < addDays(from, -2); }
   // The same assignment in what Canvas said. Its number is sure, and so is the same name due on the same day. A name that is only

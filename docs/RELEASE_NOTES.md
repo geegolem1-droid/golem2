@@ -1,3 +1,12 @@
+## New in 9.2
+- **Your agents read Canvas themselves.** Open **School, Canvas**, type your school's Canvas address and sign in once, on the school's own page. Each Apollo agent then opens your classes in a browser of its own. No access token needed, and Golem never sees your password.
+- **What they bring back.** Exact due times, what is turned in, marks, teacher comments, rubrics, files and announcements. It all goes into School, the calendar and the turned-in check, every hour and again right before something is due. It uses no AI.
+- **Watch them work.** You see what each agent has open, live. You can also ask Tutor bot or any Apollo agent to look something up in a class, or to open a file.
+- **They only look.** Golem blocks everything a page tries to send: no turning in, no posting, no messages, no quizzes. When Canvas or your school says no, they stop and tell you.
+- **Good to know.** Pages they open count as opened by you, also for teachers. If your school signs in with Google, Google may refuse a sign-in inside Golem. Then it says so, and your calendar link still works.
+
+Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1
 - **The Studio.** Open **Tools, Studio**, say what should happen, and press **Make it**. Your Animation Agent writes the scene, looks at test pictures, fixes them, and Blender makes the film on your PC. You see it grow picture by picture and it plays right there when it is ready.
 - **Videos that work.** Players who run, shoot and celebrate, words in gold, confetti, rain, cars, cities, balls that really fall: up to a minute long and in up to full HD, saved as MP4. This takes the place of the simple video part of 8.3, which could not finish a video.
@@ -7,21 +16,15 @@
 
 To start: you need Blender 4.2 or newer, which is free. Open **Tools, Studio** and press **Connect Blender**.
 
-Installing by hand: run `Golem-Setup-9.1.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
-
 ## New in 9.0.1
 - **Menu sounds.** Menus, buttons and switches now click like machined metal. There are eight sounds, from a light tick when the mouse moves over a menu to one for something that worked and one for a mistake.
 - **As loud as you like.** Open **Systems, Menu sounds** to change the volume or switch them off. They play over your song, and stay silent while you talk to Golem or Anansi, on calls, and while Golem is locked or frozen.
-
-Installing by hand: run `Golem-Setup-9.0.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.0
 - **Round Table.** For jobs that need both teams, like planning around your calendar and also research or code. Open **Agents, Round Table**, write the job, and press **Give it to Chronos**. He writes the plan, and Gid Bot checks it, starts it and watches it. You can also just ask Chronos in his chat.
 - **See everybody work.** Every agent at the table has its own browser, and you see all of them live. Click one for a closer look. The agents can look at each other's pages too, but each keeps its own workspace.
 - **Free and on your PC.** The browsers run hidden on your PC. They have none of your sign-ins, only read public pages, and are empty again after each job.
 - **You stay in charge.** One notch on the rim of the table is one AI request, and a job stops at 15, 30 or 60, as you choose. **Stop** ends everybody at once, **Continue** goes on with what is open. Sending, deleting and publishing still ask you first.
-
-Installing by hand: run `Golem-Setup-9.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 8.3
 - **Blender integration.** Connect Golem to an optional Blender installation from Systems, Connections, Blender.

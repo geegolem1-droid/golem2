@@ -1,0 +1,23 @@
+'use strict';
+// The Apollo agents' browsers for Canvas: what the window may ask for, the tool of the agents, and the word to the owner when Canvas signs out.
+const { s, id } = require('../core/schema.cjs'), { localDate } = require('../core/util.cjs'), { CanvasWeb, CREW, PAGES } = require('./canvas-web.cjs');
+function install({ core, on, ui, app }) {
+  const { canvas, mind } = core; let pretend = ''; try { pretend = !app?.isPackaged && process.env.GOLEM_TEST_CANVAS ? new URL(process.env.GOLEM_TEST_CANVAS).origin : ''; } catch { /* only for tests */ }
+  const web = core.canvasWeb = new CanvasWeb({ core, pretend }); canvas.pages = o => web.read(o); canvas.whyPages = () => web.state().why; canvas.offPages = () => web.state().on ? web.remove() : undefined; if (core.browser) core.browser.onpage = p => web.arrived(p); web.report();
+  // Canvas ended the sign-in, or something else stopped the reading. Said once a day, and never at night.
+  web.lost = st => mind.tell([{ key: 'cv-web-' + localDate(core.now()), kind: 'other', title: st.code === 'out' ? 'Sign in to Canvas again' : 'The agents cannot read Canvas', body: st.code === 'out' ? 'Canvas ended your sign-in, so the Apollo agents cannot see your classes. One click opens the sign-in page.' : st.why, open: 'canvas', source: 'Canvas browsers', why: 'Without it Golem cannot see what is due and what is turned in' }]);
+
+  core.actions.add({ id: 'look_in_canvas', title: 'Look in Canvas itself', about: 'Your own browser for the owner\'s real Canvas, signed in as the owner, only for looking: class pages, modules, announcements, files, instructions, and what is turned in. do "open" with class and page, or with the name of an assignment; "link" with the number of a link on the open page, also for a file; "more" for the next part of a long page; "back" for the page before. Without a class it names the classes. Assignments and due dates are quicker with look_at_canvas and rubrics with look_at_rubric, so use this for what those do not have. It never submits, posts, types or changes anything, and quizzes are never started with it.', scope: 'canvas', level: 1, untrusted: true, only: Object.keys(CREW), use: ['chat'],
+    input: s.obj({ do: s.str({ enum: ['open', 'link', 'more', 'back'] }), class: s.str({ max: 200, optional: true, description: 'The name of the class' }), page: s.str({ enum: Object.keys(PAGES), optional: true, description: 'Which page of the class. front is its start page' }), assignment: s.str({ max: 300, optional: true, description: 'The name of an assignment, in place of class and page' }), link: s.num({ int: true, min: 1, max: 100, optional: true }) }),
+    summary: i => i.do === 'open' ? i.assignment || [i.class, i.page].filter(Boolean).join(', ') || 'Your classes' : { link: `Link ${i.link || ''}`, more: 'The next part of the page', back: 'The page before' }[i.do], run: (i, ctx) => web.lookUp(i, ctx) });
+
+  // Changes go to the window a few times a second, pictures only while the owner watches.
+  let timer = null, watching = false; const tell = () => { timer ||= setTimeout(() => { timer = null; if (!core.sentry.locked) ui.send('canvas-web', web.view()); }, 120); timer.unref?.(); };
+  web.listeners.add((who, what) => { if (core.table && web.hands.get(who)?.url) { if (what === 'shot') core.table.shot(who); else core.table.emit(); } if (what !== 'shot') tell(); else if (watching && !core.sentry.locked) ui.send('canvas-shot', { who, shot: web.desk(who)?.shot || '' }); }); canvas.listeners.add(tell);
+  const none = s.none(), look = all => { web.all = !!all; return core.proactive.run('canvas', { byHand: true }).finally(() => { web.all = false; }); };
+  on('canvasweb:get', none, () => web.view()); on('canvasweb:watch', s.obj({ on: s.bool(), who: s.str({ max: 80, optional: true }) }), v => { watching = v.on; web.watch(v.on ? v.who || '' : ''); return v.on ? web.shots() : {}; });
+  on('canvasweb:setup', s.obj({ site: s.str({ min: 4, max: 300 }), account: id({ optional: true }) }), v => web.setup(v)); on('canvasweb:signin', none, () => web.signIn());
+  on('canvasweb:read', s.obj({ all: s.bool({ optional: true }) }), async v => { if (!['in', 'checking'].includes(web.state().status)) web.patch({ status: 'checking', code: '', why: '' }); web.report(); await look(v.all); return web.view(); });
+  on('canvasweb:stop', none, () => { web.stop(); return web.view(); }); on('canvasweb:signout', none, () => web.signOut()); on('canvasweb:remove', none, () => web.remove()); on('canvasweb:open', s.obj({ id: id() }), v => web.openClass(v.id)); on('canvasweb:class', s.obj({ id: id(), on: s.bool() }), v => web.choose(v.id, v.on));
+}
+module.exports = { install };

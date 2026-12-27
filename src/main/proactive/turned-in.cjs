@@ -24,7 +24,7 @@ function moments(due, mind) {
 
 function install(core) {
   const { proactive: pro, mind, canvas, notices, permissions } = core, school = () => core.school, now = () => core.now(), idOf = a => a.same || a.id;
-  const allowed = () => permissions.settings().levels.canvas >= 1, looks = () => { const s = canvas.state(); return s.token && !s.paused && allowed(); }, seen = a => !!a.turned.read && +now() - Date.parse(a.turned.read) < FRESH;
+  const allowed = () => permissions.settings().levels.canvas >= 1, looks = () => { const s = canvas.state(); return s.sees && !s.paused && allowed(); }, seen = a => !!a.turned.read && +now() - Date.parse(a.turned.read) < FRESH;
   // Work that could still be missing. Paper, work without hand-in and tests on a calendar are left out.
   const open = () => { const have = new Set(), t = +now(); return school().assignments().filter(a => { const id = idOf(a), w = a.turned, due = R.time(a.due); if (have.has(id) || !due || due <= t || due - t > 48 * HOUR || a.opens) return false; have.add(id); return !DONE.includes(w.state) && !['paper', 'none'].includes(w.how) && !(w.state === 'said' && !(w.how === 'online' && looks())) && !(!w.how && EXAM.test(a.title)) && !mind.settled(topicOf(a)); }); };
   const key = (a, m) => `turned-${idOf(a).slice(0, 200)}-${a.due}-${m.id}`, told = a => core.store.get('mind-seen', {})[a];
@@ -49,7 +49,7 @@ function install(core) {
   }
   const say = list => mind.tell(list.map(({ a, m }) => ({ ...words(a), key: key(a, m), kind: 'due', due: R.time(a.due), topic: topicOf(a), open: pageOf(a), source: 'Turned-in check', actions: acts(a), ref: { work: idOf(a), title: a.title }, through: m.through || '' })));
   // Reads Canvas again. True when it worked, or when there is nothing to read.
-  async function read() { const s = canvas.state(); if (s.paused || !allowed() || !(s.token || s.feed)) return true; try { await canvas.sync(); return true; } catch (e) { canvas.patch({ error: clip(e.message, 200) }); return false; } finally { core.refreshToday?.(); } }
+  async function read() { const s = canvas.state(); if (s.paused || !allowed() || !(s.sees || s.feed)) return true; try { await canvas.sync({ quick: true }); return true; } catch (e) { canvas.patch({ error: clip(e.message, 200) }); return false; } finally { core.refreshToday?.(); } }
 
   pro.add({ id: 'turnedin', title: 'Turned-in check', about: 'Looks whether your work is turned in: 90 minutes before your quiet hours for what is due that night or before 10 AM, and one hour before it is due. For what is missing it says how far along it is and which part of the rubric is not there yet. When Canvas cannot tell, it asks you. It never turns anything in.', scope: 'golem', data: 'Your School list, what Canvas shows about your own work, and a Google Doc that you linked to an assignment, read only. GradeBot uses your AI here only for assignments where you switched that on', every: 5, async run({ byHand, signal }) {
     ending(); if (byHand) return byHandLook(signal); const first = waiting(); if (!first.length) return { note: 'Nothing to check right now' };

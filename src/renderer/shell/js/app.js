@@ -25,7 +25,7 @@ const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView,
 export const addView = (id, view) => { VIEWS[id] = view; };
 // The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Anansi and Systems stay at the foot.
 const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['calendar', 'Calendar', 'calendar', 'calendar'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['calls', 'Calls', 'mic', 'call'], ['anansi', 'Anansi', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
-const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
+const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['canvas', 'Canvas', 'computer'], ['grades', 'Grades', 'grades'], ['classroom', 'Classroom', 'classroom'], null, ['recruiting', 'Recruiting', 'recruiting']];
 const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['studio', 'Studio', 'film'], ['computer', 'Computer', 'computer']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
 const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', table: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', calendar: 'calendar', browser: 'browser' };
@@ -164,7 +164,7 @@ window.golem.on((type, data) => {
   if (type === 'open') { nav.go(data); return; }
   // Opened again after it was closed to the tray: back on the start page, unless that would lose words you typed or a call.
   if (type === 'opened') { if (state.prefs.setupDone && !state.onCall && !document.querySelector('dialog[open]') && ![...document.querySelectorAll('#main textarea, #main input:not([type]), #main [contenteditable]')].some(e => (e.value ?? e.textContent).trim())) nav.go(state.prefs.startPage); return; }
-  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
+  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'canvas-in') { if (route === 'canvas') return; toast('You are signed in to Canvas. The agents start to read.', { action: 'Watch them', onaction: () => nav.go('canvas') }); return; } if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });

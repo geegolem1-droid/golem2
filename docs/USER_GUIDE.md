@@ -547,17 +547,30 @@ A plugin is one package with **skills** (instructions Golem follows), **commands
 
 ## Connect Canvas
 
+- **Let the agents look (shows the most):** open **School, Canvas**. Type the address of your school's Canvas, such as yourschool.instructure.com, and press **Sign in to Canvas**. The school's own sign-in page opens in Golem's Browser. Sign in there as always. After that the agents start by themselves.
 - **Calendar link (works at most schools):** in Canvas open Calendar, press **Calendar Feed**, copy the link, and paste it in **Systems, Accounts, Canvas**. Golem then knows assignments and due dates.
 - **Canvas emails:** if your Canvas emails arrive in a mailbox that is connected, Golem reads new, changed and graded assignments from them.
-- **Access token:** only if your school allows it (Canvas, Account, Settings, New access token). Many schools have switched this off. It is the only way for Golem to see what you turned in. Canvas ends a student's token after about 30 days; Golem tells you a few days before. You can keep the calendar link next to it.
+- **Access token:** only if your school allows it (Canvas, Account, Settings, New access token). Many schools have switched this off. Canvas ends a student's token after about 30 days; Golem tells you a few days before. You can keep the calendar link next to it.
 
-Golem only reads. It cannot hand in work, post or message a teacher.
+Golem only reads. It cannot hand in work, post or message a teacher. You can use several ways together. When one fails, the next one takes over.
+
+### The agents in Canvas
+
+- **What they read:** classes, assignments, due times, what is turned in, marks, teacher comments, rubrics, files and announcements. They look every hour while Golem runs, and again right before something is due. This uses no AI.
+- **Watch them:** **School, Canvas** shows what each agent has open. Click one to see it large. **Read now** starts a round, **Stop** ends it. Switch a class off to leave it out.
+- **Ask them:** "Tutor bot, what is in this week's algebra module?" Any Apollo agent can open a class page or a file. What it reads then goes to your AI, like the rest of the chat.
+- **They change nothing:** Golem blocks everything a page tries to send while an agent has it open.
+- **Canvas sees it as you:** pages they open count as opened by you, also in what teachers can see. An announcement can show as read. Some schools have rules about programs in Canvas, so ask if you are not sure.
+- **Signing in again:** Canvas ends a sign-in after a while, and often when Golem was closed completely. Golem tells you once a day, and one click opens the page. Keep Golem running in the tray to be asked less.
+- **Google says no:** if your school signs in with Google, Google may refuse a sign-in inside another app. Golem does not go round that. Use another way your school offers, or the calendar link.
+- **A class without marks:** your school can hide the Grades page of a class. The agents then open each assignment close to its due time.
+- **Leave:** in the menu at the top right, **Sign out of Canvas** or **Stop using this**.
 
 ## Is it turned in?
 
 - 90 minutes before your quiet hours Golem looks at everything due that night or before 10 AM. One hour before something is due it looks again. It only speaks when something is missing.
-- **With an access token** it reads Canvas right before it speaks. Work you ticked off is checked too.
-- **Without one** it asks you. Press **Turned in** or **Not yet**. After Not yet it asks once more.
+- **With the agents in Canvas, or an access token,** it reads Canvas right before it speaks. Work you ticked off is checked too.
+- **Without** it asks you. Press **Turned in** or **Not yet**. After Not yet it asks once more.
 - "I could not check" means that Canvas did not answer. Look in Canvas yourself then.
 - Work on paper is left out. Work that goes through another site is asked about, because Canvas may not know.
 - Golem has to be running. **School** offers to start it with Windows.
@@ -574,7 +587,7 @@ In the evening before and one hour before, Golem looks whether it is turned in. 
 
 ## Check your work against the rubric
 
-1. Open **School** and press **Rubric** next to an assignment. With a Canvas access token, RubricChaser has kept the rubric since your teacher posted it.
+1. Open **School** and press **Rubric** next to an assignment. When the agents can look in Canvas, RubricChaser has kept the rubric since your teacher posted it.
 2. No rubric there? Press **Paste the rubric** and copy it from the handout or document, one part on each line.
 3. Paste your work, or press **File or photo** for Word, PDF, text or up to four photos. From a Google Doc, select everything, copy it and paste it.
 4. Press **Check it**. GradeBot goes through the rubric line by line and says **Meets**, **Not yet** or **Cannot tell**, with a reason and a hint.

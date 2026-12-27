@@ -61,6 +61,7 @@ flowchart LR
 | `src/main/research/topics.cjs` | Research notes: library notes with the source `research`, by topic |
 | `src/main/school/beside.cjs`, `browser.cjs` `work()` | Grade this: guesses the assignment of a page and hands the owner's own text on it to GradeBot |
 | `src/main/school/progress.cjs` | How far each assignment is, its targets and its linked Google Doc. `look(id)` gives one of four stages, and the turned-in check words its message from that. AI only through GradeBot, and by itself only with the switch of that assignment |
+| `src/main/school/canvas-*.cjs` | The Apollo agents in the owner's Canvas. `canvas-pages.cjs` reads the pages, inside the page: the data Canvas writes into them (`ENV`) and their tables. `canvas-desk.cjs` is a desk like those of the Round Table that shares the sign-in of one account of the Browser and may only open and read. One session has one watcher, so it tells the agents' windows from the owner's tabs. `canvas-web.cjs` runs the rounds and gives the result in the shape of Canvas's API, so `integrations/canvas.cjs` treats the pages, the token and the link alike. `canvas-install.cjs`: channels, `look_in_canvas` and the word when Canvas signs out |
 | `src/main/school/rubrics.cjs`, `grader.cjs`, `work.cjs` | RubricChaser keeps rubrics from what the Canvas reader gets anyway. GradeBot's check is one request with one JSON answer, cleaned by code: every line exactly once, only quotes that are in the work, no grades. `send` takes any AI |
 | `src/main/school`, `agents`, `usage` | School, grades and planner; the agent team and its projects; how much of each service is used |
 | `src/main/blender` | The Studio. `scene.cjs` reads and checks a scene and works out every number, `people.cjs` and `props.cjs` what people and things look like, `stage.py` builds it inside Blender, `run.cjs` starts Blender, `studio.cjs` keeps the list of films, `kit.cjs` puts the 3D kit into games. The kit itself is built with `tools/golem3d` |
@@ -108,7 +109,7 @@ sequenceDiagram
 
 **AgentMail: its REST API with the owner's key.** The key is in the vault and only `agentmail.cjs` uses it. What the key may do decides which buttons show. `mail.cjs` treats both kinds of account the same, so the approval for sending is one path. A send carries an idempotency key, so a lost answer never sends twice. Golem's AI cannot delete email or manage inboxes. *Not chosen:* webhooks, which need a server.
 
-**Canvas: calendar link and emails first, token where allowed.** All read only.
+**Canvas: its own pages with the owner's sign-in, then the token, then the calendar link; emails beside them.** All read only.
 
 **Memory: suggestions wait for the owner.** Outside text never becomes a memory by itself. Every memory has a source, versions and an undo.
 
