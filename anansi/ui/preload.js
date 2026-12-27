@@ -1,0 +1,9 @@
+const { contextBridge, ipcRenderer } = require('electron');
+const SEND = ['sense-reply', 'sense-frame', 'sense-audio', 'sense-level'];
+const CALL = ['check-search', 'models', 'ask', 'voice', 'mute', 'stop', 'hide', 'approval', 'panel-size', 'typing', 'watches', 'cancel-watch', 'pause-watch', 'drawing-rects', 'drawing-removed', 'note-write', 'note-remove', 'note-changed', 'clear-drawings', 'open-settings', 'settings', 'scripts', 'delete-script', 'set', 'set-key', 'sense-displays', 'sense-want', 'displays', 'pick-display', 'usage', 'forget-habits', 'chats', 'open-chat', 'delete-chat', 'new-chat', 'drawer', 'open-answer', 'copy', 'save-answer', 'open-link', 'sound-settings', 'mics', 'snooze', 'reminders', 'cancel-reminder', 'add-prompt', 'change-prompt', 'pause-prompt', 'run-prompt', 'skip-prompt', 'open-windows', 'watch-chat', 'memory', 'remember', 'forget', 'lessons', 'forget-lesson', 'base', 'connections', 'connect', 'disconnect', 'connect-supermemory', 'no-supermemory', 'connection-asks', 'practise-name', 'golem', 'forget-golem'];
+const HEAR = ['model', 'big', 'island', 'sense', 'status', 'text', 'turn', 'action', 'approval', 'need-key', 'hotkey', 'settings', 'level', 'watching-for', 'prompts-changed', 'show-section', 'cursor', 'cursor-hide', 'draw', 'point', 'undraw', 'notes', 'clear', 'identify', 'displays-changed', 'open', 'trail', 'glass', 'sources', 'reminder', 'mic-trouble', 'dictating', 'background', 'chat', 'chats-changed', 'step', 'step-done', 'drawer-blur', 'answer', 'offer-supermemory', 'lesson', 'lesson-sent', 'left-out', 'name-heard', 'golem-changed'];
+contextBridge.exposeInMainWorld('anansi', {
+  send: (c, d) => { if (SEND.includes(c)) ipcRenderer.send(c, d); },
+  call: (c, ...a) => (CALL.includes(c) ? ipcRenderer.invoke(c, ...a) : Promise.reject(new Error('Not allowed'))),
+  on: (c, f) => { if (HEAR.includes(c)) ipcRenderer.on(c, (_e, d) => f(d)); },
+});

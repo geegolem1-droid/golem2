@@ -6,7 +6,6 @@ const { createCore } = require('./core/core.cjs'), { Ipc } = require('./core/ipc
 const { handler, PRIVILEGES } = require('./protocol.cjs'), { importOld, removeOld, finishRemoval } = require('./import-old.cjs');
 const { guard: guardFrozen, holdWeb } = require('./core/frozen.cjs'), { redact } = require('./core/redact.cjs'), { watchFrames } = require('./creations/frames.cjs');
 const { GolemBrowser } = require('./browser.cjs');
-const { AnansiBridge } = require('./anansi.cjs');
 const HOME = 'golem://app/shell/index.html', ICON = path.join(__dirname, '..', 'renderer', 'assets', 'icon.png');
 protocol.registerSchemesAsPrivileged(PRIVILEGES);
 app.setName('golem-desktop'); // same data folder as 2.2
@@ -135,7 +134,7 @@ async function start() {
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
   core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
-  core.anansi = new AnansiBridge({ store: core.store, library: core.library, supermemory: core.supermemory, actions: core.actions, fs, platform: process.platform, home: app.getPath('home'), localAppData: process.env.LOCALAPPDATA, selectPath: () => ui.chooseAnansi(), launch: executable => ui.launchAnansi(executable) });
+  require('./anansi/install.cjs').install({ core, ui, app, shell });
   try {
     core.anansi.updateGuide();
     if (core.supermemory.on && core.supermemory.state().send.library) core.supermemory.sync().catch(error => core.audit.add({ action: 'Anansi knowledge sync failed', outcome: 'failed', detail: redact(error.message) }));
@@ -166,7 +165,7 @@ else {
   app.on('web-contents-created', (_e, c) => { setImmediate(() => { try { if (!c.isDestroyed() && c.session !== session.defaultSession) holdWeb(c, () => !!core?.sentry.frozen); } catch { /* gone already */ } }); });
   app.on('second-instance', () => core && show());
   app.on('before-quit', () => { quitting = true; frames?.stopAll(); });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.store.flush(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.anansi?.end?.(); core?.store.flush(); });
   app.on('window-all-closed', () => { if (!core?.prefs.get().keepInTray || quitting) app.quit(); });
   process.on('uncaughtException', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e.stack || e.message) }); } catch { /* nothing left to do */ } });
   process.on('unhandledRejection', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e?.stack || String(e)) }); } catch { /* nothing left to do */ } });

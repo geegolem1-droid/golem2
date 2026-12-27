@@ -1,0 +1,83 @@
+/* One piece of clear silver glass at the top of the screen. Asleep it is a thin line on the edge, spoken to it is a small
+   island with voice lines, and under a mouse that is pressed against the edge it is the whole view. */
+#shell { position: absolute; top: 0; left: 50%; transform: translateX(-50%); overflow: hidden; }
+#body { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 9px; padding: 6px 9px 8px; transition: opacity .16s; }
+#shell:not(.big) #body { opacity: 0; pointer-events: none; }
+/* The voice lines. Their height comes from the sound itself. */
+#lines { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; transition: opacity .2s; }
+#shell.island #lines { opacity: 1; }
+#lines i { width: 3.5px; height: 22px; border-radius: 2px; background: linear-gradient(#ffffff, #dbe3ef 55%, #b9c4d4); box-shadow: 0 0 0 .5px rgb(30 38 50 / .28), 0 1px 3px rgb(10 14 20 / .5); transform: scaleY(.16); will-change: transform; }
+/* A conversation is open: smaller and calmer than when Anansi is being spoken to, but always there while the microphone is on. */
+#shell.open #lines { opacity: .72; gap: 3.5px; }
+#shell.open #lines i { width: 3px; height: 14px; }
+#shell.open #lines i:nth-child(-n+2), #shell.open #lines i:nth-child(n+8) { display: none; }
+#shell.asks #lines i { background: linear-gradient(#fff6d6, #f0c65c 55%, #c8932c); box-shadow: 0 0 0 .5px rgb(60 40 0 / .35), 0 0 7px rgb(255 205 90 / .7); }
+/* Something went wrong while it was closed. Opening it shows what. */
+#shell.trouble { box-shadow: inset 0 -3px 0 #ff6a4d; }
+#shell:not(.big) #entry { -webkit-app-region: no-drag; }
+.round { flex: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; }
+#entry { display: flex; align-items: flex-end; gap: 6px; -webkit-app-region: drag; }
+#entry > :not(#logo, #dots) { -webkit-app-region: no-drag; }
+#logo { width: 21px; height: 21px; margin: 4px 1px 4px 4px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+#field { position: relative; flex: 1; min-width: 0; }
+#box { display: block; width: 100%; height: 29px; padding: 4px 2px; border: 0; outline: 0; resize: none; overflow: hidden; background: none; line-height: 21px; user-select: text; caret-color: #fff; scrollbar-width: none; text-shadow: inherit; }
+#line { position: absolute; inset: 0; padding: 4px 2px; line-height: 21px; color: var(--on-glass-2); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#box:not(:placeholder-shown) + #line { opacity: 0; }
+#shell:is([data-status=working], [data-status=thinking]) #line { color: var(--on-glass); }
+#shell[data-status=approval] #line { color: #ffdf8c; }
+/* Four drops: still while listening, taller with the voice, a wave while thinking. */
+#dots { display: none; align-items: center; gap: 3px; height: 29px; margin: 0 2px; }
+#dots i { width: 4px; height: calc(4px + var(--level, 0) * 15px); border-radius: 2px; background: linear-gradient(#ffffff, #b9c4d4); box-shadow: 0 0 5px rgb(220 232 250 / .55); transition: height .1s; }
+#dots i:nth-child(2) { height: calc(4px + var(--level, 0) * 20px); } #dots i:nth-child(3) { height: calc(4px + var(--level, 0) * 11px); } #dots i:nth-child(4) { height: calc(4px + var(--level, 0) * 17px); }
+#shell:is(.hears, .thinks) #dots { display: flex; }
+.thinks #dots i { height: 5px; width: 5px; animation: wave 1s ease-in-out infinite; }
+.thinks #dots i:nth-child(2) { animation-delay: .12s; } .thinks #dots i:nth-child(3) { animation-delay: .24s; } .thinks #dots i:nth-child(4) { animation-delay: .36s; }
+@keyframes wave { 0%, 55%, 100% { transform: none; opacity: .65; } 25% { transform: translateY(-6px); opacity: 1; } }
+#mic[aria-pressed=true] { background: linear-gradient(180deg, #fff, #c9d2de 48%, #98a2b1); color: #12151b; } #mic[aria-pressed=true] svg { filter: none; } #mic:not(.off) #slash { display: none; }
+#more[aria-expanded=true], #speak[aria-pressed=true] { background: var(--lift-2); color: #fff; }
+#speak[aria-pressed=false] { opacity: .6; }
+#stop { background: linear-gradient(180deg, #fff, #c3c9d2 48%, #8b929e); color: #0b0b0d; } #stop svg { filter: none; }
+
+#exchange { display: flex; flex-direction: column; gap: 8px; }
+#head { display: flex; align-items: flex-start; gap: 7px; padding: 2px 0 0 2px; }
+#said { flex: 1; width: fit-content; max-width: max-content; margin: 0 auto 0 0; padding: 5px 12px; max-height: 73px; overflow: hidden; border-radius: 15px; background: var(--sink); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 3px rgb(0 0 0 / .3); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+#said:empty { visibility: hidden; }
+#answer { max-height: 420px; padding: 0 7px 0 8px; font-size: 14.5px; }
+#answer.long { -webkit-mask-image: linear-gradient(transparent, #000 14px calc(100% - 18px), transparent); padding-block: 10px; }
+#answer > div + div { margin-top: 8px; }
+#answer > div { animation: rise .26s cubic-bezier(.2, .8, .3, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } }
+.command, .output { font: 12.5px/1.45 "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.command { color: #dbe6fa; } .output { max-height: 170px; overflow-y: auto; scrollbar-width: thin; }
+.problem { color: #ffc1b3; overflow-wrap: anywhere; user-select: text; }
+#sources { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 6px; }
+#sources button, #after button, #extras button { padding: 4px 12px; font-size: 12.5px; }
+#sources button { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#after { display: flex; gap: 6px; padding: 0 6px; }
+#by { align-self: flex-end; margin: -4px 10px 0; font-size: 11px; color: var(--on-glass-2); opacity: .75; } #by.instead { color: #ffdf8c; opacity: 1; }
+#extras { display: flex; justify-content: center; gap: 4px; } #extras button { padding: 4px 10px; }
+#extras button[aria-expanded=true] { background: var(--lift-2); color: #fff; }
+.card { padding: 11px 12px; border-radius: 17px; background: var(--sink); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 0 rgb(248 251 255 / .18); }
+#watches { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 6px; }
+#watches button { max-width: 100%; display: flex; gap: 8px; align-items: center; padding: 4px 6px 4px 12px; font-size: 12.5px; }
+#watches span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#watches b { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--lift-2); font-weight: 500; line-height: 1; }
+#watches .paused { opacity: .6; }
+.card strong { display: block; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 170px; overflow-y: auto; }
+.card p { margin: 3px 0 10px; color: var(--on-glass-2); }
+.card div { display: flex; justify-content: flex-end; gap: 7px; }
+.card div button { padding: 6px 16px; } .gold, .main { font-weight: 600; }
+#approval { box-shadow: inset 0 0 0 1px #e6b84b, 0 0 12px rgb(230 184 75 / .3); }
+.card select { width: 100%; margin: 0 0 10px; padding: 6px 10px; border: 0; border-radius: 10px; background: rgb(16 20 27 / .9); }
+#menu { list-style: none; margin: 0; padding: 0; max-height: 222px; }
+#menu li { padding: 5px 10px; border-radius: 12px; display: flex; gap: 10px; cursor: pointer; }
+#menu li b { color: #fff; font-weight: 600; white-space: nowrap; }
+#menu li span { color: var(--on-glass-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu li.on, #menu li:hover { background: var(--lift-2); }
+#displays { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; max-height: 300px; }
+#displays button { display: block; min-width: 0; padding: 6px; border: 0; border-radius: 14px; background: var(--sink); box-shadow: inset 0 0 0 1px var(--edge); color: var(--on-glass-2); text-align: left; font-size: 12px; }
+#displays button.on { box-shadow: inset 0 0 0 1.5px #e6ecf5; }
+#displays img, #displays .none { display: grid; place-items: center; width: 100%; height: 105px; object-fit: contain; border-radius: 9px; background: rgb(0 0 0 / .45); }
+#displays b { display: block; margin-top: 5px; color: var(--on-glass); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#log { max-height: 300px; user-select: text; padding: 0 6px; }
+#log > div { margin: 0 0 8px; } #log .user { color: var(--on-glass-2); white-space: pre-wrap; overflow-wrap: anywhere; }

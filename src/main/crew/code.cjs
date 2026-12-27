@@ -8,6 +8,6 @@ const files = () => all ||= walk('src').sort(), text = f => fs.readFileSync(path
 function look({ file, find, from = 0 }) {
   if (file) { const f = file.replace(/\\/g, '/').replace(/^\.?\//, ''); if (!files().includes(f)) throw new Error('Golem has no such file. Leave the file out to get the list.'); const t = text(f); return { file: f, text: t.slice(from, from + PIECE), ...(t.length > from + PIECE ? { more: `${t.length - from - PIECE} more characters. Ask again with from: ${from + PIECE}` } : {}) }; }
   if (find) { const w = find.toLowerCase(), hits = []; for (const f of files()) { const t = text(f), low = t.toLowerCase(); let n = 0; for (let i = low.indexOf(w); i >= 0 && n < 3 && hits.length < 40; i = low.indexOf(w, i + w.length + 200), n++) hits.push({ file: f, at: i, text: t.slice(Math.max(0, i - 160), i + 240) }); } return { find, hits }; }
-  return { files: files().map(f => { const d = describe(f, text(f)); return `${f}: ${clip(d.about || d.names.join(', '), 95)}`; }).join('\n') };
+  return { files: files().map(f => { const d = describe(f, text(f)); return `${f}: ${clip(d.about || d.names.join(', '), 85)}`; }).join('\n') };
 }
 module.exports = { look, files };

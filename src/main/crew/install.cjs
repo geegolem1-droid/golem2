@@ -1,6 +1,6 @@
 'use strict';
 // Chronos, Eshu and Gid Bot: what each of them can do on top of the agent team, and the settings in their lockers.
-const { s, id } = require('../core/schema.cjs'), { clip, localDate, newId } = require('../core/util.cjs'), { CrewMemory } = require('./memory.cjs'), { look } = require('./code.cjs'), { Post, INBOXES, fresh } = require('./post.cjs'), { Eshu } = require('./eshu.cjs'), { GidBot } = require('./gidbot.cjs'), { KINDS } = require('./rule.cjs'), { News, GROUPS } = require('./news.cjs'), { briefing, reach, NEEDS } = require('./briefing.cjs');
+const { s, id } = require('../core/schema.cjs'), { clip, localDate, newId } = require('../core/util.cjs'), { CrewMemory } = require('./memory.cjs'), { look } = require('./code.cjs'), { Post, INBOXES, fresh } = require('./post.cjs'), { Eshu } = require('./eshu.cjs'), { GidBot } = require('./gidbot.cjs'), { KINDS } = require('./rule.cjs'), { News, GROUPS } = require('./news.cjs'), { briefing } = require('./briefing.cjs');
 function install(env) {
   const { core, on } = env, { lockers, groupchat, team } = core, closed = { golem: 1, web: 1, files: 1, mail: 0, calendar: 0, canvas: 0, computer: 0, plugins: 0, hermes: 0 };
   // A new agent begins with only what its job needs. The owner can open more in its locker.
@@ -55,10 +55,11 @@ function install(env) {
     return { note: r?.state === 'sent' ? `Sent to ${post.address}, from ${a.name}` : 'AgentMail did not take it yet. Golem tries again by itself.' };
   };
   on('crew:test', s.obj({ who: s.str({ min: 1, max: 80 }) }), v => test(v.who));
-  // Chronos to Anansi. Until Anansi has a way in, the briefing is kept as a note in Knowledge, and the chat says that it was not delivered.
+  // Chronos to Anansi. It is kept as a note in Knowledge too. When Anansi is not open, it gets the briefing the next time it is.
   const brief = (id, n, say) => {
-    const p = team.settings(id), made = core.creations.list().filter(c => c.project === id), to = reach(core.hermes), text = briefing({ ...p, made }), name = `Briefing for Anansi: ${p.title}`; if (p.briefed !== n) { core.library.add({ type: 'note', title: clip(name, 160), text, source: { kind: 'golem', outside: true, crew: true } }); team.change(id, x => { x.briefed = n; }); }
-    say('chronos', 'anansi', `Not delivered. ${to.why} The briefing is saved as a note in Knowledge.\n\n${text}`, 'result'); core.notices.add({ key: 'anansi-door', title: 'Golem cannot reach Anansi yet', body: 'Briefings about finished projects are saved as notes in Knowledge. ' + NEEDS, open: 'group/agents', source: 'Chronos' });
+    const p = team.settings(id), made = core.creations.list().filter(c => c.project === id), text = briefing({ ...p, made }), name = `Briefing for Anansi: ${p.title}`; if (p.briefed !== n) { core.library.add({ type: 'note', title: clip(name, 160), text, source: { kind: 'golem', outside: true, crew: true } }); team.change(id, x => { x.briefed = n; }); }
+const there = !!core.anansi?.reachable; core.anansi?.note({ id: `${id}-${n}`, title: clip(p.title, 160), text }).catch(() => {});
+    say('chronos', 'anansi', `${there ? 'Passed on. Ask Anansi about it whenever you like.' : 'Anansi is not open. It gets this the next time it runs while Golem is unlocked.'} The briefing is also a note in Knowledge.\n\n${text}`, 'result');
   };
   // The end of a project: started by code when it happens, not by an agent that has to remember it. The chat is saved after this.
   const finish = (id, { title, proof = '', state }) => {

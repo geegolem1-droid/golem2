@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Anansi drawings</title><link rel="stylesheet" href="theme.css">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+/* A plain silver line around the screen while the bar is open. It never moves, glows or changes. */
+#edge { position: fixed; inset: 0; border: 2px solid #c3c9d2; display: none; }
+#edge.open { display: block; }
+#ptr { position: fixed; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; transition: opacity .3s, transform .12s ease-out; }
+#ptr svg { position: absolute; left: 23px; top: 23px; width: 26px; height: 30px; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)) drop-shadow(0 0 7px rgb(224 176 64 / .7)); }
+#ptr.on { opacity: 1; }
+#ptr i { position: absolute; inset: 7px; opacity: 0; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 0 1.5px #fff, 0 0 12px rgb(224 176 64 / .8); }
+#ptr.click i { animation: tap .3s ease-out; }
+@keyframes tap { 40% { transform: scale(.55); background: rgb(224 176 64 / .5); } }
+#ink { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ink path, #ink ellipse, #ink rect { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#ink .halo { stroke: rgb(255 255 255 / .9); }
+#ink .ink { stroke: var(--c); }
+#ink .solid { fill: var(--ink); }
+#ink .wash { fill: var(--c); opacity: .33; stroke: none; }
+#ink .new .halo, #ink .new .ink { stroke-dasharray: 1; animation: sketch .45s ease-out; }
+#ink .trail polygon { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 5; --c: var(--gold); }
+#ink .trail .halo { stroke-width: 11; stroke: rgb(224 176 64 / .3); }
+#ink .trail { transition: opacity .45s; } #ink .trail.fade { opacity: 0; }
+@keyframes sketch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+#ink .ring { animation: pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.label { position: fixed; max-width: 340px; width: max-content; padding: 8px 15px; border-radius: 18px; background: linear-gradient(#1e1e22, #08080a); border: 1px solid var(--c, var(--gold)); color: var(--silver-hi); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.label b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-right: 8px; border-radius: 12px; background: var(--metal-gold); color: #15161a; font-size: 14px; }
+.words { position: fixed; width: max-content; max-width: 70vw; white-space: pre-wrap; font-weight: 700; line-height: 1.2; color: var(--c); -webkit-text-stroke: 5px rgb(21 22 26 / .92); paint-order: stroke fill; }
+.words.small { font-size: 18px; } .words.medium { font-size: 28px; } .words.large { font-size: 46px; }
+.inside { position: fixed; display: grid; place-items: center; text-align: center; padding: 6px; color: var(--silver-hi); font-weight: 600; white-space: pre-wrap; overflow: hidden; overflow-wrap: anywhere; }
+.inside.small { font-size: 13px; } .inside.medium { font-size: 17px; } .inside.large { font-size: 26px; }
+.x { position: fixed; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid #fff; background: var(--metal-silver); color: #15161a; font: 700 14px/1 "Segoe UI", sans-serif; }
+.note { position: fixed; width: 270px; border-radius: 18px; overflow: hidden; background: var(--ink); border: 1.5px solid var(--gold); box-shadow: 0 6px 22px rgb(0 0 0 / .45); }
+.note header { display: flex; align-items: center; height: 28px; padding: 0 4px 0 11px; background: var(--metal-gold); color: #15161a; font-weight: 700; font-size: 13px; cursor: grab; touch-action: none; user-select: none; }
+.note.held header { cursor: grabbing; }
+.note header span { flex: 1; }
+.note header button { width: 26px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: #15161a; font: 700 16px/1 "Segoe UI", sans-serif; }
+.note header button:hover { background: rgb(21 22 26 / .18); }
+.note textarea { display: block; width: 100%; min-height: 46px; max-height: 45vh; padding: 9px 12px 11px; border: 0; outline: 0; resize: none; background: none; color: var(--silver-hi); font-size: 15px; line-height: 1.45; user-select: text; scrollbar-width: thin; scrollbar-color: #4a4f5a transparent; }
+.note:focus-within { border-color: var(--gold-hi); box-shadow: 0 0 0 2px rgb(224 176 64 / .5), 0 6px 22px rgb(0 0 0 / .45); }
+#number { position: fixed; left: 40px; bottom: 80px; min-width: 130px; padding: 6px 26px; box-sizing: border-box; border-radius: 22px; text-align: center; font: 700 110px/1.15 "Segoe UI", sans-serif; color: var(--gold); background: var(--ink); border: 2px solid var(--gold); opacity: 0; transition: opacity .25s; }
+#number.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #ptr.click i, #ink * { animation: none !important; } }
+</style>
+<div id="edge"></div><div id="number" aria-hidden="true"></div><svg id="ink" aria-hidden="true"></svg><div id="marks"></div><div id="notes"></div><div id="ptr"><i></i><svg viewBox="0 0 26 30"><defs><linearGradient id="metal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e0b040"/><stop offset="1" stop-color="#97691a"/></linearGradient></defs><path d="M0 0 L7.2 23.5 L11.4 14.200 L20.6 10 Z" fill="url(#metal)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/></svg></div><script src="overlay.js"></script></html>
