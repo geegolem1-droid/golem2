@@ -2,7 +2,7 @@
 # run as code. It gets one file with plain numbers and names, made and checked by scene.cjs, builds that scene, and makes pictures, a film
 # or a model from it. It reads and writes only in the folder it is given. Works with Blender 4.2 and later.
 #   blender -b --factory-startup ... --python stage.py -- <what> <folder>
-import json, math, os, sys, time
+import json, math, os, sys, threading, time
 import bpy, bmesh
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector, noise
@@ -1366,6 +1366,7 @@ def main():
     what, FOLDER = sys.argv[sys.argv.index('--') + 1:][:2]
     if what == 'hello':
         say('hello', version=bpy.app.version_string, film=bool(bpy.app.build_options.codec_ffmpeg))
+        say('done')
         return
     with open(os.path.join(FOLDER, 'plan.json'), encoding='utf-8') as f:
         plan = json.load(f)
@@ -1373,7 +1374,21 @@ def main():
     say('done')
 
 
+def leash():
+    """Golem holds the other end of this program's input. When Golem is gone, however that happened, this ends too."""
+    def wait():
+        try:
+            while os.read(0, 64):
+                pass
+        except OSError:
+            pass
+        os._exit(3)
+    threading.Thread(target=wait, daemon=True).start()
+
+
 if __name__ == '__main__':
+    if os.environ.get('GOLEM_LEASH'):
+        leash()
     try:
         main()
     except Exception as e:  # Golem gets one line, and the rest goes to its own notes
