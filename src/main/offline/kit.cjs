@@ -117,11 +117,11 @@ function day(text, now) {
 const FILL = new Set('the a an my our for of on at to in and do is it me i session unit task assignment appointment'.split(' ')), words = t => String(t || '').toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter(w => w && !FILL.has(w));
 // Small models give a title where an id belongs, or ask for the id. rows: { id, title, list } of what is open. Only one clear match counts.
 function named(call, asked, rows, now) {
-  if (!['change_task', 'finish_assignment'].includes(call.name) || !call.args || typeof call.args !== 'object') return call; const a = { ...call.args }; let name = call.name, row = rows.find(r => r.id === a.id);
+  if (!['change_task', 'finish_assignment'].includes(call.name) || !call.args || typeof call.args !== 'object') return call; const a = { ...call.args }; let name = call.name; if (name === 'change_task' && !a.do) a.do = /\b(cancel|delete|remove)\b/i.test(asked) ? 'cancel' : /\bskip\b/i.test(asked) ? 'skip' : /\b(finished|done|tick|complete)/i.test(asked) ? 'done' : /\brename\b/i.test(asked) && a.title ? 'rename' : a.date || a.time || /\b(move|reschedule|push|change)\b/i.test(asked) ? 'move' : undefined; let row = rows.find(r => r.id === a.id);
   if (!row) { const said = new Set(words(`${asked} ${a.id || ''} ${a.title || ''}`)), best = rows.map(r => { const w = words(r.title), n = w.filter(x => said.has(x)).length; return { r, n: w.length ? n / w.length : 0, k: n }; }).filter(x => x.k && x.n >= 0.5).sort((x, y) => y.n - x.n || y.k - x.k); if (best[0] && !(best[1] && best[1].n === best[0].n && best[1].k === best[0].k)) { row = best[0].r; a.id = row.id; } }
   if (row?.list === 'assign' && name === 'change_task' && ['done', 'undo_done'].includes(a.do)) { name = 'finish_assignment'; return { ...call, name, args: { id: a.id, done: a.do === 'done' } }; }
   if (row?.list === 'plan' && name === 'finish_assignment') return { ...call, name: 'change_task', args: { id: a.id, do: a.done === false ? 'undo_done' : 'done' } };
-  if (name === 'change_task' && row && a.do === 'move' && !a.date) a.date = day(asked, now) || (a.time ? row.date : '') || undefined; if (!a.date) delete a.date; return { ...call, name, args: a };
+  if (name === 'change_task' && row && a.do === 'move' && !a.date) a.date = day(asked, now) || (a.time ? row.date : '') || undefined; for (const k of ['date', 'do']) if (!a[k]) delete a[k]; return { ...call, name, args: a };
 }
 // Changes to Golem's own lists say all there is to say. When that was the whole request, the answer needs no second round.
 const SAID = new Set(['add_task', 'add_assignment', 'finish_assignment', 'log_training', 'add_tournament', 'study_timer', 'set_day_type', 'save_note', 'change_task']);

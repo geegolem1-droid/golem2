@@ -83,7 +83,7 @@ function rail() {
 // A click starts Anansi, its own app beside Golem. When it already runs, it starts to listen. When it is not on this PC, its page opens, where it can be installed.
 let starting = false;
 async function startAnansi() {
-  if (starting) return; starting = true; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Anansi is not on this PC yet. Press Install Anansi.'); return; } const now = await call('anansi:open'); toast(now.talking ? 'Anansi is listening. Look at the top of your screen.' : 'Anansi is starting.', { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
+  if (starting) return; starting = true; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Anansi is not on this PC yet. Press Install Anansi.'); return; } const now = await call('anansi:open'); toast((now.talking ? 'Anansi is listening. Look at the top of your screen.' : 'Anansi is starting.') + (offline() ? ' It still uses Gemini, because offline mode is only for Golem.' : ''), { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
 }
 const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go } = {}) => h('button.nav', { 'data-go': '', class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: go || (() => nav.go(to)) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n)));
 const heading = (text, btn) => h('div.side-head', h('span', text), btn);
