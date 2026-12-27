@@ -7,6 +7,7 @@ import { approvalCard } from './chat.js';
 import { stateBadge } from './team.js';
 import { loader } from './loaders.js';
 import { needAI } from './need.js';
+import { madeLinks } from './made.js';
 
 const NS = 'http://www.w3.org/2000/svg', s = (tag, set = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(set)) el.setAttribute(k, v); el.append(...kids); return el; };
 const agent = id => state.team.agents.find(a => a.id === id) || (state.team.staff || []).find(a => a.id === id), name = id => ({ you: 'you', table: 'the table' }[id] || agent(id)?.name || 'Somebody');
@@ -79,7 +80,7 @@ function tableView(root, where) {
     const pic = h('div.rt-big'), about = h('div.rt-about'); closer = { who, draw: () => {
       const seat = job && seatsOf(job).find(x => x.agent === who); if (!seat) return; const d = live() && v.desks[who], shot = live() && shots[who]; fill(pic, shot ? h('img', { src: shot, alt: d?.title || '' }) : h('div.rt-blank', seat.now.status === 'working' ? loader(who, { size: 40 }) : icon(agent(who)?.icon || 'user', 34))); pic.classList.toggle('none', !shot);
       fill(about, d && h('p.row', d.private ? badge('Private', 'warn') : badge('Open to the table', 'ok'), h('span.grow', d.private ? 'Only you and this agent see this page.' : `${d.title || d.site}. Everybody at the table can look at this page.`)), !d && h('p.muted.small', 'Its browser is not in use.'),
-        seat.tasks.map(t => { const [doing, kind] = stateOf(t); return h('section.rt-job', h('div.row', h('b.grow', t.title), badge(doing, kind)), h('p.muted.small', t.brief), t.error && h('p.badtext.small', t.error), t.areas?.length > 0 && h('p.muted.small', `This has something from ${t.areas.map(a => a === 'memory' ? 'your memory' : (state.permissions.scopes.find(x => x.id === a)?.label || a)).join(' and ')} in it. An agent whose locker is closed for that does not get it.`), t.result && h('details', { open: seat.tasks.length === 1 }, h('summary', 'Its result'), markdown(t.result)), t.chatId && h('button.link.small', { onclick: () => { pic.closest('dialog')?.close(); nav.go('chat/' + t.chatId); } }, 'See every step')); }));
+        seat.tasks.map(t => { const [doing, kind] = stateOf(t); return h('section.rt-job', h('div.row', h('b.grow', t.title), badge(doing, kind)), h('p.muted.small', t.brief), t.error && h('p.badtext.small', t.error), t.areas?.length > 0 && h('p.muted.small', `This has something from ${t.areas.map(a => a === 'memory' ? 'your memory' : (state.permissions.scopes.find(x => x.id === a)?.label || a)).join(' and ')} in it. An agent whose locker is closed for that does not get it.`), t.result && h('details', { open: seat.tasks.length === 1 }, h('summary', 'Its result'), markdown(t.result)), madeLinks(t.made, { beside: false }), t.chatId && h('button.link.small', { onclick: () => { pic.closest('dialog')?.close(); nav.go('chat/' + t.chatId); } }, 'See every step')); }));
     } }; closer.draw(); watch(); dialog({ title: name(who), wide: true, body: [pic, about], actions: [{ label: 'Close', value: null, primary: true }] }).then(() => { closer = null; watch(); });
   }
   const watch = () => { if (over && !document.hidden) return; call('table:watch', { on: !over && !document.hidden, ...(closer ? { who: closer.who } : {}) }).then(x => { if (!over) { shots = { ...shots, ...x }; pictures(); } }).catch(() => {}); };
@@ -97,7 +98,7 @@ function tableView(root, where) {
   const limits = h('div.seg'), composer = h('div.rt-ask', field, h('div.row', h('span.muted.small', 'At most'), limits, h('span.muted.small.grow', 'AI requests for one job'), send)), earlier = h('section.group'), result = h('section.rt-result');
   const drawAfter = () => {
     fill(limits, v.limits.map(n => h('button', { class: n === v.limit ? 'on' : '', 'aria-pressed': String(n === v.limit), onclick: run(async () => { await call('table:limit', { limit: n }); }) }, String(n))));
-    fill(result, job?.result && [h('h2', 'The result'), markdown(job.result)]); result.hidden = !job?.result; composer.hidden = !!job?.active || !!(asked && !asked.answered);
+    fill(result, job?.result && [h('h2', 'The result'), markdown(job.result), madeLinks(job.made, { beside: false })]); result.hidden = !job?.result; composer.hidden = !!job?.active || !!(asked && !asked.answered);
     const old = v.jobs.filter(j => j.id !== job?.id); fill(earlier, old.length > 0 && [h('h2', job?.active ? 'Other jobs' : 'Earlier jobs'), old.map(j => h('button.item', { onclick: () => nav.go('table/' + j.id) }, h('div.grow', h('b', j.title), h('div.muted.small', [plural(j.seats, 'task'), `${j.used} of ${j.limit} AI requests`, ago(j.updated)].join(' · '))), j.queued ? badge('Waits for the table') : stateBadge(state.team.projects.find(p => p.id === j.id) || j)))]); earlier.hidden = !old.length;
   }; after.append(result, composer, earlier);
   function draw() {

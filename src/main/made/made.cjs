@@ -34,8 +34,8 @@ class Made {
   live(type) { const s = this.sources.get(type); if (!s) return new Map(); if (this.cache?.has(type)) return this.cache.get(type); let m; try { m = s.all(); } catch { m = new Map(); } this.cache?.set(type, m); return m; }
   within(fn) { this.cache = new Map(); try { return fn(); } finally { this.cache = null; } }
   show(r) {
-    const s = this.sources.get(r.type), now = this.live(r.type).get(r.ref), gone = !now && !!s?.sure;
-    return { id: r.id, type: r.type, ref: r.ref, kind: now?.kind || r.kind, title: now?.title || r.title || 'Untitled', who: r.who, t: now?.updated > r.t ? now.updated : r.t, project: r.project || '', open: gone ? '' : now?.open || r.open, ...(now?.language ? { language: now.language } : {}), ...(now?.version ? { version: now.version } : {}), ...(now?.poster ? { poster: now.poster } : {}), ...(now?.state ? { state: now.state } : {}), ...(now?.hidden ? { hidden: true } : {}), ...(gone ? { gone } : {}), from: this.from(r) };
+    const s = this.sources.get(r.type), now = this.live(r.type).get(r.ref), gone = !now && !!s?.sure, from = this.from(r);
+    return { id: r.id, type: r.type, ref: r.ref, kind: now?.kind || r.kind, title: now?.title || r.title || 'Untitled', who: r.who, t: now?.updated > r.t ? now.updated : r.t, project: r.project || '', open: gone ? '' : now?.open || r.open, ...(now?.language ? { language: now.language } : {}), ...(now?.version ? { version: now.version } : {}), ...(now?.poster ? { poster: now.poster } : {}), ...(now?.state ? { state: now.state } : {}), ...(now?.hidden ? { hidden: true } : {}), ...(gone ? { gone } : {}), from, ...(!from && r.chat ? { lost: true } : {}) };
   }
   // Newest first. extra: what is only in memory, such as the creations of a private chat that is open right now.
   list({ extra = [] } = {}) { return this.within(() => [...extra, ...this.rows()].map(r => this.show(r)).sort((a, b) => b.t.localeCompare(a.t))); }

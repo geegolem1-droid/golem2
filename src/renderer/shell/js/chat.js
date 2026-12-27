@@ -25,7 +25,7 @@ export function approvalCard(a, compact = false) {
 function stepRow(s, who = 'golem') {
   const [ic, word] = STATUS[s.status] || STATUS.done, ap = s.status === 'waiting' && state.approvals.find(a => a.id === s.approvalId);
   if (ap) return approvalCard(ap);
-  if (s.creation && s.status === 'done') return state.features.madeCard(s.creation);
+  if ((s.creation || s.made) && s.status === 'done') return state.features.madeCard(s.creation || s.made);
   return h('div.step', { class: s.status }, ic ? icon(ic, 15) : loader(who), h('div.step-text', h('span', s.title, s.status !== 'done' && s.status !== 'running' ? h('em', ' · ' + word) : ''), s.detail && h('div.muted.small', s.detail), s.warning && h('div.warnline', icon('warning', 14), s.warning),
     s.sources?.length && h('div.sources', s.sources.map(x => h('span.source', safeLink(x.url, x.title || x.url)))),
     s.checks?.length > 0 && h('details.checks', { open: s.checks.some(c => !c.ok) }, h('summary', 'What Golem checked'), s.checks.map(c => h('div.checkrow', { class: c.ok ? 'ok' : 'bad' }, icon(c.ok ? 'check' : 'close', 13), h('span', c.name, c.why && h('em', ' · ' + c.why))))) ), s.open && h('button.link', { onclick: () => nav.go(s.open) }, 'Open'), s.undo && h('button.link', { onclick: run(async e => { await call('undo:run', { id: s.undo }); e.target.replaceWith(h('span.muted.small', 'Undone')); }) }, 'Undo'));
@@ -36,7 +36,7 @@ function messageEl(m, live = false) {
   if (current.chat?.talk || m.agent) { const a = agentBy(m.agent || current.chat.agent || 'orchestrator') || { name: m.agent && m.agent !== 'golem' ? 'An agent that was removed' : 'High John', icon: 'orb' }; el.append(h('div.byline', icon(a.icon, 15), a.name)); }
   if (m.steps?.length) el.append(h('div.steps', m.steps.map(s => stepRow(s, who))));
   if (m.text) el.append(markdown(m.text));
-  if (m.creations?.length) el.append(h('div.madecards', m.creations.map(state.features.madeCard)));
+  if (m.creations?.length || m.made?.length) el.append(h('div.madecards', [...(m.creations || []), ...(m.made || [])].map(state.features.madeCard)));
   if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` }), offline() && h('span.muted.small.slowly', 'Thinking on this PC. The first answer takes the longest.')));
   const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); if (m.model && !live) el.append(h('p.muted.small.madeby', `Written with ${m.model}${habit ? ' · ' + habit.title : ''}`));
   if (m.note) el.append(h('p.muted.small', m.note));

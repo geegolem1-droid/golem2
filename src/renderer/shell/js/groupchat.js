@@ -5,6 +5,7 @@ import { approvalCard, mentioned } from './chat.js';
 import { COLORS } from './colors.js';
 import { loaders } from './loaders.js';
 import { agentsView, lockerView } from './locker.js';
+import { madeLinks } from './made.js';
 // Chronos offers something. With code in it the owner also chooses who writes that.
 function offerButtons(offer, room) {
   const kind = data.kinds?.[offer] || {}, start = code => run(async () => { const r = await call('groupchat:start', { id: offer, ...(code ? { code } : {}) }); await loadGroups(); if (r.research) { researchWith(r.research); return; } toast('Titan has it.'); if (r.room !== room) nav.go('group/' + r.room); });
@@ -56,11 +57,12 @@ function room(root, id, at) {
   // A message gets its real height only when it is drawn. So the chat stays at its end until the owner scrolls up.
   let stay = false, last = 0; scroller.addEventListener('scroll', () => { const top = scroller.scrollTop; if (atEnd()) stay = true; else if (top < last - 1) stay = false; last = top; }, { passive: true });
   const size = new ResizeObserver(() => { if (stay) toEnd(); }); size.observe(log); size.observe(scroller);
-  const body = (m, text) => m.from === 'you' || m.kind === 'email' || who(m.from).outside ? h('div.plain', text) : markdown(text);
+  // The names of what was made are links below the message, so the line that names them for a search is left out here.
+  const body = (m, full) => { const text = m.made?.length ? full.replace(/(^|\n\n)Made: [^\n]+(?=\n\n|$)/, '').trim() || 'Here it is.' : full; return m.from === 'you' || m.kind === 'email' || who(m.from).outside ? h('div.plain', text) : markdown(text); };
   const message = m => {
     const text = h('div', body(m, m.text)), bubble = tint(h('div.gc-bubble', text), m.from), ask = m.ref?.approval && m.to === 'you' && state.approvals.find(a => a.id === m.ref.approval), out = [m.from, m.to].filter(x => who(x).outside);
     if (m.long) { let all = false; const b = h('button.gc-more', { onclick: run(async () => { stay = false; all = !all; fill(text, body(m, all ? await call('groupchat:message', { room: id, id: m.id }) : m.text)); b.textContent = all ? 'Show less' : 'Show all of it'; }) }, 'Show all of it'); bubble.append(b); }
-    return h('article.gc-msg', { class: m.from === 'you' ? 'mine' : '', data: { id: m.id, n: String(m.n) } }, h('div.gc-head', person(m.from), h('span', { 'aria-label': 'to' }, '→'), person(m.to), out.length > 0 && h('span.gc-tag', { title: out.map(x => who(x).name).join(', ') + ' is not part of Golem' }, 'outside'), KIND[m.kind] && h('span.gc-tag', KIND[m.kind]), h('time', { title: stamp(m.t) }, clock(m.t))), bubble, ask && approvalCard(ask, true), m.ref?.undo && h('button.btn.sm', { onclick: run(async e => { const b = e.currentTarget; await call('undo:run', { id: m.ref.undo }); b.replaceWith(h('span.muted.small', 'Undone')); }) }, 'Undo'), m.ref?.offer && h('div.gc-offer', data.offers?.includes(m.ref.offer) ? offerButtons(m.ref.offer, id) : h('span.muted.small', 'This offer is no longer open.')), m.ref?.order && h('div.gc-offer', orderButtons(m)), m.ref?.open && !m.ref.open.endsWith('undefined') && h('button.link.small', { onclick: () => nav.go(m.ref.open) }, m.kind === 'result' ? 'See the work' : 'Open'));
+    return h('article.gc-msg', { class: m.from === 'you' ? 'mine' : '', data: { id: m.id, n: String(m.n) } }, h('div.gc-head', person(m.from), h('span', { 'aria-label': 'to' }, '→'), person(m.to), out.length > 0 && h('span.gc-tag', { title: out.map(x => who(x).name).join(', ') + ' is not part of Golem' }, 'outside'), KIND[m.kind] && h('span.gc-tag', KIND[m.kind]), h('time', { title: stamp(m.t) }, clock(m.t))), bubble, madeLinks(m.made), ask && approvalCard(ask, true), m.ref?.undo && h('button.btn.sm', { onclick: run(async e => { const b = e.currentTarget; await call('undo:run', { id: m.ref.undo }); b.replaceWith(h('span.muted.small', 'Undone')); }) }, 'Undo'), m.ref?.offer && h('div.gc-offer', data.offers?.includes(m.ref.offer) ? offerButtons(m.ref.offer, id) : h('span.muted.small', 'This offer is no longer open.')), m.ref?.order && h('div.gc-offer', orderButtons(m)), m.ref?.open && !m.ref.open.endsWith('undefined') && h('button.link.small', { onclick: () => nav.go(m.ref.open) }, m.kind === 'result' ? 'See the work' : 'Open'));
   };
   const withBreaks = (rows, prev) => rows.flatMap(m => { const gap = !prev || new Date(prev.t).toDateString() !== new Date(m.t).toDateString(); prev = m; return gap ? [h('div.break', h('span', stamp(m.t))), message(m)] : [message(m)]; });
   const draw = () => { fill(log, older, list.length ? withBreaks(list) : h('div.gc-empty', icon('team', 30), h('p', id === SIDE ? 'What agents say to each other outside of a project shows up here, such as questions to Hermes, update requests and email between their inboxes.' : 'Nothing was said here yet. Ask Chronos if something is possible. It says how, and gives you a button to start the project.'), h('p.muted.small', 'Private chats stay private and do not appear here.')), newer); older.hidden = !back; newer.hidden = !ahead; };
@@ -91,7 +93,7 @@ function room(root, id, at) {
   });
   let offers = JSON.stringify([data.offers, data.orders]); sc.on('groupchat', d => { const next = JSON.stringify([d.offers, d.orders]); if (next !== offers) { offers = next; for (const m of list) if (m.ref?.offer || m.ref?.order) log.querySelector(`[data-id="${m.id}"]`)?.replaceWith(message(m)); } });
   sc.on('approvals', () => { const end = atEnd(); for (const m of list) if (m.ref?.approval) { const el = log.querySelector(`[data-id="${m.id}"]`), has = !!el?.querySelector('.approval'); if (el && has !== state.approvals.some(a => a.id === m.ref.approval)) el.replaceWith(message(m)); } if (end) toEnd(); });
-  return () => { size.disconnect(); sc.end(); };
+  return () => { size.disconnect(); sc.end(); state.features.closeBeside?.(); };
 }
 
 // ---- the saved chats ----
