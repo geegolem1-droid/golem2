@@ -71,11 +71,13 @@ While nobody talks there is nothing at the top edge of the window. The notch com
 
 **Setting it up**
 
-1. Press **Open Bluetooth settings** and pair your iPhone with this PC. Keep Settings, Bluetooth open on the iPhone while you do it.
-2. Press **Look for my iPhone** and choose it.
-3. On the iPhone, open **Settings, Bluetooth** and press the **i** beside this PC. Turn on **Show Message Notifications**, which brings the messages, and **Share System Notifications**, which brings the names of group chats. The switches can take a minute to appear.
+Keep your iPhone beside the PC, unlocked, and press **Connect my iPhone**. Golem tells you each tap, one at a time, and notices when you have done it:
 
-Microsoft's Phone Link has to be closed, because only one app at a time gets an iPhone's messages. If it is open, Golem says so and offers to close it.
+1. If the two were paired only halfway before, it removes the iPhone from this PC and asks you to press **Forget This Device** on the iPhone.
+2. On the iPhone, in **Settings, Bluetooth**, you tap this PC and then **Pair**. If both screens show a number, compare them.
+3. On the iPhone, behind the **i** beside this PC, you turn on **Show Message Notifications**, which brings the messages, and **Share System Notifications**, which brings the names of group chats. The switches can take some minutes to appear.
+
+Microsoft's Phone Link has to be closed, because only one app at a time gets an iPhone's messages. If it is open, Golem says so and offers to close it. **Pair again** is under the gear.
 
 **What you can do**
 
