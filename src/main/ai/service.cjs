@@ -14,7 +14,7 @@ class AI {
   // Offline mode: everything that needs an AI gets the model on this PC, and nothing goes to an AI on the internet.
   get offline() { return !!this.store.get('ai', {}).privateMode; }
   // The models for offline mode. fast: for everything. deep: for bigger jobs, when there is enough free memory.
-  local() { const v = this.store.get('offline', {}), own = this.own(), mine = own.provider === 'ollama' && !FAR.test(own.model); return { fast: v.fast || (mine ? own.model : ''), deep: v.deep || '', base: mine ? own.base : '' }; }
+  local() { const v = this.store.get('offline', {}), own = this.own(), mine = own.provider === 'ollama' && !FAR.test(own.model); return { fast: v.fast || (mine ? own.model : ''), deep: v.deep || '', base: mine && /^http:\/\/(localhost|127(\.\d{1,3}){3}|\[::1\])(:|\/|$)/i.test(own.base) ? own.base : this.here || '' }; }
   settings() { const own = this.own(); if (!own.privateMode) return own; const l = this.local(); return { provider: 'ollama', model: l.fast, base: l.base, privateMode: true }; }
   describe() {
     const st = this.settings(), own = this.own();

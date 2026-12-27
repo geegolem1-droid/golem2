@@ -4,6 +4,7 @@ import { h, fill, icon, iconBtn, call, run, toast, dialog, menu, confirmBox, tog
 import { state, nav, scope } from './state.js';
 import { contact, editAgent, removeAgent } from './team.js';
 import { loader } from './loaders.js';
+import { needAI } from './need.js';
 
 // ---- faces ----
 const SHAPE = { round: 'M24 3a21 21 0 1 1 0 42a21 21 0 0 1 0-42', drop: 'M24 2C32 13 41 20 41 30a17 17 0 0 1-34 0C7 20 16 13 24 2', cloud: 'M14 41a11 11 0 0 1-4-21a14 14 0 0 1 28 0a11 11 0 0 1-4 21z', egg: 'M24 3c10 0 17 14 17 25a17 17 0 0 1-34 0C7 17 14 3 24 3', pill: 'M16 10h16a14 14 0 0 1 0 28H16a14 14 0 0 1 0-28', tri: 'M20 6q4-6 8 0l17 29q3 8-5 8H8q-8 0-5-8z', box: 'M13 3h22a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H13A10 10 0 0 1 3 35V13A10 10 0 0 1 13 3', gem: 'M20 4q4-3 8 0l15 16q3 4 0 8L28 44q-4 3-8 0L5 28q-3-4 0-8z' };
@@ -41,7 +42,6 @@ async function prove(l, agent) {
   try { await call('classroom:prove', { id: l.id }); } catch (e) { toast(e.message, { bad: true }); return; }
   if (nav.current().startsWith('classroom')) showProof(l.id); else toast(`The test of "${l.topic}" is done.`, { action: 'See it', onaction: () => showProof(l.id), ms: 12000 });
 }
-const needAI = () => { nav.go('settings/ai'); toast('Choose an AI provider first.'); };
 
 // ---- who teaches ----
 async function pickTeacher(now) {
