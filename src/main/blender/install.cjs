@@ -14,7 +14,7 @@ function install({ core, on, ui, app }) {
     color: s.str({ max: 7, optional: true }),
     start: vector,
     end: vector,
-    scale: s.arr(s.num({ min: 0.01, max: 20 }), { max: 3, optional: true })
+    scale
   });
   core.actions.add({
     id: 'blender_status', title: 'Check Blender', scope: 'golem', level: 1, untrusted: true, use: ['chat'],
