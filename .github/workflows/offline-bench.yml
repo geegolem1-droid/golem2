@@ -25,9 +25,9 @@ jobs:
         run: |
           Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
           Get-AuthenticodeSignature $env:RUNNER_TEMP\OllamaSetup.exe | Format-List Status, SignerCertificate
-          Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $p = Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru; $p.WaitForExit()  # -Wait would also wait for Ollama itself, which it starts
           Get-ChildItem $env:LOCALAPPDATA\Programs\Ollama | Format-Table Name, Length
-          Start-Sleep 8; Invoke-RestMethod http://127.0.0.1:11434/api/version
+          for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; break } catch { Start-Sleep 2; if ($i -eq 5) { Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" serve -WindowStyle Hidden } } }
       - name: Get the model
         shell: pwsh
         run: |
