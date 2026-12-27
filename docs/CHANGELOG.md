@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 8.1.0
+
+New
+- Reminders by text: "remind me to charge my GoPro at 7 PM". High John texts back the day and time, and the reminder comes as a text at that time, also while the PC is off. They can repeat, and are listed, changed and cancelled by text or in Systems, Texting and calls. The helper online keeps them and works the time out on the owner's own clock, also when the clocks change. The line that says one is set comes from the helper's own code, not from the AI. When Sendblue gives no answer, the helper asks it whether it has the text before it tries once more.
+- Emails by text: "email me my homework list". Golem writes it, and Eshu sends it to the owner's own saved address and to nobody else. High John texts whether it went out.
+- A Calendar page: every event of every connected calendar by month, week or list, each event with its details and links, and adding, changing and removing by hand. Calendars that can only be read say so.
+- Your song: pick an MP3, M4A, WAV or OGG in Systems, Look. It starts with the asteroids after unlocking and plays while Golem is open. A note at the top pauses it. Volume, start by itself, and again or once are settings. The file stays on the PC, encrypted.
+
+Changed
+- The galaxy has depth from every side: each planet circles at an angle of its own, the two suns circle on a tilted plane, and what is nearer lies on top.
+
+Needs Set up again in Systems, Texting and calls (helper version 8), for reminders and emails by text.
+
 ## 8.0.0
 
 New

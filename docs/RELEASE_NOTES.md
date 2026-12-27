@@ -1,3 +1,14 @@
+## New in 8.1
+- **Reminders by text.** Text High John "remind me to charge my GoPro at 7 PM". He texts back the day and time he set, and the reminder comes as a text, also while your PC is off. "Every weekday at 7 AM" works too. Text "what reminders do I have", "move it to 8" or "cancel it" to change them.
+- **Get things by email.** Text "email me my homework list". Eshu sends it to your own address and to nobody else, and High John texts you that it went out. Golem has to be open for this, and Eshu's inbox switched on in his locker.
+- **Your calendar, in Golem.** Open **Calendar** in the main menu, right under **Email**. Click an event for its call, place, files and links, or press **Change**. If Golem may only look at your calendar, press **Allow changes** and tick **Change events** at Google.
+- **Your song.** Pick it in **Systems, Look, Your song**. It starts with the asteroids when you unlock Golem and plays while Golem is open. The note at the top pauses it. The file stays on your PC.
+- **A galaxy with depth.** Turn it to the side: every planet has an orbit at its own angle.
+
+**Do this once:** open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Reminders and emails by text work only after that, and so do the new marks and the talking on video calls from 7.0.
+
+Installing by hand: run `Golem-Setup-8.1.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 8.0
 - **Anansi now comes with Golem.** When Golem updates, Anansi updates too. There are no more zips to install. Your keys, settings, notes and schedules stay, and Golem copies them first. If the new Anansi does not start, the old one comes back by itself.
 - **The first time:** open Golem and leave it open for a minute. Golem closes the old Anansi, puts **Anansi 3.0.0** in place, starts it, and tells you in your inbox.
