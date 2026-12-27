@@ -6,6 +6,15 @@
 Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works.
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+## New in 9.3
+- **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
+- **Answer from your PC.** Write below a conversation and press Enter, and your iPhone sends it. Golem writes to one person at a time. Group chats you read here and answer on the iPhone.
+- **Set up with one button.** Press **Connect my iPhone**. Golem tells you each tap on the iPhone and notices when you have done it. If you connected it with the small check before, this goes quickly.
+- **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
+
+It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.2
 - **Offline mode.** One switch, and Golem thinks with a model on your PC in place of Gemini or any other AI on the internet. It is free, works on a plane or when the internet is down, and nothing you ask leaves the PC. Your chats, agents, projects, Round Table, Crew and Classroom all use it.

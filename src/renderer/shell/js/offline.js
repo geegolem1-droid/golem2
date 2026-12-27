@@ -13,6 +13,7 @@ export async function turnOffline(want) {
 }
 // What still works, in the words of the menu. [name, how]
 const HERE = [
+  ['Messages', 'your iPhone, over Bluetooth'],
   ['Chats', 'High John and every agent'], ['School and Planner', 'assignments, grades, plans, reminders, the study timer'], ['Knowledge and memory', 'your notes, documents and what Golem remembers'], ['Projects, Crew and Round Table', 'they work, but slowly: one model takes the turns of the whole team'], ['Classroom', 'lessons and practice with your agents'], ['Creations', 'pages, documents and code'], ['Dictation and reading aloud', 'Windows does both on this PC'], ['Algebra', 'worked out exactly, by Golem itself']
 ];
 const SAVED = [['Email', 'what was already loaded, to read and search'], ['Calendar', 'the events from the last sync'], ['Canvas', 'assignments and due dates from the last check']];

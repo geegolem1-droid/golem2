@@ -48,6 +48,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too. Files in an email and files shared from Google Drive open right there: see [Files and links in emails](#files-and-links-in-emails).
+- **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
@@ -73,9 +74,41 @@ While nobody talks there is nothing at the top edge of the window. The notch com
 - **"This file is not shared with you":** press **Ask them to share it**. The answer is written, and you send it.
 - **Links:** they open in Golem's Browser. Right-click one to copy it or open it in your usual browser. A link whose words name another address says where it really goes.
 
+## Messages from your iPhone
+
+**Messages**, right under Email, shows the texts and iMessages your iPhone gets. Golem reads them straight from the phone over Bluetooth, the way a car does. It needs no Apple password, and nothing passes through the internet.
+
+**Setting it up**
+
+Keep your iPhone beside the PC, unlocked, and press **Connect my iPhone**. Golem tells you each tap, one at a time, and notices when you have done it:
+
+1. If the two were paired only halfway before, it removes the iPhone from this PC and asks you to press **Forget This Device** on the iPhone.
+2. On the iPhone, in **Settings, Bluetooth**, you tap this PC and then **Pair**. If both screens show a number, compare them.
+3. On the iPhone, behind the **i** beside this PC, you turn on **Show Message Notifications**, which brings the messages, and **Share System Notifications**, which brings the names of group chats. The switches can take some minutes to appear.
+
+Microsoft's Phone Link has to be closed, because only one app at a time gets an iPhone's messages. If it is open, Golem says so and offers to close it. **Pair again** is under the gear.
+
+**What you can do**
+
+- **Read** your messages by person and by group. An iPhone gives about its last day. From then on Golem keeps every new one. The box at the top searches names and words.
+- **Answer** one person. Write below the conversation and press Enter, or the arrow. Shift + Enter starts a new line. The pencil writes to somebody new, by phone number or email address. The iPhone sends it, as an iMessage or as a text.
+- **Give a name** to a number, under the three dots of a conversation. It counts only in Golem.
+- The gear holds the rest: whether Golem tells you about new messages, whether opening one here also marks it as read on the iPhone, and **Copy log** for when something does not work.
+
+**What an iPhone does not give over Bluetooth**
+
+- Photos and other attachments. Golem says that one came, and you look at it on the iPhone.
+- What you send from the iPhone itself, and history from before you connected, apart from about the last day.
+- Writing into group chats. You can read them here and answer on the iPhone.
+- Whether a text came from a group, while Share System Notifications is off. Then it stands under the person who wrote it, and Golem warns you that an answer goes to that person alone.
+
+If Golem is not sure that a message went out, it says so and does not send it again by itself. Look on the iPhone first.
+
+**Who sees them.** Only you. The messages stay on this PC, encrypted. High John and the other agents never get them, also not when they look at the page during a call, and only your own press sends one. Backups leave them out. **Forget everything**, under the gear, deletes them here and stops asking for more.
+
 ## The calendar
 
-**Calendar**, right under Email, shows the events of every calendar you connected, by **Month**, **Week** or as a **List**. Golem remembers which one you used. The arrows go back and ahead, **Today** brings you back, and a press on a day's number lists that day. On the left you switch each calendar on and off. A small lock means that Golem can only read it.
+**Calendar**, right under Messages, shows the events of every calendar you connected, by **Month**, **Week** or as a **List**. Golem remembers which one you used. The arrows go back and ahead, **Today** brings you back, and a press on a day's number lists that day. On the left you switch each calendar on and off. A small lock means that Golem can only read it.
 
 **Click an event** to see all of it: time, place, details, guests and every link in it.
 
@@ -515,7 +548,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 **What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, the Classroom and work in the background. One model answers one thing at a time, and you go first. When you have both models, the quick one answers most things, and the bigger one takes algebra, languages, writing, projects, creations and pictures while there is memory for it. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
 
-**Works without internet:** chats, School, Planner, reminders, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
+**Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
 
 **Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 

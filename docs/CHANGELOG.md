@@ -14,6 +14,17 @@ New
 Changed
 - When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
 - A small menu at the right edge of the window no longer reaches past it.
+## 9.3.0
+
+New
+- Messages, right under Email: the owner's iPhone messages, over Bluetooth, the way a car gets them. By person and by group, with search, a count of new ones, and names of one's own. No Apple password, no Microsoft account and no internet.
+- An answer to one person, or a text to a new number, is sent by the iPhone after the owner's own press. Golem says when the iPhone refused one, and when it cannot tell whether one went out. It never sends the same one again by itself.
+- Golem guides the pairing: it finds the iPhone, sees whether both halves of Bluetooth are paired, says one tap at a time, and notices when it is done.
+- What an iPhone does not give over Bluetooth is said on the page: photos, older history, what was sent from the iPhone itself, and writing into groups.
+
+Safety
+- No AI gets the messages: not in chats, memory, search, automations or notices. High John can open the page for the owner on a call, and is told nothing of what stands on it. Backups leave them out. A test holds all of this.
+- `GolemPhone.exe` is a program of its own beside GolemControl.exe. It has no internet, writes no file, and knows a fixed list of commands. Its log has no names, numbers or words.
 
 ## 9.2.0
 
