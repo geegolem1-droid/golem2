@@ -1,0 +1,39 @@
+name: Offline model test
+# Tries local AI models with Golem's own chat, on a Windows machine without a graphics card. Test branch only.
+on:
+  push:
+    branches: ['claude/offline-bench']
+permissions:
+  contents: read
+concurrency: { group: offline-bench, cancel-in-progress: true }
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['qwen3.5:4b 2', 'qwen3.5:9b 1', 'qwen3.5:2b 2', 'lfm2.5:8b 2', 'lfm3:1.7b 2', 'gemma4:e2b 2', 'qwen3.5:4b 1 full', 'lfm2.5:8b 1 full', 'qwen3.5:4b 1 think']
+    runs-on: windows-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Install Ollama
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
+          Get-AuthenticodeSignature $env:RUNNER_TEMP\OllamaSetup.exe | Format-List Status, SignerCertificate
+          Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          Get-ChildItem $env:LOCALAPPDATA\Programs\Ollama | Format-Table Name, Length
+          Start-Sleep 8; Invoke-RestMethod http://127.0.0.1:11434/api/version
+      - name: Get the model
+        shell: pwsh
+        run: |
+          $m = '${{ matrix.run }}'.Split(' ')[0]; & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe pull $m 2>&1 | Select-Object -Last 2
+          & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe show $m; Invoke-RestMethod http://127.0.0.1:11434/api/tags | ConvertTo-Json -Depth 6
+      - name: Try it
+        shell: bash
+        env: { MINUTES: 110 }
+        run: node tests/live/offline-bench.cjs ${{ matrix.run }} 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
