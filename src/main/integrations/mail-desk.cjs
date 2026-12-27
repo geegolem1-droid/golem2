@@ -145,7 +145,8 @@ class MailDesk {
   }
 
   // People the owner wrote with, the most frequent first. For the address fields.
-  people() { const by = new Map(); for (const a of this.mail.boxes()) for (const r of this.mail.saved(a.id).rows) { const mine = r.labels.includes('SENT'); for (const x of (mine ? `${r.to},${r.cc}` : r.from).match(/(?:"[^"]*"|[^,"])+/g) || []) { const e = addressOf(x); if (!e.includes('@') || /no-?reply|notifications?@|mailer-daemon/i.test(e)) continue; const p = by.get(e) || { email: e, name: '', n: 0 }; p.n += mine ? 5 : 1; const n = nameOf(x); if (!p.name && n !== e) p.name = clip(n, 80); by.set(e, p); } } return [...by.values()].sort((a, b) => b.n - a.n).slice(0, 400).map(({ email, name }) => ({ email, name })); }
+  // Also from what the page just showed, because right after an account is connected the copy on this PC is still empty.
+  people() { const by = new Map(), boxes = this.mail.boxes(), rows = new Map([...boxes.flatMap(a => this.mail.saved(a.id).rows), ...[...this.known].filter(([k]) => boxes.some(a => k.startsWith(a.id + ' '))).flatMap(([, v]) => v.rows)].map(r => [r.id, r])); for (const r of rows.values()) { if (r.labels.includes('SPAM')) continue; const mine = r.labels.includes('SENT'); for (const x of (mine ? `${r.to},${r.cc}` : r.from).match(/(?:"[^"]*"|[^,"])+/g) || []) { const e = addressOf(x); if (!e.includes('@') || /no-?reply|notifications?@|mailer-daemon/i.test(e)) continue; const p = by.get(e) || { email: e, name: '', n: 0 }; p.n += mine ? 5 : 1; const n = nameOf(x); if (!p.name && n !== e) p.name = clip(n, 80); by.set(e, p); } } return [...by.values()].sort((a, b) => b.n - a.n).slice(0, 400).map(({ email, name }) => ({ email, name })); }
 
   // ---- pictures from the internet, and how the page works ----
   options() { return { always: false, from: [], keys: false, hold: 5, ...this.store.get('mail-options', {}) }; }

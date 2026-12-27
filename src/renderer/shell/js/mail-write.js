@@ -30,7 +30,7 @@ function editor(d) {
   return { box, tools, link, faces, words: () => box.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), html: () => written(box) };
 }
 // Addresses this mailbox knows, under the field while you type.
-let known = null; const book = async () => known ||= await call('mail:people').catch(() => []);
+let known = [], asked = 0; const book = async () => { if (!known.length || Date.now() - asked > 60e3) { asked = Date.now(); known = await call('mail:people').catch(() => known); } return known; };
 function addresses(value, label, extra = {}) {
   const input = h('input.input', { value, 'aria-label': label, autocomplete: 'off', spellcheck: false, ...extra }), list = h('div.suggest', { hidden: true, role: 'listbox' }); let hits = [], at = 0;
   const word = () => /[^,;]*$/.exec(input.value)[0].trim(), choose = p => { input.value = input.value.replace(/[^,;]*$/, '') .replace(/([,;])$/, '$1 ') + p.email + ', '; list.hidden = true; input.focus(); input.dispatchEvent(new Event('input')); }, draw = () => { fill(list, hits.map((p, i) => h('button', { role: 'option', class: i === at ? 'on' : '', 'aria-selected': String(i === at), onpointerdown: e => { e.preventDefault(); choose(p); } }, h('b', p.name || p.email), p.name && h('span.muted.small', p.email)))); list.hidden = !hits.length; };
