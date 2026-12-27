@@ -396,16 +396,18 @@ Both need a PIN. Set it in **Systems, Privacy and lock**.
 - **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser.
 - **Freeze (Ctrl+Shift+L):** everything stays in sight. You can go through the menus on the left and scroll, also in a website. No button, field, call or link works until you press Ctrl+Shift+L again and type the PIN. Work that agents are doing goes on, but a question that needs your OK waits. If Golem is closed while it is frozen, it opens locked.
 
-### Your song
+### Your songs
 
-Pick a song under **Systems, Look, Your song** (MP3, M4A, WAV or OGG, up to 60 MB). It starts with the asteroids when you unlock Golem and plays while Golem is open. Locking ends it, and the next unlock starts it over.
+Add your songs under **Systems, Songs**: press **Add songs** and pick as many as you like, press **Add a folder**, or drop them on the page (MP3, M4A, WAV or OGG, up to 60 MB each). One starts with the asteroids when you unlock Golem and plays while Golem is open. Locking ends it, and the next unlock brings the next song.
 
-- **The button:** the note at the top pauses it and plays it again. Right-click it for the settings.
-- **Settings:** volume, whether it starts when you unlock, and whether it plays again when it ends or stays quiet until the next unlock.
-- **When it waits:** while you talk to Golem or Anansi, on a call, while a page in the Browser plays, and while Golem is frozen, minimized or closed to the clock. After a video call in your web browser, press the note to go on, because Golem does not see when that call ends.
+- **At the top:** pause, the name of the song, and the next song. Click the name for the whole list, the volume, and what comes when a song ends: loop it, play the next, or stop.
+- **The list:** click a song to play it. In **Systems, Songs** you can also move, rename and remove songs.
+- **At each unlock:** the next song in the list, any other song, or the same one again.
+- **Keys:** the play, pause, next and previous keys of your keyboard work too.
+- **When they wait:** while you talk to Golem or Anansi, on a call, while a page in the Browser plays, and while Golem is frozen, minimized or closed to the clock. After a video call in your web browser, press play to go on, because Golem does not see when that call ends.
 - **With "Hey Golem" on**, loud music from your speakers can keep Golem from hearing you. Headphones or a lower volume help.
 
-The song stays on this PC, encrypted like your other files. It is only in a backup that you export yourself.
+The songs stay on this PC, encrypted like your other files. They are not in the backups you export, so keep your own copies.
 
 ## Choose an AI
 

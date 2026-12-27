@@ -86,6 +86,8 @@ const ui = {
   launchAnansi: executable => shell.openPath(executable),
   async save(name, data) { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(name)) }); if (r.canceled || !r.filePath) return false; await fs.promises.writeFile(r.filePath, data); return true; },
   async pick(filters) { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters }); if (r.canceled || !r.filePaths[0]) return null; return { name: path.basename(r.filePaths[0]), data: await fs.promises.readFile(r.filePaths[0]) }; },
+  // Only the paths, so that many large files are read one at a time. Opens where downloads land.
+  async pickPaths({ folder = false, filters }) { const r = await dialog.showOpenDialog(win, { defaultPath: app.getPath('downloads'), properties: folder ? ['openDirectory'] : ['openFile', 'multiSelections'], ...(folder ? {} : { filters }) }); return r.canceled ? [] : r.filePaths; },
   removeOldCopies: () => removeOld(core)
 };
 function applyPrefs(p) {

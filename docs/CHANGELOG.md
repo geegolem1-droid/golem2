@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 8.2.0
+
+New
+- A list of songs in place of one: Systems, Songs. Many at once, a whole folder, or dropped on the page. Title and artist come from the MP3. Each can be moved, renamed and removed, and the same file is never in there twice.
+- Each unlock brings the next song in the list. Any other song or the same one are choices.
+- At the top: pause, the name, and the next song. The name opens the list with the volume and what comes when a song ends: loop it, play the next, or stop. The music keys of the keyboard work too.
+
+Changed
+- The song from 8.1.0 is the first in the list, with its settings.
+- Songs are left out of exported backups. Many of them would have made Golem leave out all files.
+- A song that cannot be played is passed over.
+
 ## 8.1.0
 
 New

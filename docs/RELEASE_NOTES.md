@@ -1,3 +1,13 @@
+## New in 8.2
+- **As many songs as you like.** Open **Systems, Songs** and press **Add songs**. You can pick them all at once, add a whole folder, or drop them on the page. The song you had is still there.
+- **A new song at each unlock.** Every time you lock and unlock Golem, the next song in your list starts with the asteroids. In **Systems, Songs** you can choose any other song or the same one instead.
+- **Switch at the top.** The bar at the top shows the song, with pause and next beside it. Click the name for the whole list, the volume, and **Loop it**, **Play the next** or **Stop** for when a song ends. The music keys on your keyboard work too.
+- **Your songs stay yours.** They are kept on your PC, encrypted, and are not in the backups you export, so keep your own copies.
+
+If you have not done it since 8.1: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. The songs do not need it.
+
+Installing by hand: run `Golem-Setup-8.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 8.1
 - **Reminders by text.** Text High John "remind me to charge my GoPro at 7 PM". He texts back the day and time he set, and the reminder comes as a text, also while your PC is off. "Every weekday at 7 AM" works too. Text "what reminders do I have", "move it to 8" or "cancel it" to change them.
 - **Get things by email.** Text "email me my homework list". Eshu sends it to your own address and to nobody else, and High John texts you that it went out. Golem has to be open for this, and Eshu's inbox switched on in his locker.
