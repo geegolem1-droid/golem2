@@ -4,8 +4,6 @@ const { Blender } = require('./blender.cjs');
 
 function install({ core, on, ui, app }) {
   const blender = core.blender = new Blender({ store: core.store, app, ui, audit: core.audit });
-  on('blender:get', s.none(), () => blender.status());
-  on('blender:choose', s.none(), () => blender.choose());
 
   const vector = s.arr(s.num({ min: -100, max: 100 }), { max: 3 });
   const scale = s.arr(s.num({ min: 0.01, max: 20 }), { max: 3, optional: true });
