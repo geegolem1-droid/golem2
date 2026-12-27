@@ -443,6 +443,14 @@ Add your songs under **Systems, Songs**: press **Add songs** and pick as many as
 
 The songs stay on this PC, encrypted like your other files. They are not in the backups you export, so keep your own copies.
 
+### Menu sounds
+
+Menus, buttons and switches click like machined metal. There are eight sounds: the mouse moving onto a menu button, a click, a menu that opens or closes, a switch that goes on or off, something that worked, and a mistake.
+
+- **Louder, quieter or off:** **Systems, Menu sounds**. They are on at first, at half volume.
+- **With a song:** they play over it and do not stop it.
+- **When they are silent:** while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
+
 ## Choose an AI
 
 **Systems, AI provider.** Keys are locked with Windows and never shown again.

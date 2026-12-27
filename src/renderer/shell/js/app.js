@@ -1,6 +1,6 @@
 // The window: the sections on the left, the list next to them, the bar at the top, moving around, shortcuts and the lock.
 import { frozen, frost, unfreeze, note as frozenNote } from './freeze.js'; // first: it holds back clicks and keys before anything else sees them
-import { h, fill, icon, iconBtn, call, run, toast, menu, $ } from './lib.js';
+import { h, fill, icon, iconBtn, call, run, toast, menu, effects, $ } from './lib.js';
 import { state, on, emit, nav } from './state.js';
 import * as chat from './chat.js';
 import * as panel from './panel.js';
@@ -128,7 +128,7 @@ function sides() {
   if (!state.prefs.setupDone && !route) return; rail(); top(); const el = $('#sidebar'), now = sectionNow(), part = now === 'chats' ? '.chat-list' : '.side-scroll', keep = shown === now ? $(part, el)?.scrollTop || 0 : 0; shown = now;
   fill(el, h('div.side-scroll', { class: now === 'chats' ? 'split' : '' }, LISTS[now]().flat(9))); $(part, el).scrollTop = keep;
 }
-function toggleSidebar() { $('#app').classList.toggle('side-off'); }
+function toggleSidebar() { effects.sound($('#app').classList.toggle('side-off') ? 'close' : 'open'); }
 matchMedia('(max-width: 820px)').addEventListener('change', e => { if (e.matches) $('#app').classList.add('side-off'); });
 
 // ---- lock, look, shortcuts ----
@@ -164,12 +164,12 @@ window.golem.on((type, data) => {
   if (type === 'open') { nav.go(data); return; }
   // Opened again after it was closed to the tray: back on the start page, unless that would lose words you typed or a call.
   if (type === 'opened') { if (state.prefs.setupDone && !state.onCall && !document.querySelector('dialog[open]') && ![...document.querySelectorAll('#main textarea, #main input:not([type]), #main [contenteditable]')].some(e => (e.value ?? e.textContent).trim())) nav.go(state.prefs.startPage); return; }
-  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'toast') { toast(data, { bad: true }); return; }
+  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });
 on('prefs', p => { look(p); sides(); }); on('sentry', () => { frost(); top(); }); for (const t of ['chats', 'memory', 'team', 'mail-counts', 'approvals', 'notices', 'permissions', 'groupchat', 'calendar-shown']) on(t, sides);
-on('notices', () => { const n = state.notices[0]; if (n && !n.read && n.open?.startsWith('projects/') && n.open === route && document.hasFocus()) { call('notices:read', { id: n.id }).catch(() => {}); return; } if (n && !n.read && Date.now() - Date.parse(n.t) < 3000 && n.important && document.hasFocus()) toast(n.title, { action: 'Open', onaction: () => nav.go(n.open || 'inbox'), ms: 9000 }); });
+on('notices', () => { const n = state.notices[0]; if (n && !n.read && n.open?.startsWith('projects/') && n.open === route && document.hasFocus()) { call('notices:read', { id: n.id }).catch(() => {}); return; } if (n && !n.read && Date.now() - Date.parse(n.t) < 3000 && n.important && document.hasFocus()) toast(n.title, { action: 'Open', onaction: () => nav.go(n.open || 'inbox'), ms: 9000, sound: '' }); });
 async function start() {
   const sky = () => startSky($('#sky'), () => refreshGlass({ sky: true })), lock = armed() ? cover() : null; if (lock) sky(); // the lock screen stays in sight until the asteroids hit it
   Object.assign(state, await call('app:state')); look(state.locked ? state.look : state.prefs); if (!lock) sky(); startGlass($('#sky'));

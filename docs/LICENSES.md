@@ -14,4 +14,6 @@ Golem ships these packages. All allow this use. Checked on 2026-12-22 from `pack
 
 Anansi, which ships inside Golem, has its own packages: @google/genai and jsQR (Apache-2.0; the text of jsQR is in `anansi/ui/jsqr-license.txt`), koffi, @modelcontextprotocol/sdk and what they use (MIT, ISC, BSD, Apache-2.0), and Electron. Checked on 2026-12-26 from `anansi/package-lock.json`.
 
+The eight menu sounds in `src/renderer/assets/sounds` were made for Golem by code, from noise and sine waves. Nothing in them comes from anybody else. Each file carries a signed note that Claude made it.
+
 Build tools (electron-builder, playwright-core and what they use) are MIT, ISC, BSD, Apache-2.0, BlueOak, Python-2.0 or WTFPL, and are not shipped.
