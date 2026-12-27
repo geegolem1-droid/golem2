@@ -47,7 +47,9 @@ class Hermes {
   asking(session) { return this.open.get(session)?.question || null; }
   // One prompt, or the answer to a question Hermes asked. session: the Golem chat, so Hermes remembers what was said in it.
   // allow(step): asks the owner about something Hermes wants to do. onStep(text): what it is busy with.
+  // away: offline mode. Hermes thinks with an AI of its own choice, and Golem cannot know where that one runs.
   async ask(text, { session, signal, allow = async () => false, onStep = () => {} }) {
+    if (this.away?.()) throw new Error('Offline mode is on. Hermes uses its own AI, which may be on the internet, so Golem does not ask it now.');
     let run = this.open.get(session); const sid = 'golem-' + crypto.createHash('sha256').update(String(session)).digest('hex').slice(0, 32);
     if (run?.question) { await this.reply(run, run.question, 'clarify', text, signal); run.question = null; }
     else if (run) throw new Error('Hermes is still busy with the last prompt from this chat.');

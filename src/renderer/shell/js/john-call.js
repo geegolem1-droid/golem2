@@ -15,7 +15,7 @@ class Voice {
   hush() { for (const s of this.on) { s.onended = null; try { s.stop(); } catch { /* not started */ } } this.on.clear(); this.next = 0; this.idle?.(); }
   level() { if (!this.on.size) return 0; const d = this.buf ||= new Float32Array(this.out.fftSize); this.out.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; return Math.min(1, Math.sqrt(q / d.length) * 5); }
 }
-const problem = e => e.code === 'no-key' || e.code === 'private' ? dialog({ title: e.code === 'private' ? 'Local-only mode is on' : 'High John needs your Gemini key', body: h('p', e.message), actions: [{ label: 'Cancel', value: null }, { label: 'Open AI settings', value: true, primary: true }] }).then(v => { if (v) nav.go('settings/ai'); }) : toast(e.message, { bad: true });
+const problem = e => e.code === 'no-key' || e.code === 'private' ? dialog({ title: e.code === 'private' ? 'Offline mode is on' : 'High John needs your Gemini key', body: h('p', e.message), actions: [{ label: 'Cancel', value: null }, { label: e.code === 'private' ? 'Open Offline mode' : 'Open AI settings', value: true, primary: true }] }).then(v => { if (v) nav.go(e.code === 'private' ? 'settings/offline' : 'settings/ai'); }) : toast(e.message, { bad: true });
 
 export async function callJohn() {
   if (live.on) { hangUp(); return; } if (voiceState.on || voiceState.talk || voiceState.phase) cancel();

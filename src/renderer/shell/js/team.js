@@ -5,8 +5,9 @@ import { current, show, send, approvalCard, chatView, loopMenu, videoButton } fr
 import { pickAI, aiName } from './boost.js';
 import { groupOf } from './groupchat.js';
 import { loader } from './loaders.js';
+import { needAI } from './need.js';
 const TITAN = 'titan', STATE = { open: ['Open'], planning: ['Planning', 'accent'], working: ['Working', 'accent'], done: ['Finished', 'ok'], failed: ['Stuck', 'bad'], stopped: ['Stopped', 'warn'], cancelled: ['Cancelled', 'warn'] }, TASK = { todo: ['clock', 'Waiting its turn'], working: ['', 'Working'], waiting: ['shield', 'Needs your OK'], done: ['check', 'Done'], failed: ['warning', 'Stuck'] };
-const agent = id => state.team.agents.find(a => a.id === id), ready = () => { if (state.ai.ready) return true; nav.go('settings/ai'); toast('Choose an AI provider first.'); return false; };
+const agent = id => state.team.agents.find(a => a.id === id), ready = () => { if (state.ai.ready) return true; needAI(); return false; };
 // The departments, with the lead first. An agent the owner added works for both leads.
 export const DEPARTMENTS = [['productivity', 'Productivity', 'School, grades, the calendar and scheduling. Apollo leads it.'], ['development', 'Development', 'Projects: research, writing, planning, code and getting things done. Titan leads it.']];
 export const inDept = dept => state.team.agents.filter(a => a.dept === dept).sort((a, b) => b.leads - a.leads);

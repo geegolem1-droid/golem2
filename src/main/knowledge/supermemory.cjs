@@ -11,9 +11,11 @@ class Supermemory {
   change(p) { this.store.set('supermemory', { ...this.state(), ...p }); for (const fn of this.listeners) fn(); }
   sent() { return this.store.get('supermemory-sent', {}); }
   get on() { return this.state().on && this.vault.has(KEY); }
+  // Offline mode: it sorts what it gets with an AI on the internet, so it waits. The copy on this PC is complete, and the rest is sent afterwards.
+  get waits() { return !!this.away?.(); }
 
   async request(path, { method = 'POST', query, body, signal, key = this.vault.get(KEY), timeout = 30000 } = {}) {
-    if (!key) throw new Error('Supermemory is not connected.');
+    if (!key) throw new Error('Supermemory is not connected.'); if (this.waits) throw Object.assign(new Error('Offline mode is on, so Supermemory waits. Everything is on this PC, and changes are sent when you are back online.'), { code: 'offline' });
     for (let turn = 0; ; turn++) {
       let r, data; try {
         r = await this.fetcher(`${this.base}/ns${path}${query ? '?' + new URLSearchParams(query) : ''}`, { method, headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body), redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout) }); data = await r.json().catch(() => ({}));
@@ -74,7 +76,7 @@ class Supermemory {
 
   // ---- sending the difference ----
   sync({ force = false } = {}) {
-    if (this.busy) { this.again = true; return this.busy; } const st = this.state(); if (!this.on || (!force && (st.refused || st.pause > this.now()))) return Promise.resolve(this.describe());
+    if (this.busy) { this.again = true; return this.busy; } const st = this.state(); if (!this.on || this.waits || (!force && (st.refused || st.pause > this.now()))) return Promise.resolve(this.describe());
     this.busy = this.run().then(() => this.change({ at: nowIso(), error: '', refused: false, pause: 0 }), e => this.change({ error: e.message, refused: e.code === 'key', pause: e.code === 'credit' ? this.now() + 6 * 36e5 : e.code === 'wait' ? this.now() + 6e5 : 0 })).then(() => { this.busy = null; const more = this.again; this.again = false; for (const fn of this.listeners) fn(); return more && !this.state().error ? this.sync() : this.describe(); });
     return this.busy;
   }
@@ -105,7 +107,7 @@ class Supermemory {
   async profile() { let p; try { p = (await this.request(`/${NS}/profile`, { body: {} })).profile; } catch (e) { if (e.code !== 'missing') throw e; } const clean = (rows, fixed) => (rows || []).filter(x => x?.memory).map(x => ({ id: String(x.id), text: clip(redact(x.memory), 500), fixed })); this.change({ about: [...clean(p?.static, true).slice(0, 30), ...clean(p?.dynamic, false).slice(0, 20)] }); }
   // Facts for a chat answer. Facts come from the owner's own words. Passages of web pages and files count as outside text.
   async recall(query, { signal, known = [], limit = 8, timeout = 3500 } = {}) {
-    const none = { facts: [], passages: [], habits: [] }, broken = bad => ({ ...none, bad }); if (!this.on || String(query).trim().length < 3) return none; if (this.state().refused || this.state().pause > this.now()) return broken(this.state().error || 'Supermemory asked Golem to wait a little.');
+    const none = { facts: [], passages: [], habits: [] }, broken = bad => ({ ...none, bad }); if (!this.on || this.waits || String(query).trim().length < 3) return none; if (this.state().refused || this.state().pause > this.now()) return broken(this.state().error || 'Supermemory asked Golem to wait a little.');
     let r; try { r = await this.request(`/${NS}/search`, { body: { query: clip(redact(query), 500), searchMode: 'hybrid', limit: 20, include: { documents: true } }, signal, timeout }); } catch (e) { if (signal?.aborted) throw e; if (e.code === 'credit') this.change({ error: e.message, pause: this.now() + 6 * 36e5 }); if (e.code === 'key') this.change({ error: e.message, refused: true }); return e.code === 'missing' ? none : broken(e.message); } // bad: why it could not look. Nothing found is something else
     const have = this.sent(), facts = [], passages = [], habits = [], same = (t, list) => list.some(x => x === t || similarity(x, t) > 0.75);
     for (const x of r.results || []) {
