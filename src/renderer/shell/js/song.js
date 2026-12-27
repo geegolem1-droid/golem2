@@ -50,6 +50,9 @@ const release = () => { for (const x of ['video', 'page']) wait.delete(x); }; //
 const held = () => { if (why()) toast(`Your song is quiet ${WHY[why()]}. It plays after that.`); };
 function volume(v, done) { songs.volume = v; if (el && plays()) glide(el, v, 60); if (done) save({ volume: v }); }
 
+// For the menu sounds: somebody talks, or Golem is frozen.
+export const talking = () => ['frozen', 'call', 'voice', 'anansi'].some(k => wait.has(k));
+
 // ---- after unlocking ----
 export const armSong = () => { try { sessionStorage.setItem(MARK, String(Date.now())); } catch { /* then it stays quiet */ } };
 let ready = null; const mark = () => { try { const t = +sessionStorage.getItem(MARK); sessionStorage.removeItem(MARK); return Date.now() - t < 15000; } catch { return false; } };
