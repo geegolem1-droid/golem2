@@ -8,13 +8,13 @@ const NO_MODEL = 'Offline mode is on, but there is no model on this PC yet. Get 
 const FAR = /(^|[:-])cloud$/i;
 
 class AI {
-  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.fits = () => false; this.wake = null; this.running = new Map(); this.used = null; }
+  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.fits = () => false; this.sees = () => true; this.wake = null; this.running = new Map(); this.used = null; }
   // What the owner chose for when Golem is online.
   own() { const v = this.store.get('ai', {}); return { provider: SPECS[v.provider] ? v.provider : '', model: v.model || '', base: v.base || '', privateMode: !!v.privateMode }; }
   // Offline mode: everything that needs an AI gets the model on this PC, and nothing goes to an AI on the internet.
   get offline() { return !!this.store.get('ai', {}).privateMode; }
   // The models for offline mode. fast: for everything. deep: for bigger jobs, when there is enough free memory.
-  local() { const v = this.store.get('offline', {}), own = this.own(), mine = own.provider === 'ollama' && !FAR.test(own.model); return { fast: v.fast || (mine ? own.model : ''), deep: v.deep || '', base: mine ? own.base : '' }; }
+  local() { const v = this.store.get('offline', {}), own = this.own(), mine = own.provider === 'ollama' && !FAR.test(own.model); return { fast: v.fast || (mine ? own.model : ''), deep: v.deep || '', base: mine && /^http:\/\/(localhost|127(\.\d{1,3}){3}|\[::1\])(:|\/|$)/i.test(own.base) ? own.base : this.here || '' }; }
   settings() { const own = this.own(); if (!own.privateMode) return own; const l = this.local(); return { provider: 'ollama', model: l.fast, base: l.base, privateMode: true }; }
   describe() {
     const st = this.settings(), own = this.own();
@@ -33,7 +33,7 @@ class AI {
   hears() { const st = this.settings(); return !!SPECS[st.provider]?.audio && this.ready(); }
   isLocal(use) { return this.offline || !!SPECS[(use || this.settings()).provider]?.local; }
   // Asks a provider on the internet whether a key works, so not while offline.
-  checkKey(provider, key) { if (this.offline) throw new ProviderError('Offline mode is on, so Golem cannot check a key on the internet.', 'private'); return checkKey({ provider, key: String(key).trim() }, AbortSignal.timeout(15000), this.fetcher); }
+  async checkKey(provider, key) { if (this.offline) throw new ProviderError('Offline mode is on, so Golem cannot check a key on the internet.', 'private'); return checkKey({ provider, key: String(key).trim() }, AbortSignal.timeout(15000), this.fetcher); }
   save({ provider, model, base, privateMode }) {
     if (provider && !SPECS[provider]) throw new Error('Unknown provider.');
     const st = this.own();
@@ -57,6 +57,7 @@ class AI {
     if (near) {
       if (!config.model) throw new ProviderError(NO_MODEL, 'private');
       if (messages.some(m => m.audio)) throw new ProviderError('The model on this PC cannot listen to sound.', 'private');
+      if (!this.sees(config.model)) messages = messages.map(m => m.images?.length ? { ...m, images: undefined, content: `${m.content || ''}\n[A picture came with this. The model on this PC cannot look at pictures. Tell the owner so, and ask them to describe it.]` } : m);
       const big = !!this.local().deep && config.model === this.local().deep, room = big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
     }
     onStart?.(); const id = newId('r'), ctl = new AbortController(), late = () => ctl.abort(new ProviderError('The AI took too long to answer.', 'timeout')); let timer = near ? null : setTimeout(late, timeout), mine = false;

@@ -39,6 +39,7 @@ const CHANNELS = new Set([
   'mail:check', 'mail:draft', 'mail:draft-delete', 'mail:draft-to-gmail', 'mail:file', 'mail:label', 'mail:list', 'mail:mark', 'mail:open', 'mail:search', 'mail:send-draft', 'mail:stamp',
   'memory:act', 'memory:add', 'memory:edit', 'memory:export', 'memory:list', 'memory:revert',
   'mind:get', 'mind:loop', 'mind:pick', 'mind:reset', 'mind:set', 'mind:unsettle', 'mind:unwatch', 'mind:watch',
+  'offline:cancel', 'offline:choose', 'offline:get', 'offline:load', 'offline:remove', 'offline:start', 'offline:turn',
   'notices:act', 'notices:clear', 'notices:read',
   'permissions:level', 'permissions:pause',
   'packs:add-library', 'packs:commands', 'packs:connect', 'packs:copy', 'packs:draft', 'packs:drop-library', 'packs:export', 'packs:fetch', 'packs:install', 'packs:library', 'packs:open', 'packs:remove', 'packs:save', 'packs:service', 'packs:text', 'packs:turn', 'packs:update', 'packs:write',

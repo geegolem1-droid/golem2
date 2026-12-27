@@ -438,9 +438,27 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 
 - **Google Gemini** has a free tier and can also listen to your voice. Google's terms say you must be 18 or older to use the API, and text sent on the free tier may be read by people at Google and used to improve its products. Decide this with a parent.
 - **Anthropic, OpenAI, OpenRouter** cost money per use and have their own age rules.
-- **Ollama** runs on your PC and sends nothing out. It needs a model on the PC and is slow without a graphics card.
+- **Ollama** runs on your PC and sends nothing out. It needs a model on the PC and is slow without a graphics card. To use it only now and then, see [Offline mode](#offline-mode).
 
 Without an AI, the lists, planner, reminders, Canvas link, email and phone sync still work. Chat, research summaries and drafts do not.
+
+## Offline mode
+
+With offline mode, a model on this PC does the thinking, in place of Gemini or any other AI on the internet. It works with and without internet, it is free, and what you ask stays on the PC.
+
+**Set it up once, while you have internet:**
+
+1. Open **Systems, Offline mode** and press **Open the Ollama page**. Ollama is the free program that runs the model. Download it there, run its installer, and press **Check again** in Golem.
+2. Press **Get it** on a model. The button says how big it is. You can keep using Golem, stop the download, and carry on later from the same place.
+3. Close big apps and browser tabs you do not need. The model has to fit in the memory that is free, and the page says whether it does.
+
+**Switch it on and off** on that page, or with the button that says **Active** at the top. It says **Offline** while the mode is on. When the internet drops, Golem offers to switch.
+
+**What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, the Classroom and work in the background. One model answers one thing at a time, and you go first. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
+
+**Works without internet:** chats, School, Planner, reminders, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
+
+**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 
 ## What Golem may do
 

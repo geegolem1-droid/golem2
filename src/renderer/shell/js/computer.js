@@ -4,6 +4,7 @@ import { state, on, emit, nav, scope } from './state.js';
 import { addSection } from './settings.js';
 import { approvalCard } from './chat.js';
 import { micButton } from './voice.js';
+import { needAI, offline } from './need.js';
 let data = null; on('computer', d => { data = { ...d, suggested: d.suggested || data?.suggested || '' }; emit('computer-view'); });
 const WORDS = { idle: ['Ready for a task', ''], planning: ['Making a plan', 'accent'], clarify: ['Has a question', 'warn'], approve: ['Check the plan', 'accent'], working: ['Working', 'accent'], checking: ['Checking the result', 'accent'], waiting: ['Needs your OK', 'warn'], question: ['Has a question', 'warn'], paused: ['Paused, you have control', 'warn'], ended: ['Not running', ''] };
 const live = () => data?.session && data.session.state !== 'ended';
@@ -32,7 +33,7 @@ export function computerView(root) {
     box.hidden = !running; left.classList.toggle('tight', !!s && (s.state === 'approve' || state.approvals.some(a => a.ref?.computer === s.id)));
     if (!running) {
 
-      fill(left, h('div.pc-start', h('div.pc-mark', icon('computer', 40)), h('h1', 'Let Golem use this computer'), h('p.muted', 'Tell it what you want done in any app. It shows you a plan first, points at what it is about to click, and you can stop it or take over at any moment.'), !data.available ? h('div.note', h('p', 'This part needs Golem running on Windows.')) : !state.ai.ready ? h('button.btn.primary', { onclick: () => nav.go('settings/ai') }, 'Choose an AI provider first') : h('button.btn.primary.big', { onclick: begin }, icon('play', 16), 'Start session'), screens.length > 1 && h('label.field', 'Which display may Golem see?', displayPick(screens)), h('button.link', { onclick: () => nav.go('settings/computer') }, 'Speed and limits'),
+      fill(left, h('div.pc-start', h('div.pc-mark', icon('computer', 40)), h('h1', 'Let Golem use this computer'), h('p.muted', 'Tell it what you want done in any app. It shows you a plan first, points at what it is about to click, and you can stop it or take over at any moment.'), !data.available ? h('div.note', h('p', 'This part needs Golem running on Windows.')) : !state.ai.ready ? h('button.btn.primary', { onclick: needAI }, offline() ? 'Get a model for this PC first' : 'Choose an AI provider first') : h('button.btn.primary.big', { onclick: begin }, icon('play', 16), 'Start session'), screens.length > 1 && h('label.field', 'Which display may Golem see?', displayPick(screens)), h('button.link', { onclick: () => nav.go('settings/computer') }, 'Speed and limits'),
         data.suggested && h('div.card', h('b', 'Waiting to start'), h('p', data.suggested))));
       fill(right, h('h3', s ? 'Last session' : 'Activity'), s ? logEl : h('p.muted.small', 'What Golem does shows up here, step by step.')); if (s) log(s); return;
     }

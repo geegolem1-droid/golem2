@@ -3,6 +3,7 @@ const { s } = require('../core/schema.cjs'), { Offline } = require('./offline.cj
 function install({ core, on, ui, app }) {
   const test = !app?.isPackaged && process.env.GOLEM_TEST_OFFLINE ? JSON.parse(process.env.GOLEM_TEST_OFFLINE) : null; let net = null; try { net = app ? require('electron').net : null; } catch { /* unit tests run without a window */ }
   const off = core.offline = new Offline({ store: core.store, ai: core.ai, audit: core.audit, online: () => test?.online ?? (net && !(process.env.GOLEM_TEST_KEY && !app.isPackaged) ? net.isOnline() : true), ...(core.fetcher && !app ? { fetcher: core.fetcher } : {}), ...(test ? { memory: () => ({ total: test.total, free: test.free }) } : {}) }), model = () => s.str({ min: 1, max: 120, pattern: /^[\w.:/-]+$/ });
+  if (test?.base) core.ai.here = test.base; if (test && 'program' in test) off.program = () => test.program;
   off.listeners.add(v => { if (!core.sentry.locked) ui.send('offline', v); }); core.chats.online = () => off.online(); core.away = () => !off.online();
   // What a small model need not read about: tools for something that is not connected, or that cannot be reached now.
   core.chats.idle = name => /^(list|add|change)_events?$/.test(name) ? !core.calendar?.on() : /^(search|read|draft|send|change)_mail$/.test(name) ? !core.mail?.boxes().length || (name !== 'search_mail' && !off.online()) : /^(web_search|read_page|start_research)$/.test(name) ? !off.online() : false;
