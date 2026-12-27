@@ -37,7 +37,7 @@ function normalizeSpec(input = {}) {
 }
 
 function executableName(file) {
-  const base = path.basename(String(file || '')).toLowerCase();
+  const base = String(file || '').replace(/\\\\/g, '/').split('/').pop().toLowerCase();
   return base === 'blender' || base === 'blender.exe';
 }
 class Blender {
