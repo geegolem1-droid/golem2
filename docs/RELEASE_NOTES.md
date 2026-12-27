@@ -1,3 +1,10 @@
+## New in 8.3
+- **Blender integration.** Set up Blender in **Systems, Connections**, then ask the Animation Agent to create editable 3D scenes and animations.
+- **Animation Agent.** Titan's Development team can plan and build 3D scenes, animation previews, Blender project files, and supported exports. Export availability depends on the Blender installation and enabled formats.
+- **Project handoff.** Review generated files, previews, asset lists and diagnostic logs before using or sharing an export.
+
+Installing by hand: run `Golem-Setup-8.3.0.exe`. Windows may warn because the installer is not signed; choose More info, then Run anyway. Your data stays.
+
 ## New in 8.2
 - **As many songs as you like.** Open **Systems, Songs** and press **Add songs**. You can pick them all at once, add a whole folder, or drop them on the page. The song you had is still there.
 - **A new song at each unlock.** Every time you lock and unlock Golem, the next song in your list starts with the asteroids. In **Systems, Songs** you can choose any other song or the same one instead.
