@@ -4,6 +4,7 @@ import { h, fill, icon, call, dialog, toast } from './lib.js';
 import { state, on, emit, nav } from './state.js';
 import { cancel, voiceState } from './voice.js';
 import { showNotch, hideNotch, setLevel } from './notch.js';
+import { openStream, tellHow, endTest, showMic } from './mic.js';
 export const live = { on: false, muted: false, talking: false, loud: 0, word: '', doing: '', you: '', them: '', tokens: 0, since: 0 };
 let at = null, els = null;
 const RATE = 24000, tell = () => { draw(); emit('john-call', live); };
@@ -15,15 +16,15 @@ class Voice {
   hush() { for (const s of this.on) { s.onended = null; try { s.stop(); } catch { /* not started */ } } this.on.clear(); this.next = 0; this.idle?.(); }
   level() { if (!this.on.size) return 0; const d = this.buf ||= new Float32Array(this.out.fftSize); this.out.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; return Math.min(1, Math.sqrt(q / d.length) * 5); }
 }
-const problem = e => e.code === 'no-key' || e.code === 'private' ? dialog({ title: e.code === 'private' ? 'Local-only mode is on' : 'High John needs your Gemini key', body: h('p', e.message), actions: [{ label: 'Cancel', value: null }, { label: 'Open AI settings', value: true, primary: true }] }).then(v => { if (v) nav.go('settings/ai'); }) : toast(e.message, { bad: true });
+const problem = e => e.mic ? showMic(e) : e.code === 'no-key' || e.code === 'private' ? dialog({ title: e.code === 'private' ? 'Offline mode is on' : 'High John needs your Gemini key', body: h('p', e.message), actions: [{ label: 'Cancel', value: null }, { label: e.code === 'private' ? 'Open Offline mode' : 'Open AI settings', value: true, primary: true }] }).then(v => { if (v) nav.go(e.code === 'private' ? 'settings/offline' : 'settings/ai'); }) : toast(e.message, { bad: true });
 
 export async function callJohn() {
-  if (live.on) { hangUp(); return; } if (voiceState.on || voiceState.talk || voiceState.phase) cancel();
+  if (live.on) { hangUp(); return; } endTest(); if (voiceState.on || voiceState.talk || voiceState.phase) cancel();
   const me = at = { mic: null, ctx: null, voice: null, clock: null, bye: false }; Object.assign(live, { on: true, muted: false, talking: false, loud: 0, word: 'Calling', doing: '', you: '', them: '', tokens: 0, since: Date.now() }); state.onCall = true; tell();
   try {
     // The line opens while Windows opens the microphone, so nobody waits for both.
-    const line = call('john:call'); line.catch(() => {}); let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { await line; throw new Error('Golem cannot reach a microphone. Check Windows Settings, Privacy, Microphone.'); }
-    me.mic = stream; if (at !== me) { close(me); return; } const ctx = me.ctx = new AudioContext(); me.voice = new Voice(ctx); me.voice.idle = () => { live.talking = false; loud(0); if (me.bye) hangUp(); else tell(); }; for (const u of me.early || []) me.voice.play(u);
+    const line = call('john:call'); line.catch(() => {}); let got; try { got = await openStream(); } catch (e) { await line; throw e; } const { stream } = got;
+    me.mic = stream; if (at !== me) { close(me); return; } tellHow(got); const ctx = me.ctx = new AudioContext(); me.voice = new Voice(ctx); me.voice.idle = () => { live.talking = false; loud(0); if (me.bye) hangUp(); else tell(); }; for (const u of me.early || []) me.voice.play(u);
     await ctx.audioWorklet.addModule('js/recorder.js'); await line; if (at !== me) { close(me); return; } const node = me.node = new AudioWorkletNode(ctx, 'golem-recorder'), empty = new Uint8Array(0); let n = 0;
     node.port.onmessage = e => { if (at !== me) return; if (live.muted) { if (n++ % 60 === 0) call('john:sound', { data: empty }).catch(() => {}); return; } const f = e.data.out, u = new Int16Array(f.length); let q = 0; for (let i = 0; i < f.length; i++) { u[i] = Math.max(-1, Math.min(1, f[i])) * 32767; q += f[i] * f[i]; } if (!live.talking) setLevel(Math.sqrt(q / f.length) * 7); call('john:sound', { data: new Uint8Array(u.buffer) }).catch(() => {}); };
     ctx.createMediaStreamSource(stream).connect(node); me.clock = setInterval(() => { if (els) els.clock.textContent = time(); }, 1000); me.look = setInterval(() => { if (live.talking) loud(me.voice.level()); }, 120);

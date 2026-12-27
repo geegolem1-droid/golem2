@@ -20,7 +20,7 @@ function install(core) {
   pro.add({ id: 'calendar', title: 'Calendar sync', about: 'Keeps the next 60 days of your connected calendars up to date.', scope: 'calendar', data: 'Events on calendars you connected', every: 15, ready: () => calendar.on() ? '' : 'No calendar is connected', async run() { const r = await calendar.sync(); mind.look(); mind.sweep(); return { note: count(r.events, 'event') + (r.bad.length ? `, ${count(r.bad.length, 'calendar')} could not be read` : '') }; } });
   // One new email: the rules read it, and the AI only when he switched that on. Its answer can fill gaps, never raise the alarm by itself.
   const read = async (m, signal) => {
-    let c = letter(m, { events: calendar.saved().events, now: now() }); if (mind.settings().sort && core.ai.ready() && ['recruiting', 'school', 'personal'].includes(m.kind)) try {
+    let c = letter(m, { events: calendar.saved().events, now: now() }); if (mind.settings().sort && core.ai.ready() && !core.ai.offline && ['recruiting', 'school', 'personal'].includes(m.kind)) try {
       const r = await sortWithAi(core.ai, m, signal); if (r && !c) { if (r.changes) c = { key: 'mail-' + m.id, topic: 'm:' + m.threadId, open: `email/open/${m.account}/${m.threadId}`, source: 'Inbox check', kind: r.kind, title: `${nameOf(m.from)}: ${m.subject}`, body: m.snippet, act: 'other', confidence: 0.5, due: r.due, known: r.known, why: 'The AI thinks it changes what you do next' }; } else if (r && !['game', 'practice'].includes(c.kind)) { c.due ??= r.due; c.known ||= r.known && !m.request; }
     } catch (e) { if (signal?.aborted) throw e; } return c ? offer(c) : 0;
   };

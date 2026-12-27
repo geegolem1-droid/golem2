@@ -4,6 +4,7 @@ import { state, on, emit, nav, scope } from './state.js';
 import { loader } from './loaders.js';
 import { golemBall } from './ball.js';
 import { homePanel, startRest } from './home.js';
+import { needAI, aiPage, offline } from './need.js';
 export const current = { chat: null, id: '', isPrivate: false, agent: '' };
 const agentBy = id => [...state.team.agents, ...(state.team.staff || [])].find(a => a.id === id), agentOf = () => agentBy(current.chat?.agent || current.agent);
 export const agentName = () => agentOf()?.name || '';
@@ -36,12 +37,12 @@ function messageEl(m, live = false) {
   if (m.steps?.length) el.append(h('div.steps', m.steps.map(s => stepRow(s, who))));
   if (m.text) el.append(markdown(m.text));
   if (m.creations?.length) el.append(h('div.madecards', m.creations.map(state.features.madeCard)));
-  if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` })));
-  const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); if (m.model && !live) el.append(h('p.muted.small.madeby', `Written with ${m.model}${habit ? ' · ' + habit.title : ''}`));
+  if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` }), offline() && h('span.muted.small.slowly', 'Thinking on this PC. The first answer takes the longest.')));
+  const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); const place = m.by && (m.by.here ? ' · on this PC' : ' · over the internet'); if ((m.model || m.by) && !live) el.append(h('p.muted.small.madeby', (m.model ? `Written with ${m.model}` : m.by.model) + (place || '') + (habit && m.model ? ' · ' + habit.title : '')));
   if (m.note) el.append(h('p.muted.small', m.note));
   if (m.cut) el.append(h('p.muted.small', 'The answer hit the length limit. Ask Golem to carry on.'));
   if (m.stopped) el.append(h('p.muted.small', 'You stopped this reply.'));
-  if (m.error) el.append(h('div.problem', icon('warning', 16), h('span', m.error), ['no-key', 'no-provider', 'config', 'auth', 'private', 'model'].includes(m.code) && h('button.link', { onclick: () => nav.go('settings/ai') }, 'Open AI settings')));
+  if (m.error) el.append(h('div.problem', icon('warning', 16), h('span', m.error), ['no-key', 'no-provider', 'config', 'auth', 'private', 'model'].includes(m.code) && h('button.link', { onclick: () => nav.go(aiPage()) }, offline() ? 'Open Offline mode' : 'Open AI settings')));
   if (m.remembered?.length) el.append(h('div.step', icon('memory', 15), h('div.step-text', 'Worth remembering? ', h('span.muted', m.remembered.join(' · '))), h('button.link', { onclick: () => nav.go('knowledge') }, 'Review')));
   el.append(h('div.msg-tools', h('span.muted.small', tokenLabel(tokenCount(m.text))), !live && m.text && iconBtn('copy', 'Copy', () => { navigator.clipboard.writeText(m.text); toast('Copied.'); }), !live && m.text && iconBtn('speaker', 'Read aloud', () => emit('speak', m.text)), !live && iconBtn('retry', 'Try again', run(async () => { show(await call('chats:retry', { id: current.id })); })), !live && h('span.muted.small', stamp(m.t))));
   return el;
@@ -67,7 +68,7 @@ let home = null; function setHome(yes) {
 let ball = null, wasPrivate = false; const dropBall = () => { ball?.end(); ball = null; };
 function welcome() {
   wasPrivate = current.isPrivate;
-  return h('div.welcome', ball.el, !state.ai.ready && h('button.btn', { onclick: () => nav.go('settings/ai') }, 'Choose a provider to start chatting'), current.isPrivate && h('p.muted.small', icon('ghost', 15), ' Private chat. It is not saved, and Golem will not suggest memories from it.'));
+  return h('div.welcome', ball.el, !state.ai.ready && h('button.btn', { onclick: () => nav.go(aiPage()) }, offline() ? 'Get a model for this PC to start chatting' : 'Choose a provider to start chatting'), current.isPrivate && h('p.muted.small', icon('ghost', 15), ' Private chat. It is not saved, and Golem will not suggest memories from it.'));
 }
 export function show(chat) { current.chat = chat; current.id = chat?.id || ''; if (chat) current.isPrivate = !!chat.private; if (chat) current.agent = ''; draw(); toEnd(); drawTop(); drawBox(); emit('chat-open', chat); }
 
@@ -88,9 +89,9 @@ function buildBox() {
   const size = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, innerHeight * 0.4) + 'px'; };
   const file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { addPics([...file.files]); file.value = ''; } });
   const thumbs = h('div.thumbs'), sendBtn = h('button.send', { 'aria-label': 'Send', title: 'Send', onclick: () => current.chat?.running ? call('chats:stop', { id: current.id }) : go() });
-  const extras = h('div.extras'), model = h('button.model', { onclick: () => nav.go('settings/ai') });
+  const extras = h('div.extras'), model = h('button.model', { onclick: () => nav.go(aiPage()) });
   const el = h('div.composer.pill', { ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); addPics([...e.dataTransfer.files]); } }, thumbs, h('span.gmark', { 'aria-hidden': 'true' }, 'G'), input, h('div.bar', iconBtn('plus', 'Add', e => menu(e.currentTarget, [{ label: 'Add a picture', icon: 'image', run: () => file.click() }, ...(state.features.addMenu || []).map(f => f()), !current.id && { label: 'Private chat', icon: 'ghost', on: current.isPrivate, run: () => { current.isPrivate = !current.isPrivate; draw(); } }])), extras, h('span.grow'), h('div.voice-slot'), sendBtn), file);
-  const go = async () => { const t = input.value.trim(); if (!t && !pics.length || current.chat?.running) return; if (!state.ai.ready) { nav.go('settings/ai'); toast('Choose an AI provider first.'); return; } const keep = input.value, p = pics; input.value = ''; pics = []; size(); drawBox(); if (!await send(t, p)) { input.value = keep; pics = p; size(); drawBox(); } else { drafts.delete(''); drafts.delete(current.id); input.focus(); } };
+  const go = async () => { const t = input.value.trim(); if (!t && !pics.length || current.chat?.running) return; if (!state.ai.ready) { needAI(); return; } const keep = input.value, p = pics; input.value = ''; pics = []; size(); drawBox(); if (!await send(t, p)) { input.value = keep; pics = p; size(); drawBox(); } else { drafts.delete(''); drafts.delete(current.id); input.focus(); } };
   return { el, input, thumbs, sendBtn, model, size, go, voice: el.querySelector('.voice-slot'), wrap: h('div.composer-wrap', h('div.wordmark', { 'aria-hidden': 'true' }, 'GOLEM'), el, h('div.under', h('span.muted.small', 'Golem can be wrong. Check anything important.'), model)) };
 }
 async function addPics(files) { for (const f of files.slice(0, 6 - pics.length)) { try { pics.push(await readImage(f)); } catch (e) { toast(e.message, { bad: true }); } } drawBox(); }
@@ -98,7 +99,7 @@ function drawBox() {
   if (!box) return; const busy = !!current.chat?.running;
   fill(box.thumbs, ...pics.map((src, i) => h('div.thumb', h('img', { src, alt: 'Picture to send' }), iconBtn('close', 'Remove picture', () => { pics.splice(i, 1); drawBox(); }))));
   fill(box.sendBtn, icon(busy ? 'stop' : 'send', 18)); box.sendBtn.title = busy ? 'Stop' : 'Send'; box.sendBtn.setAttribute('aria-label', busy ? 'Stop' : 'Send'); box.sendBtn.classList.toggle('busy', busy); box.sendBtn.disabled = !busy && !box.input.value.trim() && !pics.length;
-  box.input.placeholder = current.chat?.talk ? 'Message your team, or @ one of them' : agentOf() ? `Message ${agentOf().name}` : 'Message Golem'; const p = state.ai.providers?.find(x => x.id === state.ai.provider); fill(box.model, p ? h('span', (state.ai.model || p.model) + (p.local ? ' · on this PC' : '')) : 'No AI chosen');
+  box.input.placeholder = current.chat?.talk ? 'Message your team, or @ one of them' : agentOf() ? `Message ${agentOf().name}` : 'Message Golem'; const p = state.ai.providers?.find(x => x.id === state.ai.provider); fill(box.model, offline() ? h('span', state.ai.model ? 'Offline · ' + (state.offline?.models.find(x => x.id === state.ai.model)?.name || state.ai.model) : 'Offline · no model yet') : p ? h('span', (state.ai.model || p.model) + (p.local ? ' · on this PC' : '')) : 'No AI chosen');
 }
 export function focusBox(text) { if (!box) return; if (text) { box.input.value = text; box.size(); drawBox(); } box.input.focus(); }
 export const boxVoice = () => box?.voice;
@@ -133,7 +134,7 @@ on('team', () => { const c = current.chat; if (!list || !c || c.talk || nav.curr
 // above: something to show over the conversation. ready: called with the chat once it is there.
 export function chatView(root, id, { above, ready } = {}) {
   const sc = scope(), at = nav.current(); box = buildBox(); list = h('div.messages', { role: 'log' }); desk = h('div.desk', list); scroller = h('div.scroll', desk); if (above) root.append(above); root.append(scroller, box.wrap); emit('composer', box);
-  sc.on('ai', drawBox); sc.on('today', () => ball?.update());
+  sc.on('ai', () => { drawBox(); if (!current.chat && list?.querySelector('.welcome')) fill(list, welcome()); }); sc.on('offline', drawBox); sc.on('today', () => ball?.update());
   if (id) { current.chat = null; current.id = ''; call('chats:get', { id }).then(c => { if (nav.current() !== at) return; if (!ready && homeOf(c) !== at) { nav.go(homeOf(c)); return; } show(c); ready?.(c); box.input.value = drafts.get(id) || ''; box.size(); drawBox(); }).catch(e => { toast(e.message, { bad: true }); nav.go('chat'); }); }
   else { show(null); box.input.value = drafts.get('') || ''; box.size(); drawBox(); }
   setTimeout(() => box?.input.focus(), 30);

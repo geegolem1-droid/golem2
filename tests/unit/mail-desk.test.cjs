@@ -68,3 +68,6 @@ test('addresses are suggested from the list that was just shown, also before Gol
   const { G, core, call, a } = await box({ fill: G => { people(G); G.mail('sp', { from: 'Win <win@bad.example>', subject: 'Win', labels: ['SPAM'], quiet: true }); } }); await call('mail:feed', {}); await call('mail:feed', { folder: 'spam' });
   const saved = core.mail.saved.bind(core.mail); core.mail.saved = id => ({ ...saved(id), rows: [] }); const names = (await call('mail:people')).map(p => `${p.name} ${p.email}`); assert.ok(names.includes('Dana Reyes dana@example.com'), names.join()); assert.ok(!names.join().includes('bad.example')); assert.ok(a.id); G.close();
 });
+test('without internet a search still finds what is on this PC, and says that it is the copy', async () => {
+  const { G, call } = await box({ fill: people }); await call('mail:check'); G.close(); const r = await call('mail:feed', { query: 'practice' }); assert.deepEqual(r.rows.map(x => x.threadId), ['tA']); assert.equal(r.bad.length, 1); assert.deepEqual((await call('mail:feed', { query: 'zebra' })).rows, []);
+});

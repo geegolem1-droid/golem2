@@ -12,6 +12,40 @@ Google does not let other apps mute a conversation, report phishing, schedule an
 
 Installing by hand: run `Golem-Setup-9.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
+## New in 9.3.1
+- **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
+- **It says the real reason.** Golem used to show one sentence for every microphone problem. Now it shows what Windows really said, which switch is off if one is, and what to press.
+- **Test the microphone.** Open **Systems, Voice** and press **Test the microphone**. You see which one Golem uses and whether it hears you. If it fails, **Copy the error** copies the exact words.
+- **Online or Offline, always in sight.** It has a button of its own beside **Active**, and one press switches. It says what it is doing while it switches. If it cannot, it stays online and tells you why right there, with the step that fixes it.
+- **See who answered.** Under every new answer it says which model wrote it, and whether that was on this PC or over the internet.
+
+Installing by hand: run `Golem-Setup-9.3.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.3
+- **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
+- **Answer from your PC.** Write below a conversation and press Enter, and your iPhone sends it. Golem writes to one person at a time. Group chats you read here and answer on the iPhone.
+- **Set up with one button.** Press **Connect my iPhone**. Golem tells you each tap on the iPhone and notices when you have done it. If you connected it with the small check before, this goes quickly.
+- **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
+
+It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.2
+- **Offline mode.** One switch, and Golem thinks with a model on your PC in place of Gemini or any other AI on the internet. It is free, works on a plane or when the internet is down, and nothing you ask leaves the PC. Your chats, agents, projects, Round Table, Crew and Classroom all use it.
+- **Easy to switch.** Press **Active** at the top and choose **Switch to offline mode**. It says **Offline** while it is on.
+- **Two models to choose from.** LFM3 1.7B (1.1 GB) is quick, for every day. Qwen3.5 4B (3.3 GB) is slower and thinks better, for bigger jobs and pictures. Both were tried with Golem's own tools. You see the size before you download anything.
+- **Honest about its limits.** The page in **Systems, Offline mode** lists what works without internet, what shows the last saved copy, and what has to wait. The live voice call with High John needs Gemini, so it is off in this mode.
+- **GitHub Copilot writes code.** Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. You sign in on GitHub's own page, and then you switch it on for CodeBot or another agent of your Development team.
+- **Works with the student plan.** If the plan is not on yet, the page tells you where to switch it on, and **Check again** looks once more. It also shows how many credits you have left this month.
+- **You stay in charge.** Nothing uses Copilot until you pick it. It cannot run commands or open files by itself, and your permissions count as always.
+
+For offline mode: open **Systems, Offline mode**, press **Open the Ollama page** and install Ollama, press **Check again**, then **Get it** on a model.
+
+For Copilot: switch it on for your GitHub account first (with the student plan, in your GitHub Education benefits), then press **Connect GitHub Copilot** and switch it on for CodeBot. Copilot rests while offline mode is on.
+
+Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1.1
 - **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
 - **Google Drive videos play in Golem.** Press the link or the Drive button in the email. Google Docs, Sheets, Slides and folders open too.
