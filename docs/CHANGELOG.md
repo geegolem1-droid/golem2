@@ -2,6 +2,25 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.0.0
+
+New
+- Round Table, under Agents: jobs that need both teams. Give the job to Chronos there or in his chat. He writes the prompt and chooses two to eight seats, and Gid Bot checks the job, starts it and watches it. Up to three agents work at the same time.
+- Each agent at the table has a browser of its own. It runs hidden on this PC, costs nothing, has no sign-in of the owner, and is empty again after its part. It opens public pages, follows links and reads. It never types, signs in, sends a form or downloads, and it stops at checks for humans.
+- The page shows everybody's screen live. Agents can look at each other's open pages and results too, with `look_at_table`. A page marked private shows its owner only.
+- What one agent found goes only to the seats that need it. When it holds something from mail, calendar, Canvas, files, memory or plugins, an agent whose locker is closed for that area does not get it.
+- A job has a limit of 15, 30 or 60 AI requests, 30 at the start. Each seat keeps one request in reserve, so there is a result even when the limit is near. A free AI plan that says "too fast" makes the seat wait and go on.
+- Stop ends everybody at once and closes their browsers. Continue does only what is still open. A seat where nothing moves for eight minutes stops the job.
+- A plan that was written after reading something from outside, such as a web page or an email, waits for the owner's yes.
+
+## 8.3.0
+
+New
+- Adds an optional Blender connection in Systems and an Animation Agent in Development.
+- Creates bounded primitive-based 3D scenes with editable .blend projects, PNG previews, and optional MP4 and GLB exports for game assets.
+- Blender remains a separate installation; Golem does not bundle it or execute arbitrary user-provided scripts.
+
+
 ## 8.2.0
 
 New

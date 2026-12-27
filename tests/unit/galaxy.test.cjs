@@ -25,7 +25,7 @@ test('the picture is drawn with all that a place is worked out from, so a planet
   for (const k of new Set(Object.values(G.PLACES).flatMap(Object.keys))) assert.ok(sent.includes(k), k);
 });
 test('every agent has a place, and no two names touch while the galaxy goes round', async () => {
-  const G = await scene(), w = await build(), ids = ['golem', ...w.core.team.list().filter(a => a.id !== 'hermes').map(a => a.id)]; assert.deepEqual(ids.filter(id => !G.PLACES[id]), []);
+  const G = await scene(), w = await build(), ids = ['golem', ...w.core.team.list().filter(a => a.id !== 'hermes').map(a => a.id)]; assert.deepEqual(ids.filter(id => !G.PLACES[id]), [], 'missing galaxy places: ' + ids.filter(id => !G.PLACES[id]).join(', '));
   const agents = ids.map((id, i) => ({ id, ...G.PLACES[id], state: i % 3 ? 'working' : 'idle', bw: 62, bh: i % 3 ? 20 : 11, ...(i % 5 === 1 ? { link: { to: 'Canvas', bw: 34 } } : {}) })); for (let i = 0; i < 3; i++) agents.push({ id: 'own' + i, team: 'guest', slot: i, look: 'rock', seed: 5, size: 20, state: 'idle', bw: 50, bh: 11 });
   const keep = new Map(); let bad = 0; for (let i = 0; i < 120; i++) { const l = G.layout(1440, 920, { agents, turn: i / 120, cx: 762, cy: 436, keep }); if (l.touch > 0 || l.hidden.length || l.away.length) bad++; } assert.equal(bad, 0);
   // From anywhere else: whoever works keeps the name, and names that show never cover each other.

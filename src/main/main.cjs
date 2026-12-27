@@ -61,7 +61,7 @@ function createWindow() {
     if (!win.isMinimized()) core.store.set('window', { ...win.getNormalBounds(), maximized: win.isMaximized() });
     if (!quitting && core.prefs.get().keepInTray && tray) { e.preventDefault(); win.hide(); closed = true; }
   });
-  win.on('focus', () => core.mind?.breakpoint('You opened Golem')); win.on('closed', () => { win = null; core?.browser?.dispose(); });
+  win.on('focus', () => core.mind?.breakpoint('You opened Golem')); win.on('closed', () => { win = null; core?.browser?.dispose(); core?.desks?.closeAll(); });
   // When Golem's own page loads again, for example after the lock, the browser waits until its page is back.
   win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) core.browser?.hide(); });
   win.webContents.on('render-process-gone', (_e, d) => { core.audit.add({ action: 'The window stopped working and was reopened', outcome: 'failed', detail: d.reason }); if (!quitting && d.reason !== 'clean-exit') setTimeout(() => win?.reload(), 500); });
@@ -137,7 +137,7 @@ async function start() {
   const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
-  core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
+  core.windows = { BrowserWindow, session }; core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
   require('./anansi/install.cjs').install({ core, ui, app, shell });
   try {
     core.anansi.updateGuide();
@@ -169,7 +169,7 @@ else {
   app.on('web-contents-created', (_e, c) => { setImmediate(() => { try { if (!c.isDestroyed() && c.session !== session.defaultSession) holdWeb(c, () => !!core?.sentry.frozen); } catch { /* gone already */ } }); });
   app.on('second-instance', () => core && show());
   app.on('before-quit', () => { quitting = true; frames?.stopAll(); });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.anansi?.end?.(); core?.store.flush(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.desks?.closeAll(); core?.anansi?.end?.(); core?.store.flush(); });
   app.on('window-all-closed', () => { if (!core?.prefs.get().keepInTray || quitting) app.quit(); });
   process.on('uncaughtException', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e.stack || e.message) }); } catch { /* nothing left to do */ } });
   process.on('unhandledRejection', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e?.stack || String(e)) }); } catch { /* nothing left to do */ } });

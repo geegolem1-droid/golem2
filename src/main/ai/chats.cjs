@@ -10,7 +10,7 @@ const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2;
 const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 
 // Tools that open what is kept in Golem. An answer that leaves by email never uses them.
-const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', 'list_creations', 'search_crew_memory', 'look_at_college', 'ask_hermes', 'loop_in_agent', 'give_tasks', 'ask_lead', 'search_group_chats', 'look_back', 'look_at_research_notes', 'save_research_note', 'offer_research']);
+const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', 'list_creations', 'search_crew_memory', 'look_at_college', 'ask_hermes', 'loop_in_agent', 'give_tasks', 'ask_lead', 'search_group_chats', 'look_back', 'look_at_research_notes', 'save_research_note', 'offer_research', 'bring_to_round_table']);
 // What may be looked at for a text from the owner's phone. Everything else is out: a text can look, never change, start or send. A word names
 // what has to be switched on for it in Systems, Texting and calls or in High John's memory; day: schoolwork, calendar and tasks together.
 const TEXTED = { check_projects: '', ask_lead: '', list_colleges: '', look_at_college: '', check_math: '', web_search: '', read_page: '', look_at_canvas: 'school', look_at_progress: 'school', look_at_rubric: 'school', list_events: 'calendar', get_overview: 'day', briefing: 'day', look_at_research_notes: 'work', look_back: 'memory', search_mail: 'mail', read_mail: 'mail' };
@@ -52,8 +52,9 @@ class Chats {
   // only: that agent gets what was said between it and the owner, not the whole conversation.
   // glance: pictures for this one answer that are not kept. beside: the website that was open next to the chat.
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
+  // meter: counts the requests of a job that may only use so many, see src/main/table.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '' }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId });
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
@@ -63,7 +64,7 @@ class Chats {
     const suggestions = [];
     if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
     const ctl = new AbortController(); this.live.set(chat.id, ctl);
-    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
+    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
   }
   retry(id) {
@@ -136,11 +137,11 @@ class Chats {
   }
   // Who a request counts for on the Usage page.
   sourceOf(chat, who) { let name = 'Golem chat'; if (who) try { name = this.team.get(who).name; } catch { /* removed since */ } return chat.project ? `${name}, in projects` : name; }
-  async answer(chat, signal, suggestions, material = [], outside = false, glance = []) {
+  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null) {
     const question = chat.messages.at(-1), used = [], steps = [];
     const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}) };
     const run = this.live.get(chat.id), push = () => { run.partial = reply; this.emit({ type: 'delta', chatId: chat.id, message: { ...reply } }); };
-    let tainted = outside;
+    let tainted = outside, closing = '';
     try {
       verifyPolicy(); if (who === 'hermes' && this.team?.hermes?.on()) await this.viaHermes(chat, question, reply, push, signal); else {
       const locker = this.lockers?.get(who || 'golem'), open = locker?.memory !== false && !question.mail && (!question.texted || !!question.texted.memory), notes = open ? this.memory.recall(question.text, 8) : [];
@@ -153,10 +154,10 @@ class Chats {
       const extra = [...far.passages.map(p => ({ kind: 'document', title: p.title, text: p.text, ref: p.ref, untrusted: !p.own })), ...(this.context && !question.mail && !question.texted ? (await this.context(question.text, { signal, chat })).filter(x => !far.passages.some(p => p.ref && p.ref === x.ref)) : []), ...material.map(m => ({ kind: m.kind || 'agent', title: m.title, text: m.text, untrusted: true })), ...(this.team?.about(chat) || []).filter(x => !question.mail || !x.untrusted), ...(question.mail ? [] : this.creations?.about(chat) || [])];
       for (const x of extra) used.push({ kind: x.kind, title: x.title, ref: x.ref || '' });
       // Projects, and chats that make something, use the stronger AI. pick: what the owner chose for this one project.
-      const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || !!project || this.boost.wants(question.text, !!this.creations?.about(chat).length));
-      const by = this.sourceOf(chat, who), reach = async (messages, more) => { const options = { from: by, ...more }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
+      const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || this.boost.wants(question.text, !!this.creations?.about(chat).length));
+      const by = this.sourceOf(chat, who), reach = async (messages, more) => { const options = { from: by, ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
-      const ask = async (...a) => { const r = await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
+      const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
       const now = this.now();
       // A message like /plugin:command starts something from a plugin. Text by other people makes changes ask first.
@@ -194,7 +195,7 @@ class Chats {
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;
         if (call.name === 'find_plugin_tools' && out.status === 'done') for (const t of out.result.tools) found.add(t.tool);
         if (out.outside) row.detail = clip(`${out.message} ${out.outside}`, 300);
-        const plain = { ...out.result }; delete plain.outsideAuthor; delete plain.undo; delete plain.open;
+        if (out.status === 'done' && out.result?.closing) closing = out.result.closing; const plain = { ...out.result }; delete plain.closing; delete plain.outsideAuthor; delete plain.undo; delete plain.open;
         let content = out.status === 'done' ? JSON.stringify(plain) : `${out.status}: ${out.message || ''}`;
         content = clip(content, 30000);
         if (out.untrusted && out.status === 'done') { tainted = true; if (looksLikeSteering(content)) row.warning = 'This page or message contains text that tries to give Golem orders. Golem treats it as plain text.'; content = fence(row.title, content); }
@@ -205,7 +206,7 @@ class Chats {
       push();
       for (let step = 0; ; step++) {
         const before = reply.text ? reply.text + '\n\n' : '';
-        const tools = kit(), say = list => ask(talk, { signal, tools: step < MAX_STEPS ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
+        const tools = kit(), say = list => ask(talk, { signal, tools: step < MAX_STEPS && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
         // Not every model can see. The question matters more than the picture of the page next to it.
         if (glance.length && !step) try { r = await say(tools); } catch (e) { if (e.code !== 'request') throw e; const last = talk.at(-1); last.images = question.images; last.content += '\n\n[Your AI model could not look at the picture of the page. Say so.]'; r = null; } if (!r)
         // A provider refuses the whole message over one tool it dislikes. Plugins must never take the chat down with them.
@@ -214,6 +215,8 @@ class Chats {
         if (!r.toolCalls.length || step >= MAX_STEPS) break;
         talk.push({ role: 'assistant', content: r.text, toolCalls: r.toolCalls, raw: r.raw, by: r.by });
         for (const call of r.toolCalls) await use(call);
+        // A tool that already says everything there is to say ends the answer, which saves one request.
+        if (closing && r.toolCalls.length === 1) { reply.text = (reply.text ? reply.text + '\n\n' : '') + closing; push(); break; }
       }
       if (boosted) try { this.keepCode(chat, reply, tainted); push(); } catch { /* the answer matters more */ }
       if (boosted && this.boost.settings().test) await this.polish({ chat, question, goal: project?.goal ? (question.text.startsWith('Project: ') ? project.goal : `${project.goal}\n\nNow: ${question.text}`) : '', talk, reply, steps, push, signal, ask, use, strong: this.boost.strong(pick), taint: () => { tainted = true; } });

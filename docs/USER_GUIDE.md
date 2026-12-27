@@ -140,6 +140,21 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 - **Not part of a project** holds messages that belong to none, such as those with Hermes, update requests and the Classroom.
 - Private chats never appear. Showing messages costs no AI requests.
 
+### Round Table
+
+Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The **Round Table** is for those. Open **Agents, Round Table**.
+
+1. Write the job and press **Give it to Chronos**. You can also ask Chronos in his own chat.
+2. Chronos writes the plan and chooses who sits at the table. Gid Bot checks the plan, starts it and watches it. If the plan used something from a web page or an email, Gid Bot asks for your yes first.
+3. Watch them work. Each agent has a card with the screen of its own browser. Click a card for a closer look, its task and its result. A gold line across the table is a result that was handed over, a silver one is somebody looking at another one's screen.
+4. The result shows below the table when the last one is done. **Chat** has everything they said.
+
+**AI requests.** Each notch on the rim is one request to your AI. Choose 15, 30 or 60 for one job. When a job reaches its limit, you can let it go on with 10 more. With a free AI plan an agent sometimes has to wait a minute; its card says so, and it goes on by itself.
+
+**Stop** ends everybody at once. **Continue** does only the parts that are still open. One job runs at a time, the next one waits.
+
+**Their browsers** run hidden on your PC and cost nothing. They have none of your sign-ins and are empty again when the agent is done. They only open and read public pages. They never type, sign in, send or download. Everybody at the table can look at these pages. What an agent found in your email, calendar or files goes only to agents whose locker allows it.
+
 ### Lockers
 
 Press the name of an agent in the Group Chat, or **Agents** there, to open its locker. You can switch the agent off, set how far it may go in each area, close single tools, choose its AI, add instructions, or make it silent. A locker only takes away: what **Systems, Permissions** does not allow stays closed. Each change is listed at the bottom with **Undo**.

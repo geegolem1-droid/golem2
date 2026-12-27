@@ -5,8 +5,8 @@ const team = w => w.core.team, plain = w => w.lines('other');
 
 test('every agent on the owner\'s list is on a team, with one lead each', async () => {
   const w = await build(), { agents, staff } = await w.call('team:get'), of = d => agents.filter(a => a.dept === d).map(a => a.name);
-  assert.deepEqual(of('productivity'), ['Apollo', 'Assignment bot', 'Calendar bot', 'GradeBot', 'RubricChaser', 'Progress report bot', 'Tutor bot']); assert.deepEqual(of('development'), ['Titan', 'Researcher', 'Writer', 'Planner', 'Operator', 'Reviewer', 'CodeBot']); assert.deepEqual(staff.map(a => a.name), ['Chronos', 'Eshu', 'Gid Bot']);
-  assert.deepEqual(agents.filter(a => a.leads).map(a => a.id), ['orchestrator', 'titan']); assert.deepEqual((await w.call('lockers:list')).filter(a => a.dept === 'development').length, 7);
+  assert.deepEqual(of('productivity'), ['Apollo', 'Assignment bot', 'Calendar bot', 'GradeBot', 'RubricChaser', 'Progress report bot', 'Tutor bot']); assert.deepEqual(of('development'), ['Titan', 'Researcher', 'Writer', 'Planner', 'Operator', 'Reviewer', 'Animation Agent', 'CodeBot']); assert.deepEqual(staff.map(a => a.name), ['Chronos', 'Eshu', 'Gid Bot']);
+  assert.deepEqual(agents.filter(a => a.leads).map(a => a.id), ['orchestrator', 'titan']); assert.deepEqual((await w.call('lockers:list')).filter(a => a.dept === 'development').length, 8);
 });
 test('each lead plans with the own team, and the project says who leads it', async () => {
   const w = await build({ agents: ['researcher', 'writer'] }), plans = [], json = w.core.ai.json; w.core.ai.json = async (talk, o) => { plans.push({ all: talk[0].content, from: o.from }); return json(talk, o); };

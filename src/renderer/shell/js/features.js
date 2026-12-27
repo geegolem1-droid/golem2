@@ -25,16 +25,18 @@ import { installCreations } from './creations.js';
 import { installClassroom } from './classroom.js';
 import { installRequests } from './requests.js';
 import { installGroupChat } from './groupchat.js';
+import { installTable } from './table.js';
 import { installProductivity } from './productivity.js';
 import { installCall } from './call.js';
 import { installBrowserPage } from './browser-page.js';
 import { installAnansiPage } from './anansi-page.js';
 import { installHome } from './galaxy-home.js';
 import { installSong } from './song.js';
+import { installBlender } from './blender.js';
 import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPhone(); installTexts(); installUpdates(); installKeys();
-  for (const install of [installHome, installInbox, installMail, installCalendar, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installProductivity, installCall, installBrowserPage, installAnansiPage]) install(addView);
-  loadAccounts(); installSong();
+  for (const install of [installHome, installInbox, installMail, installCalendar, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installProductivity, installCall, installBrowserPage, installAnansiPage]) install(addView);
+  loadAccounts(); installSong(); installBlender();
 }

@@ -5,7 +5,7 @@ const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = requir
 const { LEAD, DEV } = require('../agents/team.cjs');
 const KNOWS = 'chronos', BOOK = 'groupchat', SIDE = 'other', COLORS = 40, PART = 200, PART_SIZE = 300000, PAGE = 100, SHORT = 1200, LONGEST = 60000;
 // Everybody who can be named in a message and is not on the agent team.
-const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true } };
+const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
 const part = (room, i) => `gc-${room}-${i}`, line = (t, n) => clip(String(t || '').replace(/\s+/g, ' ').trim(), n);
 
 class GroupChat {
@@ -147,6 +147,7 @@ class GroupChat {
     if (type === 'gone') { const r = this.ofProject(id); if (r) { this.tell(r, { from: 'you', to: LEADER, kind: 'stop', text: 'The project was deleted.' }); if (r.state === 'open') this.end(id, 'cancelled', 'The project was deleted.'); this.patch(r.id, { lost: true }); } return; }
     if (type === 'dropped') { const r = this.ofProject(id); if (r) { if (r.state === 'open') this.end(id, 'cancelled', 'It was never finished.'); this.patch(r.id, { lost: true }); } return; }
     if (type === 'begin') { const r = this.begin(this.team.project(id)), had = this.page(r.id).messages.some(x => x.text === m.goal?.trim()); const self = m.from === LEADER;
+      if (m.table) { const { tasks } = this.team.project(id); this.tell(r, { from: LEADER, to: 'table', kind: 'start', text: `A job for the Round Table: "${r.title}".\n\n${m.goal}\n\nWho does what:\n${tasks.map((t, i) => `${i + 1}. ${t.agentName}: ${t.title}${t.needs.length ? `, after ${t.needs.map(n => tasks.findIndex(x => x.id === n) + 1).join(' and ')}` : ''}`).join('\n')}`, ref: { open: 'table/' + id } }); return; }
       if (m.via) { this.tell(r, { from: 'you', to: m.via, kind: 'start', text: `Yes, start the project "${r.title}".`, ref: { project: id } }); this.tell(r, { from: m.via, to: LEADER, kind: 'start', text: `Start the project "${r.title}". The owner pressed "Start project".\n\n${m.goal}`, ref: { project: id } }); return; }
       this.tell(r, { from: m.from, to: self ? 'you' : LEADER, kind: 'start', text: `${self ? 'I started' : 'Start'} the project "${r.title}".${had ? '' : '\n\n' + m.goal}`, ref: { project: id } }); return; }
     const r = this.forProject(id); if (['working', 'start'].includes(type) && r.state !== 'open') this.patch(r.id, { state: 'open', ended: '', result: '' }); if (type === 'working') return;
