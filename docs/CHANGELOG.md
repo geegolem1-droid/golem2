@@ -12,6 +12,9 @@ New
 - Small slips of a small model are put right: a title where an id belongs, 4:30 PM in place of 16:30, the wrong one of two lists. When more than one task fits, nothing is guessed.
 - The page lists what works without internet, what shows saved copies, and what needs internet. Email that was already loaded can be searched without internet.
 - When the internet drops and a model is there, Golem offers to switch, and offers to go back when it returns.
+- GitHub Copilot, under Systems, Connections: the agents of the Development team can write code with it, on the owner's own plan. Connect downloads GitHub's program, opens GitHub's sign-in in the usual browser, and says in plain words when the plan is not on yet and where to switch it on. The page shows the credits of the month and who uses it.
+- It is off for every agent until the owner switches it on, for an agent or for one Development project. When the credits are gone, Golem's own AI carries on and says so.
+- Copilot has only the tools Golem gives that agent. It cannot run commands or open files by itself, and offline mode switches it off.
 
 Changed
 - Models that Ollama runs on its makers' computers are never used in offline mode, though they share its address on this PC.

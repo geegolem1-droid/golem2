@@ -3,8 +3,13 @@
 - **Easy to switch.** Press **Active** at the top and choose **Switch to offline mode**. It says **Offline** while it is on.
 - **Two models to choose from.** LFM3 1.7B (1.1 GB) is quick, for every day. Qwen3.5 4B (3.3 GB) is slower and thinks better, for bigger jobs and pictures. Both were tried with Golem's own tools. You see the size before you download anything.
 - **Honest about its limits.** The page in **Systems, Offline mode** lists what works without internet, what shows the last saved copy, and what has to wait. The live voice call with High John needs Gemini, so it is off in this mode.
+- **GitHub Copilot writes code.** Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. You sign in on GitHub's own page, and then you switch it on for CodeBot or another agent of your Development team.
+- **Works with the student plan.** If the plan is not on yet, the page tells you where to switch it on, and **Check again** looks once more. It also shows how many credits you have left this month.
+- **You stay in charge.** Nothing uses Copilot until you pick it. It cannot run commands or open files by itself, and your permissions count as always.
 
-To start: open **Systems, Offline mode**, press **Open the Ollama page** and install Ollama, press **Check again**, then **Get it** on a model.
+For offline mode: open **Systems, Offline mode**, press **Open the Ollama page** and install Ollama, press **Check again**, then **Get it** on a model.
+
+For Copilot: switch it on for your GitHub account first (with the student plan, in your GitHub Education benefits), then press **Connect GitHub Copilot** and switch it on for CodeBot. Copilot rests while offline mode is on.
 
 Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 

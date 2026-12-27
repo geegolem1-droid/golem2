@@ -177,7 +177,7 @@ else {
   app.on('web-contents-created', (_e, c) => { setImmediate(() => { try { if (!c.isDestroyed() && c.session !== session.defaultSession) holdWeb(c, () => !!core?.sentry.frozen); } catch { /* gone already */ } }); });
   app.on('second-instance', () => core && show());
   app.on('before-quit', () => { quitting = true; frames?.stopAll(); });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.desks?.closeAll(); core?.anansi?.end?.(); core?.store.flush(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.desks?.closeAll(); core?.anansi?.end?.(); core?.copilot?.end(); core?.store.flush(); });
   app.on('window-all-closed', () => { if (!core?.prefs.get().keepInTray || quitting) app.quit(); });
   process.on('uncaughtException', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e.stack || e.message) }); } catch { /* nothing left to do */ } });
   process.on('unhandledRejection', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e?.stack || String(e)) }); } catch { /* nothing left to do */ } });

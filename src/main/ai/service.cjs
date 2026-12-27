@@ -10,9 +10,9 @@ const quiet = t => String(t || '').replace(/^\s*<think>[\s\S]*?(<\/think>\s*|$)/
 const FAR = /(^|[:-])cloud$/i;
 
 class AI {
-  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.fits = () => false; this.sees = () => true; this.wake = null; this.running = new Map(); this.used = null; }
+  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.fits = () => false; this.sees = () => true; this.wake = null; this.running = new Map(); this.used = null; this.copilot = null; }
   // What the owner chose for when Golem is online.
-  own() { const v = this.store.get('ai', {}); return { provider: SPECS[v.provider] ? v.provider : '', model: v.model || '', base: v.base || '', privateMode: !!v.privateMode }; }
+  own() { const v = this.store.get('ai', {}); return { provider: SPECS[v.provider] && !SPECS[v.provider].code ? v.provider : '', model: v.model || '', base: v.base || '', privateMode: !!v.privateMode }; }
   // Offline mode: everything that needs an AI gets the model on this PC, and nothing goes to an AI on the internet.
   get offline() { return !!this.store.get('ai', {}).privateMode; }
   // The models for offline mode. fast: for everything. deep: for bigger jobs, when there is enough free memory.
@@ -20,7 +20,7 @@ class AI {
   settings() { const own = this.own(); if (!own.privateMode) return own; const l = this.local(); return { provider: 'ollama', model: l.fast, base: l.base, privateMode: true }; }
   describe() {
     const st = this.settings(), own = this.own();
-    return { ...st, own: { provider: own.provider, model: own.model, base: own.base }, ready: this.ready(), providers: Object.entries(SPECS).map(([id, x]) => ({ id, label: x.label, note: x.note, needsKey: x.needsKey, local: !!x.local, model: x.model, hasKey: this.vault.has(id) })) };
+    return { ...st, own: { provider: own.provider, model: own.model, base: own.base }, ready: this.ready(), providers: Object.entries(SPECS).filter(([, x]) => !x.code).map(([id, x]) => ({ id, label: x.label, note: x.note, needsKey: x.needsKey, local: !!x.local, model: x.model, hasKey: this.vault.has(id) })) };
   }
   // use: another provider than Golem's own for one request, { provider, model }. Offline that can only be another model on this PC.
   config(use) {
@@ -37,19 +37,20 @@ class AI {
   // Asks a provider on the internet whether a key works, so not while offline.
   async checkKey(provider, key) { if (this.offline) throw new ProviderError('Offline mode is on, so Golem cannot check a key on the internet.', 'private'); return checkKey({ provider, key: String(key).trim() }, AbortSignal.timeout(15000), this.fetcher); }
   save({ provider, model, base, privateMode }) {
-    if (provider && !SPECS[provider]) throw new Error('Unknown provider.');
+    if (provider && !SPECS[provider]) throw new Error('Unknown provider.'); if (SPECS[provider]?.code) throw new Error(`${SPECS[provider].label} is only for the Development agents.`);
     const st = this.own();
     this.store.set('ai', { provider: provider ?? st.provider, model: model ?? st.model, base: base ?? st.base, privateMode: privateMode ?? st.privateMode });
+    if (this.offline) this.copilot?.end(); // it runs on the internet
     if (provider !== undefined || model !== undefined || base !== undefined) this.audit.add({ actor: 'owner', action: 'AI provider set', target: SPECS[provider ?? st.provider]?.label || 'none', detail: model ?? st.model });
   }
   setKey(provider, key) {
-    if (!SPECS[provider]) throw new Error('Unknown provider.');
+    if (!SPECS[provider] || SPECS[provider].code) throw new Error('Unknown provider.');
     const k = String(key || '').trim();
     if (!k) { this.vault.delete(provider); this.audit.add({ actor: 'owner', action: 'API key removed', target: SPECS[provider].label }); return; }
     if (/\s/.test(k) || k.length > 400) throw new Error('That does not look like an API key.');
     this.vault.set(provider, k, { label: SPECS[provider].label }); this.audit.add({ actor: 'owner', action: 'API key saved', target: SPECS[provider].label });
   }
-  models(signal, use) { return models(this.config(use), signal || AbortSignal.timeout(15000), this.offline ? this.near : this.fetcher).then(l => this.offline ? l.filter(m => !FAR.test(m)) : l); }
+  models(signal, use) { if (use?.provider === 'copilot') { if (this.offline) throw new ProviderError('Offline mode is on, and Copilot runs on the internet.', 'private'); return this.copilot.models(); } return models(this.config(use), signal || AbortSignal.timeout(15000), this.offline ? this.near : this.fetcher).then(l => this.offline ? l.filter(m => !FAR.test(m)) : l); }
   // from: which part of Golem or which agent asks, for the Usage page.
   from(name) { return { chat: (m, o) => this.chat(m, { ...o, from: name }), json: (m, o) => this.json(m, { ...o, from: name }) }; }
   // onStart: called before every request that is really sent, so a caller can count them and stop at a limit.
@@ -67,7 +68,7 @@ class AI {
     onStart?.(); const id = newId('r'), ctl = new AbortController(), late = () => ctl.abort(new ProviderError('The AI took too long to answer.', 'timeout')); let timer = near ? null : setTimeout(late, timeout), mine = false;
     const stop = () => ctl.abort(signal.reason); if (signal?.aborted) stop(); signal?.addEventListener('abort', stop, { once: true });
     this.running.set(id, ctl);
-    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const go = () => chat(config, messages, { ...options, signal: ctl.signal, onText: near && onText ? t => onText(quiet(t)) : onText, fetcher: near ? this.near : this.fetcher }), r = await go().catch(async e => {
+    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const go = () => config.provider === 'copilot' ? this.copilot.chat(config, messages, { ...options, signal: ctl.signal, onText }) : chat(config, messages, { ...options, signal: ctl.signal, onText: near && onText ? t => onText(quiet(t)) : onText, fetcher: near ? this.near : this.fetcher }), r = await go().catch(async e => {
       if (near && e.code === 'empty') { messages = [...messages, { role: 'user', content: 'Answer now, in words.' }]; options.tools = undefined; return go().catch(x => { throw x.code === 'empty' ? new ProviderError('The model on this PC gave no answer. Ask it in smaller steps, or again when you are back online.', 'empty') : x; }); }
       if (!near || e.code !== 'network' || !this.wake) throw e; await this.wake(ctl.signal); return go(); }); if (near) { r.text = quiet(r.text); this.loaded?.(config.model); } this.used?.(config.provider, { ...r.usage, from, model: config.model }); return r; }
     catch (e) { if (e.code === 'limit') this.used?.(config.provider, { limited: true, from, model: config.model, max: e.max }); if (ctl.signal.aborted) throw ctl.signal.reason instanceof Error ? ctl.signal.reason : Object.assign(new Error('Stopped.'), { name: 'AbortError' }); throw e; }

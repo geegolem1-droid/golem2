@@ -20,7 +20,7 @@ const GUIDE = `When you make a page, game, tool or picture for the owner:
 - "Newest first" goes by the date a person entered, not by when it was added. For today and this week use getFullYear, getMonth and getDate: toISOString is UTC, and in the evening that is already tomorrow. A repeated button says what it belongs to: "Delete Lacrosse, March 3".
 - Save it with make_creation, and do not paste its code into your answer. Only use ids that a tool gave you.
 - You cannot run code yourself. Golem tests the page after your answer and shows the owner the results. So never say that you tested or checked something. When the owner wants test cases, write what to do and what should happen, under "To check". Name every wish that is not met.`;
-const name = (provider, model) => model || SPECS[provider]?.label || provider;
+const name = (provider, model) => (model === 'auto' ? '' : model) || SPECS[provider]?.label || provider;
 const idOf = u => `${u.provider}|${u.model}`;
 // Google counts days in Pacific time.
 function untilMidnightPacific(now) { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour12: false, hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(now).map(x => [x.type, +x.value])); return 864e5 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second) * 1000 + 30e3; }
@@ -39,8 +39,9 @@ class Boost {
   // on: the boost. test: try out pages and fix them. pick: '' picks the best free one, 'golem' is Golem's own AI, or a provider with a model.
   settings() { const v = this.store.get('boost', {}); return { on: v.on !== false, test: v.test !== false, provider: SPECS[v.provider] || v.provider === 'golem' ? v.provider : '', model: v.model || '' }; }
   save(patch) { const now = { ...this.settings(), ...patch }; if ('provider' in patch) Object.assign(now, this.valid(patch)); this.store.set('boost', now); this.audit.add({ actor: 'owner', action: 'AI for projects changed', target: now.on ? this.label(now) : 'Boost off' }); return this.describe(); }
-  valid({ provider = '', model = '' }) {
-    model = String(model).trim(); if (!provider || provider === 'golem') return { provider, model: '' }; const spec = SPECS[provider]; if (!spec) throw new Error('Golem does not know that AI.');
+  // code: this is for a Development agent or project, the only ones that may use an AI for code.
+  valid({ provider = '', model = '' }, { code = false } = {}) {
+    model = String(model).trim(); if (!provider || provider === 'golem') return { provider, model: '' }; const spec = SPECS[provider]; if (!spec) throw new Error('Golem does not know that AI.'); if (spec.code && !code) throw new Error(`${spec.label} is only for the Development agents and their projects.`); if (spec.code && !this.ai.copilot?.ready()) throw new Error(`Connect ${spec.label} first, in Systems, ${spec.label}.`);
     if (spec.needsKey && !this.ai.vault.has(provider)) throw new Error(`${spec.label} needs a key first.`); if (!model && !spec.model) throw new Error('Write the name of the model.'); return { provider, model };
   }
   label({ provider, model }) { return !provider ? 'Best free one' : provider === 'golem' ? 'Same as Golem' : `${SPECS[provider].label}${model ? ': ' + model : ''}`; }
@@ -69,7 +70,7 @@ class Boost {
         const go = () => this.ai.chat(moved ? plain(messages) : messages, { ...options, ...(normal && list.length === 1 && !pick?.provider ? {} : { timeout: Math.max(options.timeout || 0, LONG), ...(u.provider === 'gemini' ? { thinking: 'high' } : {}) }), ...(normal ? {} : { use: u }) });
         // An empty or broken answer is often a one-off, also from a strong model. It gets one more chance before a lighter one takes over.
         const r = await go().catch(e => { if (options.signal?.aborted || !['empty', 'stream'].includes(e.code)) throw e; return go(); });
-        return { ...r, by: id, model: name(u.provider, u.model), ...(missed ? { instead: this.explain(missed, u) } : {}) };
+        return { ...r, by: id, model: r.served || name(u.provider, u.model), ...(missed ? { instead: this.explain(missed, u) } : {}) };
       } catch (e) {
         if (options.signal?.aborted || !ELSEWHERE.has(e.code)) throw e; last = e; const ms = restFor(e, this.now()); if (ms && list.length > 1) this.resting.set(id, { until: +this.now() + ms, why: e.daily ? 'daily' : e.code }); missed ||= { from: u, why: e.daily ? 'daily' : e.code };
       }
@@ -81,7 +82,7 @@ class Boost {
   describe() {
     const s = this.settings(), t = +this.now(), own = this.ai.config(), can = id => !SPECS[id].needsKey || this.ai.vault.has(id);
     return { ...s, label: this.label(s), own: name(own.provider, own.model), now: this.list().map(u => ({ provider: SPECS[u.provider]?.label || '', model: u.model, resting: (this.resting.get(idOf(u))?.until || 0) > t })),
-      choices: Object.entries(SPECS).map(([id, x]) => ({ id, name: x.label, note: x.note, needsKey: x.needsKey, hasKey: can(id) && x.needsKey, model: STRONG[id]?.[0] || x.model, free: !!STRONG[id] || id === 'groq' || !!x.local })) };
+      choices: Object.entries(SPECS).map(([id, x]) => ({ id, name: x.label, note: x.note, needsKey: x.needsKey, hasKey: can(id) && x.needsKey, model: STRONG[id]?.[0] || x.model, free: !!STRONG[id] || id === 'groq' || !!x.local, ...(x.code ? { code: true, ready: !!this.ai.copilot?.ready() } : {}) })) };
   }
 }
 module.exports = { Boost, STRONG, GUIDE, plain, untilMidnightPacific };

@@ -13,6 +13,8 @@ const SPECS = {
   deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', kind: 'compatible', model: 'deepseek-flash', needsKey: true, note: 'Paid by use. The company and its servers are in China, so its own data rules apply.' },
   groq: { label: 'Groq', dayHeader: 'x-ratelimit-limit-requests', base: 'https://api.groq.com/openai/v1', kind: 'compatible', model: 'openai/gpt-oss-120b', needsKey: true, note: 'Has a free plan without a card, with a small limit for each day. Runs open models such as OpenAI\'s gpt-oss. Not the same as Grok.' },
   openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', kind: 'compatible', model: 'openrouter/free', keyCheck: '/key', needsKey: true, note: 'A gateway to many models. Each one has its own price and data rules. openrouter/free picks one of the models that are free that day.' },
+  // code: only for the Development agents, and the owner picks it for each of them. It goes through GitHub's own SDK, see src/main/copilot.
+  copilot: { label: 'GitHub Copilot', base: '', kind: 'copilot', model: 'auto', needsKey: false, code: true, note: 'Uses the Copilot plan of your GitHub account, which has a set amount of credits for each month. Only for the agents of the Development team and their projects.' },
   custom: { label: 'Compatible endpoint', base: '', kind: 'compatible', model: '', needsKey: false, note: 'Any service that speaks the OpenAI chat format.' }
 };
 class ProviderError extends Error { constructor(message, code) { super(message); this.name = 'ProviderError'; this.code = code; } }
