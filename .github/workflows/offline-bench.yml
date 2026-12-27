@@ -5,14 +5,14 @@ on:
     branches: ['claude/offline-bench']
 permissions:
   contents: read
-concurrency: { group: offline-bench-4, cancel-in-progress: true }
+concurrency: { group: 'offline-bench-${{ github.sha }}', cancel-in-progress: false }
 jobs:
   try:
     strategy:
       fail-fast: false
       matrix:
-        run: ['lfm3:1.7b 3 easy']
-        code: ['79b53ab30a9569d9eae38ba2f27a2c048cf078f4']
+        run: ['lfm3:1.7b 5 easy', 'lfm3:1.7b 2', 'qwen3.5:4b 1 easy']
+        code: ['7857cb7535c4d85838df8ce85a573af0666708e4']
     runs-on: windows-latest
     timeout-minutes: 170
     steps:
