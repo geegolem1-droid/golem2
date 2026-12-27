@@ -16,7 +16,9 @@ const run = {
   click: a => { press(at(a.x, a.y).name); return true; }, press: a => { if (!map[a.ref]) throw new Error('That control is from an older view of the screen. Look again first.'); press(map[a.ref]); return { how: 'mouse' }; },
   type: a => { if (pc.focus === 'Password') throw new Error('password_field'); if (pc.halt) throw new Error('Stopped.'); if (pc.front === 'note') pc.note += a.text; return true; }, keys: () => true, scroll: () => true, drag: () => true,
   focus: a => { const k = Object.keys(APPS).find(x => APPS[x].id === a.window); if (!k) throw new Error('That window is gone.'); pc.front = k; return true; }, open_app: a => { pc.front = /mail/i.test(a.name) ? 'mail' : 'note'; return true; }, open_url: () => true, apps: () => ['Notepad', 'Mail'],
-  listen: a => { const say = (kind, text) => out({ event: 'speech', kind, text }); if (a.mode === 'talk') { setTimeout(() => say('partial', 'plan my'), 60); setTimeout(() => say('heard', process.env.GOLEM_SPEECH || 'plan my day'), 140); } return true; }, listen_stop: () => true,
+  // GOLEM_MIC: the error of a microphone that this program cannot open, as the real one gives it.
+  hear: a => Buffer.from(a.sound, 'base64').toString('latin1', 0, 4) === 'RIFF' ? process.env.GOLEM_SPEECH || 'plan my day' : '',
+  listen: a => { if (process.env.GOLEM_MIC) throw new Error('MIC ' + process.env.GOLEM_MIC); const say = (kind, text) => out({ event: 'speech', kind, text }); if (a.mode === 'talk') { setTimeout(() => say('partial', 'plan my'), 60); setTimeout(() => say('heard', process.env.GOLEM_SPEECH || 'plan my day'), 140); } return true; }, listen_stop: () => true,
   // only for tests
   human: () => { pc.halt = true; out({ event: 'input', kind: 'mouse', golem: false }); return true; }, peek: () => pc
 };

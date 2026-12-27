@@ -530,7 +530,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 2. Press **Get it** on a model. The button says how big it is. You can keep using Golem, stop the download, and carry on later from the same place.
 3. Close big apps and browser tabs you do not need. The model has to fit in the memory that is free, and the page says whether it does.
 
-**Switch it on and off** on that page, or with the button that says **Active** at the top. It says **Offline** while the mode is on. When the internet drops, Golem offers to switch.
+**Switch it on and off** on that page, or with the button at the top that says **Online** or **Offline**. One press switches. While it switches it says what it is doing, and another press stops it. If it cannot switch, it stays online and tells you why, with the step that fixes it. Under each answer you see which model wrote it, and whether it was on this PC or over the internet. When the internet drops, Golem offers to switch.
 
 **What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, the Classroom and work in the background. One model answers one thing at a time, and you go first. When you have both models, the quick one answers most things, and the bigger one takes algebra, languages, writing, projects, creations and pictures while there is memory for it. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
 
@@ -667,7 +667,7 @@ Open **Computer**, say what you want, and read the plan. Nothing is looked at or
 
 ## Voice
 
-Hold Ctrl + Shift + Space, or press the microphone. The light is on whenever the microphone is. "Hey Golem" is experimental and off.
+Hold Ctrl + Shift + Space, or press the microphone. The light is on whenever the microphone is. If Golem does not hear you, open **Systems, Voice** and press **Test the microphone**: it shows which one Golem uses, whether any sound comes in, and the exact error if it does not open. "Hey Golem" is experimental and off.
 
 ## Automations
 
