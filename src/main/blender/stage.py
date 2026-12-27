@@ -492,9 +492,38 @@ def material(name, m, fast=False):
     elif pattern == 'stone':
         f = noisy(5, 9, 0.62)
         colour, height = ramped(f, 0.25, 0.8), f
-    elif pattern == 'wood':
-        f = wave(1.4, 5)
-        colour, height = ramped(f, 0.1, 0.95), f
+    elif pattern == 'wood':  # the grain runs along the height
+        long = N.add('ShaderNodeMapping')
+        long.inputs['Scale'].default_value = (9, 9, 0.7)
+        N.join(at, long.inputs['Vector'])
+        at = long.outputs['Vector']
+        f = noisy(1.1, 5, 0.6, 1.2)
+        colour, height = ramped(f, 0.3, 0.78), f
+    elif pattern == 'planks':  # long boards side by side, each a little different, with the grain running along them
+        c = N.add('ShaderNodeTexBrick')
+        if name != 'Ground':  # upright on anything that is no floor
+            turn = N.add('ShaderNodeMapping')
+            turn.inputs['Rotation'].default_value = (math.pi / 2, 0, 0)
+            N.join(at, turn.inputs['Vector'])
+            at = turn.outputs['Vector']
+        for part, v in (('Scale', 1), ('Mortar Size', 0.0025), ('Mortar Smooth', 0.3), ('Bias', 0), ('Brick Width', 1.9), ('Row Height', 0.11)):
+            c.inputs[part].default_value = v
+        c.offset, c.offset_frequency = 0.37, 3
+        c.inputs['Color1'].default_value, c.inputs['Color2'].default_value, c.inputs['Mortar'].default_value = base, second, mix(second, (0, 0, 0), 0.55)
+        N.join(at, c.inputs['Vector'])
+        long = N.add('ShaderNodeMapping')
+        long.inputs['Scale'].default_value = (0.9, 16, 1)
+        N.join(at, long.inputs['Vector'])
+        grain = N.add('ShaderNodeTexNoise')
+        grain.inputs['Scale'].default_value, grain.inputs['Detail'].default_value, grain.inputs['Distortion'].default_value = 2.2, 4, 0.8
+        N.join(long.outputs['Vector'], grain.inputs['Vector'])
+        dim = N.add('ShaderNodeHueSaturation')
+        level = N.add('ShaderNodeMapRange')
+        level.inputs['From Min'].default_value, level.inputs['From Max'].default_value, level.inputs['To Min'].default_value, level.inputs['To Max'].default_value = 0.3, 0.7, 0.8, 1.12
+        N.join(out(grain, 'Fac', 'Factor'), level.inputs['Value'])
+        N.join(level.outputs['Result'], dim.inputs['Value'])
+        N.join(c.outputs['Color'], dim.inputs['Color'])
+        colour = dim.outputs['Color']
     elif pattern == 'stripes':
         colour = ramped(wave(1.0, 0), 0.5, 0.5, False)
     elif pattern == 'rings':
@@ -622,7 +651,7 @@ LOOKS = {
     'underwater': {'sky': [(-1, '#021a2b'), (0, '#0f6f94'), (0.6, '#2fa6c4'), (1, '#b4f4f4')], 'power': 1.0, 'ground': 'sand', 'air': ('#0f6f94', 1.6, 9.0), 'sun': (4.2, '#c8fbff', (0.2, -0.35, 0.9), 5.0), 'fill': (120, '#58d3ff', 4.0), 'bloom': 0.3}
 }
 GROUNDS = {
-    'studio': None, 'grass': ('#76a544', '#5d8d35'), 'field': ('#5d9a45', '#498638'), 'sand': ('#d9bd8a', '#c2a06a'), 'snow': ('#f1f5fa', '#dfe8f2'), 'wet': ('#0d0d12', '#17171e'), 'concrete': ('#8d8f92', '#74777b'), 'wood': ('#a9743f', '#7c5129'), 'court': ('#c98d4e', '#b47a3e'), 'ice': ('#cfe6f2', '#a9cde0'), 'dirt': ('#6d4f36', '#4c3625'), 'water': ('#12506b', '#0c3a52')
+    'studio': None, 'grass': ('#76a544', '#5d8d35'), 'field': ('#5d9a45', '#498638'), 'sand': ('#d9bd8a', '#c2a06a'), 'snow': ('#f1f5fa', '#dfe8f2'), 'wet': ('#0d0d12', '#17171e'), 'concrete': ('#8d8f92', '#74777b'), 'wood': ('#a9743f', '#7c5129'), 'court': ('#d49a5b', '#c4874a'), 'ice': ('#cfe6f2', '#a9cde0'), 'dirt': ('#6d4f36', '#4c3625'), 'water': ('#12506b', '#0c3a52')
 }
 
 
@@ -662,7 +691,7 @@ def ground(kind, tint, spread, fast):
     o = put('Ground', finish(bm, 'ground'))
     a, b = GROUNDS[kind] if tint is None else (tint, '#%02x%02x%02x' % tuple(int(int(tint[i:i + 2], 16) * 0.72) for i in (1, 3, 5)))
     more = {'grass': {'kind': 'flat', 'pattern': 'noise', 'scale': 0.6}, 'field': {'kind': 'flat', 'pattern': 'stripes', 'scale': 0.32, 'rough': 0.95}, 'sand': {'kind': 'flat', 'pattern': 'noise', 'scale': 1.2, 'bump': 0.6, 'rough': 0.95}, 'snow': {'kind': 'cloud', 'pattern': 'noise', 'scale': 0.8, 'bump': 0.5, 'rough': 0.7},
-            'wet': {'kind': 'paint', 'pattern': 'noise', 'scale': 0.8, 'rough': 0.12, 'coat': 0.8}, 'concrete': {'kind': 'stone', 'scale': 0.5, 'bump': 0.25, 'rough': 0.8}, 'wood': {'kind': 'wood', 'scale': 0.7}, 'court': {'kind': 'paint', 'pattern': 'wood', 'scale': 0.7, 'rough': 0.25}, 'ice': {'kind': 'paint', 'pattern': 'marble', 'scale': 0.3, 'rough': 0.08}, 'dirt': {'kind': 'stone', 'scale': 0.9, 'bump': 0.7, 'rough': 0.95}, 'water': {'kind': 'water', 'scale': 0.5}}[kind]
+            'wet': {'kind': 'paint', 'pattern': 'noise', 'scale': 0.8, 'rough': 0.12, 'coat': 0.8}, 'concrete': {'kind': 'stone', 'scale': 0.5, 'bump': 0.25, 'rough': 0.8}, 'wood': {'kind': 'wood', 'pattern': 'planks', 'scale': 0.8, 'rough': 0.42}, 'court': {'kind': 'paint', 'pattern': 'planks', 'scale': 1.3, 'rough': 0.2, 'coat': 0.7}, 'ice': {'kind': 'paint', 'pattern': 'marble', 'scale': 0.3, 'rough': 0.08}, 'dirt': {'kind': 'stone', 'scale': 0.9, 'bump': 0.7, 'rough': 0.95}, 'water': {'kind': 'water', 'scale': 0.5}}[kind]
     o.data.materials.append(material('Ground', {'color': a, 'color2': b, **more}, fast))
     return o
 
