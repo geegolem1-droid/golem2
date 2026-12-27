@@ -10,5 +10,11 @@ golem-local.js
 test-results/
 helper/bin/
 helper/obj/
+helper/phone/bin/
+helper/phone/obj/
+tests/pretend/bin/
+tests/pretend/obj/
 src/main/anansi/pack.json
 anansi/release/
+tools/phone-check/bin/
+tools/phone-check/obj/

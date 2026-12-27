@@ -1,6 +1,6 @@
 'use strict';
 const { s } = require('../core/schema.cjs');
-const { Helper, command } = require('./helper.cjs'), { ComputerSession } = require('./session.cjs'), { Voice } = require('../voice/voice.cjs');
+const { Helper, command } = require('./helper.cjs'), { ComputerSession } = require('./session.cjs'), { Voice } = require('../voice/voice.cjs'), { micFacts } = require('../voice/mic.cjs');
 const none = s.none();
 function install({ core, on, ui, app, getWindow }) {
   const helper = new Helper(command({ packaged: !!app?.isPackaged, resources: process.resourcesPath })), { permissions, audit, store, prefs, ai, actions } = core;
@@ -21,6 +21,8 @@ function install({ core, on, ui, app, getWindow }) {
 
   const voice = core.voice = new Voice({ helper, ai, prefs, send: ui.send, busy: () => !!pc.s && pc.s.state !== 'ended' }); Object.defineProperty(pc, 'listening', { get: () => !!voice.mode });
   pc.onStop = () => { voice.stop(); };
+  // Read only when the microphone did not open.
+  on('voice:mic', none, () => micFacts({ control: helper.cmd?.file || '', status: () => app && require('electron').systemPreferences.getMediaAccessStatus?.('microphone') }));
   on('voice:info', none, () => voice.info()); on('voice:start', s.obj({ mode: s.str({ enum: ['talk', 'wake'] }) }), ({ mode }) => voice.start(mode)); on('voice:stop', none, () => voice.stop());
   const wav = { optional: false, check(v, p) { if (!(v instanceof ArrayBuffer) || v.byteLength > 6_000_000) throw new Error(p + ' is not a short recording'); const b = Buffer.from(v); if (b.toString('latin1', 0, 4) !== 'RIFF') throw new Error(p + ' is not a recording'); return b; }, json: () => ({}) };
   on('voice:transcribe', s.obj({ sound: wav }), ({ sound }) => voice.transcribe(sound));

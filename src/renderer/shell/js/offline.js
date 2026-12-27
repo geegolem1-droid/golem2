@@ -4,15 +4,38 @@ import { state, nav, on, emit } from './state.js';
 import { offline } from './need.js';
 import { addSection } from './settings.js';
 const gb = n => (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' GB', name = id => state.offline?.models.find(m => m.id === id)?.name || id;
-let busy = false;
+// ---- the button at the top: always there, says Online or Offline, and one press switches ----
+let busy = false, up = false, net = null, note = null, wanted = false;
+const STEP = { 'no-ollama': ['Get Ollama', () => run(() => call('app:open', { url: state.offline.site }))()], 'no-model': ['Choose a model', () => nav.go('settings/offline')], 'no-start': ['Try again', () => turnOffline(true)] };
+export function netButton() { net ||= h('button.status.net', { onclick: () => busy ? turnOffline(false) : turnOffline(!offline()) }); paint(); return net; }
+function paint() {
+  if (!net) return; const off = offline(), doing = busy && !off && !up; // up: on the way back online, which takes no time
+  net.className = ['status', 'net', off && 'offline', doing && 'doing'].filter(Boolean).join(' '); fill(net, doing ? h('i.turning') : off ? icon('offline', 15) : h('i'), h('span', doing ? 'Going offline' : off ? 'Offline' : 'Online'));
+  net.title = doing ? 'Press to stop and stay online' : off ? 'A model on this PC answers, and nothing goes to an AI on the internet. Press to go back online.' : 'Your AI on the internet answers. Press to use the model on this PC.'; net.setAttribute('aria-label', doing ? 'Going offline. Press to stay online' : off ? 'Offline mode. Press to go online' : 'Online. Press for offline mode');
+}
+// Says right under the button what is going on. bad: it did not work, and Golem is still online.
+function tell(text, { bad = false, step, stay = bad, sub = '' } = {}) {
+  if (note?.isConnected && note.said === text) return; hush(); if (!text || !net?.isConnected) return; const me = note = h('div.net-note', { role: bad ? 'alert' : 'status', class: bad ? 'bad' : '' }, h('b', text), sub && h('p.muted.small', sub), h('div.row', step && h('button.btn.sm.primary', { onclick: () => { hush(); step[1](); } }, step[0]), bad && step?.[0] !== 'Choose a model' && h('button.btn.sm', { onclick: () => { hush(); nav.go('settings/offline'); } }, 'Offline mode page'), bad && h('button.btn.sm', { onclick: hush }, 'Close')));
+  me.said = text; document.body.append(me); place(); if (!stay) me.timer = setTimeout(() => { if (note === me) hush(); }, 6000);
+}
+function place() { if (!note || !net) return; const r = net.getBoundingClientRect(), w = note.offsetWidth; note.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px'; note.style.top = r.bottom + 8 + 'px'; }
+function hush() { clearTimeout(note?.timer); note?.remove(); note = null; } addEventListener('resize', place); on('locked', hush);
+on('ai', paint); on('offline', d => {
+  if (!d) return; const loading = offline() && d.doing;
+  if (busy && !up && !offline()) { tell(`${d.doing || 'Looking for the model'}…`, { stay: true, sub: 'You are still online until it is ready.' }); return; }
+  if (loading) tell(`${d.doing}…`, { stay: true, sub: `Offline mode is on. ${name(d.fast)} is going into memory, so the first answer takes the longest.` }); else if (offline() && note && !note.classList.contains('bad') && !d.doing) tell(`Offline. ${name(d.fast)} answers from this PC.`);
+  if (wanted && d.ready && !d.job && !offline() && !busy) { wanted = false; tell(`${name(d.fast)} is on this PC now.`, { stay: true, step: ['Switch to offline', () => turnOffline(true)] }); }
+});
 export async function turnOffline(want) {
-  if (busy) return; busy = true;
-  try { if (want && state.offline?.ready) toast('Getting the model on this PC ready.', { sound: '' }); state.offline = await call('offline:turn', { on: want }); emit('offline', state.offline); toast(want ? `Offline mode is on. ${name(state.offline.fast)} answers from this PC.` : 'Golem is back online.'); }
-  catch (e) { nav.go('settings/offline'); toast(e.message, { bad: true }); }
-  finally { busy = false; }
+  if (busy) { if (!want) call('offline:turn', { on: false }).catch(() => {}); return; } busy = true; up = !want; paint(); if (want) tell('Looking for the model…', { stay: true, sub: 'You are still online until it is ready.' });
+  try {
+    const now = await call('offline:turn', { on: want }); busy = false; state.offline = now; wanted = false; if (want === now.on) { state.ai = { ...state.ai, privateMode: now.on }; } emit('offline', now); paint();
+    if (!want) tell('Online. Your AI on the internet answers.'); else if (!now.doing) tell(`Offline. ${name(now.fast)} answers from this PC.`);
+  } catch (e) { busy = false; paint(); if (e.code === 'stopped') { tell('Still online.'); return; } wanted = e.code === 'no-model' || e.code === 'no-ollama'; tell('Still online. ' + e.message, { bad: true, step: STEP[e.code] || ['Try again', () => turnOffline(want)] }); }
 }
 // What still works, in the words of the menu. [name, how]
 const HERE = [
+  ['Messages', 'your iPhone, over Bluetooth'],
   ['Chats', 'High John and every agent'], ['School and Planner', 'assignments, grades, plans, reminders, the study timer'], ['Knowledge and memory', 'your notes, documents and what Golem remembers'], ['Projects, Crew and Round Table', 'they work, but slowly: one model takes the turns of the whole team'], ['Classroom', 'lessons and practice with your agents'], ['Creations', 'pages, documents and code'], ['Dictation and reading aloud', 'Windows does both on this PC'], ['Algebra', 'worked out exactly, by Golem itself']
 ];
 const SAVED = [['Email', 'what was already loaded, to read and search'], ['Calendar', 'the events from the last sync'], ['Canvas', 'assignments and due dates from the last check']];
@@ -36,7 +59,7 @@ function draw(root, sc) {
   const show = () => {
     if (!d) return; const step = !d.program ? 'ollama' : !d.models.some(m => m.have) ? 'model' : '';
     const now = (d.on && step ? 'It is on, but nothing can answer yet. ' : '') + (d.on && !step ? `${name(d.fast)} answers from this PC. Nothing goes to Gemini or any other AI on the internet.` : step === 'ollama' ? 'First get Ollama, below. It is the free program that runs the model.' : step === 'model' ? 'First get a model, below.' : `${name(d.fast)} is ready to take over from ${state.ai.providers?.find(p => p.id === state.ai.own?.provider)?.label || 'your AI'}.`);
-    fill(box, h('section.group', row('Offline mode', now, toggle(d.on, async (v, e) => { await turnOffline(v); take(state.offline); void e; }, 'Offline mode')), h('p.muted.small', 'Everything in Golem that needs an AI uses the model on this PC while this is on: chats, agents, projects and work in the background. If you still have internet, email, calendar and Canvas keep syncing. You can also switch it from the button with Active or Offline at the top.')),
+    fill(box, h('section.group', row('Offline mode', now, toggle(d.on, async (v, e) => { await turnOffline(v); take(state.offline); void e; }, 'Offline mode')), h('p.muted.small', 'Everything in Golem that needs an AI uses the model on this PC while this is on: chats, agents, projects and work in the background. If you still have internet, email, calendar and Canvas keep syncing. You can also switch it with the button that says Online or Offline at the top.')),
       h('section.group', h('h2', 'Set it up'), row('Ollama', d.running ? `Running${d.version ? ', version ' + d.version : ''}` : d.program ? 'On this PC. Golem starts it when it is needed.' : 'Not on this PC yet. Download it from its own site, run the installer, then press Check again.', h('div.row', !d.program && h('button.btn.sm.primary', { onclick: run(() => call('app:open', { url: d.site })) }, icon('external', 14), 'Open the Ollama page'), h('button.btn.sm', { onclick: act('offline:get') }, 'Check again'))),
         row('Memory and space', `${gb(d.memory.free)} of ${gb(d.memory.total)} memory is free, and ${gb(d.disk)} of space`, d.memory.total < 12e9 ? badge('Small models only', 'warn') : null)),
       h('section.group', h('h2', 'Models'), h('p.muted.small', 'Tried with Golem\'s own tools on a Windows PC with 16 GB of memory and no graphics card. Your PC may be slower or faster.'), h('div.cards.two', d.models.map(model))),

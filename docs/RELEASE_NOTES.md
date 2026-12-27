@@ -7,6 +7,25 @@ Once after this update: open **Systems, Texting and calls** and press **Set up a
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
+## New in 9.3.1
+- **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
+- **It says the real reason.** Golem used to show one sentence for every microphone problem. Now it shows what Windows really said, which switch is off if one is, and what to press.
+- **Test the microphone.** Open **Systems, Voice** and press **Test the microphone**. You see which one Golem uses and whether it hears you. If it fails, **Copy the error** copies the exact words.
+- **Online or Offline, always in sight.** It has a button of its own beside **Active**, and one press switches. It says what it is doing while it switches. If it cannot, it stays online and tells you why right there, with the step that fixes it.
+- **See who answered.** Under every new answer it says which model wrote it, and whether that was on this PC or over the internet.
+
+Installing by hand: run `Golem-Setup-9.3.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.3
+- **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
+- **Answer from your PC.** Write below a conversation and press Enter, and your iPhone sends it. Golem writes to one person at a time. Group chats you read here and answer on the iPhone.
+- **Set up with one button.** Press **Connect my iPhone**. Golem tells you each tap on the iPhone and notices when you have done it. If you connected it with the small check before, this goes quickly.
+- **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
+
+It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.2
 - **Offline mode.** One switch, and Golem thinks with a model on your PC in place of Gemini or any other AI on the internet. It is free, works on a plane or when the internet is down, and nothing you ask leaves the PC. Your chats, agents, projects, Round Table, Crew and Classroom all use it.
 - **Easy to switch.** Press **Active** at the top and choose **Switch to offline mode**. It says **Offline** while it is on.

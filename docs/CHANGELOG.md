@@ -15,6 +15,32 @@ Changed
 - When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
 - A small menu at the right edge of the window no longer reaches past it.
 
+## 9.3.1
+
+New
+- Online or Offline has a button of its own at the top, beside Active. One press switches, and another press while it switches stops that. A note under it says what is going on, and when it does not work, why, with the step that fixes it.
+- Under each new answer: the model, and whether it ran on this PC or over the internet.
+- Systems, Voice: "Test the microphone" shows the microphone in use, how loud it is, and the exact error when it does not open.
+
+Fixed
+- Every microphone problem used to show the same sentence about Windows' settings. Golem now reads the error and Windows' own switches, and only names a cause it can see.
+- When the microphone does not start, Golem tries again, then without the clean-up of the sound, then another microphone. A no from Windows or from Golem's own lock is not asked again.
+- With Windows' speech (the way offline mode listens), a microphone that GolemControl.exe cannot open is opened by Golem's window, and Windows works out the words from that recording. It stays in memory and on this PC.
+- Offline mode uses a model that is on this PC even when none was chosen. Starting Ollama is measured by the clock, and ends early when Ollama closes itself.
+- A failed switch used to jump to another page with a message that went away. The welcome page went on asking for a provider while offline mode was on.
+
+## 9.3.0
+
+New
+- Messages, right under Email: the owner's iPhone messages, over Bluetooth, the way a car gets them. By person and by group, with search, a count of new ones, and names of one's own. No Apple password, no Microsoft account and no internet.
+- An answer to one person, or a text to a new number, is sent by the iPhone after the owner's own press. Golem says when the iPhone refused one, and when it cannot tell whether one went out. It never sends the same one again by itself.
+- Golem guides the pairing: it finds the iPhone, sees whether both halves of Bluetooth are paired, says one tap at a time, and notices when it is done.
+- What an iPhone does not give over Bluetooth is said on the page: photos, older history, what was sent from the iPhone itself, and writing into groups.
+
+Safety
+- No AI gets the messages: not in chats, memory, search, automations or notices. High John can open the page for the owner on a call, and is told nothing of what stands on it. Backups leave them out. A test holds all of this.
+- `GolemPhone.exe` is a program of its own beside GolemControl.exe. It has no internet, writes no file, and knows a fixed list of commands. Its log has no names, numbers or words.
+
 ## 9.2.0
 
 New
