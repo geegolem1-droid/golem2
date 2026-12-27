@@ -203,10 +203,10 @@ class Chats {
           out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
         row.status = out.status; delete row.approvalId;
-        row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;
+        row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation; if (out.result?.card) row.made = out.result.card;
         if (call.name === 'find_plugin_tools' && out.status === 'done') for (const t of out.result.tools) found.add(t.tool);
         if (out.outside) row.detail = clip(`${out.message} ${out.outside}`, 300);
-        if (out.status === 'done' && out.result?.closing) closing = out.result.closing; const plain = { ...out.result }; delete plain.closing; delete plain.outsideAuthor; delete plain.undo; delete plain.open;
+        if (out.status === 'done' && out.result?.closing) closing = out.result.closing; const plain = { ...out.result }; delete plain.closing; delete plain.outsideAuthor; delete plain.undo; delete plain.open; delete plain.card;
         if (near && !closing && out.status === 'done' && small.SAID.has(call.name) && small.single(question.text)) closing = `${out.result.note || 'Done'}: ${spec.summary ? spec.summary(call.args) : spec.title}.`;
         let content = out.status === 'done' ? JSON.stringify(near ? small.slim(plain) : plain) : `${out.status}: ${out.message || ''}`;
         content = clip(content, near ? NEAR.result : 30000);

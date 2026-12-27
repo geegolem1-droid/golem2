@@ -20,7 +20,7 @@ const CHANNELS = new Set([
   'chats:delete', 'chats:get', 'chats:list', 'chats:pin', 'chats:rename', 'chats:retry', 'chats:search', 'chats:send', 'chats:stop',
   'classroom:clear', 'classroom:get', 'classroom:lesson-accept', 'classroom:lesson-remove', 'classroom:lesson-save', 'classroom:list', 'classroom:proof', 'classroom:prove', 'classroom:quiz', 'classroom:retry', 'classroom:send', 'classroom:stop', 'classroom:teacher', 'classroom:teachers',
   'checks:list', 'checks:run', 'checks:set',
-  'creations:download', 'creations:get', 'creations:list', 'creations:remove', 'creations:rename', 'creations:save',
+  'made:list', 'made:look', 'made:tidy', 'creations:download', 'creations:get', 'creations:list', 'creations:remove', 'creations:rename', 'creations:save',
   'command:add-task', 'command:done', 'command:get', 'command:layout',
   'computer:config', 'computer:end', 'computer:go', 'computer:pause', 'computer:picture', 'computer:plan-answer', 'computer:replan', 'computer:resume', 'computer:screens', 'computer:start', 'computer:state', 'computer:stop', 'computer:tell',
   'work:marks', 'browser:work', 'browser:work-get', 'browser:grade', 'browser:rubric', 'work:far', 'work:plan', 'work:doc', 'work:auto', 'work:read-doc', 'work:get', 'work:stop', 'work:forget', 'work:rubric', 'work:file', 'work:check', 'john-memory:get', 'john-memory:set', 'john-memory:try', 'grades:add', 'grades:get', 'grades:remove',
