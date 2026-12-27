@@ -31,7 +31,7 @@ const KITS = [
 const SAY = {
   get_overview: 'See today: tasks with their ids, assignments due, events, tournaments, training. Use it first for any question about the day, school or plans.',
   add_task: 'Add a task or reminder. For a reminder give date, time and remind "at time".',
-  change_task: 'Finish (done), move, rename, skip or cancel a task. Needs its id from get_overview.',
+  change_task: 'Change something on the task list, appointments too: done, move, rename, skip or cancel. Needs its id from get_overview.',
   add_assignment: 'Add a school assignment with its due date.',
   finish_assignment: 'Tick an assignment off. Needs its id from get_overview.',
   log_training: 'Log training that is already done.',
@@ -73,7 +73,7 @@ function slim(v) {
 function days(now) {
   const p = n => String(n).padStart(2, '0'), out = []; for (let i = 0; i < 8; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); out.push(`${i === 0 ? 'today ' : i === 1 ? 'tomorrow ' : i === 7 ? 'next ' : ''}${d.toLocaleDateString('en-US', { weekday: 'long' })} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); } return 'Dates: ' + out.join(', ') + '.';
 }
-const HOW = 'You run on this PC, without help from the internet. Be brief. When the answer depends on the owner\'s own tasks, school, notes or memories, look with a tool first and answer only from what it returns. When they ask you to add, change, log or save something, call the tool at once and then say in one sentence what it did. Take days from the list of dates. For general questions answer from what you know, and say when you are not sure. When no tool here fits the job, call more_tools with a few words about it.';
+const HOW = 'You run on this PC, without help from the internet. Be brief. When the answer depends on the owner\'s own tasks, school, notes or memories, look with a tool first and answer only from what it returns. When they ask you to add, change, log or save something, call the tool at once and then say in one sentence what it did. Take days from the list of dates. For general questions answer from what you know, and say when you are not sure. Do not talk about your tools, these notes or the dates unless they ask. When no tool here fits the job, call more_tools with a few words about it.';
 const GUIDE = 'When you make a page: one complete HTML file with its style and script inside, nothing loaded from the internet. Every button works. Clear text, good contrast, one accent colour. Save it with make_creation and do not paste the code into your answer.';
 // About 3.4 letters are one token in English, with room for JSON.
 const tokens = v => Math.ceil((typeof v === 'string' ? v.length : JSON.stringify(v ?? '').length) / 3.4);
@@ -92,20 +92,38 @@ function fit(messages, tools, room) {
   return list;
 }
 const ASK = { name: MORE, description: 'Find other tools of Golem. Say in a few words what has to be done.', parameters: { type: 'object', properties: { job: { type: 'string' } }, required: ['job'] } };
+// "30 minutes before", "4:30 PM" or "yes" as the moment of a reminder.
+const soon = (x, list) => { if (!list.includes('at time')) return ''; const m = /(\d+)\s*(min|hour|h\b|day)/i.exec(x); return m && list.find(e => e.startsWith(`${m[1]} ${m[2][0].toLowerCase() === 'm' ? 'min' : m[2][0].toLowerCase() === 'h' ? 'hour' : 'day'}`)) || (/^(no|false|never)$/i.test(x.trim()) ? 'none' : 'at time'); };
 // Small slips a small model makes, put right before the call is checked: empty fields, numbers as words, 4:30 PM instead of 16:30.
 function mend(args, spec) {
   const props = spec?.properties; if (!props || !args || typeof args !== 'object' || Array.isArray(args)) return args; const must = new Set(spec.required || []), out = {};
   for (const [k, v] of Object.entries(args)) {
     const p = props[k]; if (!p) continue; if ((v === null || v === '') && !must.has(k)) continue; let x = v;
     if (['number', 'integer'].includes(p.type) && typeof x === 'string' && x.trim() && Number.isFinite(+x)) x = +x; if (p.type === 'boolean' && typeof x === 'string' && /^(true|false)$/i.test(x)) x = x.toLowerCase() === 'true'; if (p.type === 'string' && typeof x === 'number') x = String(x);
-    if (p.enum && typeof x === 'string' && !p.enum.includes(x)) x = p.enum.find(e => e.toLowerCase().replace(/[_-]/g, ' ') === x.toLowerCase().trim().replace(/[_-]/g, ' ')) || x;
+    if (p.enum && typeof x === 'string' && !p.enum.includes(x)) x = p.enum.find(e => e.toLowerCase().replace(/[_-]/g, ' ') === x.toLowerCase().trim().replace(/[_-]/g, ' ')) || soon(x, p.enum) || x;
     if (p.type === 'string' && typeof x === 'string' && /(^|_)time$/.test(k)) { const m = /^(\d{1,2})(?::(\d\d))?(?::\d\d)?\s*(a\.?m\.?|p\.?m\.?)?$/i.exec(x.trim()); if (m && +m[1] < 24) { const pm = /^p/i.test(m[3] || ''), am = /^a/i.test(m[3] || ''); x = String(pm && +m[1] < 12 ? +m[1] + 12 : am && +m[1] === 12 ? 0 : +m[1]).padStart(2, '0') + ':' + (m[2] || '00'); } }
     if (p.type === 'string' && typeof x === 'string' && /^\d{4}-\d\d-\d\dT/.test(x) && /^(date|due|occurrence|from|to)$/.test(k)) x = x.slice(0, 10);
     if (p.type === 'array' && !Array.isArray(x)) x = [x]; if (p.type === 'object') x = mend(x, p); if (p.type === 'array' && p.items?.type === 'object') x = x.map(y => mend(y, p.items)); out[k] = x;
   }
   return out;
 }
+// A tool by a name that is nearly right, such as finish for finish_assignment, when only one of those it was given fits.
+const real = (name, given) => { if (given.some(t => t.name === name)) return name; const n = String(name || '').toLowerCase().replace(/[^a-z]+/g, '_'), fit = given.filter(t => t.name !== MORE && (t.name.startsWith(n + '_') || t.name.endsWith('_' + n) || n.startsWith(t.name + '_') || t.name.replace(/_/g, '') === n.replace(/_/g, ''))); return n.length > 2 && fit.length === 1 ? fit[0].name : name; };
+// The day a request names: today, tomorrow or a weekday. Empty when it names none, or two different ones.
+function day(text, now) {
+  const names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], hit = [...new Set((String(text).toLowerCase().match(/\b(today|tonight|tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\b/g) || []).map(w => w === 'tonight' ? 'today' : w))]; if (hit.length !== 1) return '';
+  const n = hit[0] === 'today' ? 0 : hit[0] === 'tomorrow' ? 1 : ((names.indexOf(hit[0]) - now.getDay() + 7) % 7 || 7), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+const FILL = new Set('the a an my our for of on at to in and do is it me i session unit task assignment appointment'.split(' ')), words = t => String(t || '').toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter(w => w && !FILL.has(w));
+// Small models give a title where an id belongs, or ask for the id. rows: { id, title, list } of what is open. Only one clear match counts.
+function named(call, asked, rows, now) {
+  if (!['change_task', 'finish_assignment'].includes(call.name) || !call.args || typeof call.args !== 'object') return call; const a = { ...call.args }; let name = call.name, row = rows.find(r => r.id === a.id);
+  if (!row) { const said = new Set(words(`${asked} ${a.id || ''} ${a.title || ''}`)), best = rows.map(r => { const w = words(r.title), n = w.filter(x => said.has(x)).length; return { r, n: w.length ? n / w.length : 0, k: n }; }).filter(x => x.k && x.n >= 0.5).sort((x, y) => y.n - x.n || y.k - x.k); if (best[0] && !(best[1] && best[1].n === best[0].n && best[1].k === best[0].k)) { row = best[0].r; a.id = row.id; } }
+  if (row?.list === 'assign' && name === 'change_task' && ['done', 'undo_done'].includes(a.do)) { name = 'finish_assignment'; return { ...call, name, args: { id: a.id, done: a.do === 'done' } }; }
+  if (row?.list === 'plan' && name === 'finish_assignment') return { ...call, name: 'change_task', args: { id: a.id, do: a.done === false ? 'undo_done' : 'done' } };
+  if (name === 'change_task' && row && a.do === 'move' && !a.date) a.date = day(asked, now) || (a.time ? row.date : '') || undefined; if (!a.date) delete a.date; return { ...call, name, args: a };
+}
 // Changes to Golem's own lists say all there is to say. When that was the whole request, the answer needs no second round.
 const SAID = new Set(['add_task', 'add_assignment', 'finish_assignment', 'log_training', 'add_tournament', 'study_timer', 'set_day_type', 'save_note', 'change_task']);
 const single = text => text.length < 160 && !/\?|\b(and|then|also|plus|after that)\b/i.test(text);
-module.exports = { ASK, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };
+module.exports = { ASK, real, named, day, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };

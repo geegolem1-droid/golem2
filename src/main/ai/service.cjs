@@ -4,10 +4,11 @@ const { SPECS, ProviderError, chat, models, checkKey, resolve } = require('./pro
 const { newId } = require('../core/util.cjs'), { fit } = require('../offline/kit.cjs'), { localFetch, Line } = require('../offline/line.cjs');
 const ROOM = 8192, ANSWER = 1800, SLOW = 20 * 60e3, KEEP = '10m'; // how much the model on this PC holds, what is kept free for its answer, and how long it may take
 // Ollama also offers models that run on its makers' computers, under the same address on this PC. Their names end in "cloud".
+const NO_MODEL = 'Offline mode is on, but there is no model on this PC yet. Get one in Systems, Offline mode, or turn offline mode off.';
 const FAR = /(^|[:-])cloud$/i;
 
 class AI {
-  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.running = new Map(); this.used = null; }
+  constructor({ store, vault, audit, fetcher }) { this.store = store; this.vault = vault; this.audit = audit; this.fetcher = fetcher || ((...a) => fetch(...a)); this.near = fetcher || localFetch; this.line = new Line(); this.fits = () => false; this.wake = null; this.running = new Map(); this.used = null; }
   // What the owner chose for when Golem is online.
   own() { const v = this.store.get('ai', {}); return { provider: SPECS[v.provider] ? v.provider : '', model: v.model || '', base: v.base || '', privateMode: !!v.privateMode }; }
   // Offline mode: everything that needs an AI gets the model on this PC, and nothing goes to an AI on the internet.
@@ -27,6 +28,8 @@ class AI {
     return { provider: st.provider, model: st.model || SPECS[st.provider]?.model || '', base: st.base, key: st.provider ? this.vault.get(st.provider) : '' };
   }
   ready() { try { const c = this.config(); resolve(c); return !!c.model; } catch { return false; } }
+  // Why nothing can be asked, in words for the owner.
+  missing(otherwise = 'Choose an AI provider in Systems first.') { return this.offline ? NO_MODEL : otherwise; }
   hears() { const st = this.settings(); return !!SPECS[st.provider]?.audio && this.ready(); }
   isLocal(use) { return this.offline || !!SPECS[(use || this.settings()).provider]?.local; }
   // Asks a provider on the internet whether a key works, so not while offline.
@@ -52,14 +55,14 @@ class AI {
   async chat(messages, { signal, onText, onStart, use, from = '', timeout = 180000, front = false, ...options } = {}) {
     const near = this.offline, config = this.config(use);
     if (near) {
-      if (!config.model) throw new ProviderError('Offline mode is on, but there is no model on this PC yet. Get one in Systems, Offline mode, or turn offline mode off.', 'private');
+      if (!config.model) throw new ProviderError(NO_MODEL, 'private');
       if (messages.some(m => m.audio)) throw new ProviderError('The model on this PC cannot listen to sound.', 'private');
       const big = !!this.local().deep && config.model === this.local().deep, room = big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
     }
     onStart?.(); const id = newId('r'), ctl = new AbortController(), late = () => ctl.abort(new ProviderError('The AI took too long to answer.', 'timeout')); let timer = near ? null : setTimeout(late, timeout), mine = false;
     const stop = () => ctl.abort(signal.reason); if (signal?.aborted) stop(); signal?.addEventListener('abort', stop, { once: true });
     this.running.set(id, ctl);
-    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const r = await chat(config, messages, { ...options, signal: ctl.signal, onText, fetcher: near ? this.near : this.fetcher }); this.used?.(config.provider, { ...r.usage, from, model: config.model }); return r; }
+    try { if (near) { await this.line.turn(front, ctl.signal); mine = true; timer = setTimeout(late, timeout); } const go = () => chat(config, messages, { ...options, signal: ctl.signal, onText, fetcher: near ? this.near : this.fetcher }), r = await go().catch(async e => { if (!near || e.code !== 'network' || !this.wake) throw e; await this.wake(ctl.signal); return go(); }); this.used?.(config.provider, { ...r.usage, from, model: config.model }); return r; }
     catch (e) { if (e.code === 'limit') this.used?.(config.provider, { limited: true, from, model: config.model, max: e.max }); if (ctl.signal.aborted) throw ctl.signal.reason instanceof Error ? ctl.signal.reason : Object.assign(new Error('Stopped.'), { name: 'AbortError' }); throw e; }
     finally { if (mine) this.line.done(); clearTimeout(timer); signal?.removeEventListener('abort', stop); this.running.delete(id); }
   }

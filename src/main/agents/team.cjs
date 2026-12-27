@@ -94,7 +94,7 @@ class Team {
   wake() { if (!this.store.get('projects', []).some(p => ['planning', 'working'].includes(p.status))) return; this.store.update('projects', [], rows => { for (const p of rows) if (['planning', 'working'].includes(p.status)) { p.status = 'stopped'; this.woken.push(p.id); p.note = 'Golem was closed while this was running.'; for (const t of p.tasks) if (t.status === 'working') t.status = 'todo'; } }); }
   worker(id) { const a = this.get(id); if (a.staff) throw new Error(`${a.name} does not do tasks in projects. Write to it in the Group Chat.`); return a; }
   off(id) { return !!this.lockers?.off(id); }
-  ready(lead = '') { if (lead && this.off(lead)) throw new Error(`${this.named(lead)} is switched off. Switch it on in its locker, in the Group Chat.`); if (!this.ai.ready()) throw new Error('Choose an AI provider first, in Systems.'); if (this.permissions.settings().paused) throw new Error('Golem is paused. Resume it first.'); }
+  ready(lead = '') { if (lead && this.off(lead)) throw new Error(`${this.named(lead)} is switched off. Switch it on in its locker, in the Group Chat.`); if (!this.ai.ready()) throw new Error(this.ai.missing('Choose an AI provider first, in Systems.')); if (this.permissions.settings().paused) throw new Error('Golem is paused. Resume it first.'); }
   // chatId: the direct message this grew out of. It becomes the project's conversation.
   // code: who writes the code of it, 'codebot' or 'chatgpt'. Empty when nobody chose.
   start({ title, goal, by = 'owner', chatId = '', outside = false, who = '', via = '', lead = '', code = '' }) {

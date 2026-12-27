@@ -19,7 +19,7 @@ const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
   // context: async query => [{ kind, title, text, ref, untrusted }] extra material picked for this question
   constructor({ store, ai, actions, memory, audit, prefs, now = () => new Date() }) {
-    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
+    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.online = () => true; this.idle = () => false; this.open = () => []; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
   }
   emit(e) { for (const fn of this.listeners) fn(e); }
   index() { return this.store.get('chats', []); }
@@ -97,7 +97,7 @@ class Chats {
     for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
     const wish = clip(goal || question.text, 4000);
     for (const [id, title] of [...seen].slice(-3)) {
-      const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = null, looks = [], missed = '', fixed = 0, best = null;
+      const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = this.ai.offline ? [] : null, looks = [], missed = '', fixed = 0, best = null;
       const show = ran => { row.checks = ran.map(c => ({ name: c.name, ok: c.ok, why: c.ok ? '' : clip(c.why, 200) })); };
       const base = [...talk, ...(talk.at(-1).role === 'user' ? [] : reply.text && talk.at(-1).role === 'tool' ? [{ role: 'assistant', content: reply.text }] : [])];
       const send = async (start, pics, end, tools) => {
@@ -167,7 +167,7 @@ class Chats {
       const guided = !!(boosted && this.boost.settings().on), habit = this.habits?.forChat(cmd ? '' : question.text, { found: far.habits, skip: guided ? ['make-creations'] : [] }); if (habit?.title) used.push({ kind: 'plugin', title: habit.title, ref: '' });
       // High John always hears what memory he has. Any other agent hears it when the owner asks about it.
       const known = !question.mail && open && this.streams && (!who || /\bmemor|supermemory|\bremember/i.test(question.text)) ? !who ? this.streams.aboutMe(question.texted ? { call: true } : { bad: far.bad, secret: !!chat.private }) : this.streams.cloud?.on ? 'The owner\'s Supermemory is connected. What fits their question was looked up there for you' + (far.bad ? ', but it did not answer this time.' : '.') : 'Supermemory is not connected.' : !who && question.texted && !open ? 'Your memory is not switched on for texts, so you cannot look back here. They switch it on in Golem: Knowledge, High John\'s memory, Memory in texts and calls. Say so when they ask about it.' : !who && !open && !question.mail ? 'The owner closed your memory in your locker. When they ask about it, say so.' : '';
-      const facts = near ? [small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', boosted && small.GUIDE,
+      const facts = near ? [small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, !this.online() && 'There is no internet now: no web, new email, new calendar or Canvas news, texts or calls. What Golem saved is there. Say so when they ask for one of these.', question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', boosted && small.GUIDE,
         cmd && `The owner started "${cmd.title}" from a plugin. Do what it says, within your rules:\n${clip(cmd.text, 5000)}`,
         (notes.length > 0 || back.length > 0) && 'You remember about the owner:\n' + [...notes.map(m => `- ${m.text}`), ...back.map(b => `- ${b.text}`)].slice(0, 8).map(t => clip(t, 220)).join('\n'),
         ...extra.slice(0, 5).map(x => x.untrusted ? fence(x.title, clip(x.text, 1500)) : `${x.title}:\n${clip(x.text, 1500)}`)].filter(Boolean).join('\n') : [question.mail && 'The owner asked this by email, and your answer goes back by email. Keep it short and in plain text. Never put keys, passwords or the content of private files in it; say that it is in Golem instead. You cannot start or approve anything from here.', `Right now it is ${now.toLocaleString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.`,
@@ -184,9 +184,10 @@ class Chats {
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
       const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: `<app_notes>\n${facts}\n</app_notes>\n\n${question.text || 'Look at this picture.'}`, images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
-      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name)); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
+      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
+      let given = [];
       const use = async call => {
-        signal.throwIfAborted();
+        signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now)); }
         if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
         const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
@@ -213,7 +214,7 @@ class Chats {
       push(); const last = near ? NEAR.steps : MAX_STEPS;
       for (let step = 0; ; step++) {
         const before = reply.text ? reply.text + '\n\n' : '';
-        const tools = kit(), say = list => ask(talk, { signal, tools: step < last && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
+        const tools = given = kit(), say = list => ask(talk, { signal, tools: step < last && (!meter || meter.spare()) ? list : [], onText: t => { reply.text = before + t; push(); } }); let r;
         // Not every model can see. The question matters more than the picture of the page next to it.
         if (glance.length && !step) try { r = await say(tools); } catch (e) { if (e.code !== 'request') throw e; const last = talk.at(-1); last.images = question.images; last.content += '\n\n[Your AI model could not look at the picture of the page. Say so.]'; r = null; } if (!r)
         // A provider refuses the whole message over one tool it dislikes. Plugins must never take the chat down with them.
