@@ -74,7 +74,7 @@ test('only the Development team can use it, only when the owner picks it', async
 });
 test('Offline mode switches it off, also in the middle of an answer', async () => {
   const { core, call } = await ready(); let hang; world.answer = () => new Promise(r => { hang = r; }); const going = core.copilot.chat({ model: 'auto' }, [user('Write it')]); await until(() => hang, 'the question'); core.ai.save({ privateMode: true }); await assert.rejects(going, { code: 'private' }); assert.equal(world.clients.at(-1).dead, true); const n = world.started;
-  await assert.rejects(chat(core, [user('Hi')]), { code: 'private' }); await assert.rejects(call('copilot:check'), /Local-only/); await assert.rejects(call('copilot:connect'), /Local-only/); assert.equal((await call('copilot:get')).offline, true); assert.equal(world.started, n); core.ai.save({ privateMode: false }); world.answer = () => ({ text: 'Back.' }); assert.equal((await chat(core, [user('Hi')])).text, 'Back.'); await core.copilot.end();
+  await assert.rejects(chat(core, [user('Hi')]), { code: 'private' }); await assert.rejects(call('copilot:check'), /Offline mode/); await assert.rejects(call('copilot:connect'), /Offline mode/); assert.equal((await call('copilot:get')).offline, true); assert.equal(world.started, n); core.ai.save({ privateMode: false }); world.answer = () => ({ text: 'Back.' }); assert.equal((await chat(core, [user('Hi')])).text, 'Back.'); await core.copilot.end();
 });
 
 // ---- answering ----
