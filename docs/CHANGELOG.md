@@ -2,6 +2,13 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.0.1
+
+New
+- Menu sounds, of machined metal: a tick when the mouse comes onto a menu button, a click, a menu that opens or closes, a switch that goes on or off, something that worked, and a mistake. Systems, Menu sounds has a volume and an off switch. They are on at first, at half volume.
+- One sound at a time, so moving over many buttons does not rattle. They play over the song without stopping it.
+- They are silent while somebody talks to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked, frozen or put away.
+
 ## 9.0.0
 
 New

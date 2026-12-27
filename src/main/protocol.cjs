@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), { FRAME } = require('./creations/creations.cjs');
 const ROOT = path.join(__dirname, '..');
 const FOLDERS = { shell: 'renderer/shell', assets: 'renderer/assets', shared: 'shared' };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8' };
 const CSP = {
   shell: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src golem://creation; frame-ancestors 'none'"
 };

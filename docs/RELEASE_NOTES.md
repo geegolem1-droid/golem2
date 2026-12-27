@@ -1,3 +1,9 @@
+## New in 9.0.1
+- **Menu sounds.** Menus, buttons and switches now click like machined metal. There are eight sounds, from a light tick when the mouse moves over a menu to one for something that worked and one for a mistake.
+- **As loud as you like.** Open **Systems, Menu sounds** to change the volume or switch them off. They play over your song, and stay silent while you talk to Golem or Anansi, on calls, and while Golem is locked or frozen.
+
+Installing by hand: run `Golem-Setup-9.0.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.0
 - **Round Table.** For jobs that need both teams, like planning around your calendar and also research or code. Open **Agents, Round Table**, write the job, and press **Give it to Chronos**. He writes the plan, and Gid Bot checks it, starts it and watches it. You can also just ask Chronos in his chat.
 - **See everybody work.** Every agent at the table has its own browser, and you see all of them live. Click one for a closer look. The agents can look at each other's pages too, but each keeps its own workspace.
