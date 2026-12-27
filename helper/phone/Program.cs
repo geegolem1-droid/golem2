@@ -12,7 +12,7 @@ namespace Golem.Phone
     // The owner's iPhone over Bluetooth. Started by Golem, talks only over its own input and output, one JSON line per message, and knows a fixed list of commands. It has no internet, writes no file and keeps nothing.
     internal static class Program
     {
-        private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 }; private static readonly object Out = new object(); private static StreamWriter output; private static Session session;
+        private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 }; private static readonly object Out = new object(); private static StreamWriter output; private static Session session; private static Guide guide;
         private static void Write(object o) { string s; lock (Json) s = Json.Serialize(o); lock (Out) { output.WriteLine(s); output.Flush(); } }
         private static string Str(Dictionary<string, object> a, string k, int max) { object v; if (!a.TryGetValue(k, out v) || v == null) return ""; var s = v as string; if (s == null || s.Length > max) throw new Exception(k + " is not valid."); return s; }
         private static int Int(Dictionary<string, object> a, string k, int def, int min, int max) { object v; if (!a.TryGetValue(k, out v) || v == null) return def; int n = Convert.ToInt32(v); if (n < min || n > max) throw new Exception(k + " is out of range."); return n; }
@@ -41,7 +41,7 @@ namespace Golem.Phone
             switch (cmd)
             {
                 case "hello": return D("version", "1.0.0", "bluetooth", session.State);
-                case "phones": return session.Phones().Select(p => (object)D("id", p.Id, "name", p.Name, "connected", p.Connected, "phone", p.IsPhone)).ToList();
+                case "phones": return session.Phones().Select(p => (object)D("id", p.Id, "name", p.Name, "connected", p.Connected, "phone", p.IsPhone, "both", p.Low && p.Classic)).ToList();
                 case "ready": session.Ready(); return true;
                 case "connect": return session.Connect(Str(a, "phone", 400));
                 case "disconnect": session.Close(); return true;
@@ -51,13 +51,20 @@ namespace Golem.Phone
                 case "send": return D("handle", session.Send(Str(a, "to", 120), Str(a, "text", 4000)));
                 case "notes": session.StartNotes(Str(a, "phone", 400)); return true;
                 case "log": lock (session.Log) return session.Log.ToList();
-                case "phonelink": return Process.GetProcessesByName(PhoneLink).Length > 0;
-                // Only one PC program at a time gets a phone's messages. Pressed by the owner; Phone Link opens again like any app.
-                case "phonelink_close": { int n = 0; foreach (var p in Process.GetProcessesByName(PhoneLink)) try { p.Kill(); p.WaitForExit(4000); n++; } catch (Exception) { /* closed by itself */ } return n; }
+                case "phonelink": return Session.PhoneLinkOpen;
+                case "phonelink_close": return Session.ClosePhoneLink();
+                // The guided way. It runs beside the other commands and tells its steps as events: guide { step, more }, and at the end the phone's id with the step "ready".
+                case "guide": if (guide == null) guide = new Guide(session, (step, more) => Write(D("event", "guide", "step", step, "more", more)))
+#if PRETEND
+                    { Patience = 300, Settle = 300 }
+#endif
+                    ; if (!guide.Running) new Thread(() => { string id = null; try { id = guide.Run(); } catch (Exception e) { session.Say("The guide stopped: " + Session.Why(e)); } string name = ""; if (id != null) try { name = session.Phones().Where(p => p.Id == id).Select(p => p.Name).FirstOrDefault() ?? ""; } catch (Exception) { /* the name can wait */ } Write(D("event", "guide", "step", id == null ? "end" : "ready", "more", id ?? "", "name", name)); }) { IsBackground = true }.Start(); return true;
+                case "guide_next": { object v; a.TryGetValue("yes", out v); if (guide != null) guide.Next(!(v is bool) || (bool)v); return true; }
+                case "guide_afresh": if (guide != null) guide.Afresh(); return true;
+                case "guide_stop": if (guide != null) guide.Stop(); return true;
                 default: throw new Exception("Unknown command.");
             }
         }
-        internal const string PhoneLink = "PhoneExperienceHost";
         private static object Who(Person p) { return D("name", p.Name, "tel", p.Tel, "email", p.Email); }
     }
 }

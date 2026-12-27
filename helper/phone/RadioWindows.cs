@@ -15,22 +15,58 @@ using Windows.Networking.Sockets;
 
 namespace Golem.Phone
 {
-    // Windows' own Bluetooth, only its public parts. It uses phones that the owner already paired in Windows and never pairs, unpairs or searches for one.
+    // Windows' own Bluetooth, only its public parts. It never searches for phones. It uses one that the owner paired in Windows, asks for the other half of that same phone, and takes one out of Windows only when the owner presses for it.
     internal sealed class RadioWindows : IRadio
     {
         private static readonly Guid Mas = Short(0x1132), Mns = Short(0x1133); private RfcommServiceProvider provider; private StreamSocketListener listener;
-        private BluetoothLEDevice le; private GattSession gatt; private GattDeviceService service; private GattCharacteristic control, source, data; private int round; private BluetoothLEAdvertisementPublisher invite;
+        private BluetoothLEDevice le; private GattSession gatt; private GattDeviceService service; private GattCharacteristic control, source, data; private int round; private BluetoothLEAdvertisementPublisher invite; private GattServiceProvider door; private DeviceWatcher came; private readonly Dictionary<string, string> near = new Dictionary<string, string>();
         private static Guid Short(int n) { return new Guid(n, 0, 0x1000, 0x80, 0, 0, 0x80, 0x5F, 0x9B, 0x34, 0xFB); }
         private static T Get<T>(Windows.Foundation.IAsyncOperation<T> op, int ms = 20000) { var t = op.AsTask(); if (!t.Wait(ms)) { op.Cancel(); throw new TimeoutException("Windows Bluetooth did not answer in time."); } return t.Result; }
         private static void Do(Windows.Foundation.IAsyncAction op, int ms = 20000) { var t = op.AsTask(); if (!t.Wait(ms)) { op.Cancel(); throw new TimeoutException("Windows Bluetooth did not answer in time."); } }
 
         public string State() { var a = Get(BluetoothAdapter.GetDefaultAsync()); if (a == null) return "none"; var r = Get(a.GetRadioAsync()); return r != null && r.State == RadioState.On ? "on" : "off"; }
+        private static bool Named(string n) { return (n ?? "").IndexOf("iphone", StringComparison.OrdinalIgnoreCase) >= 0; }
+        // The Low Energy halves that Windows has paired: name and address. An iPhone's real address is the same in both halves.
+        private static List<KeyValuePair<string, ulong>> Lows()
+        {
+            var r = new List<KeyValuePair<string, ulong>>(); foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)))) try { using (var d = Get(BluetoothLEDevice.FromIdAsync(i.Id))) r.Add(new KeyValuePair<string, ulong>(i.Name, d == null ? 0 : d.BluetoothAddress)); } catch (Exception) { /* cannot be opened right now */ } return r;
+        }
         public List<Device> Phones()
         {
-            var r = new List<Device>();
+            var r = new List<Device>(); var lows = Lows();
             foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true))))
-                try { using (var d = Get(BluetoothDevice.FromIdAsync(i.Id))) if (d != null) r.Add(new Device { Id = i.Id, Name = i.Name, Connected = d.ConnectionStatus == BluetoothConnectionStatus.Connected, IsPhone = d.ClassOfDevice.MajorClass == BluetoothMajorClass.Phone }); } catch (Exception) { /* a device that Windows cannot open right now */ }
+                try { using (var d = Get(BluetoothDevice.FromIdAsync(i.Id))) if (d != null) { var c = d.ClassOfDevice; ulong at = d.BluetoothAddress; r.Add(new Device { Id = i.Id, Name = i.Name, Connected = d.ConnectionStatus == BluetoothConnectionStatus.Connected, IsPhone = c.MajorClass == BluetoothMajorClass.Phone || Named(i.Name), Low = lows.Any(l => l.Value == at || l.Key == i.Name), Kind = c.MajorClass + "/" + c.MinorClass }); } } catch (Exception) { /* a device that Windows cannot open right now */ }
+            // An iPhone that came in through the door has only the Low Energy half at first.
+            foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)))) if (Named(i.Name) && !r.Any(x => x.Name == i.Name)) r.Add(new Device { Id = i.Id, Name = i.Name, IsPhone = true, Classic = false, Low = true, Kind = "Low Energy" });
             return r;
+        }
+        private static bool IsLow(string id) { return id.StartsWith("BluetoothLE#", StringComparison.OrdinalIgnoreCase); }
+        // 111F calls, 112F contacts, 1132 messages, 110A music. Other makers' numbers only count.
+        public string Offers(string id)
+        {
+            using (var d = Get(BluetoothDevice.FromIdAsync(id)))
+            {
+                if (d == null) return "Windows cannot open it"; var a = Get(d.GetRfcommServicesAsync(BluetoothCacheMode.Uncached), 40000); if (a.Error != BluetoothError.Success) return "not reached (" + a.Error + ")"; int other = 0; var known = new List<string>();
+                foreach (var s in a.Services) using (s) { var u = s.ServiceId.Uuid.ToString("D").ToUpperInvariant(); if (u.EndsWith("-0000-1000-8000-00805F9B34FB")) known.Add(u.Substring(4, 4)); else other++; } return string.Join(" ", known.OrderBy(x => x)) + (other > 0 ? " and " + other + " of its own" : "") + (known.Count + other == 0 ? "nothing" : "");
+            }
+        }
+        private static void Who(string id, out string name, out ulong at)
+        {
+            if (IsLow(id)) using (var d = Get(BluetoothLEDevice.FromIdAsync(id))) { if (d == null) throw new IOException("Windows cannot open this phone."); name = d.Name; at = d.BluetoothAddress; } else using (var d = Get(BluetoothDevice.FromIdAsync(id))) { if (d == null) throw new IOException("Windows cannot open this phone."); name = d.Name; at = d.BluetoothAddress; }
+        }
+        // Asks for the half that is missing. When both screens show a number, the owner says whether it is the same.
+        public void Complete(string id, Func<string, bool> same, Action<string> log)
+        {
+            string name; ulong at; Who(id, out name, out at); DeviceInformation other = null; if (IsLow(id)) { var d = Get(BluetoothDevice.FromBluetoothAddressAsync(at)); if (d != null) other = d.DeviceInformation; } else { List<string> ids; lock (near) ids = near.Where(x => x.Value == name || Named(x.Value)).Select(x => x.Key).ToList(); var d = ids.Count > 0 ? Get(BluetoothLEDevice.FromIdAsync(ids[0])) : Get(BluetoothLEDevice.FromBluetoothAddressAsync(at)); if (d != null) other = d.DeviceInformation; }
+            if (other == null) throw new IOException("Windows does not see the other half."); if (other.Pairing.IsPaired) { log("The other half is paired already."); return; } var c = other.Pairing.Custom;
+            Windows.Foundation.TypedEventHandler<DeviceInformationCustomPairing, DevicePairingRequestedEventArgs> asked = (_, e) => { var wait = e.GetDeferral(); try { if (e.PairingKind == DevicePairingKinds.ConfirmOnly || same(e.Pin)) e.Accept(); } finally { wait.Complete(); } };
+            c.PairingRequested += asked; try { var r = Get(c.PairAsync(DevicePairingKinds.ConfirmOnly | DevicePairingKinds.ConfirmPinMatch, DevicePairingProtectionLevel.Encryption), 90000); log("Pairing the other half: " + r.Status); } finally { c.PairingRequested -= asked; }
+        }
+        public int Unpair(string id, Action<string> log)
+        {
+            string name; ulong at; Who(id, out name, out at); StopNotes(); int n = 0;
+            foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)))) { bool same = i.Name == name; if (!same) try { using (var d = Get(BluetoothLEDevice.FromIdAsync(i.Id))) same = d != null && d.BluetoothAddress == at; } catch (Exception) { /* not this one */ } if (same) { var r = Get(i.Pairing.UnpairAsync(), 30000); log("Removed the Low Energy half: " + r.Status); if (r.Status == DeviceUnpairingResultStatus.Unpaired) n++; } }
+            foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true)))) if (i.Id == id) { var r = Get(i.Pairing.UnpairAsync(), 30000); log("Removed the ordinary half: " + r.Status); if (r.Status == DeviceUnpairingResultStatus.Unpaired) n++; } return n;
         }
         // The record that tells the phone where to bring its news: name, "messages, version 1.4", and what this side understands.
         public void ListenForNews(Action<Stream> came, Action<string> log)
@@ -41,11 +77,20 @@ namespace Golem.Phone
             provider.SdpRawAttributes[0x0009] = new byte[] { 0x35, 0x08, 0x35, 0x06, 0x19, 0x11, 0x34, 0x09, 0x01, 0x04 }.AsBuffer(); provider.SdpRawAttributes[0x0317] = new byte[] { 0x0A, 0, 0, 0, 0x7F }.AsBuffer();
             var name = System.Text.Encoding.ASCII.GetBytes("Golem messages"); provider.SdpRawAttributes[0x0100] = new byte[] { 0x25, (byte)name.Length }.Concat(name).ToArray().AsBuffer(); provider.StartAdvertising(listener);
         }
-        // A short radio message that says "I am looking for Apple's notification service". Accessories do the same. Windows may refuse this kind.
+        // Two radio messages. The first one can be answered: it opens a door on this PC, so that the phone can come in over Low Energy and be paired with that half too. Behind the door is one line of text, only for paired devices.
+        // The second says "I am looking for Apple's notification service". Accessories do the same, and iPhones show their switches for messages to those.
         public void Invite(Action<string> log)
         {
-            var a = new BluetoothLEAdvertisement(); a.DataSections.Add(new BluetoothLEAdvertisementDataSection(BluetoothLEAdvertisementDataTypes.ServiceSolicitation128BitUuids, new byte[] { 0xD0, 0x00, 0x2D, 0x12, 0x1E, 0x4B, 0x0F, 0xA4, 0x99, 0x4E, 0xCE, 0xB5, 0x31, 0xF4, 0x05, 0x79 }.AsBuffer()));
-            invite = new BluetoothLEAdvertisementPublisher(a); invite.StatusChanged += (_, e) => log("Asking for notifications by radio: " + e.Status + (e.Error == BluetoothError.Success ? "" : ", " + e.Error)); invite.Start();
+            try { var a = Get(BluetoothAdapter.GetDefaultAsync()); if (a != null) log("This PC's Bluetooth: Low Energy " + (a.IsLowEnergySupported ? "yes" : "no") + ", can be reached " + (a.IsPeripheralRoleSupported ? "yes" : "no") + ", safe pairing " + (a.AreLowEnergySecureConnectionsSupported ? "yes" : "no")); } catch (Exception e) { log("This PC's Bluetooth: " + e.Message); }
+            try
+            {
+                var made = Get(GattServiceProvider.CreateAsync(new Guid("6f1d2c50-3b7e-4c61-9a52-0b8f5e7d9a10"))); if (made.Error != BluetoothError.Success) throw new IOException(made.Error.ToString()); door = made.ServiceProvider;
+                Get(door.Service.CreateCharacteristicAsync(new Guid("6f1d2c51-3b7e-4c61-9a52-0b8f5e7d9a10"), new GattLocalCharacteristicParameters { CharacteristicProperties = GattCharacteristicProperties.Read, ReadProtectionLevel = GattProtectionLevel.EncryptionRequired, StaticValue = System.Text.Encoding.ASCII.GetBytes("Golem").AsBuffer() }));
+                door.AdvertisementStatusChanged += (_, e) => log("Open for Low Energy: " + e.Status + (e.Error == BluetoothError.Success ? "" : ", " + e.Error)); door.StartAdvertising(new GattServiceProviderAdvertisingParameters { IsConnectable = true, IsDiscoverable = true });
+            }
+            catch (Exception e) { log("This PC cannot be reached over Low Energy: " + e.Message); }
+            try { var a = new BluetoothLEAdvertisement(); a.DataSections.Add(new BluetoothLEAdvertisementDataSection(BluetoothLEAdvertisementDataTypes.ServiceSolicitation128BitUuids, new byte[] { 0xD0, 0x00, 0x2D, 0x12, 0x1E, 0x4B, 0x0F, 0xA4, 0x99, 0x4E, 0xCE, 0xB5, 0x31, 0xF4, 0x05, 0x79 }.AsBuffer())); invite = new BluetoothLEAdvertisementPublisher(a); invite.StatusChanged += (_, e) => log("Asking for notifications by radio: " + e.Status + (e.Error == BluetoothError.Success ? "" : ", " + e.Error)); invite.Start(); } catch (Exception e) { log("Asking for notifications by radio: " + e.Message); }
+            try { came = DeviceInformation.CreateWatcher(BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected)); came.Added += (_, i) => { lock (near) near[i.Id] = i.Name; log("Connected over Low Energy: " + (Named(i.Name) ? "an iPhone" : i.Name == "" ? "a device without a name" : "another device") + (i.Pairing.IsPaired ? ", paired" : ", not paired")); }; came.Removed += (_, i) => { lock (near) near.Remove(i.Id); }; came.Updated += (_, i) => { }; came.Start(); } catch (Exception e) { log("Watching for Low Energy: " + e.Message); }
         }
         public Line OpenMessages(string id)
         {
@@ -61,7 +106,10 @@ namespace Golem.Phone
         {
             StopNotes(); int mine = ++round; string name; ulong address; using (var d = Get(BluetoothDevice.FromIdAsync(id))) { if (d == null) throw new IOException("Windows cannot open this phone."); name = d.Name; address = d.BluetoothAddress; }
             foreach (var i in Get(DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)))) { if (i.Name != name) continue; le = Get(BluetoothLEDevice.FromIdAsync(i.Id)); if (le != null) break; }
-            if (le == null) le = Get(BluetoothLEDevice.FromBluetoothAddressAsync(address)); if (le == null) throw new IOException("Windows has no Low Energy connection to this phone, so its notifications cannot come in.");
+            if (le == null) le = Get(BluetoothLEDevice.FromBluetoothAddressAsync(address));
+            if (le == null) { List<string> ids; lock (near) ids = near.Where(x => x.Value == name || Named(x.Value)).Select(x => x.Key).ToList(); foreach (var x in ids) { le = Get(BluetoothLEDevice.FromIdAsync(x)); if (le != null) break; } } // it came in by itself, through the door
+            if (le == null) throw new IOException("Windows has no Low Energy connection to this phone, so its notifications cannot come in.");
+            if (!le.DeviceInformation.Pairing.IsPaired) { log("The Low Energy half is not paired yet. Asking for it."); var r = Get(le.DeviceInformation.Pairing.PairAsync(DevicePairingProtectionLevel.Encryption), 60000); log("Pairing the Low Energy half: " + r.Status); }
             gatt = Get(GattSession.FromDeviceIdAsync(le.BluetoothDeviceId)); gatt.MaintainConnection = true;
             Action hook = () =>
             {
@@ -74,7 +122,7 @@ namespace Golem.Phone
         private static void Subscribe(GattCharacteristic c) { var s = Get(c.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify)); if (s != GattCommunicationStatus.Success) throw new IOException("The phone did not start its notifications (" + s + ")."); }
         public void WriteNotes(byte[] ask) { var c = control; if (c == null) throw new IOException("Notifications are not connected."); var s = Get(c.WriteValueAsync(ask.AsBuffer(), GattWriteOption.WriteWithResponse)); if (s != GattCommunicationStatus.Success) throw new IOException("Not allowed yet (" + s + ")."); }
         private void StopNotes() { round++; control = source = data = null; if (service != null) { service.Dispose(); service = null; } if (gatt != null) { gatt.Dispose(); gatt = null; } if (le != null) { le.Dispose(); le = null; } }
-        public void Dispose() { StopNotes(); try { if (invite != null) invite.Stop(); } catch (Exception) { /* closing anyway */ } try { if (provider != null) provider.StopAdvertising(); } catch (Exception) { /* closing anyway */ } if (listener != null) listener.Dispose(); }
+        public void Dispose() { StopNotes(); try { if (invite != null) invite.Stop(); } catch (Exception) { /* closing anyway */ } try { if (door != null) door.StopAdvertising(); } catch (Exception) { /* closing anyway */ } try { if (came != null) came.Stop(); } catch (Exception) { /* closing anyway */ } try { if (provider != null) provider.StopAdvertising(); } catch (Exception) { /* closing anyway */ } if (listener != null) listener.Dispose(); }
 
         private sealed class All : IDisposable { private readonly IDisposable[] all; public All(params IDisposable[] all) { this.all = all; } public void Dispose() { foreach (var x in all) try { x.Dispose(); } catch (Exception) { /* closed by the phone */ } } }
         // Reading and writing are two streams in Windows; the protocol wants one.
