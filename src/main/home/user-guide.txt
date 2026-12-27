@@ -387,6 +387,23 @@ Is it still not right? Let Claude fix it:
 
 A page made here has no internet, so it cannot load outside pictures, maps or scripts. Golem keeps what you type into it, up to 200 KB for each page, if the page saves it. To start fresh: the three dots, **Clear what is saved in it**. A downloaded copy in your browser has its own memory. React components and Mermaid diagrams, which Claude can show, are kept as code but not shown as a preview.
 
+### GitHub Copilot, for code
+
+The agents of your Development team can write code with GitHub Copilot, on the plan of your own GitHub account. The student plan works.
+
+1. Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. Golem downloads GitHub's own Copilot program, about 97 MB.
+2. GitHub's page opens in your usual browser. Sign in and allow it. It also asks for access to your repositories and gists: GitHub asks that of everybody who uses this program, and Golem gives Copilot nothing to open or change them with.
+3. If Golem says **Copilot is not on yet**, follow the steps it shows, then press **Check again**. GitHub may ask you to sign in once more. If GitHub only offers plans that cost money, do not buy one: the student plan can take some days.
+4. Switch it on for an agent. CodeBot is the one to start with. For a single project, open it and press its AI button.
+
+Good to know:
+
+- **Credits.** Your plan has a set amount for each month, and the page shows what is left. A big page can use many. When they are gone, Golem's own AI carries on and says so.
+- **Which model** answers is Copilot's choice on the student plan. The answer says which one it was.
+- **It asks like the others.** Copilot cannot run commands or open files by itself. It has the tools of that agent, and your permissions count as always.
+- **Local-only mode** switches it off.
+- **Disconnect** signs out, removes the program, and gives the agents back what they had.
+
 ### The Studio: videos, 3D models and games
 
 Your **Animation Agent** in the Development team makes videos, 3D models and games with Blender. Blender is a free program that runs on your PC. Golem finds it by itself when it is installed.

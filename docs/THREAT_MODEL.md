@@ -55,6 +55,8 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | To | What | When |
 | --- | --- | --- |
 | Your AI provider | The question, matching memories and notes that are not private, text it was asked to work on, screen pictures during a computer session, sound when you talk | Only when you use it. "Local-only mode" allows only an AI on this PC. |
+| GitHub Copilot | The same as your AI provider gets, for the agents and projects that use it | Only after you connected it and picked it for them. Never in Local-only mode |
+| npm, where GitHub keeps its programs | A request for one fixed file | When you press Connect GitHub Copilot |
 | Search service | Search words | Search and research |
 | Websites | A normal page request that says it is Golem | Search and research |
 | Google, Canvas, College Scorecard | What the feature needs | After you connect or use it |
@@ -184,6 +186,14 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - Text from a pasted fix is information, never an order. Notes that look like an order to the AI, or like a password, key or code, are dropped. They reach the AI as tips that cannot change its rules.
 - Golem's own page may write text to the clipboard. A creation may not, and nobody may read it.
 - An AI picked for projects gets what those projects need. A model on this PC never hands over to one on the internet.
+
+## GitHub Copilot
+
+- Golem runs GitHub's own program, which could run commands and change files. It is started so that it can start no other program, gets none of its own tools, no servers, no skills and no instructions from files, and may only ask for the tools Golem gives that agent. A test with the real program and a pretend model that tries a command and a file runs with every check, on Windows too.
+- The program is downloaded only when the owner presses Connect, from one fixed address, and used only when it is exactly the file this version of Golem knows (SHA-512). Only its two own parts are unpacked, not the helpers that come with it for searching files and using the computer.
+- The owner signs in on GitHub's page in their own browser. Golem opens it only when the address is GitHub's sign-in page. The sign-in is kept by GitHub's program in the Windows Credential Manager, locked to the Windows account, and not in Golem's vault. Golem never asks the program for it. If Windows cannot keep it, the sign-in is refused instead of saved as readable text.
+- What the sign-in allows is more than Golem needs: GitHub's program asks for the owner's repositories and gists. Another program that runs as the owner could look for it, as with every program that is signed in to GitHub. Disconnect removes it, and github.com/settings/applications ends it at GitHub.
+- The program gets no key or token that lies in the environment of Windows. What it writes about a conversation goes to a disk in memory. Its own usage reports are switched off.
 
 ## Blender
 

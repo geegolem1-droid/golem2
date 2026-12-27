@@ -2,6 +2,13 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## NEXT
+
+New
+- GitHub Copilot, under Systems, Connections: the agents of the Development team can write code with it, on the owner's own plan. Connect downloads GitHub's program, opens GitHub's sign-in in the usual browser, and says in plain words when the plan is not on yet and where to switch it on. The page shows the credits of the month and who uses it.
+- It is off for every agent until the owner switches it on, for an agent or for one Development project. When the credits are gone, Golem's own AI carries on and says so.
+- Copilot has only the tools Golem gives that agent. It cannot run commands or open files by itself, and Local-only mode switches it off.
+
 ## 9.1.1
 
 New

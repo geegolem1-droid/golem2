@@ -85,7 +85,9 @@ class Team {
   projects() { return this.store.get('projects', []).map(p => this.view(p)); }
   settings(id) { return this.store.get('projects', []).find(x => x.id === id) || {}; }
   // The AI for one project. Without one it follows the choice for all projects.
-  setAI(id, pick) { this.project(id); this.change(id, x => { if (pick?.provider) x.ai = this.boost.valid(pick); else delete x.ai; }); this.audit.add({ actor: 'owner', action: 'AI for a project changed', target: this.project(id).title }); }
+  setAI(id, pick) { this.project(id); this.change(id, x => { if (pick?.provider) x.ai = this.boost.valid(pick, { code: this.codes({ project: id }) }); else delete x.ai; }); this.audit.add({ actor: 'owner', action: 'AI for a project changed', target: this.project(id).title }); }
+  // May this agent or this project use an AI that is only for code? The Development team, and agents the owner made that belong to no team.
+  codes({ project = '', who = '' }) { if (project) return this.lead(project) === DEV; const a = this.list().find(x => x.id === who); return !!a && !a.staff && !a.outside && (a.dept === 'development' || (!a.dept && !a.builtIn)); }
   project(id) { const p = this.store.get('projects', []).find(x => x.id === id); if (!p) throw new Error('That project is gone.'); return this.view(p); }
   // A task whose agent is waiting for an OK shows that, instead of just "working".
   view(p) { const asks = this.permissions.pending(); return { ...p, leader: this.lead(p), leadName: this.named(this.lead(p)), active: this.running.has(p.id), tasks: p.tasks.map(t => ({ ...t, agentName: this.list().find(a => a.id === t.agent)?.name || 'Golem', ...(t.status === 'working' && asks.some(a => a.ref?.chatId === t.chatId) ? { status: 'waiting' } : {}) })) }; }

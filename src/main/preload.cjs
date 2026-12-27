@@ -12,6 +12,7 @@ const CHANNELS = new Set([
   'browser:account-add', 'browser:account-remove', 'browser:account-rename', 'browser:account-sign-in', 'browser:account-sign-out', 'browser:account-use', 'browser:accounts', 'browser:ask', 'browser:back', 'browser:bounds', 'browser:deploy', 'browser:end', 'browser:forward', 'browser:here', 'browser:leave', 'browser:stay', 'browser:logs', 'browser:navigate', 'browser:next', 'browser:open', 'browser:outside', 'browser:picture', 'browser:reload', 'browser:state', 'browser:stop', 'browser:tab-close', 'browser:tab-new', 'browser:tab-select',
   'anansi:auto', 'anansi:back', 'anansi:choose', 'anansi:get', 'anansi:install', 'anansi:open', 'anansi:remove', 'anansi:settings', 'anansi:sync',
   'creations:has-data', 'creations:keep', 'fixes:copy', 'fixes:forget', 'fixes:learn', 'fixes:notes', 'fixes:paste',
+  'copilot:agent', 'copilot:can', 'copilot:cancel', 'copilot:check', 'copilot:connect', 'copilot:disconnect', 'copilot:get', 'copilot:reopen',
   'boost:get', 'boost:models', 'boost:pick', 'boost:project', 'boost:switch',
   'briefing:list', 'briefing:make', 'briefing:mark',
   'calendar:event', 'calendar:follow', 'calendar:go', 'calendar:key', 'calendar:look', 'calendar:refresh', 'calendar:remove', 'calendar:save', 'calendar:unfollow', 'calendar:view',

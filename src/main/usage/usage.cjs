@@ -6,7 +6,7 @@ const { localDate, addDays } = require('../core/util.cjs'), { limitOf, PAGES } =
 const KEEP = 62, FRESH = 10 * 60e3, HOUR = 36e5;
 const LINKS = { gemini: 'https://aistudio.google.com/usage', crew: 'https://aistudio.google.com/usage', tavily: 'https://app.tavily.com', steel: 'https://app.steel.dev/settings/billing' };
 const VAULT = { crew: 'usage-gemini-crew', tavily: 'search-tavily', steel: 'usage-steel', openrouter: 'openrouter' }, NAMES = { crew: 'Gemini key for Crew', tavily: 'Tavily', steel: 'Steel' };
-const AIS = ['anthropic', 'openai', 'xai', 'deepseek', 'groq', 'openrouter', 'custom', 'ollama'], KEYS = { brave: 'search-brave', supermemory: 'supermemory', agentmail: 'agentmail' }, SENT = 'Sending email', MOST = 40;
+const AIS = ['anthropic', 'openai', 'xai', 'deepseek', 'groq', 'openrouter', 'custom', 'ollama', 'copilot'], KEYS = { brave: 'search-brave', supermemory: 'supermemory', agentmail: 'agentmail' }, SENT = 'Sending email', MOST = 40;
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 class Usage {
   constructor({ store, vault, audit, fetcher, ai = null, athena = '', now = () => new Date(), wait = ms => new Promise(r => setTimeout(r, ms)) }) { Object.assign(this, { store, vault, audit, ai, athena, fetcher: fetcher || ((...a) => fetch(...a)), now, wait }); this.busy = new Map(); }
@@ -62,7 +62,7 @@ class Usage {
   view() {
     const checks = this.store.get('usage-checks', {}), learned = this.store.get('usage-limits', {}), mine = this.ai?.config() || {};
     const one = id => ({ hasKey: this.vault.has(VAULT[id]), link: LINKS[id], check: checks[id] || null });
-    const row = id => { const counted = this.counted(id), check = this.vault.has(VAULT[id] || id) ? checks[id] || null : null, sent = counted.by.find(x => x.name === SENT); return { counted, limit: limitOf(id, { counted, check, learned, thisMonth: this.inMonth(id), own: mine.provider === id ? mine.model : '', mail: { day: sent?.today || 0, month: this.inMonth(id, SENT) } }) }; };
+    const row = id => { const counted = this.counted(id), check = this.vault.has(VAULT[id] || id) ? checks[id] || null : null, sent = counted.by.find(x => x.name === SENT); return { counted, limit: limitOf(id, { counted, check, quota: id === 'copilot' ? this.store.get('copilot', {}).quota : null, learned, thisMonth: this.inMonth(id), own: mine.provider === id ? mine.model : '', mail: { day: sent?.today || 0, month: this.inMonth(id, SENT) } }) }; };
     const other = id => ({ id, hasKey: this.vault.has(KEYS[id] || id), link: PAGES[id] || '', check: checks[id] || null, ...row(id) }), used = x => x.hasKey || x.counted.month.requests;
     return { gemini: { hasKey: this.vault.has('gemini'), link: LINKS.gemini, limits: PAGES.gemini, ...row('gemini') }, athena: readAthena(this.athena, this.now()), crew: one('crew'), tavily: { ...one('tavily'), counted: this.counted('tavily') }, steel: one('steel'), others: [...AIS, 'brave', 'agentmail', 'supermemory'].map(other).filter(used) };
   }

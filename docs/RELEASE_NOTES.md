@@ -1,3 +1,10 @@
+## New in NEXT
+- **GitHub Copilot writes code.** Open **Systems, Connections, GitHub Copilot** and press **Connect GitHub Copilot**. You sign in on GitHub's own page, and then you switch it on for CodeBot or another agent of your Development team.
+- **Works with the student plan.** If the plan is not on yet, the page tells you where to switch it on, and **Check again** looks once more. It also shows how many credits you have left this month.
+- **You stay in charge.** Nothing uses Copilot until you pick it. It cannot run commands or open files by itself, and your permissions count as always.
+
+Installing by hand: run `Golem-Setup-NEXT.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1.1
 - **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
 - **Google Drive videos play in Golem.** Press the link or the Drive button in the email. Google Docs, Sheets, Slides and folders open too.
