@@ -11,15 +11,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['lfm3:1.7b 3', 'lfm3:1.7b 3 hard project', 'lfm3:1.7b 2 hard word,order,read,bug,fr,essay,factor,days', 'qwen3.5:4b 1 hard project']
+        run: ['lfm3:1.7b 3 easy']
+        code: ['79b53ab30a9569d9eae38ba2f27a2c048cf078f4']
     runs-on: windows-latest
     timeout-minutes: 170
     steps:
       - uses: actions/checkout@v5
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, path: bench }
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false, path: code, ref: '${{ matrix.code }}' }
+      - run: cp bench/tests/live/easy-bench.cjs code/tests/live/offline-bench.cjs
+        shell: bash
       - uses: actions/setup-node@v5
-        with: { node-version: 24, cache: npm }
+        with: { node-version: 24, cache: npm, cache-dependency-path: code/package-lock.json }
       - run: npm ci --ignore-scripts
+        working-directory: code
       - name: Install Ollama
         shell: pwsh
         run: |
@@ -35,5 +41,6 @@ jobs:
           & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe show $m; Invoke-RestMethod http://127.0.0.1:11434/api/tags | ConvertTo-Json -Depth 6
       - name: Try it
         shell: bash
+        working-directory: code
         env: { MINUTES: 110 }
         run: node tests/live/offline-bench.cjs ${{ matrix.run }} 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
