@@ -116,7 +116,13 @@ class Blender {
     await fs.promises.writeFile(specPath, JSON.stringify(spec, null, 2), 'utf8');
     this.busy = true;
     try {
-      const log = await this.runProcess(executable, ['--background', '--factory-startup', '--python', scriptPath, '--', '--spec', specPath], { signal, cwd: folder });
+      let log;
+      try {
+        log = await this.runProcess(executable, ['--background', '--factory-startup', '--python', scriptPath, '--', '--spec', specPath], { signal, cwd: folder });
+      } catch (error) {
+        await fs.promises.writeFile(path.join(folder, 'blender.log'), error.message, 'utf8');
+        throw error;
+      }
       await fs.promises.writeFile(path.join(folder, 'blender.log'), log, 'utf8');
       const names = ['scene.blend', 'preview.png', 'animation.mp4', 'scene.glb'];
       const files = [];
