@@ -5,7 +5,7 @@ const { newId, nowIso, clip } = require('../core/util.cjs');
 const { POLICY, fence, looksLikeSteering, persona, verifyPolicy } = require('./policy.cjs');
 const { noticeFacts } = require('../knowledge/memory.cjs');
 const { tokens } = require('../knowledge/search.cjs');
-const small = require('../offline/kit.cjs'), { GUIDE } = require('./boost.cjs'), checking = require('../creations/checks.cjs');
+const small = require('../offline/kit.cjs'), sums = require('../offline/sums.cjs'), { GUIDE } = require('./boost.cjs'), checking = require('../creations/checks.cjs');
 const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2, NEAR = { steps: 5, history: 8, result: 5000 }; // NEAR: with the model on this PC
 const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 
@@ -84,7 +84,7 @@ class Chats {
   // question: what this request is about, for the lessons of the agent.
   system(agent, question = '', how) {
     const prefs = this.prefs(), rules = this.memory.list({ kind: 'system' }).slice(0, 40).map(m => '- ' + m.text).join('\n');
-    if (this.ai.offline) return [POLICY, small.HOW, `Call the owner "${prefs.nick}". Friendly, short, a little cheeky.`, agent && clip(this.team?.brief(agent, question, how) || '', 1600), this.lockers?.get(agent || 'golem').extra && 'The owner added:\n' + clip(this.lockers.get(agent || 'golem').extra, 600), rules && 'How the owner wants you to work:\n' + clip(rules, 800)].filter(Boolean).join('\n\n');
+    if (this.ai.offline) return [POLICY, small.HOW, `${agent ? '' : 'Your name is Golem. '}The person who writes to you is the owner, and you call them "${prefs.nick}". That is their name and never yours. Friendly, short, a little cheeky.`, agent && clip(this.team?.brief(agent, question, how) || '', 1600), this.lockers?.get(agent || 'golem').extra && 'The owner added:\n' + clip(this.lockers.get(agent || 'golem').extra, 600), rules && 'How the owner wants you to work:\n' + clip(rules, 800)].filter(Boolean).join('\n\n');
     return [POLICY, persona(prefs), agent && this.team?.brief(agent, question, how), this.lockers?.get(agent || 'golem').extra && 'What the owner added to your instructions:\n' + this.lockers.get(agent || 'golem').extra, rules && 'How the owner wants you to work (written by the owner):\n' + rules].filter(Boolean).join('\n\n');
   }
   // Hermes answers with its own brain and tools; Golem only carries the words and the questions.
@@ -159,7 +159,9 @@ class Chats {
       for (const x of extra) used.push({ kind: x.kind, title: x.title, ref: x.ref || '' });
       // Projects, and chats that make something, use the stronger AI. pick: what the owner chose for this one project.
       const project = chat.project && this.team?.settings(chat.project), pick = locker?.ai || (project ? project.ai : null), boosted = !!this.boost && (!!locker?.ai || (!!project && (!project.table || !!project.ai)) || who === 'animation' || this.boost.wants(question.text, !!this.creations?.about(chat).length));
-      const by = this.sourceOf(chat, who), { deep } = this.ai.offline ? this.ai.local() : {}, bigger = deep && !boosted && small.hard(question.text) && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null; if (bigger) reply.model = this.ai.title?.(deep) || deep;
+      // Offline: a sum is worked out here, exactly, because a small model slips on it. The model still writes the answer.
+      const earlier = chat.messages.slice(0, -1).filter(m => m.role === 'user').slice(-3).map(m => m.text), sum = this.ai.offline && !question.images?.length ? sums.worked(question.text, earlier) : null;
+      const by = this.sourceOf(chat, who), { deep } = this.ai.offline ? this.ai.local() : {}, bigger = deep && !boosted && !sum?.alone && small.hard(question.text) && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null; if (bigger) reply.model = this.ai.title?.(deep) || deep;
       const reach = async (messages, more) => { const options = { from: by, front: !chat.project || !!chat.talk, ...(bigger ? { use: bigger } : {}), ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
       const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
@@ -171,9 +173,11 @@ class Chats {
       const guided = !!(boosted && this.boost.settings().on), habit = this.habits?.forChat(cmd ? '' : question.text, { found: far.habits, skip: guided ? ['make-creations'] : [] }); if (habit?.title) used.push({ kind: 'plugin', title: habit.title, ref: '' });
       // High John always hears what memory he has. Any other agent hears it when the owner asks about it.
       const known = !question.mail && open && this.streams && (!who || /\bmemor|supermemory|\bremember/i.test(question.text)) ? !who ? this.streams.aboutMe(question.texted ? { call: true } : { bad: far.bad, secret: !!chat.private }) : this.streams.cloud?.on ? 'The owner\'s Supermemory is connected. What fits their question was looked up there for you' + (far.bad ? ', but it did not answer this time.' : '.') : 'Supermemory is not connected.' : !who && question.texted && !open ? 'Your memory is not switched on for texts, so you cannot look back here. They switch it on in Golem: Knowledge, High John\'s memory, Memory in texts and calls. Say so when they ask about it.' : !who && !open && !question.mail ? 'The owner closed your memory in your locker. When they ask about it, say so.' : '';
-      const facts = near ? [small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, !this.online() && 'There is no internet now: no web, new email, new calendar or Canvas news, texts or calls. What Golem saved is there. Say so when they ask for one of these.', question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', boosted && small.GUIDE,
+      // With a small question the notes would be longer than the question, and a small model answers the notes. So they come only when they help.
+      const recent = [...earlier.slice(-2), question.text].join(' '), full = near && (!!chat.project || !!question.mail || extra.length > 0 || boosted || small.dated(recent)) && !sum?.alone;
+      const facts = near ? [sum && sums.line(sum), full && 'Only for when the question needs it: ' + small.days(now) + ` It is ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`, full && !this.online() && 'There is no internet now: no web, new email, new calendar or Canvas news, texts or calls. What Golem saved is there. Say so when they ask for one of these.', question.mail && 'This came by email and the answer goes back by email: short, plain text, no keys or private files.', boosted && small.GUIDE,
         cmd && `The owner started "${cmd.title}" from a plugin. Do what it says, within your rules:\n${clip(cmd.text, 5000)}`,
-        (notes.length > 0 || back.length > 0) && 'You remember about the owner:\n' + [...notes.map(m => `- ${m.text}`), ...back.map(b => `- ${b.text}`)].slice(0, 8).map(t => clip(t, 220)).join('\n'),
+        (notes.length > 0 || back.length > 0) && !sum?.alone && 'You remember about the owner:\n' + [...notes.map(m => `- ${m.text}`), ...back.map(b => `- ${b.text}`)].slice(0, 8).map(t => clip(t, 220)).join('\n'),
         ...extra.slice(0, 5).map(x => x.untrusted ? fence(x.title, clip(x.text, 1500)) : `${x.title}:\n${clip(x.text, 1500)}`)].filter(Boolean).join('\n') : [question.mail && 'The owner asked this by email, and your answer goes back by email. Keep it short and in plain text. Never put keys, passwords or the content of private files in it; say that it is in Golem instead. You cannot start or approve anything from here.', `Right now it is ${now.toLocaleString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.`,
         known, guided && GUIDE, tips.length && this.fixes.text(tips), this.plugins?.note(), this.packs?.note(), habit?.text,
         cmd && `The owner started "${cmd.title}" from a plugin they installed. Do what it says, within your rules:\n<plugin_instructions>\n${cmd.text}\n</plugin_instructions>${cmd.files.length ? `\nIts files, readable with use_skill (${cmd.full}): ${cmd.files.join(', ')}` : ''}`,
@@ -186,16 +190,16 @@ class Chats {
       const mine = m => ((m.role === 'user' ? m.to : m.agent) || chat.agent || 'golem') === (who || 'golem'), past = (question.only ? chat.messages.filter(m => mine(m) && (!question.mail || m.mail || m === question)) : chat.messages).slice(-(near ? NEAR.history : HISTORY) - 1, -1).map(m => ({ role: m.role, content: named(m) + m.text + (m.images?.length ? '\n[A picture was attached here]' : '') + (m.beside ? `\n[Asked next to a page of ${m.beside}]` : '') })).filter(m => m.content);
       while (past.length && past[0].role !== 'user') past.shift();
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
-      const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: `<app_notes>\n${facts}\n</app_notes>\n\n${question.text || 'Look at this picture.'}`, images: glance.length ? [...(question.images || []), ...glance] : question.images }];
+      const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: (facts ? `<app_notes>\n${facts}\n</app_notes>\n\n` : '') + (question.text || 'Look at this picture.'), images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
-      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found) : all();
-      let given = [];
+      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found, { sum: !!sum }) : all();
+      let given = [], again = false;
       const did = new Set(); let twice = false;
       const use = async call => {
         signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now));
           // Small models can ask the same thing again and again. The second time they are told to answer.
           const key = call.name + JSON.stringify(call.args || {}); if (did.has(key)) { twice = true; talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: 'You did this already, and the result is above. Answer now with what you know.' }); return; } did.add(key); }
-        if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') : 'There is no tool for that. Say so.' }); return; }
+        if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') + (full ? '' : '. ' + small.days(now)) : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
         const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push();
         let out;
@@ -227,12 +231,15 @@ class Chats {
         // A provider refuses the whole message over one tool it dislikes. Plugins must never take the chat down with them.
         try { r = await say(tools); } catch (e) { if (e.code !== 'request' || !extras || !this.plugins?.pick(about, found).length || talk.some(m => m.role === 'tool')) throw e; extras = false; r = await say(kit()); reply.note = 'Your AI provider did not accept the plugin tools, so Golem answered without them.'; }
         reply.text = (before + r.text).trim(); if (r.cut) reply.cut = true;
+        // A small model sometimes only says "Got it". It is asked once more.
+        if (near && !again && !steps.length && !r.toolCalls.length && small.empty(r.text) && small.asks(question.text)) { again = true; reply.text = before.trim(); talk.push({ role: 'assistant', content: r.text }, { role: 'user', content: `That was no answer yet. Answer this: ${question.text}` }); continue; }
         if (!r.toolCalls.length || step >= last || twice) break;
         talk.push({ role: 'assistant', content: r.text, toolCalls: r.toolCalls, raw: r.raw, by: r.by });
         for (const call of r.toolCalls) await use(call);
         // A tool that already says everything there is to say ends the answer, which saves one request.
         if (closing && r.toolCalls.length === 1) { reply.text = (reply.text ? reply.text + '\n\n' : '') + closing; push(); break; }
       }
+      if (sum && !steps.length && !signal.aborted && !sums.told(sum, reply.text)) { const s = `${sum.sum} ${sum.about ? 'is about' : '='} ${sum.value}.`; reply.text = sum.alone ? s : `${s}\n\n${reply.text}`; push(); }
       if (boosted) try { this.keepCode(chat, reply, tainted); push(); } catch { /* the answer matters more */ }
       if (boosted && this.boost.settings().test) await this.polish({ chat, question, goal: project?.goal ? (question.text.startsWith('Project: ') ? project.goal : `${project.goal}\n\nNow: ${question.text}`) : '', talk, reply, steps, push, signal, ask, use, strong: this.boost.strong(pick), taint: () => { tainted = true; } });
       }

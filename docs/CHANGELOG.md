@@ -2,6 +2,13 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.3.3
+
+Fixed
+- Offline mode: easy questions get a right answer. The model on this PC answered "What is 2 + 2?" with "It is true for every number." or only with "Got it", most likely because a list of dates, a note about the internet and an algebra tool came with every small question. They now come only when they help.
+- Golem works sums out itself, exactly, and gives the result to the model with the question: plus, minus, times, divided by, brackets, powers, square roots and percentages, in digits or in words, and "and times 2?" after a sum. When the model still says something else, the exact result stands in the answer.
+- An answer that only says "Got it" to a question is asked once more.
+
 ## 9.3.2
 
 Fixed

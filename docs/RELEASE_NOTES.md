@@ -1,3 +1,8 @@
+## New in 9.3.3
+- **Easy questions are right in offline mode.** Ask "What is 2 + 2?" or "Who are you?" and you get a real answer. Golem works sums out exactly, and small questions are no longer mixed up with notes about dates and tools.
+
+Installing by hand: run `Golem-Setup-9.3.3.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.3.2
 - **Private chats stay private.** When High John passed a question from a private chat to Apollo or Titan, Golem kept the question and the answer. That was a mistake, and it no longer happens.
 - **Take the old ones out.** Open **Agents, Development, Not part of a project** and press **Look through them**. Pick what goes and press **Remove**. Golem takes it out of the Group Chat, the Activity log and what High John can look up, and out of your Supermemory if a copy went there.

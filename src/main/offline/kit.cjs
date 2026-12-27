@@ -7,7 +7,7 @@ const DAY = ['get_overview', 'add_task', 'change_task'];
 const KITS = [
   [/\b(assignments?|homework|due|quiz|test|exam|canvas|class(es)?|school|teacher|essay|packet|portfolio)\b/i, ['add_assignment', 'finish_assignment', 'look_at_canvas', 'look_at_progress', 'set_progress']],
   [/\b(rubrics?|grade|graded|instructions)\b/i, ['look_at_rubric', 'look_at_progress']],
-  [/\b(math|algebra|equations?|solve|factor|simplify|fractions?|polynomials?)\b|[\dxy)]\s*[=+*/^]\s*[\d(xy-]/i, ['check_math']],
+  [/\b(algebra|equations?|solve|factor|simplify|polynomials?)\b|[xyz\d)]\s*[=<>+*/^-]\s*-?\d*\s*\(?[xyz]\b|\b\d*[xyz]\)?\s*[=<>+*/^-]\s*[\d(xyz-]/i, ['check_math']],
   [/\b(events?|calendar|meetings?|appointments?|schedule|busy|free (on|at|time))\b/i, ['list_events', 'add_event', 'change_event']],
   [/\b(trained|training|wall ?ball|face ?offs?|shooting|shots|reps|gym|workout|practice[sd]?|log(ged)?)\b/i, ['log_training']],
   [/\b(tournaments?|ramp)\b/i, ['add_tournament']],
@@ -21,7 +21,7 @@ const KITS = [
   [/\b(research)\b/i, ['start_research', 'web_search', 'look_at_research_notes']],
   [/\b(make|build|create|design|code|draw|generate|program)\b.{0,80}\b(page|app|game|tool|quiz|timer|document|picture|script|code|calculator|tracker|list|cards?|flashcards?|website)\b/i, ['make_creation', 'change_creation', 'list_creations']],
   [/\b(creations?|change it|fix it|make it)\b/i, ['change_creation', 'read_creation', 'list_creations', 'make_creation']],
-  [/\b(projects?|team|apollo|titan|agents?)\b/i, ['check_projects', 'start_project', 'ask_lead', 'search_group_chats']],
+  [/\b(projects?|(?:your|agent|development|productivity) teams?|apollo|titan|agents?)\b/i, ['check_projects', 'start_project', 'ask_lead', 'search_group_chats']],
   [/\b(round table)\b/i, ['bring_to_round_table', 'check_projects']],
   [/\b(blender|3d|animation|render|video|film)\b/i, ['make_3d', 'make_creation']],
   [/\b(watch|keep an eye|let me know when|tell me when)\b/i, ['start_watch', 'look_at_attention']],
@@ -53,8 +53,9 @@ function lean(v, top = true) {
 }
 const short = t => ({ name: t.name, description: SAY[t.name] || first(t.description), parameters: lean(t.parameters) });
 // tools: all this conversation may use. asked: what the question is about. found: names the model asked for, or that were used before.
-function pick(asked, tools, found = new Set(), { most = MOST } = {}) {
-  const have = new Map(tools.map(t => [t.name, t])), names = [], add = n => { if (have.has(n) && !names.includes(n)) names.push(n); };
+// sum: Golem worked the sum of the question out already, so the algebra tool would only be in the way.
+function pick(asked, tools, found = new Set(), { most = MOST, sum = false } = {}) {
+  const have = new Map(tools.filter(t => !(sum && t.name === 'check_math')).map(t => [t.name, t])), names = [], add = n => { if (have.has(n) && !names.includes(n)) names.push(n); };
   for (const n of found) add(n); const hits = KITS.filter(([p]) => p.test(asked)); for (const [, list] of hits) add(list[0]); for (const [, list] of hits) list.forEach(add);
   // A conversation without a job in it, such as a hello, needs no tools but the way to them.
   return [...names.slice(0, Math.max(most, found.size)).map(n => short(have.get(n))), ASK];
@@ -69,6 +70,12 @@ function slim(v) {
   if (Array.isArray(v)) return v.map(slim).filter(x => x !== undefined); if (!v || typeof v !== 'object') return v === '' || v === null ? undefined : v;
   const out = {}; for (const [k, x] of Object.entries(v)) { const y = slim(x); if (y === undefined || (Array.isArray(y) && !y.length) || (y && typeof y === 'object' && !Object.keys(y).length) || (k === 'repeat' && y === 'none') || (k === 'priority' && y === 'normal') || (k === 'remind' && y === 'none') || (k === 'status' && y === 'todo')) continue; out[k] = y; } return out;
 }
+// Does this need the dates, the time and what is off without internet? With a small question a small model answers those notes and not the question.
+const WHEN = /\b(dates?|days?|daily|time|clock|hours?|minutes?|now|years?|months?|weeks?|weekend|yesterday|birthday|age|old|next|last|until|since|ago|soon|later|late|early|free|weather|news|score|price|stock|internet|online|offline|web|search|google|text|call|video|january|february|march|april|may|june|july|august|september|october|november|december|christmas|holiday|add|put|set|change|save|list)\b|\d:\d\d|\d\/\d+\/\d/i;
+const dated = asked => WHEN.test(asked) || KITS.some(([p, l]) => !['check_math', 'make_creation', 'change_creation'].includes(l[0]) && p.test(asked));
+// An answer that only says that the notes arrived.
+const empty = text => /^\W*(got it|okay|ok|understood|noted|sure|alright|all right|will do|i understand)[\s,]*(big bro|gee|boss)?[\s.!~\u{1F300}-\u{1FAFF}\u263a\ufe0f]*$/iu.test(String(text || ''));
+const asks = text => /\?|^\W*(what|who|whose|when|where|why|how|which|is|are|was|were|can|could|do|does|did|will|would|should|tell|explain|give|name|write|say|translate|spell|define|describe|compare|help|show|list|make)\b/i.test(String(text || ''));
 // The days by name. Small models count days badly.
 function days(now) {
   const p = n => String(n).padStart(2, '0'), out = []; for (let i = 0; i < 8; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); out.push(`${i === 0 ? 'today ' : i === 1 ? 'tomorrow ' : i === 7 ? 'next ' : ''}${d.toLocaleDateString('en-US', { weekday: 'long' })} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`); } return 'Dates: ' + out.join(', ') + '.';
@@ -123,7 +130,7 @@ function named(call, asked, rows, now) {
   if (call.name === 'add_task' && call.args.time && /\bremind/i.test(asked) && [undefined, null, '', 'none'].includes(call.args.remind)) return { ...call, args: { ...call.args, remind: 'at time' } };
   if (call.name === 'log_training') { const hit = LOGS.filter(([p]) => p.test(`${call.args.what || ''}`)), kinds = hit.length ? hit : LOGS.filter(([p]) => p.test(asked)); return kinds.length === 1 ? { ...call, args: { ...call.args, kind: kinds[0][1] } } : call; }
   // The algebra tool reads sums and equations, not words around them.
-  if (call.name === 'check_math') { const a = { ...call.args }, tidy = t => String(t ?? '').replace(/^\s*(solve|factor|simplify|expand|work out)\b:?\s*/i, '').replace(/[,;]?\s*(solve\s+)?for\s+[a-z]\s*$/i, '').replace(/\$|\\\(|\\\)/g, '').trim(); a.first = tidy(a.first); if (a.second) a.second = tidy(a.second); if (a.letter && !/^[a-z]{1,3}$/i.test(a.letter)) delete a.letter; const eq = a.first.includes('='); if (!eq && a.do === 'solve' && /^[-+]?[\d.]+$/.test(a.second || '')) { a.first += ' = ' + a.second; delete a.second; } else if (!eq && a.do !== 'check' && /\bfactor|\broots?\b|\bzeros\b/i.test(asked)) { a.do = 'solve'; a.first += ' = 0'; delete a.second; } else if (eq && (a.do === 'work_out' || (a.do === 'check' && !a.second))) a.do = 'solve'; if (!a.second) delete a.second; return { ...call, args: a }; }
+  if (call.name === 'check_math') { const a = { ...call.args }, tidy = t => String(t ?? '').replace(/=\s*\??\s*$/, '').replace(/^\s*(solve|factor|simplify|expand|work out)\b:?\s*/i, '').replace(/[,;]?\s*(solve\s+)?for\s+[a-z]\s*$/i, '').replace(/\$|\\\(|\\\)/g, '').trim(); a.first = tidy(a.first); if (a.second) a.second = tidy(a.second); if (a.letter && !/^[a-z]{1,3}$/i.test(a.letter)) delete a.letter; const eq = a.first.includes('='); if (!/[a-z]/i.test(a.first)) { const [l, r] = a.first.split('='); if (r?.trim()) { a.do = 'check'; a.first = l.trim(); a.second = r.trim(); } else if (a.do !== 'check' || !a.second) { a.do = 'work_out'; delete a.second; } delete a.letter; return { ...call, args: a }; } if (!eq && a.do === 'solve' && /^[-+]?[\d.]+$/.test(a.second || '')) { a.first += ' = ' + a.second; delete a.second; } else if (!eq && a.do !== 'check' && /\bfactor|\broots?\b|\bzeros\b/i.test(asked)) { a.do = 'solve'; a.first += ' = 0'; delete a.second; } else if (eq && (a.do === 'work_out' || (a.do === 'check' && !a.second))) a.do = 'solve'; if (!a.second) delete a.second; return { ...call, args: a }; }
   if (!['change_task', 'finish_assignment'].includes(call.name) || !call.args || typeof call.args !== 'object') return call; const a = { ...call.args }; let name = call.name; if (name === 'change_task' && !a.do) a.do = /\b(cancel|delete|remove)\b/i.test(asked) ? 'cancel' : /\bskip\b/i.test(asked) ? 'skip' : /\b(finished|done|tick|complete)/i.test(asked) ? 'done' : /\brename\b/i.test(asked) && a.title ? 'rename' : a.date || a.time || /\b(move|reschedule|push|change)\b/i.test(asked) ? 'move' : undefined; let row = rows.find(r => r.id === a.id);
   if (!row) { const said = new Set(words(`${asked} ${a.id || ''} ${a.title || ''}`)), best = rows.map(r => { const w = words(r.title), n = w.filter(x => said.has(x)).length; return { r, n: w.length ? n / w.length : 0, k: n }; }).filter(x => x.k && x.n >= 0.5).sort((x, y) => y.n - x.n || y.k - x.k); if (best[0] && !(best[1] && best[1].n === best[0].n && best[1].k === best[0].k)) { row = best[0].r; a.id = row.id; } }
   if (row?.list === 'assign' && name === 'change_task' && ['done', 'undo_done'].includes(a.do)) { name = 'finish_assignment'; return { ...call, name, args: { id: a.id, done: a.do === 'done' } }; }
@@ -135,4 +142,4 @@ const SAID = new Set(['add_task', 'add_assignment', 'finish_assignment', 'log_tr
 const single = text => text.length < 160 && !/\?|\b(and|then|also|plus|after that)\b/i.test(text);
 // Schoolwork and puzzles that the small model often gets wrong. The bigger one takes them when it is there and fits.
 const hard = text => /\b(solve|factor|simplify|equations?|prove|proof|derive|translate|conjugate|correct my|grammar|french|francais|essay|thesis|paragraph|debug|javascript|python|code|why does|does it follow|how many|step by step|think (hard|carefully))\b/i.test(text) || text.length > 1500;
-module.exports = { hard, ASK, real, named, day, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };
+module.exports = { hard, dated, empty, asks, ASK, real, named, day, SAID, single, mend, MORE, KITS, HOW, GUIDE, pick, look, short, slim, days, tokens, fit };
