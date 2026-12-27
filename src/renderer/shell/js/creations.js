@@ -5,7 +5,7 @@ import * as panel from './panel.js';
 import { fixWithClaude, pasteFix, showNotes } from './fixes.js';
 import { current, focusBox } from './chat.js';
 import { isScene, sceneView, sceneMenu, sceneCard } from './studio.js';
-import { KINDS as KIND, kindName as kindOf, madeView, thingCard, openMade, whenGone } from './made.js';
+import { KINDS as KIND, kindName as kindOf, madeView, thingCard, madeLinks, openMade, whenGone } from './made.js';
 // In a small window the viewer lies over the chat instead of next to it.
 const roomy = () => innerWidth > 1100;
 export { kindOf };
@@ -88,7 +88,7 @@ function creationsView(root, id) {
 export function installCreations(addView) {
   addView('creations', creationsView); state.features.madeCard = madeCard; state.features.madeIn = madeIn;
   // In a chat it opens next to it, everywhere else next to what is there or, in a small window, as a page.
-  state.features.openCreation = (id, { beside = false } = {}) => { if (!beside) nav.go('creations/' + id); else if (/^(chat|projects)\//.test(nav.current())) openBeside(id); else if (roomy()) openBeside(id, 0, true); else nav.go('creations/' + id); }; state.features.closeBeside = () => { if (side) panel.toggle(false); };
+  state.features.madeLinks = madeLinks; state.features.openCreation = (id, { beside = false } = {}) => { if (!beside) nav.go('creations/' + id); else if (/^(chat|projects)\//.test(nav.current())) openBeside(id); else if (roomy()) openBeside(id, 0, true); else nav.go('creations/' + id); }; state.features.closeBeside = () => { if (side) panel.toggle(false); };
   // Like Claude: what is being made opens by itself next to the chat, when there is room for it.
   on('chat', e => { if (e.chatId !== current.id || !['delta', 'done'].includes(e.type)) return; for (const m of madeIn(e.message)) if (!seen.has(key(m))) { seen.add(key(m)); if (roomy()) openBeside(m.id); } });
   on('chat-open', c => { if (side && !(c && [...(c.messages || []), c.partial || {}].some(m => madeIn(m).some(x => x.id === side.id)))) panel.toggle(false); setTimeout(tryOpen, 0); });
