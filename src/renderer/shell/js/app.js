@@ -19,6 +19,8 @@ import { arm, armed, cover, shower } from './shower.js';
 import { armSong, startSong } from './song.js';
 import { startGlass, setGlass, refreshGlass } from './glass.js';
 import { voiceState, wakeOffForGood } from './voice.js';
+import { mark, markInner, drawn, menuNow, pressed, opened, countOne, whole } from './menu-use.js';
+import { menuFrom } from './menu-use-page.js';
 
 const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView, knowledge: knowledgeView };
 // Other parts of Golem add their own page with this.
@@ -38,14 +40,14 @@ const current = to => OLD[to] || (/^inbox\/.+\/.+/.test(to) ? 'email/open/' + to
 // ---- moving around ----
 let route = '', stop = null; const lastIn = { school: 'school', tools: 'knowledge' }, past = [], ahead = [], sectionNow = () => HOME[route.split('/')[0]] || 'chats';
 nav.current = () => route;
-nav.go = (to, { quiet = false, back = false } = {}) => {
-  if (!to) return; to = current(to); systemsOpen = ''; if (!VIEWS[to.split('/')[0]]) to = 'chat';
+nav.go = (to, { quiet = false, back = false, own = !back } = {}) => { // own: the owner may have chosen it, so it can count in Menu use
+  if (!to) return; const before = menuNow(); to = current(to); systemsOpen = ''; if (!VIEWS[to.split('/')[0]]) to = 'chat';
   if (to !== route && !back && route) { past.push(route); if (past.length > 60) past.shift(); ahead.length = 0; }
   route = to; if (PAGES.some(m => m[0] === to.split('/')[0])) lastIn[sectionNow()] = to.split('/')[0]; if (quiet) { sides(); return; }
   stop?.(); stop = null; const main = $('#main'), [id, ...rest] = to.split('/'); fill(main); main.scrollTop = 0; $('#stage').classList.remove('clear', 'night'); $('#head').hidden = true; $('#app').classList.toggle('at-home', id === 'home');
   try { stop = VIEWS[id](main, rest.join('/') || undefined) || null; } catch (e) { toast(e.message, { bad: true }); }
   if (id !== 'browser') call('browser:leave').catch(() => {}); // the browser session ends there, and the browser remembers its tabs
-  sides();
+  sides(); opened(before, own);
 };
 nav.back = () => { if (past.length) step(-1); else nav.go(sectionNow() === 'email' ? 'inbox' : 'chat'); };
 nav.chat = text => { newChat(); setTimeout(() => { if (state.ai.ready) chat.send(text); else chat.focusBox(text); }, 0); };
@@ -76,17 +78,17 @@ on('panel', top); let waking = false; on('voice-state', v => { if (v.wake !== wa
 const count = n => n > 0 && h('i.count', n > 99 ? '99+' : String(n)), unread = () => state.notices.filter(n => !n.read).length, sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function rail() {
   const now = sectionNow(), n = { tools: state.pendingMemories, email: sum(state.mail.unread) + unread() + state.approvals.length };
-  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { 'data-go': '', class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: () => id === 'chats' ? newChat() : id === 'anansi' ? frozen() ? nav.go('anansi') : startAnansi() : nav.go(to || lastIn[id]), ...(id === 'anansi' ? { title: 'Click to start Anansi, or to talk to it. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
+  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { 'data-go': '', class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: e => pressed('tab', () => id === 'chats' ? newChat() : id === 'anansi' ? frozen() ? nav.go('anansi') : startAnansi(e, 'anansi') : nav.go(to || lastIn[id])), ...(id === 'anansi' ? { title: 'Click to start Anansi, or to talk to it. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
 }
 // A click starts Anansi, its own app beside Golem. When it already runs, it starts to listen. When it is not on this PC, its page opens, where it can be installed.
 let starting = false;
-async function startAnansi() {
-  if (starting) return; starting = true; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Anansi is not on this PC yet. Press Install Anansi.'); return; } const now = await call('anansi:open'); toast(now.talking ? 'Anansi is listening. Look at the top of your screen.' : 'Anansi is starting.', { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
+async function startAnansi(e, key) {
+  if (starting) return; starting = true; const mine = e?.isTrusted; try { const s = await call('anansi:get'); if (!s.available) { nav.go('anansi'); toast('Anansi is not on this PC yet. Press Install Anansi.'); return; } const now = await call('anansi:open'); if (mine) countOne(key); toast(now.talking ? 'Anansi is listening. Look at the top of your screen.' : 'Anansi is starting.', { action: 'Settings', onaction: () => nav.go('anansi') }); } catch (e) { nav.go('anansi'); toast(e.message, { bad: true }); } finally { starting = false; }
 }
-const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go } = {}) => h('button.nav', { 'data-go': '', class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: go || (() => nav.go(to)) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n)));
+const link = (to, label, ic, { n = 0, on: lit = route === to || route.startsWith(to + '/'), go, key = to, many = '', under = '' } = {}) => { mark({ key, to, label, icon: ic, on: lit, many, under }); if (HOME[to] === drawing) markInner(to, label, lit); return h('button.nav', { 'data-go': '', class: lit ? 'on' : '', 'aria-current': lit ? 'page' : null, onclick: () => pressed(key, go || (() => nav.go(to))) }, icon(ic, 18), h('span', label), n > 0 && h('b.num', String(n))); };
 const heading = (text, btn) => h('div.side-head', h('span', text), btn);
-const chatRow = c => h('div.nav.chatrow', { class: route === 'chat/' + c.id ? 'on' : '' }, h('button', { 'data-go': '', onclick: () => nav.go('chat/' + c.id), title: `${c.title}\n~${Number(c.tokens || 0).toLocaleString()} tokens` }, c.agent && icon('team', 14), h('span', c.title)), iconBtn('more', 'Chat options', e => chat.chatMenu(e.currentTarget, c)));
-let chatFilter = 'all', systemsOpen = '', dept = 'productivity';
+const chatRow = c => mark({ key: 'saved', to: c.id, label: c.title, icon: 'chats', on: route === 'chat/' + c.id, many: 'A saved chat' }) && h('div.nav.chatrow', { class: route === 'chat/' + c.id ? 'on' : '' }, h('button', { 'data-go': '', onclick: () => nav.go('chat/' + c.id), title: `${c.title}\n~${Number(c.tokens || 0).toLocaleString()} tokens` }, c.agent && icon('team', 14), h('span', c.title)), iconBtn('more', 'Chat options', e => chat.chatMenu(e.currentTarget, c)));
+let chatFilter = 'all', systemsOpen = '', dept = 'productivity', drawing = '';
 const LISTS = {
   home() { return []; }, // the galaxy has the whole window
   chats() {
@@ -95,38 +97,42 @@ const LISTS = {
     return [h('div.makers', h('button.maker', { onclick: () => message() }, icon('edit', 20), 'Compose'), h('button.maker.second', { onclick: newChat }, icon('plus', 18), 'New chat')),
       browsed && h('div.seg.chat-filter', ['all', 'normal', 'browser'].map((value, i) => h('button', { 'data-go': '', class: chatFilter === value ? 'on' : '', 'aria-pressed': String(chatFilter === value), onclick: () => { chatFilter = value; sides(); } }, ['All', 'Chats', 'Browser'][i]))),
       h('div.chat-list', { 'aria-label': 'Your chats' }, pinned.length > 0 && [heading('Pinned'), pinned.map(chatRow)], heading('Chats'), shown.length ? shown.map(chatRow) : h('p.none', 'Your chats show up here.'), rest.length > shown.length && h('button.nav.quiet', { onclick: () => nav.go('search') }, 'Find older chats')),
-      h('div.links.fixed', heading('Agents', iconBtn('team', 'All agents', () => nav.go('team'))), link('chat', 'High John', 'orb', { on: fresh && !chat.current.agent, go: newChat }), leads.map(lead => link('chat', lead.name, lead.icon, { on: fresh && chat.current.agent === lead.id, go: () => contact(lead.id) })), state.team.staff.find(a => a.id === 'chronos') && link('chat', 'Chronos', 'clock', { on: fresh && chat.current.agent === 'chronos', go: () => contact('chronos') }),
+      h('div.links.fixed', heading('Agents', iconBtn('team', 'All agents', () => nav.go('team'))), link('chat', 'High John', 'orb', { key: 'chat:john', on: fresh && !chat.current.agent, go: newChat }), leads.map(lead => link('chat', lead.name, lead.icon, { key: 'chat:' + lead.id, on: fresh && chat.current.agent === lead.id, go: () => contact(lead.id) })), state.team.staff.find(a => a.id === 'chronos') && link('chat', 'Chronos', 'clock', { key: 'chat:chronos', on: fresh && chat.current.agent === 'chronos', go: () => contact('chronos') }),
         h('hr'), link('projects', 'Projects', 'projects', { n: state.team.projects.filter(p => p.active).length }), link('creations', 'Creations', 'creations'))];
   },
   // Everyone first, then one department at a time.
   agents() {
     const id = route.split('/')[0]; if (id === 'productivity') dept = id; else if (id === 'group' && route !== 'group/agents') dept = 'group';
-    return [link('team', 'All agents', 'team'), link('table', 'Round Table', 'table'), link('group/agents', 'Lockers', 'lock'), h('div.seg.dept', [['productivity', 'Productivity'], ['group', 'Development']].map(([to, label]) => h('button', { 'data-go': '', class: dept === to ? 'on' : '', 'aria-pressed': String(dept === to), onclick: () => { dept = to; nav.go(to); } }, label))), dept === 'group' ? groupList(route, link, heading) : productivityList(link, heading)];
+    const top = route.split('/')[0], rooms = groupList(route, link, heading), work = productivityList(link, heading); // both, so Menu use knows every entry
+    for (const [to, label, ic] of [['productivity', 'Productivity', 'planner'], ['group', 'Development', 'branch']]) mark({ key: 'part:' + to, to, label, icon: ic, on: top === to && route !== 'group/agents' });
+    return [link('team', 'All agents', 'team'), link('table', 'Round Table', 'table'), link('group/agents', 'Lockers', 'lock'), h('div.seg.dept', [['productivity', 'Productivity'], ['group', 'Development']].map(([to, label]) => h('button', { 'data-go': '', class: dept === to ? 'on' : '', 'aria-pressed': String(dept === to), onclick: () => { dept = to; nav.go(to); } }, label))), dept === 'group' ? rooms : work];
   },
   calendar() { return calendarSide(link, heading); },
   browser() { return [heading('Browser'), link('browser', 'Tabs', 'research', { on: route === 'browser' }), link('browser/history', 'Session history', 'clock'), link('settings/browser', 'Browser settings', 'settings')]; },
   // The four groups, with only the one that is in use laid open.
   systems() {
     const at = SYSTEMS.find(g => route.startsWith('settings/') && g.pages.includes(route.split('/')[1]) || g.pages.some(id => sectionOf(id)[0] === route)), open = systemsOpen === 'none' ? '' : systemsOpen || at?.label || '';
-    return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => [h('button.nav.fold', { 'data-go': '', class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { systemsOpen = g.label === open ? 'none' : g.label; sides(); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }))])];
+    return [link('settings', 'All systems', 'settings', { on: route === 'settings' }), SYSTEMS.map(g => { const pages = g.pages.map(id => { const [to, label, ic] = sectionOf(id); return link(to, label, ic); }); mark({ key: 'fold:' + g.label, label: g.label, icon: g.icon, on: g.label === open }); return [h('button.nav.fold', { 'data-go': '', class: g.label === open ? 'open' : '', 'aria-expanded': String(g.label === open), onclick: () => { const before = menuNow(); systemsOpen = g.label === open ? 'none' : g.label; sides(); opened(before); } }, icon(g.icon, 18), h('span', g.label), icon('down', 15)), g.label === open && h('div.links.inner', pages)]; })];
   },
   school() { return SCHOOL.map(m => m ? link(m[0], m[1], m[2], { on: route.split('/')[0] === m[0] }) : h('hr')); },
   calls() { return [link('call', 'Calls', 'mic'), link('settings/texts', 'Texting and calls', 'settings')]; },
-  anansi() { return [link('anansi', 'Anansi settings', 'settings'), h('button.nav', { onclick: startAnansi }, icon('eye', 18), h('span', 'Start Anansi')), h('hr'), link('knowledge', 'Knowledge', 'knowledge', { n: state.pendingMemories }), link('settings/keys', 'Supermemory key', 'memory')]; },
+  anansi() { return [link('anansi', 'Anansi settings', 'settings'), mark({ key: 'start', label: 'Start Anansi', icon: 'eye' }) && h('button.nav', { onclick: e => startAnansi(e, 'anansi|start') }, icon('eye', 18), h('span', 'Start Anansi')), h('hr'), link('knowledge', 'Knowledge', 'knowledge', { n: state.pendingMemories }), link('settings/keys', 'Supermemory key', 'memory')]; },
   tools() {
-    const top = route.split('/')[0]; return [TOOLS.map(([id, label, ic]) => link(id, label, ic, { n: id === 'knowledge' ? state.pendingMemories : 0, on: top === id || (id === 'automations' && ['background', 'mind'].includes(route)) })), heading('Updates to Golem'), link('requests', 'Update Requests', 'edit'), link('urc', 'Request Center', 'branch', { on: route === 'urc' }), top === 'urc' && h('div.links.inner', link('urc/open', 'In progress', 'clock'), link('urc/finished', 'Finished', 'check'))];
+    const top = route.split('/')[0]; return [TOOLS.map(([id, label, ic]) => link(id, label, ic, { n: id === 'knowledge' ? state.pendingMemories : 0, on: top === id || (id === 'automations' && ['background', 'mind'].includes(route)) })), heading('Updates to Golem'), link('requests', 'Update Requests', 'edit'), link('urc', 'Request Center', 'branch', { on: route === 'urc' }), [h('div.links.inner', ['open', 'finished'].map((id, i) => link('urc/' + id, ['In progress', 'Finished'][i], ['clock', 'check'][i], { under: 'Request Center' })))].filter(() => top === 'urc')];
   },
   email() {
-    const [page, box = 'all', folder = 'inbox'] = route.split('/'), at = ['approvals', 'requests'].includes(page) || ['open', 'drafts', 'agentmail'].includes(box) ? '' : box, boxes = state.mail.accounts, agents = boxes.filter(a => a.kind === 'agentmail'), folders = [...FOLDERS, ...(agents.length && (!at || at === 'all' || agents.some(a => a.id === at)) ? HELD : [])], safe = f => FOLDERS.some(x => x[0] === f) ? f : 'inbox';
+    const [page, box = 'all', folder = 'inbox'] = route.split('/'), at = !['email', 'inbox'].includes(page) || ['open', 'drafts', 'agentmail'].includes(box) ? '' : box, boxes = state.mail.accounts, agents = boxes.filter(a => a.kind === 'agentmail'), folders = [...FOLDERS, ...(agents.length && (!at || at === 'all' || agents.some(a => a.id === at)) ? HELD : [])], safe = f => FOLDERS.some(x => x[0] === f) ? f : 'inbox';
     return [h('div.makers', h('button.maker', { onclick: () => email() }, icon('edit', 20), 'Compose')),
-      h('div.links', folders.map(([id, label, ic]) => link(`email/${at || 'all'}/${id}`, label, ic, { on: !!at && folder === id, n: id === 'inbox' ? at && at !== 'all' ? state.mail.unread[at] : sum(state.mail.unread) + unread() : 0, go: () => nav.go(`email/${at || 'all'}/${id}`) })), link('email/drafts', 'Drafts', 'file', { n: state.mail.drafts }), link('approvals', 'Approvals', 'shield', { n: state.approvals.length })),
-      heading('Accounts', iconBtn('plus', 'Connect an account', () => nav.go('settings/accounts'))), boxes.length > 1 && link(`email/all/${folder}`, 'All accounts', 'mail', { on: at === 'all' }), boxes.map(a => link(`email/${a.id}/${at ? a.kind === 'agentmail' ? folder : safe(folder) : 'inbox'}`, a.email, 'user', { on: at === a.id || (boxes.length === 1 && at === 'all'), n: state.mail.unread[a.id] })), !boxes.length && h('button.nav.quiet', { onclick: () => nav.go('settings/accounts') }, 'Connect an email account'), agents.length > 0 && link('email/agentmail', 'Manage AgentMail', 'settings', {})];
+      h('div.links', folders.map(([id, label, ic]) => link(`email/${at || 'all'}/${id}`, label, ic, { key: 'folder:' + id, on: !!at && folder === id, n: id === 'inbox' ? at && at !== 'all' ? state.mail.unread[at] : sum(state.mail.unread) + unread() : 0, go: () => nav.go(`email/${at || 'all'}/${id}`) })), link('email/drafts', 'Drafts', 'file', { n: state.mail.drafts }), link('approvals', 'Approvals', 'shield', { n: state.approvals.length })),
+      heading('Accounts', iconBtn('plus', 'Connect an account', () => nav.go('settings/accounts'))), boxes.length > 1 && link(`email/all/${folder}`, 'All accounts', 'mail', { key: 'account:all', on: at === 'all' }), boxes.map(a => link(`email/${a.id}/${at ? a.kind === 'agentmail' ? folder : safe(folder) : 'inbox'}`, a.email, 'user', { key: 'account:' + a.id, on: at === a.id || (boxes.length === 1 && at === 'all'), n: state.mail.unread[a.id] })), !boxes.length && h('button.nav.quiet', { onclick: () => nav.go('settings/accounts') }, 'Connect an email account'), agents.length > 0 && link('email/agentmail', 'Manage AgentMail', 'settings', {})];
   }
 };
+const entries = id => { drawing = id; return LISTS[id](); };
+menuFrom(() => whole(RAIL.map(([id, label, ic]) => ({ id, label, icon: ic })), entries));
 let shown = '';
 function sides() {
   if (!state.prefs.setupDone && !route) return; rail(); top(); const el = $('#sidebar'), now = sectionNow(), part = now === 'chats' ? '.chat-list' : '.side-scroll', keep = shown === now ? $(part, el)?.scrollTop || 0 : 0; shown = now;
-  fill(el, h('div.side-scroll', { class: now === 'chats' ? 'split' : '' }, LISTS[now]().flat(9))); $(part, el).scrollTop = keep;
+  fill(el, h('div.side-scroll', { class: now === 'chats' ? 'split' : '' }, drawn(now, () => entries(now)).flat(9))); $(part, el).scrollTop = keep;
 }
 function toggleSidebar() { effects.sound($('#app').classList.toggle('side-off') ? 'close' : 'open'); }
 matchMedia('(max-width: 820px)').addEventListener('change', e => { if (e.matches) $('#app').classList.add('side-off'); });
@@ -161,9 +167,9 @@ addEventListener('golem-locked', locked);
 // ---- start ----
 window.golem.on((type, data) => {
   if (type === 'locked') { locked(); return; }
-  if (type === 'open') { nav.go(data); return; }
+  if (type === 'open') { nav.go(data, { own: false }); return; }
   // Opened again after it was closed to the tray: back on the start page, unless that would lose words you typed or a call.
-  if (type === 'opened') { if (state.prefs.setupDone && !state.onCall && !document.querySelector('dialog[open]') && ![...document.querySelectorAll('#main textarea, #main input:not([type]), #main [contenteditable]')].some(e => (e.value ?? e.textContent).trim())) nav.go(state.prefs.startPage); return; }
+  if (type === 'opened') { if (state.prefs.setupDone && !state.onCall && !document.querySelector('dialog[open]') && ![...document.querySelectorAll('#main textarea, #main input:not([type]), #main [contenteditable]')].some(e => (e.value ?? e.textContent).trim())) nav.go(state.prefs.startPage, { own: false }); return; }
   if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'canvas-in') { if (route === 'canvas') return; toast('You are signed in to Canvas. The agents start to read.', { action: 'Watch them', onaction: () => nav.go('canvas') }); return; } if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
@@ -175,7 +181,7 @@ async function start() {
   Object.assign(state, await call('app:state')); look(state.locked ? state.look : state.prefs); if (!lock) sky(); startGlass($('#sky'));
   if (state.locked) { lock?.end(); lockScreen(); return; } const show = lock && state.prefs.unlockShow !== false && state.prefs.setupDone; if (!show) lock?.end();
   state.team = await call('team:get'); await loadGroups(); installFeatures(addView); tabsFrom(() => [['home', 'Home', 'home', 'home'], ['chat', 'New chat', 'plus', 'chat'], ['inbox', 'Email inbox', 'inbox', 'inbox'], ...PAGES.map(([id, label, ic]) => [id, label, ic, id]), ...MORE]);
-  if (innerWidth <= 820) $('#app').classList.add('side-off'); $('#app').hidden = false; const open = () => { nav.go(state.prefs.startPage); if (state.meta.oldCopies === 'waiting' && !sessionStorage.getItem('later')) oldBanner(); };
+  if (innerWidth <= 820) $('#app').classList.add('side-off'); $('#app').hidden = false; const open = () => { nav.go(state.prefs.startPage, { own: false }); if (state.meta.oldCopies === 'waiting' && !sessionStorage.getItem('later')) oldBanner(); };
   if (!state.prefs.setupDone) setupView(open); else open(); frost(); if (show) requestIdleCallback(() => { shower(lock); startSong(); }, { timeout: 300 }); else startSong(); // after everything is there, so it holds nothing up
 }
 function oldBanner() { const el = h('div.banner', icon('shield', 18), h('span.grow', 'Your Golem 2.2 data is now encrypted. The old unencrypted copies are still on this PC.'), h('button.btn.primary.sm', { onclick: async () => { await removeOld(); if (state.meta.oldCopies !== 'waiting') el.remove(); } }, 'Remove old copies'), h('button.btn.sm', { onclick: () => { sessionStorage.setItem('later', '1'); el.remove(); } }, 'Later')); $('#head').after(el); }

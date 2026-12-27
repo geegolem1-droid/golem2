@@ -4,6 +4,7 @@
 - **Watch them work.** You see what each agent has open, live. You can also ask Tutor bot or any Apollo agent to look something up in a class, or to open a file.
 - **They only look.** Golem blocks everything a page tries to send: no turning in, no posting, no messages, no quizzes. When Canvas or your school says no, they stop and tell you.
 - **Good to know.** Pages they open count as opened by you, also for teachers. If your school signs in with Google, Google may refuse a sign-in inside Golem. Then it says so, and your calendar link still works.
+- **See what you really use.** **Systems, Menu use** counts how often you open each tab and each entry of its menu, the most used first, and lists what you never open. It starts counting with this version, uses no AI, and stays on your PC.
 
 Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 

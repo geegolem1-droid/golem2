@@ -35,10 +35,11 @@ import { installHome } from './galaxy-home.js';
 import { installSong } from './song.js';
 import { installStudio } from './studio.js';
 import { installSounds } from './sounds.js';
+import { installMenuUse } from './menu-use-page.js';
 import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPhone(); installTexts(); installUpdates(); installKeys();
   for (const install of [installHome, installInbox, installMail, installCalendar, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio]) install(addView);
-  loadAccounts(); installSong(); installSounds();
+  loadAccounts(); installSong(); installSounds(); installMenuUse();
 }

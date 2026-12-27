@@ -11,6 +11,7 @@ New
 - The seven Apollo agents can look something up in Canvas while you chat, with `look_in_canvas`: a class page, modules, an announcement, a file. At the Round Table such a browser is private.
 - The page of an assignment shows your teacher's comments and the files that belong to it.
 - When a school hides the Grades page of a class, the agents look at the page of each assignment instead.
+- Menu use, under Systems, How Golem works: how often you opened each tab and each entry of its menu, the most used first, by tab or all together, and what was never opened. Only your own clicks, keys and search results count. It uses no AI, and the numbers stay on this PC.
 
 Safe
 - These browsers only read. Golem blocks everything a page tries to send while an agent has it open, also what Canvas itself would send. The one exception are the questions with which Canvas loads its newer pages. Quizzes, submitting, messages, settings and other websites cannot be opened.

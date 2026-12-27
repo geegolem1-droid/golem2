@@ -1,11 +1,13 @@
 // Recruiting: schools, finding more, the athlete profile and what is coming up. Every researched line shows where it came from.
 import { h, fill, icon, iconBtn, call, run, toast, badge, select, menu, dialog, confirmBox, promptBox, ago, dayName, plural, empty, page, safeLink } from './lib.js';
+import { inner } from './menu-use.js';
 import { state, nav, scope } from './state.js';
 import { compose } from './mail.js';
 const usd = n => n === null || n === undefined ? 'Not known' : '$' + Math.round(n).toLocaleString('en-US'), pct = n => n === null || n === undefined ? 'Not known' : Math.round(n * 100) + '%', nr = n => n === null || n === undefined ? 'Not known' : n.toLocaleString('en-US');
 const FIT = { 'Strong fit': 'ok', 'Some fit': 'accent', 'Weak fit': 'warn' }, KIND = { intro: 'First email', followup: 'Follow-up', reply: 'Answer a coach', camp: 'Ask about a camp', update: 'Season or film update', thanks: 'Thank you' }, LOG = { email: 'Email', call: 'Call', text: 'Text', visit: 'Visit', camp: 'Camp', social: 'Social', note: 'Note', status: 'Status', change: 'Page change' }, DIVS = ['D1', 'D2', 'D3', 'NAIA', 'JUCO', 'Club'];
 const OK = label => [{ label: 'Cancel', value: false }, { label, value: true, primary: true }], STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '), sel = new Set();
-const tabs = on => h('div.seg', [['recruiting', 'Schools'], ['recruiting/find', 'Find colleges'], ['recruiting/profile', 'Athlete profile'], ['recruiting/timeline', 'Timeline']].map(([k, l]) => h('button', { class: k === on ? 'on' : '', onclick: () => nav.go(k) }, l)));
+const TABS = [['recruiting', 'Schools'], ['recruiting/find', 'Find colleges'], ['recruiting/profile', 'Athlete profile'], ['recruiting/timeline', 'Timeline']]; inner.recruiting = () => TABS;
+const tabs = on => h('div.seg', TABS.map(([k, l]) => h('button', { class: k === on ? 'on' : '', onclick: () => nav.go(k) }, l)));
 const need = (x, t) => h('div.callout', t + ' ', h('button.link', { onclick: () => nav.go('recruiting/profile') }, x));
 const picks = (all, chosen, change) => { const set = new Set(chosen), box = h('div.chips'); const draw = () => fill(box, all.map(([v, l]) => h('button.chip', { class: set.has(v) ? 'on' : '', 'aria-pressed': String(set.has(v)), onclick: () => { if (set.has(v)) set.delete(v); else set.add(v); change([...set]); draw(); } }, l))); draw(); return box; };
 const ready = () => { if (state.ai.ready) return true; nav.go('settings/ai'); return false; };

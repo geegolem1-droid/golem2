@@ -451,6 +451,16 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 - **With a song:** they play over it and do not stop it.
 - **When they are silent:** while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
 
+### Menu use
+
+**Systems, Menu use** shows how many times you opened each tab and each entry of its menu, the most used first, and what you never opened. Use it to decide what should move up, down or away.
+
+- **By tab** shows every tab with its own entries. **All menus** puts every entry in one list.
+- **What counts:** a click, a key, or a result you pick in the search. Going back, Golem's start page and pages that an agent or High John opens do not count.
+- **"With the tab"** means a page came up because you opened its tab, not because you picked it.
+- **Anansi** counts when you click it to start it or to talk.
+- Counting began when you installed this version. It uses no AI, and the numbers stay on this PC.
+
 ## Choose an AI
 
 **Systems, AI provider.** Keys are locked with Windows and never shown again.

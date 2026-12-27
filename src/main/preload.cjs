@@ -25,7 +25,7 @@ const CHANNELS = new Set([
   'work:marks', 'browser:work', 'browser:work-get', 'browser:grade', 'browser:rubric', 'work:far', 'work:plan', 'work:doc', 'work:auto', 'work:read-doc', 'work:get', 'work:stop', 'work:forget', 'work:rubric', 'work:file', 'work:check', 'john-memory:get', 'john-memory:set', 'john-memory:try', 'grades:add', 'grades:get', 'grades:remove',
   'planner:do', 'planner:event', 'planner:get', 'planner:save',
   'school:get', 'school:remove', 'school:save', 'school:tick', 'school:timer',
-  'usage:get', 'usage:key', 'usage:refresh',
+  'usage:get', 'usage:key', 'usage:refresh', 'menu-use:add', 'menu-use:get',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
   'groupchat:delete', 'groupchat:follow', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop',
   'canvasweb:class', 'canvasweb:get', 'canvasweb:open', 'canvasweb:read', 'canvasweb:remove', 'canvasweb:setup', 'canvasweb:signin', 'canvasweb:signout', 'canvasweb:stop', 'canvasweb:watch',
