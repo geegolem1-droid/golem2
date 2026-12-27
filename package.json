@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.3.0",
+  "version": "9.10.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/tingostone92-hue/golem2",
@@ -15,7 +15,7 @@
     "test:e2e": "node tests/e2e/run.cjs",
     "anansi": "npm --prefix anansi ci --no-audit --no-fund && npm --prefix anansi run package && node tools/anansi-list.cjs",
     "dist": "npm run helper && npm run anansi && electron-builder --win nsis --publish never",
-    "dist:old": "electron-builder --win nsis --publish never -c.directories.output=dist-old -c.extraMetadata.version=3.0.0 -c.extraMetadata.golemUpdates=http://127.0.0.1:47831",
+    "dist:old": "electron-builder --win nsis --publish never -c.directories.output=dist-old -c.extraMetadata.version=9.9.0 -c.extraMetadata.golemUpdates=http://127.0.0.1:47831",
     "helper": "dotnet build helper/GolemControl.csproj -c Release -o helper/bin && dotnet build helper/phone/GolemPhone.csproj -c Release -o helper/phone/bin",
     "helper:pretend": "dotnet build tests/pretend/GolemPhonePretend.csproj -c Release -o tests/pretend/bin",
     "test:windows": "node --test --test-reporter=spec tests/windows/helper.test.cjs tests/windows/phone.test.cjs",
