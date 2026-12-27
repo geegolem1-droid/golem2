@@ -2,6 +2,30 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.4.0
+
+New
+- Canvas, under School: the Apollo agents read your Canvas from its real pages, each in a browser of its own, without an access token. You sign in once, by hand, on your school's own page in Golem's Browser. Golem never sees, asks for or keeps the password. A sign-in to Canvas that you already have in Golem's Browser counts, and with a saved calendar link it is enough to open Canvas in the Browser tab.
+- Apollo reads your classes, Assignment bot the assignments and when they open, GradeBot due times, marks and what is turned in, Calendar bot the announcements, and RubricChaser instructions, rubrics and files. Progress report bot looks once more before work is due. All of it feeds School, the calendar, rubrics and the turned-in check. No AI is used for it.
+- The page shows what every agent has open, live, and what was found in each class. Classes can be left out.
+- The seven Apollo agents can look something up in Canvas while you chat, with `look_in_canvas`: a class page, modules, an announcement, a file. At the Round Table such a browser is private.
+- The page of an assignment shows your teacher's comments and the files that belong to it.
+- When a school hides the Grades page of a class, the agents look at the page of each assignment instead.
+- Everything in Golem that used the Canvas calendar link or access token now takes its due dates from the Canvas browser: School, the Calendar page, planner, briefings, check-ins, the Canvas and turned-in checks, automations, High John and the agents, also by text and in calls. There is one list that the agents keep up to date, so Canvas is not opened for every question.
+- When somebody asks for a due date and the last look is more than half an hour ago, the agents look in Canvas first. An email from Canvas about a due date makes them look too.
+- Every due date from Canvas knows when it was read. While Canvas is signed out, School, briefings and High John say from when the dates are, and that they can have changed.
+- The link and the token stay saved, but are not used once you signed in to Canvas in Golem. Systems, Accounts, Where due dates come from, switches back and forth. Until that first sign-in they go on as before, and Golem tells you once.
+- Menu use, under Systems, How Golem works: how often you opened each tab and each entry of its menu, the most used first, by tab or all together, and what was never opened. Only your own clicks, keys and search results count. It uses no AI, and the numbers stay on this PC.
+
+Safe
+- These browsers only read. Golem blocks everything a page tries to send while an agent has it open, also what Canvas itself would send. The one exception are the questions with which Canvas loads its newer pages. Quizzes, submitting, messages, settings and other websites cannot be opened.
+- When the school's site or its sign-in says no, a check for humans shows or Canvas slows Golem down, the agents stop and say so. Nothing goes round it.
+- Pages that an agent opens count as opened by you in Canvas.
+
+Better
+- When a page of Canvas shows another due date than the data behind it, the one it shows counts.
+- Due dates that also come in through a Canvas calendar at Google are not listed twice any more once the browser reads Canvas.
+
 ## 9.3.3
 
 Fixed

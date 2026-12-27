@@ -1,7 +1,7 @@
 'use strict';
 // School, grades, study time and what kind of day it is. One set of rules for the window, chat, briefings and the phone.
 const { localDate, addDays, pad, newId } = require('../core/util.cjs');
-const P = require('../../shared/planner-core.js');
+const P = require('../../shared/planner-core.js'), { ways, readNote } = require('../integrations/canvas.cjs');
 const DAY = 864e5, DAY_NAMES = { 1: 'Practice day', 2: 'Picked up early, home training', 3: 'Bus day', W: 'Weekend', O: 'No school today' };
 const SPORT = /🥍|🏀|practice|lacrosse|\blax\b|basketball|bball|scrimmage|game|training|metro|faceoff|tournament|gym|shoot/i, OFF = /no school|no classes|school closed|holiday|break\b|vacation|day off|in-?service|conferences?\b|teacher work|professional day|pd day/i;
 const ASSIGN = /\bdue\b|assignment|homework|\bhw\b|quiz|\btest\b|exam|essay|project|\blab\b|reading|worksheet|problem set|\bpset\b|presentation|paper|canvas|submit/i, MATH = /algebra|math|calc|geometry|trig|statistic|stats/i, TEST = /assessment|\btest\b|exam|quiz|final/i, NOT_TEST = /review|corrections|checkpoint|\bhw\b|cw\//i;
@@ -17,9 +17,13 @@ const days = (day, now) => Math.round((new Date(str(day).slice(0, 10) + 'T00:00'
 class School {
   constructor({ store, records, calendar, now = () => new Date() }) { Object.assign(this, { store, records, calendar, now }); }
   ext() { return this.store.get('ext', {}); }
-  events() { const c = this.calendar(); return c || []; }
-  // Without the access token nobody looks any more, so "nothing is turned in" from before counts as not known.
-  unlocks() { const looks = !!this.store.get('canvas', {}).token; return list(this.ext().canvasUnlocks?.items).filter(u => u.title && !IGNORE(u)).map(u => looks || u.state !== 'open' ? u : { ...u, state: '' }); }
+  events() { return this.calendar() || []; }
+  // Once the browser reads Canvas, the copies of its due dates in a Canvas calendar at Google are left out: they come from the calendar link and can be old.
+  copies() { if (!this.ways().own) return null; const have = new Set(list(this.ext().canvasUnlocks?.items).map(u => key(u.title))); return e => /canvas/i.test(e.cal) && have.has(key(/^(.*?)\s*\[[^\]]+\]\s*$/.exec(e.title)?.[1] || e.title)); }
+  ways() { return ways(this.store.get('canvas', {})); }
+  readNote() { return readNote(this.store.get('canvas', {}), this.now()); }
+  // Without the access token or a sign-in nobody looks any more, so "nothing is turned in" from before counts as not known.
+  unlocks() { const looks = this.ways().sees; return list(this.ext().canvasUnlocks?.items).filter(u => u.title && !IGNORE(u)).map(u => looks || u.state !== 'open' ? u : { ...u, state: '' }); }
   // An assignment stays hidden until two days before it opens.
   hidden(u, now) { const opens = u.assignedKind === 'available' && when(u.unlock); if (!opens) return false; const from = new Date(opens); from.setHours(0, 0, 0, 0); return now < addDays(from, -2); }
   // The same assignment in what Canvas said. Its number is sure, and so is the same name due on the same day. A name that is only
@@ -35,10 +39,10 @@ class School {
     const now = this.now(), st = this.records.settings(), ticks = st.calDone || {}, seen = st.seen || {}, unlocks = this.unlocks(), out = [], used = new Set(), from = localDate(addDays(now, -3));
     for (const a of this.records.list('assign')) if (a && !a.sample) out.push({ id: a.id, title: str(a.title), course: str(a.course), due: localStamp(a.due), done: !!a.done, manual: true });
     for (const a of out) { const m = this.match(a, unlocks); if (m?.sure) a.same = 'cv:' + m.u.id; this.turned(a, m?.sure ? m.u : null, a.done); }
-    const events = this.events(), feedOnCalendar = events.some(e => /canvas/i.test(e.cal)), rows = [];
-    if (!feedOnCalendar) for (const i of list(this.ext().canvasFeed?.items)) if (!IGNORE(i) && localStamp(i.due).slice(0, 10) >= from) rows.push({ id: 'cv:' + i.id, title: str(i.title), course: short(i.course), due: localStamp(i.due), link: link(i.url), from: 'Canvas' });
+    const { own } = this.ways(), events = this.events(), feedOnCalendar = !own && events.some(e => /canvas/i.test(e.cal)), rows = [];
+    if (!feedOnCalendar) for (const i of list(this.ext().canvasFeed?.items)) if (!IGNORE(i) && localStamp(i.due).slice(0, 10) >= from) rows.push({ id: 'cv:' + i.id, title: str(i.title), course: short(i.course), due: localStamp(i.due), link: link(i.url), from: 'Canvas', read: str(i.read) });
     for (const e of events) {
-      const canvas = /^(.*?)\s*\[([^\]]+)\]\s*$/.exec(e.title); if (e.day < from || !(ASSIGN.test(e.title) || canvas)) continue;
+      const canvas = /^(.*?)\s*\[([^\]]+)\]\s*$/.exec(e.title); if (e.day < from || !(ASSIGN.test(e.title) || canvas) || (own && /canvas/i.test(e.cal))) continue;
       if (!/canvas/i.test(e.cal) && SPORT.test(e.title) && !/\bdue\b|assignment|homework/i.test(e.title)) continue;
       const named = !canvas && /^\s*([^:|]{2,30})[:|]\s*(.+)$/.exec(e.title);
       rows.push({ id: `cal:${e.title}|${e.day}`, title: canvas ? canvas[1].trim() : named ? named[2] : e.title, course: canvas ? short(canvas[2]) : named ? named[1].trim() : '', due: `${e.day}T${e.at24 || '23:59'}`, from: canvas ? 'Canvas' : e.cal });
@@ -48,7 +52,7 @@ class School {
     const once = new Set(); return out.filter(a => { const k = key(a.title) + '|' + a.due.slice(0, 10) + '|' + (a.manual ? a.id : ''); if (once.has(k) || BUCKET.test(a.title) && !a.manual) return false; once.add(k); return true; })
       .map(a => { const first = a.assigned?.slice(0, 10) || seen[a.id] || ''; return { ...a, isNew: !a.done && !a.manual && !!first && days(first, now) >= -2, late: !a.done && !!a.due && new Date(a.due) < now }; }).sort((x, y) => (x.due || '9').localeCompare(y.due || '9'));
   }
-  enrich(a, u, sure = true) { if (sure && u.done) a.onCanvas = true; if (sure && u.id) a.same = 'cv:' + u.id; if (u.assigned) a.assigned = localStamp(u.assigned); if (u.due) a.due = localStamp(u.due); if (!a.link) a.link = link(u.url); const opens = when(u.unlock); if (opens && opens > this.now()) a.opens = localStamp(u.unlock); }
+  enrich(a, u, sure = true) { if (sure && u.done) a.onCanvas = true; if (sure && u.id) a.same = 'cv:' + u.id; if (sure && u.read && !(a.read > u.read)) a.read = u.read; if (u.assigned) a.assigned = localStamp(u.assigned); if (u.due && !(a.read && u.read && a.read > u.read)) a.due = localStamp(u.due); if (!a.link) a.link = link(u.url); const opens = when(u.unlock); if (opens && opens > this.now()) a.opens = localStamp(u.unlock); }
   ticked(a, ticks) { const t = ticks[a.id]; return { ...a, done: a.onCanvas ? t !== 'undo' : !!t && t !== 'undo' }; }
   // Whether it is handed in, and who says so. Canvas goes first, then a grade from an email, then the owner's own word.
   // state: in, graded, excused, said (the owner says so), open. how: online, tool, paper, none, or empty when Canvas did not say.

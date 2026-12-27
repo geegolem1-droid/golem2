@@ -13,6 +13,7 @@
 | Messages from the iPhone | Works | Recent and new texts over Bluetooth, groups by name, answers to one person. Pairing, reading, a new text and sending were tried with the owner's iPhone, through the small check. The page itself was tested with a pretend iPhone. No photos, nothing sent from the iPhone itself, no writing into groups. Needs Windows with Bluetooth, and Phone Link closed. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |
 | Round Table | Works, needs an AI key | Jobs across both teams, with a browser for each agent on this PC. Tested from start to end in the app with a pretend AI and a pretend website. How good the plan and the result are depends on your AI. A job of four seats used 10 requests in the test. |
+| Canvas browsers of the Apollo agents | Needs you | You sign in once in School, Canvas. Written after Canvas's public code and tested in the app with a stand-in for Canvas. **Not tried with a real school yet:** a school can change how its pages look, and Google may refuse a sign-in inside Golem. |
 | Group Chat | Works, needs an AI key | Every message between agents that passes through Golem, by project. Tested with a pretend AI, Hermes and AgentMail, and with 5,000 messages. Emails that AgentMail sends later on a schedule do not show. |
 | Lockers | Works | For every agent. Tested with a pretend AI. |
 | Chronos | Works, needs an AI key | Tested with a pretend AI. How good its answers are depends on your AI. The Start project button on a real phone was not tried. |
@@ -23,6 +24,7 @@
 | Tutor bot's exact algebra | Works | Plus, minus, times, divided by, brackets and whole powers. No roots of letters, angles or geometry; there he says that he worked it out himself. On calls it needs Set up again once. |
 | Home with the galaxy of agents | Works | Shows real activity: answers, project tasks, steps that wait for a yes, background checks and Eshu's emails. One ship for each agent, its newest connection. Up to eight agents of your own fit; whoever works goes first. |
 | Menu sounds | Works | Eight sounds for menus, buttons and switches, with a volume and an off switch. Tested in the app by which sound starts when. No real loudspeaker was tried: how loud and how quick they feel is for the owner to say. The end of a video call in the web browser is noticed with a delay of up to a minute or two. |
+| Menu use | Works | Counts what you open from this version on. Scripts, no AI. Pages opened from a Windows notification do not count. The switches inside a page, such as Month and Week in the calendar, are not counted. |
 | Quick call with High John | Needs you | Only a Gemini key. Tested against a pretend Gemini Live. **No real call was made.** How fast he answers and how long the free plan lasts is up to Google. |
 | Video calls with High John, Tutor bot and Chronos | Needs you | A Cloudflare token and a Gemini key. Tested against a pretend Gemini Live with a pretend camera and microphone, and in Cloudflare's local runtime. **No real call was made.** Not Apple FaceTime. Arrows, highlights and rings follow things in filmed tests; they were not tried on a real phone. |
 | Chronos on a call | Needs you | Looks things up with Google's search in Gemini. Whether your Gemini plan allows that, and what it costs there, is up to Google. Tested with a pretend search. |
@@ -46,11 +48,11 @@
 | Side chat with the open page | Works, needs an AI key | Researcher, Chronos and Apollo. Tested with small pages and a pretend AI. A page drawn as a picture needs an AI that can see. |
 | Browser accounts | Works, one check open | Separate sign-ins were tested with a pretend website. Google's own page opened with the address filled in; signing in to a real account was not tried, and Google may refuse it. |
 | Email | Needs you | Your Google sign-in for each account. Reading, searching, folders, star, archive, drafts and sending were tested against a pretend Google with three accounts. A list shows the newest 200 emails; search reaches the rest. A school can block its account. |
-| Progress, targets and the check before work is due | Works | Needs the Canvas access token to know what is turned in. Linking a Google Doc needs Google Docs in Plugins, and is not tried with a school account. |
+| Progress, targets and the check before work is due | Works | Needs the agents in Canvas or an access token to know what is turned in. Linking a Google Doc needs Google Docs in Plugins, and is not tried with a school account. |
 | Idea to project, with CodeBot or ChatGPT | Works, needs an AI key | Golem does not talk to ChatGPT itself. You copy the prompt and paste the answer. |
 | Research notes | Works, needs an AI key | Kept in Knowledge, shown under Productivity. |
 | Grade this, beside a page in the Browser tab | Works, needs an AI key | Not tried with a real Google Doc or Canvas's own editor. A school can switch off downloads of a document; then it sees only a picture of the screen. |
-| Rubrics and GradeBot's check | Works, needs an AI key | Rubrics come from Canvas with an access token, or are pasted. How well it judges depends on your AI. Compare it with graded work first. Not tried with a real Canvas rubric. |
+| Rubrics and GradeBot's check | Works, needs an AI key | Rubrics come from Canvas, by the agents or an access token, or are pasted. How well it judges depends on your AI. Compare it with graded work first. Not tried with a real Canvas rubric. |
 | Calendar page | Needs you | Needs a connected Google account, a secret link or Canvas. Tested with pretend calendars only. Not tried with a real Google account: whether days that were moved or removed by themselves survive a new time for the whole series. |
 | School, Grades, Planner | Works | Rebuilt from Golem 2 with the same data. |
 | Usage | Needs you | Your keys. Tavily and Steel answer Golem, but no real key has been tried. Google offers no way to look up Gemini usage with a key, so Golem counts its own requests, by where they came from and by model, and links to Google. Gemini's free limits come from other sites until Google names one. Athena's count is read from its own file; tested with a made-up file. |
@@ -73,8 +75,8 @@
 | Plugins | Needs you | Your sign-in at each service. Installing, making, saving, libraries and signing in were tested end to end with pretend plugins, libraries and services. A live check used the real services without an account. Not tried: what each service does after you sign in, Golem with Claude's real libraries, a file saved by Golem in Claude itself, and the Zapier route. |
 | Google Drive, Docs, Sheets, Slides, Tasks | Needs you | Your Google account. Google's servers answer Golem, but no real account has been connected yet. |
 | Google Calendar by API key or secret link | Needs you | Your key or links. Read only. Tested against a pretend Google and with Google's own public holiday calendar. |
-| Canvas | Needs you | Calendar link and Canvas emails. The access token way is built too, but many schools block tokens. |
-| Turned-in check | Needs you | A Canvas access token, or it asks you. Tested with a pretend Canvas, not with a real school yet. |
+| Canvas | Needs you | The agents' browsers, for all of Golem once you signed in there. The calendar link and the access token are kept and can be switched back on in Systems, Accounts. Canvas emails add announcements and scores. |
+| Turned-in check | Needs you | The agents in Canvas or an access token, or it asks you. Tested with a pretend Canvas, not with a real school yet. |
 | Phone app and sync | Needs you | Tested in a phone-size browser and with the relay in Cloudflare's local runtime. **Not tried on a real iPhone or Android phone yet, so do not count on it before you have.** |
 | Phone alerts | Needs you | Encryption is tested. Arrival through Apple or Google is not. |
 | Penthouse removal | Works | See [PENTHOUSE_REMOVAL.md](PENTHOUSE_REMOVAL.md). |

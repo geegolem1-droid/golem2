@@ -90,6 +90,11 @@ class GolemBrowser {
     this.save({ list: [...book.list, row], current: row.id });
     return this.accounts();
   }
+  // An account for one purpose, such as Canvas. It is made once, and the owner's new tabs keep the account they had.
+  keepAccount(name) {
+    const book = this.book(), had = book.list.find(a => a.name.toLowerCase() === name.toLowerCase()); if (had) return had; if (book.list.length >= MOST_ACCOUNTS) throw new Error(`The browser keeps up to ${MOST_ACCOUNTS} accounts. Remove one first.`);
+    const row = { id: newId('ba'), ...this.label(name) }; this.save({ ...book, list: [...book.list, row] }); return row;
+  }
   renameAccount(id, text) { this.account(id); const book = this.book(), to = this.label(text, id); this.save({ ...book, list: book.list.map(a => a.id === id ? { ...a, ...to } : a) }); return this.accounts(); }
   // New tabs open with this account. A tab that is open keeps its own, because a page cannot change accounts without losing what is in it.
   useAccount(id) { this.account(id); this.save({ ...this.book(), current: id }); return this.accounts(); }
@@ -160,7 +165,7 @@ class GolemBrowser {
     const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
     page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
     page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
-    const arrived = target => change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) });
+    const arrived = target => { this.onpage?.({ url: target, account, refused: refusedPage(target) }); change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) }); };
     page.on('did-navigate', (_event, target) => arrived(target)); page.on('did-navigate-in-page', (_event, target, main) => { if (main) arrived(target); });
     page.on('page-title-updated', (_event, title) => change({ title: String(title || hostOf(tab.url)).slice(0, 100) }));
     page.on('page-favicon-updated', (_event, list) => { void this.icon(tab, list?.[0]).then(icon => change({ icon })); });

@@ -34,6 +34,7 @@ class Rubrics {
   fromCanvas(rows, course) {
     const book = this.all(), fresh = [], now = +this.now(); for (const a of rows) {
       const id = 'cv:' + a.id, had = book[id]; if (a.due_at && Date.parse(a.due_at) < now - OLD) continue; const criteria = fromCanvas(a.rubric), { text, links } = textOf(a.description); if (!criteria.length && !text) continue; const next = { id, title: clip(a.name || '', 200), course: clip(course, 120), from: 'Canvas', criteria, instructions: text, links, points: num(a.points_possible) };
+      if (!criteria.length && a.unsure && had?.criteria.length) Object.assign(next, { from: had.from, criteria: had.criteria }); // this page could not show a rubric, so its silence means nothing
       // What the owner pasted stays when Canvas has no rubric of its own.
       if (!criteria.length && had?.from === 'you') Object.assign(next, { from: 'you', criteria: had.criteria }); next.print = print(next); if (had?.print === next.print) continue; fresh.push({ next, had });
     }
