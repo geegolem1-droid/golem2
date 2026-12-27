@@ -44,7 +44,7 @@ class Offline {
   describe() {
     const s = this.saved(), m = this.memory(), l = this.ai.local(), row = (id, more = {}) => ({ id, size: this.size(id), have: !!this.has(id), fits: this.fits(id), ...more });
     return { on: this.ai.offline, ready: !!l.fast && (!this.seen.running || !!this.has(l.fast)), running: this.seen.running, version: this.seen.version, program: !!this.program() || this.seen.running, site: SITE, fast: l.fast, deep: s.deep, memory: { total: m.total, free: m.free }, disk: this.disk, online: this.online(), job: this.job && { model: this.job.model, percent: this.job.percent, got: this.job.got, all: this.job.all, state: this.job.state, error: this.job.error },
-      models: [...MODELS.map(x => row(x.id, { name: x.name, about: x.about, role: x.role, sees: !!x.sees })), ...this.seen.models.filter(x => !MODELS.some(y => y.id === x.name || y.id + ':latest' === x.name)).map(x => row(x.name, { name: x.name, about: 'You put this one in Ollama yourself.', role: '', own: true }))] };
+      models: [...MODELS.map(x => row(x.id, { name: x.name, about: x.about, role: x.role, sees: !!x.sees, terms: x.terms, page: x.page })), ...this.seen.models.filter(x => !MODELS.some(y => y.id === x.name || y.id + ':latest' === x.name)).map(x => row(x.name, { name: x.name, about: 'You put this one in Ollama yourself.', role: '', own: true }))] };
   }
   // Ollama answers, or Golem starts it. Says plainly when it is not on this PC.
   async start(signal) {

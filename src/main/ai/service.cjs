@@ -59,6 +59,8 @@ class AI {
     if (near) {
       if (!config.model) throw new ProviderError(NO_MODEL, 'private');
       if (messages.some(m => m.audio)) throw new ProviderError('The model on this PC cannot listen to sound.', 'private');
+      // A picture goes to the other model when that one can see and there is memory for it.
+      if (messages.some(m => m.images?.length) && !this.sees(config.model)) { const { deep } = this.local(); if (deep && deep !== config.model && this.sees(deep) && this.fits(deep)) config.model = deep; }
       if (!this.sees(config.model)) messages = messages.map(m => m.images?.length ? { ...m, images: undefined, content: `${m.content || ''}\n[A picture came with this. The model on this PC cannot look at pictures. Tell the owner so, and ask them to describe it.]` } : m);
       const big = !!this.local().deep && config.model === this.local().deep, room = big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
     }

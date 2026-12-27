@@ -2,7 +2,9 @@
 // The models Golem offers for offline mode, tried with Golem's own chat on a Windows PC with 16 GB of memory and no graphics card (December 2026).
 // size: the download, in bytes. role: fast answers everything, deep takes the bigger jobs while there is memory for it. sees: it can look at pictures.
 const MODELS = [
-  { id: 'qwen3.5:4b', name: 'Qwen3.5 4B', role: 'fast', size: 3.4e9, sees: true, about: '' },
-  { id: 'qwen3.5:9b', name: 'Qwen3.5 9B', role: 'deep', size: 6.6e9, sees: true, about: '' }
+  { id: 'lfm3:1.7b', name: 'LFM3 1.7B', role: 'fast', size: 1099638680, sees: false, terms: 'By Liquid AI. Free for personal use.', page: 'https://ollama.com/library/lfm3',
+    about: 'Small and quick, for every day. In the test it got 61 of 66 jobs with your tasks, school and notes right, most of them in about 5 seconds. It cannot look at pictures, and it slips on tricky questions.' },
+  { id: 'qwen3.5:4b', name: 'Qwen3.5 4B', role: 'deep', size: 3324173934, sees: true, terms: 'By Alibaba. Free, open licence.', page: 'https://ollama.com/library/qwen3.5',
+    about: '' }
 ];
 module.exports = { MODELS };
