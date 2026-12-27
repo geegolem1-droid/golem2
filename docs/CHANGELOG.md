@@ -2,6 +2,33 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.2.0
+
+New
+- Offline mode: one switch, and everything in Golem that needs an AI asks a model on this PC in place of Gemini and the others. That covers chats, agents, projects, the Round Table, the Crew, the Classroom and work in the background. It is in the button with Active at the top and in Systems, Offline mode, and it takes the place of "Local-only mode".
+- The model is downloaded from inside Golem after a press on a button that says how big it is. The download can be stopped and carries on where it was. Ollama, the free program that runs it, comes from its own site.
+- Two models, chosen by trying eight set-ups with Golem's own chat on a Windows machine without a graphics card: LFM3 1.7B for every day, Qwen3.5 4B for bigger jobs and pictures while there is memory for it.
+- Requests to a model on this PC are about a sixth to a tenth as long as before, with only the tools that fit the question. The long ones of before did not work with a model on this PC at all.
+- Small slips of a small model are put right: a title where an id belongs, 4:30 PM in place of 16:30, the wrong one of two lists. When more than one task fits, nothing is guessed.
+- The page lists what works without internet, what shows saved copies, and what needs internet. Email that was already loaded can be searched without internet.
+- When the internet drops and a model is there, Golem offers to switch, and offers to go back when it returns.
+
+Changed
+- Models that Ollama runs on its makers' computers are never used in offline mode, though they share its address on this PC.
+- One request at a time goes to the model on this PC, and yours go first. A seat at the Round Table gets 40 minutes without news before the job stops, not eight.
+- An error from Ollama now says why. When the memory is too small it says so.
+
+## 9.1.1
+
+New
+- Files in an email open inside Golem: pictures, PDFs, videos, sound and text, one after the other with the arrows. Save is beside each one. A program never opens.
+- A file, folder, Google Doc, Sheet or Slides shared from Google Drive opens inside Golem too, and videos play there while they load. It needs the "Read files" tick for your Google account, and Golem asks for it on the spot. When something is in the way, Golem says what: not allowed yet, the Drive switch in your Google project, or not shared with you, with a ready answer that asks for it.
+- Links in emails can be pressed. Links that only the designed version of an email has are listed below it, and one whose words name another address says where it really goes.
+
+Fixed
+- Reply goes to the address the sender asked for. For a Drive invitation that is the person, not Google's mailbox that nobody reads.
+- The way to the Google Drive switch in Systems, Accounts opened the page for Calendar.
+
 ## 9.1.0
 
 New

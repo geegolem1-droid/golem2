@@ -6,7 +6,7 @@ const decode = t => t.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (all,
 // Only http and https. Google wraps links in one of its own; the real one is inside.
 function link(value) {
   let u; try { u = new URL(String(value || '').trim()); } catch { return ''; } if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password || !u.hostname) return '';
-  if (/^(www\.)?google\.com$/.test(u.hostname) && u.pathname === '/url') { const real = u.searchParams.get('q') || u.searchParams.get('url'); if (/^https?:/i.test(real || '')) return link(real); } return u.href.length > 2400 ? '' : u.href;
+  if (/^(www\.)?google\.com$/.test(u.hostname) && u.pathname === '/url') { const real = u.searchParams.get('q') || u.searchParams.get('url'); if (/^https?:/i.test(real || '')) return link(real); } return u.href.length > 3900 ? '' : u.href;
 }
 const hostOf = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const URLS = /\bhttps?:\/\/[^\s<>"'\u201c\u201d]+/gi;

@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 // Connected mailboxes: reading, sorting, drafts, and sending after a yes. Email text is always outside content.
-const { nowIso, clip } = require('../core/util.cjs'), { textOf } = require('../research/read.cjs'), { parseHTML } = require('linkedom'), { MARKS: AGENT_MARKS, CONSOLE, SEALED } = require('./agentmail.cjs');
+const { nowIso, clip } = require('../core/util.cjs'), { textOf } = require('../research/read.cjs'), { parseHTML } = require('linkedom'), { link, linkify, hostOf } = require('./event-text.cjs'), { MARKS: AGENT_MARKS, CONSOLE, SEALED } = require('./agentmail.cjs');
 const ADDRESS = /^[^\s@<>(),;:"[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i, addressOf = s => (/<([^<>\s]+@[^<>\s]+)>/.exec(s || '') || /([^\s<>"']+@[^\s<>"']+)/.exec(s || '') || [])[1]?.toLowerCase() || '', nameOf = s => String(s || '').replace(/<[^>]*>/, '').replace(/^["'\s]+|["'\s]+$/g, '') || addressOf(s);
 const dec = s => Buffer.from(String(s || ''), 'base64url').toString('utf8'), entities = s => String(s || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const header = (m, n) => (m.payload?.headers || []).find(h => h.name.toLowerCase() === n)?.value || '';
@@ -22,6 +22,16 @@ const readable = html => {
   if (most < 1500) try { return textOf(parseHTML(`<html><body>${inner}</body></html>`).document.body).trim(); } catch { /* read it the plain way below */ }
   return inner.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 };
+// The links of an email that its plain words do not show: what each one says, and where it goes. "real" when it says another address.
+function linksIn(html, text = '') {
+  if (!html) return []; const out = new Map(), had = new Set(linkify(text).filter(p => p.url).map(p => p.url));
+  for (const m of String(html).slice(0, 400000).matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]{0,3000}?)<\/a>/gi)) {
+    const url = link(entities(m[1] ?? m[2])); if (!url || had.has(url)) continue; const alt = /\balt\s*=\s*"([^"]+)"/i.exec(m[3])?.[1] || '', words = clip(entities(m[3].replace(/<[^>]*>/g, ' ')).replace(/&(nbsp|zwnj|#\d+);/g, ' ').replace(/\s+/g, ' ').trim() || entities(alt), 90), said = /^(?:https?:\/\/)?((?:[\w-]+\.)+[a-z]{2,})(?:[/?#:]|$)/i.exec(words)?.[1].replace(/^www\./, '').toLowerCase();
+    if (!out.has(url) || (!out.get(url).text && words)) out.set(url, { text: words, url, ...(said && said !== hostOf(url) ? { real: hostOf(url) } : {}) }); if (out.size >= 40) break;
+  }
+  return [...out.values()];
+}
+const htmlOf = payload => { let found = ''; const walk = p => { if (!p || found) return; if (p.parts) p.parts.forEach(walk); else if (/^text\/html/.test(p.mimeType || '') && p.body?.data && !p.filename) found = dec(p.body.data); }; walk(payload); return found; };
 function body(payload) { const parts = []; const walk = p => { if (!p) return; if (p.parts) p.parts.forEach(walk); else if (p.body?.data && /^text\/(plain|html)/.test(p.mimeType || '')) parts.push([p.mimeType, dec(p.body.data)]); }; walk(payload); const plain = parts.filter(p => p[0].startsWith('text/plain')).map(p => p[1]).join('\n').trim(); if (plain) return plain; const html = parts.map(p => p[1]).join('\n'); return html ? readable(html) : ''; }
 const files = payload => { const out = []; const walk = p => { if (!p) return; if (p.filename) out.push({ id: p.body?.attachmentId ? 'p' + p.partId : '', name: clip(p.filename, 120), type: p.mimeType || '', size: p.body?.size || 0 }); p.parts?.forEach(walk); }; walk(payload); return out; };
 const line = s => String(s || '').replace(/[\r\n]+/g, ' ').trim(), word = s => /^[\x20-\x7e]*$/.test(s) ? s : (s.match(/[\s\S]{1,18}/gu) || []).map(x => `=?UTF-8?B?${Buffer.from(x).toString('base64')}?=`).join('\r\n ');
@@ -85,10 +95,11 @@ class Mail {
   async open(account, threadId, signal) { const t = await this.openAll(account, threadId, signal); if (t.messages.some(private_)) throw new Error('This is email with Gid Bot. It can hold your password, so Golem does not open it. Look in the mailbox itself.'); return t; }
   async openAll(account, threadId, signal) {
     this.guard(account);
-    if (this.agent?.has(account)) return { threadId, account, messages: (await this.agent.thread(account, threadId, signal)).map(m => { const r = this.finish(this.agent.plain(m)), secret = r.kind === 'security', html = m.html ? readable(m.html) : ''; return { ...r, messageId: r.mid, text: secret ? 'This looks like a sign-in or security email, so Golem does not show or use it. Open it in AgentMail.' : clip(String(m.text || '').trim() || html || r.snippet, 40000), files: secret ? [] : this.agent.files(m) }; }) };
+    if (this.agent?.has(account)) return { threadId, account, messages: (await this.agent.thread(account, threadId, signal)).map(m => { const r = this.finish(this.agent.plain(m)), secret = r.kind === 'security', html = m.html ? readable(m.html) : ''; return this.linked({ ...r, replyTo: [].concat(m.reply_to || []).join(', '), messageId: r.mid, text: secret ? 'This looks like a sign-in or security email, so Golem does not show or use it. Open it in AgentMail.' : clip(String(m.text || '').trim() || html || r.snippet, 40000), files: secret ? [] : this.agent.files(m) }, secret ? '' : m.html); }) };
     const t = await this.google.api(account, 'gmail', '/threads/' + encodeURIComponent(threadId), { query: { format: 'full' }, signal });
-    return { threadId, account, messages: (t.messages || []).map(m => { const r = this.row(m), secret = r.kind === 'security'; return { ...r, messageId: header(m, 'message-id'), text: secret ? 'This looks like a sign-in or security email, so Golem does not show or use it. Open it in Gmail.' : clip(body(m.payload) || r.snippet, 40000), files: files(m.payload) }; }) };
+    return { threadId, account, messages: (t.messages || []).map(m => { const r = this.row(m), secret = r.kind === 'security'; return this.linked({ ...r, replyTo: header(m, 'reply-to'), messageId: header(m, 'message-id'), text: secret ? 'This looks like a sign-in or security email, so Golem does not show or use it. Open it in Gmail.' : clip(body(m.payload) || r.snippet, 40000), files: files(m.payload) }, secret ? '' : htmlOf(m.payload)); }) };
   }
+  linked(m, html) { return { ...m, pieces: linkify(m.text), links: linksIn(html, m.text) }; }
   link(account, threadId) { if (this.agent?.has(account)) return CONSOLE; return `https://mail.google.com/mail/?authuser=${encodeURIComponent(this.google.account(account).email)}#all/${encodeURIComponent(threadId)}`; }
   async raw(input, cap) { const a = this.google.find(cap, input.account); if (!a) throw new Error(cap === 'mail.draft' ? 'No connected mailbox allows drafts. Tick "Save drafts" when connecting it.' : 'That mailbox does not allow this.'); let replyId, refs; if (input.threadId) { const t = await this.google.api(a.id, 'gmail', '/threads/' + encodeURIComponent(input.threadId), { query: { format: 'metadata', metadataHeaders: ['Message-ID', 'References'] } }), last = t.messages?.at(-1); if (last) { replyId = header(last, 'message-id'); refs = header(last, 'references'); } } return { a, message: { raw: compose({ from: a.email, to: input.to, cc: input.cc, subject: input.subject, text: input.text, replyId, refs, files: input.files }), ...(input.threadId ? { threadId: input.threadId } : {}) } }; }
   async draft(input) { const box = this.find('mail.draft', input.account); if (box?.kind === 'agentmail') return { ...await this.agent.saveDraft(box.id, input), account: box.email, where: 'AgentMail' }; const { a, message } = await this.raw(input, 'mail.draft'), r = await this.google.api(a.id, 'gmail', '/drafts', { method: 'POST', body: { message } }); if (!r.id) throw new Error('Gmail did not confirm the draft.'); return { draftId: r.id, account: a.email, where: 'Gmail' }; }
@@ -97,7 +108,7 @@ class Mail {
     this.guard(account);
     if (this.agent?.has(account)) { const r = this.saved(account).rows.find(x => x.id === message), mid = r?.mid || this.agent.mids.get(message); if (!mid) throw new Error('Open the email again first.'); return this.agent.file(account, mid, file); }
     const m = await this.fetch(account, message, 'full'); let part = null; const walk = p => { if (p?.body?.attachmentId && 'p' + p.partId === file) part = p; p?.parts?.forEach(walk); }; walk(m.payload); if (!part) throw new Error('That file is gone.');
-    const d = await this.google.api(account, 'gmail', `/messages/${encodeURIComponent(message)}/attachments/${encodeURIComponent(part.body.attachmentId)}`); return { name: part.filename, data: Buffer.from(String(d.data || ''), 'base64url') };
+    const d = await this.google.api(account, 'gmail', `/messages/${encodeURIComponent(message)}/attachments/${encodeURIComponent(part.body.attachmentId)}`); return { name: part.filename, type: part.mimeType || '', data: Buffer.from(String(d.data || ''), 'base64url') };
   }
   // Says it was sent only after Gmail itself shows the message under Sent.
   async send(input) {

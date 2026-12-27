@@ -47,7 +47,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
-- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
+- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too. Files in an email and files shared from Google Drive open right there: see [Files and links in emails](#files-and-links-in-emails).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
@@ -63,6 +63,15 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 ## The notch
 
 While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
+
+## Files and links in emails
+
+- **Files:** press one under the email to open it. Pictures, PDFs, videos, sound and text show inside Golem. The arrows go to the next file, the arrow down saves it, Esc closes it. Click a picture for its full size. Golem never opens a program; it only saves one after a question.
+- **Google Drive:** press the link or the Drive button. Videos play while they load, Google Docs, Sheets and Slides show as pages, and a folder shows what is in it. The globe opens Google's own page in Golem's Browser, the arrow beside it opens it in your usual browser.
+- **"Golem may not open Drive files yet":** press **Allow Drive files**, then **Open Google**, and leave the box for Drive ticked. Golem may then see all files in that Google Drive and what others shared with you, and it cannot change, delete or share any of them. Without it, email works as before.
+- **"Drive is still switched off in your Google project":** press **Open that page**, press **Enable** at Google, wait a minute, then **Try again**.
+- **"This file is not shared with you":** press **Ask them to share it**. The answer is written, and you send it.
+- **Links:** they open in Golem's Browser. Right-click one to copy it or open it in your usual browser. A link whose words name another address says where it really goes.
 
 ## The calendar
 
