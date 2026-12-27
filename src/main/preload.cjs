@@ -55,6 +55,7 @@ const CHANNELS = new Set([
   'requests:approve', 'requests:back', 'requests:cancel', 'requests:drop', 'requests:get', 'requests:lesson-add', 'requests:lesson-remove', 'requests:look', 'requests:mail', 'requests:resend', 'requests:retry', 'requests:send-back', 'requests:setup', 'requests:start', 'requests:versions',
   'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
   'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',
+  'song:get', 'song:pick', 'song:remove', 'song:set',
   'phone:state', 'phone:set', 'phone:relay', 'phone:relay-remove', 'phone:offer', 'phone:cancel', 'phone:answer', 'phone:shares', 'phone:revoke'
 ]);
 contextBridge.exposeInMainWorld('golem', {

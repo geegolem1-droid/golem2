@@ -382,6 +382,17 @@ Both need a PIN. Set it in **Systems, Privacy and lock**.
 - **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser.
 - **Freeze (Ctrl+Shift+L):** everything stays in sight. You can go through the menus on the left and scroll, also in a website. No button, field, call or link works until you press Ctrl+Shift+L again and type the PIN. Work that agents are doing goes on, but a question that needs your OK waits. If Golem is closed while it is frozen, it opens locked.
 
+### Your song
+
+Pick a song under **Systems, Look, Your song** (MP3, M4A, WAV or OGG, up to 60 MB). It starts with the asteroids when you unlock Golem and plays while Golem is open. Locking ends it, and the next unlock starts it over.
+
+- **The button:** the note at the top pauses it and plays it again. Right-click it for the settings.
+- **Settings:** volume, whether it starts when you unlock, and whether it plays again when it ends or stays quiet until the next unlock.
+- **When it waits:** while you talk to Golem or Anansi, on a call, while a page in the Browser plays, and while Golem is frozen, minimized or closed to the clock. After a video call in your web browser, press the note to go on, because Golem does not see when that call ends.
+- **With "Hey Golem" on**, loud music from your speakers can keep Golem from hearing you. Headphones or a lower volume help.
+
+The song stays on this PC, encrypted like your other files. It is only in a backup that you export yourself.
+
 ## Choose an AI
 
 **Systems, AI provider.** Keys are locked with Windows and never shown again.

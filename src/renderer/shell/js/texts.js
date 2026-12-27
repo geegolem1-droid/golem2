@@ -1,7 +1,7 @@
 // Systems, Texting and calls: write to High John from any phone, or call High John, Tutor bot or Chronos with the camera on, also while this PC is off.
 // Setting it up, what High John may know, and the conversation.
 import { h, fill, call, run, toast, dialog, toggle, badge, ago, safeLink, row } from './lib.js';
-import { on, nav } from './state.js';
+import { on, emit, nav } from './state.js';
 import { qr } from './phone.js';
 import { addSection } from './settings.js';
 const CF = 'https://dash.cloudflare.com/profile/api-tokens', BLUE = 'https://dashboard.sendblue.com', show = n => /^\+1\d{10}$/.test(n) ? `(${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
@@ -12,7 +12,7 @@ const WHO = { owner: 'You', john: 'High John', tutor: 'Tutor bot', chronos: 'Chr
 export const oldHelper = () => h('div.callout', h('b', 'Calls still run on an older helper. '), 'Press Set up again, with a Cloudflare token, to get ' + NEW + '. ', h('button.btn.sm', { onclick: () => nav.go('settings/texts') }, 'Open Texting and calls'));
 // Makes a link that works once: opened here in the PC's own browser, or shown as a code for the phone.
 export async function videoCall(who, where) {
-  const r = await call('texts:call', { who, where }); if (where === 'here') { toast(`The call page opens in your web browser. Press Call ${WHO[who]} there.`); return; }
+  const r = await call('texts:call', { who, where }); if (where === 'here') { emit('video-call'); toast(`The call page opens in your web browser. Press Call ${WHO[who]} there.`); return; }
   await dialog({ title: `Call ${WHO[who]} from your phone`, body: [h('p', 'Scan this with your phone\'s camera and open the link.'), qr(r.code), h('p.muted.small', 'It works once, for ten minutes. Whoever opens it can talk to High John about your plans, so do not send it to anybody.')] });
 }
 export const callButtons = (where, onerror = e => toast(e.message, { bad: true })) => h('div.row', ['john', 'tutor', 'chronos'].map(who => h('button.btn.sm', { 'aria-label': `Call ${WHO[who]} from ${where === 'here' ? 'this computer' : 'your phone'}`, onclick: () => videoCall(who, where).catch(onerror) }, WHO[who])));

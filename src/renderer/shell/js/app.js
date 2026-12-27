@@ -16,6 +16,7 @@ import { productivityList } from './productivity.js';
 import { calendarSide } from './calendar.js';
 import { startSky } from './sky.js';
 import { arm, armed, cover, shower } from './shower.js';
+import { armSong, startSong } from './song.js';
 import { startGlass, setGlass, refreshGlass } from './glass.js';
 import { voiceState, wakeOffForGood } from './voice.js';
 
@@ -136,7 +137,7 @@ function lockScreen() {
   // Everything goes from the screen first, also what lies over the page. Then the open page ends, so nothing goes on behind the lock.
   state.locked = true; $('#app').hidden = true; for (const el of [...document.body.children]) if (!el.matches('#sky, #frost, #app, #lock, #toasts, .lenses, script')) el.remove(); fill($('#toasts')); box.hidden = false;
   try { stop?.(); } catch { /* it is gone from the screen in any case */ } stop = null; $('#stage').classList.remove('clear', 'night'); fill($('#main')); fill($('#sidebar')); fill($('#top')); fill($('#rail')); $('#head').hidden = true; $('#panel').hidden = true;
-  fill(box, h('form', { onsubmit: async e => { e.preventDefault(); try { if (await call('sentry:unlock', { pin: pin.value })) { arm(); location.reload(); return; } msg.textContent = 'That is not the PIN.'; } catch (x) { msg.textContent = x.message; } pin.value = ''; pin.focus(); } }, h('span.mark', icon('lock', 30)), h('h1', 'Golem is locked'), pin, h('button.btn.primary', { type: 'submit' }, 'Unlock'), msg)); setTimeout(() => pin.focus(), 50);
+  fill(box, h('form', { onsubmit: async e => { e.preventDefault(); try { if (await call('sentry:unlock', { pin: pin.value })) { arm(); armSong(); location.reload(); return; } msg.textContent = 'That is not the PIN.'; } catch (x) { msg.textContent = x.message; } pin.value = ''; pin.focus(); } }, h('span.mark', icon('lock', 30)), h('h1', 'Golem is locked'), pin, h('button.btn.primary', { type: 'submit' }, 'Unlock'), msg)); setTimeout(() => pin.focus(), 50);
 }
 function look(p) { const r = document.documentElement, light = p.theme === 'light' || (p.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches); r.dataset.theme = light ? 'light' : 'dark'; r.dataset.accent = p.accent; r.style.fontSize = (p.textSize || 1) * 100 + '%'; r.classList.toggle('still', !!p.reduceMotion); setGlass(p.glass); }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => look(state.prefs));
@@ -175,7 +176,7 @@ async function start() {
   if (state.locked) { lock?.end(); lockScreen(); return; } const show = lock && state.prefs.unlockShow !== false && state.prefs.setupDone; if (!show) lock?.end();
   state.team = await call('team:get'); await loadGroups(); installFeatures(addView); tabsFrom(() => [['home', 'Home', 'home', 'home'], ['chat', 'New chat', 'plus', 'chat'], ['inbox', 'Email inbox', 'inbox', 'inbox'], ...PAGES.map(([id, label, ic]) => [id, label, ic, id]), ...MORE]);
   if (innerWidth <= 820) $('#app').classList.add('side-off'); $('#app').hidden = false; const open = () => { nav.go(state.prefs.startPage); if (state.meta.oldCopies === 'waiting' && !sessionStorage.getItem('later')) oldBanner(); };
-  if (!state.prefs.setupDone) setupView(open); else open(); frost(); if (show) requestIdleCallback(() => shower(lock), { timeout: 300 }); // after everything is there, so it holds nothing up
+  if (!state.prefs.setupDone) setupView(open); else open(); frost(); if (show) requestIdleCallback(() => { shower(lock); startSong(); }, { timeout: 300 }); else startSong(); // after everything is there, so it holds nothing up
 }
 function oldBanner() { const el = h('div.banner', icon('shield', 18), h('span.grow', 'Your Golem 2.2 data is now encrypted. The old unencrypted copies are still on this PC.'), h('button.btn.primary.sm', { onclick: async () => { await removeOld(); if (state.meta.oldCopies !== 'waiting') el.remove(); } }, 'Remove old copies'), h('button.btn.sm', { onclick: () => { sessionStorage.setItem('later', '1'); el.remove(); } }, 'Later')); $('#head').after(el); }
 start().catch(e => { if (!state.locked) document.body.append(h('p.badtext.pad', 'Golem could not start: ' + e.message)); });
