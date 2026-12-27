@@ -37,7 +37,7 @@ function messageEl(m, live = false) {
   if (m.steps?.length) el.append(h('div.steps', m.steps.map(s => stepRow(s, who))));
   if (m.text) el.append(markdown(m.text));
   if (m.creations?.length) el.append(h('div.madecards', m.creations.map(state.features.madeCard)));
-  if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` })));
+  if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` }), offline() && h('span.muted.small.slowly', 'Thinking on this PC. The first answer takes the longest.')));
   const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); if (m.model && !live) el.append(h('p.muted.small.madeby', `Written with ${m.model}${habit ? ' · ' + habit.title : ''}`));
   if (m.note) el.append(h('p.muted.small', m.note));
   if (m.cut) el.append(h('p.muted.small', 'The answer hit the length limit. Ask Golem to carry on.'));

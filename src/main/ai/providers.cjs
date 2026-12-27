@@ -40,7 +40,7 @@ function resolve(config = {}) {
 async function checked(response, label) {
   if (response.ok) return response;
   let detail = '', info = null;
-  try { const e = JSON.parse(await response.text())?.error; detail = e?.message || ''; info = Array.isArray(e?.details) ? e.details : null; } catch { /* body is optional */ }
+  try { const e = JSON.parse(await response.text())?.error; detail = typeof e === 'string' ? e : e?.message || ''; info = Array.isArray(e?.details) ? e.details : null; } catch { /* body is optional */ }
   const s = response.status, more = detail ? ` (${detail.slice(0, 200)})` : '';
   // Google words every limit as "exceeded your current quota". Its details say which one: for a minute, or for the day.
   const quota = s === 429 && info?.find(d => /QuotaFailure/.test(d?.['@type'] || ''));
@@ -54,6 +54,7 @@ async function checked(response, label) {
   if (s === 401 || s === 403 || (s === 400 && /api key/i.test(detail))) throw new ProviderError(`${label} refused the key. Check it in Systems.${more}`, 'auth');
   if (s === 404) throw new ProviderError(`${label} does not know that model. Pick another one in Systems.${more}`, 'model');
   if (s === 429) throw new ProviderError(`${label} says you have hit its limit. Wait a bit and try again.${more}`, 'limit');
+  if (/system memory|out of memory|failed to allocate|unable to allocate/i.test(detail)) throw new ProviderError('The model does not fit in the memory that is free now. Close some apps and try again, or pick a smaller model in Systems, Offline mode.', 'memory');
   if (s >= 500) throw new ProviderError(`${label} is having problems right now (error ${s}). Try again shortly.`, 'down');
   throw new ProviderError(`${label} could not handle that request (error ${s}).${more}`, 'request');
 }

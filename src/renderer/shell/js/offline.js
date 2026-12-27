@@ -7,7 +7,7 @@ const gb = n => (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' GB', name = id => state.
 let busy = false;
 export async function turnOffline(want) {
   if (busy) return; busy = true;
-  try { if (want && !state.offline?.on) toast('Getting the model on this PC ready.', { sound: '' }); state.offline = await call('offline:turn', { on: want }); emit('offline', state.offline); toast(want ? `Offline mode is on. ${name(state.offline.fast)} answers from this PC.` : 'Golem is back online.'); }
+  try { if (want && state.offline?.ready) toast('Getting the model on this PC ready.', { sound: '' }); state.offline = await call('offline:turn', { on: want }); emit('offline', state.offline); toast(want ? `Offline mode is on. ${name(state.offline.fast)} answers from this PC.` : 'Golem is back online.'); }
   catch (e) { nav.go('settings/offline'); toast(e.message, { bad: true }); }
   finally { busy = false; }
 }
@@ -35,7 +35,7 @@ function draw(root, sc) {
   };
   const show = () => {
     if (!d) return; const step = !d.program ? 'ollama' : !d.models.some(m => m.have) ? 'model' : '';
-    const now = d.on ? `${name(d.fast)} answers from this PC. Nothing goes to Gemini or any other AI on the internet.` : step === 'ollama' ? 'First get Ollama, below. It is the free program that runs the model.' : step === 'model' ? 'First get a model, below.' : `${name(d.fast)} is ready to take over from ${state.ai.providers?.find(p => p.id === state.ai.own?.provider)?.label || 'your AI'}.`;
+    const now = (d.on && step ? 'It is on, but nothing can answer yet. ' : '') + (d.on && !step ? `${name(d.fast)} answers from this PC. Nothing goes to Gemini or any other AI on the internet.` : step === 'ollama' ? 'First get Ollama, below. It is the free program that runs the model.' : step === 'model' ? 'First get a model, below.' : `${name(d.fast)} is ready to take over from ${state.ai.providers?.find(p => p.id === state.ai.own?.provider)?.label || 'your AI'}.`);
     fill(box, h('section.group', row('Offline mode', now, toggle(d.on, async (v, e) => { await turnOffline(v); take(state.offline); void e; }, 'Offline mode')), h('p.muted.small', 'Everything in Golem that needs an AI uses the model on this PC while this is on: chats, agents, projects and work in the background. If you still have internet, email, calendar and Canvas keep syncing. You can also switch it from the button with Active or Offline at the top.')),
       h('section.group', h('h2', 'Set it up'), row('Ollama', d.running ? `Running${d.version ? ', version ' + d.version : ''}` : d.program ? 'On this PC. Golem starts it when it is needed.' : 'Not on this PC yet. Download it from its own site, run the installer, then press Check again.', h('div.row', !d.program && h('button.btn.sm.primary', { onclick: run(() => call('app:open', { url: d.site })) }, icon('external', 14), 'Open the Ollama page'), h('button.btn.sm', { onclick: act('offline:get') }, 'Check again'))),
         row('Memory and space', `${gb(d.memory.free)} of ${gb(d.memory.total)} memory is free, and ${gb(d.disk)} of space`, d.memory.total < 12e9 ? badge('Small models only', 'warn') : null)),

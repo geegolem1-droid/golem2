@@ -23,6 +23,6 @@ async function fakeOllama({ have = [], reply = () => ({ text: 'Hello from this P
     }
     json({ error: 'no such page' }, 404);
   });
-  await new Promise(r => server.listen(0, '127.0.0.1', r)); w.url = `http://127.0.0.1:${server.address().port}`; w.close = () => { server.closeAllConnections(); return new Promise(r => server.close(r)); }; return w;
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); server.unref(); w.url = `http://127.0.0.1:${server.address().port}`; w.close = () => { server.closeAllConnections(); return new Promise(r => server.close(r)); }; return w;
 }
 module.exports = { fakeOllama };
