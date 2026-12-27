@@ -1,12 +1,12 @@
 'use strict';
 // High John knows how Golem works: his map holds every menu that the real window shows, he looks things up before he answers, and Chronos has a video call button that says what is missing.
-const assert = require('node:assert/strict'), H = require('./harness.cjs'), { fakeTexts } = require('../fake-texts.cjs'), { fixed } = require('../../src/main/know/atlas.cjs');
+const assert = require('node:assert/strict'), H = require('./harness.cjs'), { fakeTexts } = require('../fake-texts.cjs'), { fixed } = require('../../src/main/know/atlas.cjs'), { BUILT_IN } = require('../../src/main/agents/team.cjs');
 const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } };
 module.exports = {
   async 'the map holds every menu, page and settings row that the real window shows'() {
     const g = await H.launch(), { page } = g; await H.ready(g); const map = fixed(), names = new Set(map.rows.filter(r => ['page', 'setting'].includes(r.k)).map(r => r.n)), missing = []; assert.deepEqual(map.missed, []); const has = (list, where) => { assert.ok(list.length, where); for (const x of list) if (!names.has(x)) missing.push(`${where}: ${x}`); };
     has(await page.$$eval('#rail button', l => l.map(b => b.textContent.trim())), 'main menu'); // Home, Chats, School and so on
-    for (const at of ['school', 'knowledge', 'team', 'browser', 'chat', 'settings/general']) { await H.open(g, at); has(await page.$$eval('#sidebar .nav:not(.chatrow) > span', l => l.map(x => x.textContent.trim())).then(l => l.filter(x => !['Apollo', 'Titan'].includes(x))), at); }
+    for (const at of ['school', 'knowledge', 'team', 'browser', 'chat', 'settings/general']) { await H.open(g, at); has(await page.$$eval('#sidebar .nav:not(.chatrow) > span', l => l.map(x => x.textContent.trim())).then(l => l.filter(x => !BUILT_IN.some(a => a.name === x))), at); }
     await H.open(g, 'settings/general'); for (const row of await page.$$eval('.page .setrow b', l => l.map(b => b.textContent.trim()))) if (!names.has(row)) missing.push('General: ' + row); assert.deepEqual(missing, []); assert.deepEqual(g.errors, []); await g.close();
   },
   async 'High John looks in Golem before he answers a question about it, and it shows as a step'() {
