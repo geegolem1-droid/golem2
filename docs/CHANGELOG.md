@@ -2,7 +2,7 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
-## 8.3.0 (in development)
+## 8.3.0
 
 New
 - Adds an optional Blender connection in Systems and an Animation Agent in Development.
