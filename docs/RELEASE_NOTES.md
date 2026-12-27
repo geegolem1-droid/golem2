@@ -1,3 +1,11 @@
+## New in 9.0
+- **Round Table.** For jobs that need both teams, like planning around your calendar and also research or code. Open **Agents, Round Table**, write the job, and press **Give it to Chronos**. He writes the plan, and Gid Bot checks it, starts it and watches it. You can also just ask Chronos in his chat.
+- **See everybody work.** Every agent at the table has its own browser, and you see all of them live. Click one for a closer look. The agents can look at each other's pages too, but each keeps its own workspace.
+- **Free and on your PC.** The browsers run hidden on your PC. They have none of your sign-ins, only read public pages, and are empty again after each job.
+- **You stay in charge.** One notch on the rim of the table is one AI request, and a job stops at 15, 30 or 60, as you choose. **Stop** ends everybody at once, **Continue** goes on with what is open. Sending, deleting and publishing still ask you first.
+
+Installing by hand: run `Golem-Setup-9.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 8.3
 - **Blender integration.** Connect Golem to an optional Blender installation from Systems, Connections, Blender.
 - **Animation Agent.** A Development agent can prepare bounded primitive-based 3D scenes and export PNG previews, MP4, or GLB projects.

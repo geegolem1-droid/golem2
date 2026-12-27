@@ -2,7 +2,7 @@
 // A locker holds what the owner decided about one agent: on or off, how far it may go in each area, its tools, its AI and more.
 // The permission code asks here before every step (see Permissions.decide), and a locker can only take away, never give.
 // Only channels of the window reach change(), so no agent has a way to touch a locker.
-const { newId, nowIso, clip } = require('../core/util.cjs');
+const { newId, nowIso, clip } = require('../core/util.cjs'), { TABLE } = require('../agents/team.cjs');
 const BOOK = 'lockers', FULL = 4, KEEP = 200;
 const LEVELS = ['Nothing', 'Read only', 'Prepare drafts', 'Changes that can be undone', 'Everything Golem allows']; // the last one still asks for every risky step
 const MEMORY_TOOLS = new Set(['search_memory', 'suggest_memory']);
@@ -68,7 +68,7 @@ class Lockers {
   locked(id) { return { ...(id === 'golem' ? { off: 'Golem itself cannot be switched off. Pause it instead.' } : {}), ...(id === 'hermes' ? { ai: 'Hermes thinks with its own AI, set in Hermes itself.', extra: 'Hermes has its own instructions, set in Hermes itself.', memory: 'Hermes has its own memory. Golem never hands it yours.' } : {}), ...this.cards[id]?.locked }; }
   tools(id) {
     const a = this.who(id), l = this.get(id), rule = a.tools, may = this.team.allows({ agent: id === 'golem' ? '' : id }, id === 'golem' ? '' : id);
-    return this.actions.list().filter(x => x.use.includes('chat') || x.use.includes('plugin')).filter(x => !rule || may(x.id) || x.id === 'give_tasks').map(x => ({ id: x.id, title: x.title, scope: x.scope, level: x.level, on: !l.no.includes(x.id) }));
+    return this.actions.list().filter(x => x.use.includes('chat') || x.use.includes('plugin')).filter(x => !rule || may(x.id) || x.id === 'give_tasks' || (TABLE.has(x.id) && !a.staff)).map(x => ({ id: x.id, title: x.title, scope: x.scope, level: x.level, on: !l.no.includes(x.id) }));
   }
   now(id) { const p = this.team.projects().filter(x => x.active), t = p.flatMap(x => x.tasks.map(t => ({ ...t, project: x.title }))).find(t => t.agent === id && ['working', 'waiting'].includes(t.status)); if (t) return `${t.status === 'waiting' ? 'Waiting for a yes' : 'Working'}: ${t.title}, in "${t.project}"`; const led = this.team.leads(id) ? p.filter(x => x.leader === id) : []; if (led.length) return 'Running: ' + led.map(x => x.title).join(', '); if ([...this.chats.live.keys()].some(c => this.answering(c) === id)) return 'Answering in a chat'; return this.cards[id]?.now?.() || 'Nothing right now'; }
   show(id) {

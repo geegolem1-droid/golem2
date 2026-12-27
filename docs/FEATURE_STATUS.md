@@ -9,6 +9,7 @@
 | Blender and Animation Agent | Needs you | Optional local Blender executable; creates bounded scenes, editable .blend files and previews, and checks MP4 and GLB exports separately. Needs Blender installed and a first real render checked on the owner's PC. |
 | Inbox | Works | Email of all accounts and Golem's own updates in one list. |
 | Agent team and projects | Works, needs an AI key | Two teams: Apollo leads Productivity, Titan leads Development. High John can ask either lead. Tested with a pretend AI. How good the plan and the result are depends on your AI, and a project uses several requests of its limit. |
+| Round Table | Works, needs an AI key | Jobs across both teams, with a browser for each agent on this PC. Tested from start to end in the app with a pretend AI and a pretend website. How good the plan and the result are depends on your AI. A job of four seats used 10 requests in the test. |
 | Group Chat | Works, needs an AI key | Every message between agents that passes through Golem, by project. Tested with a pretend AI, Hermes and AgentMail, and with 5,000 messages. Emails that AgentMail sends later on a schedule do not show. |
 | Lockers | Works | For every agent. Tested with a pretend AI. |
 | Chronos | Works, needs an AI key | Tested with a pretend AI. How good its answers are depends on your AI. The Start project button on a real phone was not tried. |
