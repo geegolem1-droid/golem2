@@ -2,6 +2,17 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.1.1
+
+New
+- Files in an email open inside Golem: pictures, PDFs, videos, sound and text, one after the other with the arrows. Save is beside each one. A program never opens.
+- A file, folder, Google Doc, Sheet or Slides shared from Google Drive opens inside Golem too, and videos play there while they load. It needs the "Read files" tick for your Google account, and Golem asks for it on the spot. When something is in the way, Golem says what: not allowed yet, the Drive switch in your Google project, or not shared with you, with a ready answer that asks for it.
+- Links in emails can be pressed. Links that only the designed version of an email has are listed below it, and one whose words name another address says where it really goes.
+
+Fixed
+- Reply goes to the address the sender asked for. For a Drive invitation that is the person, not Google's mailbox that nobody reads.
+- The way to the Google Drive switch in Systems, Accounts opened the page for Calendar.
+
 ## 9.1.0
 
 New

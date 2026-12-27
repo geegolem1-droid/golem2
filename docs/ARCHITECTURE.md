@@ -52,6 +52,7 @@ flowchart LR
 | `src/main/computer`, `helper/` | Computer sessions; the C# helper |
 | `src/main/voice` | Speech to text (Windows or the AI provider) |
 | `src/main/knowledge`, `research` | Library, search, web reading, research |
+| `src/main/viewer` | The viewer for files. `kinds.cjs` says what a file is, `shelf.cjs` keeps open files in memory and answers `golem://app/_open/<token>` in parts, `drive.cjs` reads a link to Google Drive and brings the file, a long video piece by piece. PDFs are drawn by `src/renderer/viewer` at `golem://viewer`, cut off from the rest. The window side is `shell/js/viewer.js`: `openFiles(list)` and `openDrive(url)` |
 | `src/main/integrations` | Google, mail, AgentMail, calendar, Canvas. `calendar.cjs` keeps the short list of the next 60 days for the planner, chats and checks. `calendar-page.cjs` is the Calendar page: any week with everything in an event, sealed on this PC for when there is no internet, and the owner's own changes. `event-text.cjs` turns what others wrote in an event into words and links |
 | `src/main/plugins` | Plugins. `package.cjs` reads and writes Claude's format, `packs.cjs` keeps the installed ones, `plugins.cjs` is the MCP client: sign-in and turning a service's tools into Golem actions |
 | `src/main/automation`, `proactive` | Workflows; background checks |

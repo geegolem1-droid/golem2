@@ -11,7 +11,7 @@ area: code
 1. **Collect** what changed since the last version, and what an owner of the old one will notice.
 2. **Number it:** a fix raises the last number, something new the middle one, something that breaks old use the first one.
 3. **Check from both sides:** a fresh install, and an update over the old version with real old data.
-4. **Run every test** on the system where people use it. All green, or it does not go out.
+4. **Run every test** on the system where people use it. All green, or it does not go out. Raise the number first: a test that passed under the old number can fail under the new one.
 5. **Write notes for people:** what is new, what they have to do, what is not tested yet. No inner names.
 6. **Get the owner's yes.** Say the version, the main changes and the known risks.
 7. **Publish once,** then check it as a user: does the download work, does the right version start?
