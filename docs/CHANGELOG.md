@@ -2,6 +2,16 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.3.2
+
+Fixed
+- A question that High John passed to Apollo or Titan from a private chat was written, with the answer, into "Not part of a project" in the Group Chat. From there High John could find it again, and it went to Supermemory when the shared memory of Chronos was on. It is written down nowhere now.
+- The Activity log no longer shows what was looked up in a private chat, only that a tool was used. Changes, such as an email that was sent, still stand there in full.
+
+New
+- "Look through them" in Not part of a project shows the old questions, and you choose which ones go. They are taken out of the Group Chat, the Activity log, High John's look-ups and Supermemory.
+- A chat you delete goes from Supermemory also when the shared memory was switched off meanwhile.
+
 ## 9.3.1
 
 New

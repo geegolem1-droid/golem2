@@ -15,7 +15,7 @@ function install(env) {
   };
   for (const who of ['chronos', 'eshu', 'gidbot']) { const c = lockers.cards[who], more = c.more; c.fields = { ...c.fields, inbox: { ...INBOX, before: v => { const p = v && post.problem(who); if (p) throw new Error(p); } } }; c.more = () => ({ ...more?.(), post: post.describe(who) }); }
   const memory = core.crewMemory = new CrewMemory({ ...core, wanted: () => !!lockers.get('chronos').shared });
-  core.supermemory.skipTalks = () => memory.on; groupchat.onRemove = r => memory.forget(r); core.addJob('shared memory', 2, () => memory.sync()); groupchat.listeners.add(e => { if (e.type === 'rooms') core.phone?.bump(); if (e.type === 'ended') memory.sync().catch(() => {}); });
+  core.supermemory.skipTalks = () => memory.on; groupchat.onRemove = r => memory.forget(r); groupchat.far = () => memory.holds('other'); groupchat.onForget = (r, ns) => memory.without(r, ns); core.addJob('shared memory', 2, () => memory.sync()); groupchat.listeners.add(e => { if (e.type === 'rooms') core.phone?.bump(); if (e.type === 'ended') memory.sync().catch(() => {}); });
 
   // ---- the inboxes, and Eshu ----
   const senders = () => [{ id: 'golem', name: 'Golem' }, ...team.list().filter(a => !a.outside).map(a => ({ id: a.id, name: a.name }))];

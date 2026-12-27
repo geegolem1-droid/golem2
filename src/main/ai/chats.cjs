@@ -26,6 +26,8 @@ class Chats {
   // Chats of a project are listed with that project, not here, and the one behind an open group chat on the Group Chat page. talks: also the conversations with the owner in projects.
   list({ all = false, talks = false } = {}) { return this.index().filter(c => all || (!c.project && !c.room) || (talks && c.talk)).sort((a, b) => (b.pinned - a.pinned) || b.updated.localeCompare(a.updated)); }
   get(id) { const c = this.secret.get(id) || this.store.get('chat-' + id); if (!c) throw new Error('That chat no longer exists.'); return { ...structuredClone(c), running: this.live.has(id), ...(this.live.get(id)?.partial ? { partial: structuredClone(this.live.get(id).partial) } : {}) }; }
+  // A private chat of the owner, or an agent that was asked from one. Nothing said there is written down anywhere.
+  hushed(id) { const c = this.secret.get(id); return !!c && !c.kept && (!c.asked || !!c.hush); }
   clean(id) { const c = this.get(id); delete c.running; delete c.partial; return c; }
   put(chat) {
     if (chat.private) { this.secret.set(chat.id, chat); return; }
@@ -52,11 +54,12 @@ class Chats {
   // only: that agent gets what was said between it and the owner, not the whole conversation.
   // glance: pictures for this one answer that are not kept. beside: the website that was open next to the chat.
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
+  // kept: a chat for a text or a call. It is not saved, but its words are, with the texts and calls. So it is no private chat of the owner.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
-    const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId });
+    const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId }); if (kept && !chatId) chat.kept = true;
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
     if (this.live.has(chat.id)) throw new Error('Golem is still answering. Stop it first.'); const asked = to === 'golem' ? 'golem' : to || chat.agent || 'golem'; if (this.lockers?.off(asked)) throw new Error(`${this.lockers.who(asked).name} is switched off. Switch it on in its locker, in the Group Chat.`); if (asked !== 'golem' && this.team?.list().find(a => a.id === asked)?.runs === 'scripts') throw new Error('This one works with scripts. Write to it in the Group Chat.');
     const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}) };
@@ -200,7 +203,7 @@ class Chats {
           if (spec && !may(call.name)) throw new Error('This agent may not use that tool.');
           if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin')) throw new Error('That action is not available in chat.');
           if (near && spec) call.args = small.mend(call.args, spec.input.json());
-          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
+          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, hidden: this.hushed(chat.id), ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
         row.status = out.status; delete row.approvalId;
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;
