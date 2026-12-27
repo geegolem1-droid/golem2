@@ -5,7 +5,8 @@ using System.Linq;
 
 namespace Golem.Phone
 {
-    internal sealed class Device { public string Id, Name; public bool Connected, IsPhone; }
+    // Low: Windows holds the phone's second half too, Low Energy. An iPhone shows its switches for messages only to a PC that has both. Kind is a word for the log.
+    internal sealed class Device { public string Id, Name, Kind = ""; public bool Connected, IsPhone, Classic = true, Low; }
     internal sealed class Line { public Stream Stream; public IDisposable Owner; public bool AsksFeatures; public string About = ""; }
     // What the program needs from Bluetooth. RadioWindows is the real one, RadioPretend the one for tests.
     internal interface IRadio : IDisposable
@@ -13,7 +14,10 @@ namespace Golem.Phone
         string State(); // on, off or none
         List<Device> Phones();
         void ListenForNews(Action<Stream> came, Action<string> log); // has to stand before the phone is asked for news
-        void Invite(Action<string> log); // shows the phone that this PC would like its notifications
+        void Invite(Action<string> log); // lets the phone reach this PC over Low Energy, and shows it that this PC would like its notifications
+        string Offers(string id); // what the phone offers this PC, as short numbers for the log
+        int Unpair(string id, Action<string> log); // both halves of this one phone, asked for by the owner
+        void Complete(string id, Func<string, bool> same, Action<string> log); // pairs the half that is missing
         Line OpenMessages(string id);
         void StartNotes(string id, Action<byte[]> source, Action<byte[]> data, Action ready, Action<string> log);
         void WriteNotes(byte[] ask);
@@ -27,6 +31,13 @@ namespace Golem.Phone
         public void Say(string s) { lock (Log) { Log.Add(DateTime.Now.ToString("HH:mm:ss.f") + "  " + s); if (Log.Count > 600) Log.RemoveAt(0); } }
         public string State { get { return radio.State(); } }
         public List<Device> Phones() { return radio.Phones(); }
+        public string Offers(string id) { return radio.Offers(id); }
+        public void Complete(string id, Func<string, bool> same) { radio.Complete(id, same, Say); }
+        internal const string PhoneLink = "PhoneExperienceHost";
+        public static bool PhoneLinkOpen { get { return System.Diagnostics.Process.GetProcessesByName(PhoneLink).Length > 0; } }
+        // Only one PC program at a time gets a phone's messages. Pressed by the owner; Phone Link opens again like any app.
+        public static int ClosePhoneLink() { int n = 0; foreach (var p in System.Diagnostics.Process.GetProcessesByName(PhoneLink)) try { p.Kill(); p.WaitForExit(4000); n++; } catch (Exception) { /* closed by itself */ } return n; }
+        public int Unpair(string id) { Close(); return radio.Unpair(id, Say); }
         public bool Open { get { return map != null && !map.Closed; } }
         private MapClient Map { get { if (!Open) throw new IOException("The iPhone is not connected."); return map; } }
         // Also before the phone is paired: it then sees what this PC is for, and offers the switches for it.

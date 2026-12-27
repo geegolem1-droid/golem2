@@ -15,7 +15,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../helper/phone/Obex.cs;../../helper/phone/Map.cs;../../helper/phone/Ancs.cs;../../helper/phone/Session.cs;Check.cs" />
+    <Compile Include="../../helper/phone/Obex.cs;../../helper/phone/Map.cs;../../helper/phone/Ancs.cs;../../helper/phone/Session.cs;../../helper/phone/Guide.cs;Check.cs" />
     <Compile Include="../../helper/phone/RadioWindows.cs" Condition="'$(Pretend)' != 'true'" />
     <Compile Include="../../tests/pretend/RadioPretend.cs" Condition="'$(Pretend)' == 'true'" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
