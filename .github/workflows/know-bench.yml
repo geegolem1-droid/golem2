@@ -1,0 +1,39 @@
+name: High John knows Golem, with a local model
+# Tries local AI models with Golem's own chat, on a Windows machine without a graphics card. Test branch only.
+on:
+  push:
+    branches: ['claude/john-knows-bench']
+permissions:
+  contents: read
+concurrency: { group: john-knows-bench, cancel-in-progress: true }
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['lfm3:1.7b', 'qwen3.5:4b']
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Install Ollama
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
+          Get-AuthenticodeSignature $env:RUNNER_TEMP\OllamaSetup.exe | Format-List Status, SignerCertificate
+          $p = Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru; $p.WaitForExit()  # -Wait would also wait for Ollama itself, which it starts
+          Get-ChildItem $env:LOCALAPPDATA\Programs\Ollama | Format-Table Name, Length
+          for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; break } catch { Start-Sleep 2; if ($i -eq 5) { Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" serve -WindowStyle Hidden } } }
+      - name: Get the model
+        shell: pwsh
+        run: |
+          $m = '${{ matrix.run }}'.Split(' ')[0]; & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe pull $m 2>&1 | Select-Object -Last 2
+          & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe show $m; Invoke-RestMethod http://127.0.0.1:11434/api/tags | ConvertTo-Json -Depth 6
+      - name: Try it
+        shell: bash
+        env: { MINUTES: 110 }
+        run: node tests/live/know-bench.cjs ${{ matrix.run }} 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
