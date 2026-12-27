@@ -46,6 +46,7 @@
     },
     "files": [
       "src/**",
+      "anansi/{src,ui}/**",
       "package.json",
       "!**/*.{md,map,ts}",
       "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
