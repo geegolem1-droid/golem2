@@ -13,7 +13,7 @@ const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', 'list_creations', 'search_crew_memory', 'look_at_college', 'ask_hermes', 'loop_in_agent', 'give_tasks', 'ask_lead', 'search_group_chats', 'look_back', 'look_at_research_notes', 'save_research_note', 'offer_research', 'bring_to_round_table']);
 // What may be looked at for a text from the owner's phone. Everything else is out: a text can look, never change, start or send. A word names
 // what has to be switched on for it in Systems, Texting and calls or in High John's memory; day: schoolwork, calendar and tasks together.
-const TEXTED = { check_projects: '', ask_lead: '', list_colleges: '', look_at_college: '', check_math: '', web_search: '', read_page: '', look_at_canvas: 'school', look_at_progress: 'school', look_at_rubric: 'school', list_events: 'calendar', get_overview: 'day', briefing: 'day', look_at_research_notes: 'work', look_back: 'memory', search_mail: 'mail', read_mail: 'mail' };
+const TEXTED = { look_at_golem_code: '', check_projects: '', ask_lead: '', list_colleges: '', look_at_college: '', check_math: '', web_search: '', read_page: '', look_at_canvas: 'school', look_at_progress: 'school', look_at_rubric: 'school', list_events: 'calendar', get_overview: 'day', briefing: 'day', look_at_research_notes: 'work', look_back: 'memory', search_mail: 'mail', read_mail: 'mail' };
 const texts = (name, on) => Object.hasOwn(TEXTED, name) && (!TEXTED[name] || (TEXTED[name] === 'day' ? on.school && on.calendar && on.tasks : !!on[TEXTED[name]]));
 const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
@@ -81,7 +81,7 @@ class Chats {
   // question: what this request is about, for the lessons of the agent.
   system(agent, question = '', how) {
     const prefs = this.prefs(), rules = this.memory.list({ kind: 'system' }).slice(0, 40).map(m => '- ' + m.text).join('\n');
-    return [POLICY, persona(prefs), agent && this.team?.brief(agent, question, how), this.lockers?.get(agent || 'golem').extra && 'What the owner added to your instructions:\n' + this.lockers.get(agent || 'golem').extra, rules && 'How the owner wants you to work (written by the owner):\n' + rules].filter(Boolean).join('\n\n');
+    return [POLICY, persona(prefs), (!agent || agent === 'golem') && this.know?.brief(question), agent && this.team?.brief(agent, question, how), this.lockers?.get(agent || 'golem').extra && 'What the owner added to your instructions:\n' + this.lockers.get(agent || 'golem').extra, rules && 'How the owner wants you to work (written by the owner):\n' + rules].filter(Boolean).join('\n\n');
   }
   // Hermes answers with its own brain and tools; Golem only carries the words and the questions.
   async viaHermes(chat, question, reply, push, signal) {
