@@ -1,40 +1,68 @@
 'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { normalizeSpec, executableName, SHAPES } = require('../../src/main/blender/blender.cjs');
-const { Team, DEPTS } = require('../../src/main/agents/team.cjs');
+// The Studio: sums, scenes, the plan for Blender, finding Blender, test pictures, films, models, games with the 3D kit, and who may do what.
+// tests/blender/pretend.cjs stands in for Blender and fails when it gets anything Blender should not get.
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), { protector, tmp, diskHas } = require('./helpers.cjs'), { createCore } = require('../../src/main/core/core.cjs');
+const { read } = require('../../src/main/blender/sums.cjs'), S = require('../../src/main/blender/scene.cjs'), { find, enough, real, ask: version } = require('../../src/main/blender/find.cjs'), { around } = require('../../src/main/blender/run.cjs'), { EXAMPLES, INSTRUCTIONS } = require('../../src/main/blender/guide.cjs'), { shown } = require('../../src/main/creations/creations.cjs');
+const PRETEND = path.join(__dirname, '../blender/pretend.cjs'), BALL = (more = {}) => JSON.stringify({ seconds: 1, things: [{ id: 'ball', make: 'ball', at: [0, 0, 1] }], ...more });
+const until = async (ok, ms = 20000) => { for (const t = Date.now(); !ok(); ) { if (Date.now() - t > ms) throw new Error('Waited too long: ' + ok); await new Promise(r => setTimeout(r, 20)); } };
+function build({ dir = tmp(), blender = true } = {}) {
+  const was = process.env.GOLEM_BLENDER; if (blender) process.env.GOLEM_BLENDER = PRETEND; else delete process.env.GOLEM_BLENDER;
+  const core = createCore({ dir, protector: protector() }), map = new Map(), saved = [], sent = []; core.ui = { send: (c, v) => sent.push([c, v]), openLink() {}, pickPaths: async () => [], save: async (name, data) => { saved.push({ name, data }); return true; } };
+  require('../../src/main/features.cjs').install({ core, ipc: { on: (c, sch, fn) => map.set(c, i => fn(sch.check(i))) }, ui: core.ui, app: null, getWindow: () => null }); if (was === undefined) delete process.env.GOLEM_BLENDER; else process.env.GOLEM_BLENDER = was;
+  return { core, dir, saved, sent, studio: core.studio, made: core.creations, call: async (c, i) => map.get(c)(i) };
+}
+// Answers with the given steps, one after the other. seen: what the AI was given each time.
+function speak(core, steps) { const seen = []; core.ai.ready = () => true; core.ai.chat = async (talk, { tools, onText }) => { seen.push({ first: String(talk[0].content), last: structuredClone(talk.at(-1)), tools: tools.map(t => t.name) }); const s = steps.shift() || { text: 'Done.' }; onText?.(s.text || ''); return { text: s.text || '', toolCalls: (s.tools || []).map((t, i) => ({ id: 't' + seen.length + i, ...t })) }; }; return seen; }
+const ask3d = (title, kind, scene) => ({ tools: [{ name: 'make_3d', args: { title, kind, scene } }] }), quiet = w => until(() => !w.studio.jobs().length && !w.studio.film_, 20000);
 
-test('Blender scene requests are normalized and bounded', () => {
-  const spec = normalizeSpec({ title: '  Space scene! ', objects: [{ name: 'Planet 1', shape: 'sphere', color: '#abcdef', start: [0, 0, 0], end: [2, 0, 1] }] });
-  assert.equal(spec.title, 'Space scene');
-  assert.equal(spec.seconds, 4);
-  assert.equal(spec.fps, 24);
-  assert.equal(spec.objects[0].shape, 'sphere');
-  assert.deepEqual(spec.objects[0].scale, [1, 1, 1]);
-  assert.equal(SHAPES.has('torus'), true);
+test('a sum is read and never run: only numbers and a few names exist in it', () => {
+  const at = (t, e = {}) => read(t)({ t: 0, i: 0, n: 1, p: 0, ...e }); assert.equal(at('2 + 3 * 4'), 14); assert.equal(at('-2^2'), -4); assert.equal(at('2^3^2'), 512); assert.equal(at('10 - 3 - 2'), 5); assert.equal(at('(i + 1) / n', { i: 1, n: 4 }), 0.5); assert.ok(Math.abs(at('cos(pi)') + 1) < 1e-9); assert.equal(at('1 / 0'), 0, 'no endless numbers'); assert.equal(at('min(3, 1, 2)'), 1); assert.equal(at('rand(i)', { i: 3 }), at('rand(i)', { i: 3 }));
+  for (const bad of ['process.exit()', 'this', 'constructor(1)', 'toString()', '__proto__', 'sin', 'sin(1, 2)', '2 +', '(1', '1; 2', '`1`', 'a = 1', '"x"', '1'.repeat(300), '('.repeat(90) + '1' + ')'.repeat(90)]) assert.throws(() => read(bad), Error, bad);
 });
-test('Blender scene validation rejects unsafe or excessive specifications', () => {
-  const object = { name: 'Cube', shape: 'cube', color: '#ffffff', start: [0, 0, 0], end: [0, 0, 0] };
-  assert.throws(() => normalizeSpec({ objects: [] }), /1–12/);
-  assert.throws(() => normalizeSpec({ seconds: 21, objects: [object] }), /1–20/);
-  assert.throws(() => normalizeSpec({ fps: 25, objects: [object] }), /24, 30 or 60/);
-  assert.throws(() => normalizeSpec({ objects: [{ ...object, shape: 'script' }] }), /primitive shape/);
-  assert.throws(() => normalizeSpec({ objects: [{ ...object, start: [0, 0] }] }), /three sensible numbers/);
-  assert.throws(() => normalizeSpec({ objects: [{ ...object, scale: [0, 1, 1] }] }), /positive/);
-  assert.throws(() => normalizeSpec({ objects: [object, object] }), /unique/);
+test('a scene is checked before anything is made: every mistake is named, and nothing but a scene gets through', () => {
+  const bad = (scene, re) => assert.throws(() => S.plan(S.parse(typeof scene === 'string' ? scene : JSON.stringify(scene))), e => { assert.match([e.message, ...(e.list || [])].join('\n'), re); return true; });
+  bad('{"things": [', /JSON/i); bad({ things: [] }, /things/); bad({ things: [{ make: 'nuke' }] }, /nuke/); bad({ things: [{ make: 'ball', script: 'import os' }] }, /script/); bad({ things: [{ make: 'ball', at: ['hack()', 0, 0] }] }, /hack/); bad({ seconds: 900, things: [{ make: 'ball' }] }, /second/i); bad({ things: [{ make: 'ball', copies: 1e9 }] }, /cop/i);
+  assert.throws(() => S.parse(JSON.stringify({ things: [{ make: 'ball', colour: '#fff' }, { make: 'car', wheels: 9 }] })) && S.plan(JSON.stringify({ things: [{ make: 'ball', colour: '#fff' }, { make: 'car', wheels: 9 }] })), e => e.list.length >= 2);
+  const plan = S.plan(BALL()); assert.equal(plan.frames, 30); assert.ok(!/[<>`]|import |exec|eval/.test(JSON.stringify(plan)), 'only data goes to Blender'); assert.equal(S.tidy(S.parse(S.tidy(S.parse(BALL())))), S.tidy(S.parse(BALL())), 'tidy text stays the same');
 });
-test('only Blender executable names are accepted', () => {
-  assert.equal(executableName('C:\\Program Files\\Blender Foundation\\Blender 4.5\\blender.exe'), true);
-  assert.equal(executableName('/usr/bin/blender'), true);
-  assert.equal(executableName('/tmp/evil.exe'), false);
+test('the examples the agent learns from are scenes that work, and its instructions stay short enough for a free plan', () => {
+  assert.equal(S.plan(EXAMPLES.shot).frames, 180); assert.equal(S.plan(EXAMPLES.title).frames, 150); assert.equal(S.plan(EXAMPLES.model, { model: true }).frames, 1); assert.ok(INSTRUCTIONS.length < 11000, String(INSTRUCTIONS.length)); for (const w of ['make_3d', 'golem3d.js']) assert.ok(INSTRUCTIONS.includes(w), w);
 });
-test('Animation Agent is a Development team member and can use Blender actions', () => {
-  const store = { get: (key, fallback) => key === 'agents' || key === 'projects' ? [] : fallback, set() {}, update() {} };
-  const chats = { live: new Map(), remove() {} };
-  const team = new Team({ store, chats, audit: { add() {} }, permissions: { pending: () => [] }, ai: {} });
-  const agent = team.list().find(x => x.id === 'animation');
-  assert.ok(agent);
-  assert.equal(agent.dept, 'development');
-  assert.equal(agent.tools.test('blender_create_animation'), true);
-  assert.equal(DEPTS.development.name, 'Development');
+test('Blender: the newest one that is new enough, only when it says itself that it is Blender, and with nothing of Golem in its settings', async () => {
+  const at = async () => ['/a', '/b', '/c', '/d'], says = v => async c => v[c.file] || null; let f = await find({ at, ask: says({ '/a': [4, 2, 0], '/b': [5, 0, 1], '/c': [3, 6, 0] }) }); assert.equal(f.command.file, '/b'); f = await find({ at, ask: says({ '/c': [3, 6, 0] }) }); assert.deepEqual([f.version, f.old], [null, '3.6']); f = await find({ at, picked: '/a', ask: says({ '/a': [4, 2, 0], '/b': [5, 0, 1] }) }); assert.equal(f.command.file, '/a', 'the one the owner picked');
+  assert.equal(enough([4, 1, 9]), false); assert.equal(enough([4, 2, 0]), true); assert.match(real(path.join('x', 'blender-launcher.exe')), /blender\.exe$/); assert.equal(await version({ file: process.execPath, args: [] }), null, 'another program is not Blender'); assert.deepEqual(await version({ file: 'node', args: [PRETEND] }), [4, 5, 3]);
+  process.env.MY_SECRET_TOKEN = 'x'; try { assert.ok(!Object.keys(around('/tmp/x')).some(k => /TOKEN|GOLEM_TEST/.test(k))); } finally { delete process.env.MY_SECRET_TOKEN; }
+});
+test('from a wish to a film: test pictures, a fix, the film in the background, and the news where it was asked for', async () => {
+  const w = build(), { core, made, studio } = w, seen = speak(core, [ask3d('Ball', 'video', BALL()), { text: 'It rolls. The film is being made.' }, { tools: [{ name: 'change_creation', args: { edits: [{ find: '"seconds": 1', replace: '"seconds": 2' }] } }] }]);
+  const a = core.chats.send({ text: 'Make a video of a ball', agent: 'animation' }), r = await a.done; const id = r.steps[0].creation.id; assert.ok(seen[0].tools.includes('make_3d')); assert.match(seen[0].first, /golem3d/);
+  const look = seen[2].last; assert.equal(look.images.length, 4); assert.match(look.content, /ball covers/); assert.match(look.content, /Make a video of a ball/); const row = r.steps.find(x => x.action === 'test_creation'); assert.equal(row.status, 'done'); assert.match(row.detail, /improved/); assert.equal(made.at(id).version, 2);
+  await quiet(w); const c = made.at(id); assert.equal(c.file.seconds, 2); assert.equal(c.file.w, 1280); assert.ok(c.file.film && c.file.poster); assert.deepEqual(studio.bytes(c.file.film), fs.readFileSync(path.join(__dirname, '../blender/film.mp4'))); const chat = core.chats.get(a.chat.id), last = chat.messages.at(-1); assert.equal(last.agent, 'animation'); assert.match(last.text, /"Ball" is ready: 2 seconds, 1280 by 720/); assert.equal(last.creations[0].id, id); assert.ok(core.notices.list().some(n => /Your video is ready/.test(n.title)));
+  assert.ok(!core.files.list().some(f => f.id === c.file.film && !f.apart), 'not among the files that go into a backup'); assert.deepEqual(fs.readdirSync(path.join(w.dir, 'blender')), [], 'the pictures are gone'); assert.equal((await w.call('studio:get')).jobs.length, 0);
+  await w.call('studio:blend', { id }); assert.match(w.saved[0].name, /^Ball\.blend$/); core.chats.close?.(); studio.close();
+});
+test('mistakes in a scene go back to the agent, and only the Animation Agent has the tool', async () => {
+  const w = build(), seen = speak(w.core, [ask3d('Bad', 'video', '{"things":[{"make":"dragon"}]}'), { text: 'Sorry.' }]), r = await w.core.chats.send({ text: 'A dragon video', agent: 'animation' }).done; assert.match(seen[1].last.content, /dragon/); assert.ok(!r.steps[0].creation); assert.equal(w.made.list().length, 0); w.studio.close();
+  const o = speak(w.core, [{ text: 'Hi' }]); await w.core.chats.send({ text: 'Make a video of a ball', agent: 'writer' }).done; assert.ok(!o[0].tools.includes('make_3d')); assert.equal((await w.core.actions.execute('make_3d', { title: 'x', kind: 'video', scene: BALL() }, { actor: 'chat', who: 'writer' })).status !== 'done', true);
+});
+test('a model is made at once, a game carries it and the 3D kit inside, and the page keeps only one line', async () => {
+  const w = build(), { core, made, studio } = w; speak(core, [ask3d('Car', 'model', EXAMPLES.model), { text: 'Here it is.' }, { text: 'OK' }]); const r = await core.chats.send({ text: 'A red car', agent: 'animation' }).done, id = r.steps[0].creation.id; assert.equal(r.steps[0].status, 'done'); assert.ok(made.at(id).file.model); const view = shown(made.at(id)); assert.ok(view.includes('golem3d.view(')); assert.ok(view.includes(studio.bytes(made.at(id).file.model).toString('base64')));
+  const game = made.add({ title: 'Race', kind: 'page', text: `<!doctype html><html><body><script src="golem3d.js"></script><script>golem3d.start().model('${id}')</script></body></html>` }); const page = shown(made.at(game.id)); assert.ok(page.length > 800000); assert.ok(page.includes(`"${id}":"`)); assert.ok(!page.includes('src="golem3d.js"')); assert.ok(made.at(game.id).text.length < 200); const plain = made.add({ title: 'P', kind: 'page', text: '<!doctype html><html><body>Hi</body></html>' }); assert.ok(shown(made.at(plain.id)).length < 20000, 'other pages stay as they are');
+  made.save(id, made.at(id).text.replace('"style"', '"style"').replace('"things"', '"seconds": 2,\n  "things"')); studio.close();
+});
+test('pause, go on, cancel, and a film that carries on after Golem was closed', async () => {
+  const dir = tmp(), w = build({ dir }), add = t => w.made.add({ title: t, kind: 'video', text: BALL({ seconds: 2, words: { text: 'pretend slow 40' } }) }); await w.studio.connect(); const a = add('A'), b = add('B'), ja = await w.call('studio:make', { id: a.id }); await w.call('studio:make', { id: b.id }); const at = id => w.studio.view().jobs.find(j => j.id === id);
+  await until(() => at(ja.id).done > 5, 20000); assert.equal(at(ja.id).state, 'working'); await w.call('studio:pause', { id: ja.id }); assert.equal(at(ja.id).state, 'paused'); await until(() => w.studio.view().jobs.find(j => j.title === 'B').state === 'working', 20000); const jb = w.studio.view().jobs.find(j => j.title === 'B').id; await w.call('studio:cancel', { id: jb }); await until(() => !at(jb), 20000); assert.equal(w.made.at(b.id).file?.film, undefined);
+  await w.call('studio:resume', { id: ja.id }); await until(() => at(ja.id).state === 'working' && at(ja.id).done > 8, 20000); assert.equal((await w.call('studio:strip', { id: ja.id })).length, 12); w.studio.close(); await until(() => !w.studio.film_, 20000); const kept = fs.readdirSync(path.join(dir, 'blender', ja.id)).filter(f => /^f\d{5}\.png$/.test(f)).length; assert.ok(kept > 8); w.core.store.flush?.();
+  const n = build({ dir }); assert.equal(n.studio.view().jobs[0].state, 'waiting'); n.studio.next(); await until(() => n.studio.live.get(ja.id)?.done >= kept, 20000); await quiet(n); assert.ok(n.made.at(a.id).file.film); n.studio.close();
+});
+test('when Blender falls over or cannot build a scene, it is said plainly and can be tried again', async () => {
+  const w = build(); await w.studio.connect(); w.studio.change(b => { b.speed = { cycles: 4, eevee: 1 }; }); assert.equal(w.studio.engine(), 'eevee'); const bad = w.made.add({ title: 'F', kind: 'video', text: JSON.stringify({ seconds: 1, things: [{ id: 'falls over', make: 'ball' }] }) }); await w.call('studio:make', { id: bad.id }); await until(() => w.studio.jobs()[0]?.state === 'failed', 20000); const j = w.studio.jobs()[0]; assert.equal(j.engine, 'cycles', 'the second try is without the graphics card'); assert.equal(w.studio.engine(), 'cycles'); assert.ok(j.why.length > 10 && !/undefined|Error:/.test(j.why), j.why); assert.ok(w.core.notices.list().some(n => /could not be made/.test(n.title))); await w.call('studio:cancel', { id: j.id }); assert.equal(w.studio.jobs().length, 0); w.studio.close();
+});
+test('without Blender the scene is written down, and the owner is told what to do', async () => {
+  const w = build({ blender: false }); w.studio.connect = async function () { this.change(b => { b.looked = true; }); this.lost = 'Golem found no Blender on this PC.'; return this.view(); }; const seen = speak(w.core, [ask3d('Ball', 'video', BALL()), { text: 'Written down.' }]), r = await w.core.chats.send({ text: 'A ball', agent: 'animation' }).done; assert.match(seen[1].last.content, /found no Blender/); assert.match(seen[1].last.content, /Connect Blender/); assert.equal(w.made.at(r.steps[0].creation.id).kind, 'video'); assert.equal(seen.length, 2, 'no look at pictures that do not exist'); assert.equal(w.studio.jobs().length, 0); await assert.rejects(w.call('studio:make', { id: r.steps[0].creation.id }), /Connect Blender first/);
+});
+test('a private chat leaves nothing on the disk, and deleting a creation deletes its film', async () => {
+  const w = build(); speak(w.core, [ask3d('Quiet', 'video', BALL({ words: { text: 'Zebra quilt 77' } })), { text: 'Coming.' }, { text: 'OK' }]); const a = w.core.chats.send({ text: 'Zebra quilt 77 film', agent: 'animation', isPrivate: true }), r = await a.done, id = r.steps[0].creation.id; await quiet(w); const f = w.made.at(id).file; assert.ok(f.film); assert.ok(w.studio.blob(f.film)); assert.ok(!w.core.files.list().some(x => x.id === f.film)); assert.ok(!w.core.notices.list().some(n => /Quiet/.test(n.title))); w.core.store.flush?.(); assert.equal(diskHas(w.dir, 'Zebra quilt 77'), false);
+  const c = w.made.add({ title: 'G', kind: 'video', text: BALL() }); await w.call('studio:make', { id: c.id }); await quiet(w); const film = w.made.at(c.id).file.film; assert.ok(w.studio.has(film)); w.made.remove(c.id); assert.equal(w.studio.has(film), false); w.studio.close();
 });

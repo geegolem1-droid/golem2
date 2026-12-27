@@ -93,8 +93,8 @@ class Chats {
   // from what the owner asked for, and Golem runs them. The creation is already saved, so a problem here never costs the answer.
   async polish({ chat, question, goal, talk, reply, steps, push, signal, ask, use, strong, taint }) {
     if (!this.creations) return; const seen = new Map(), scenes = new Map(), said = [], add = c => { if (this.tryOut && ['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); if (this.studio && ['video', 'model'].includes(c?.kind)) scenes.set(c.id, c.title); };
-    for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
-    const wish = clip(goal || question.text, 4000); for (const [id] of [...scenes].slice(-3)) { const t = await this.studio.look({ id, wish, talk, reply, steps, push, signal, ask, use, strong, taint, tool: this.actions.tool('change_creation') }); if (t) said.push(t); }
+    for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation', 'make_3d'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
+    const wish = clip(goal || question.text, 4000); for (const [id] of [...scenes].slice(-3)) { const t = await this.studio.look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool: this.actions.tool('change_creation') }); if (t) said.push(t); }
     for (const [id, title] of [...seen].slice(-3)) {
       const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = null, looks = [], missed = '', fixed = 0, best = null;
       const show = ran => { row.checks = ran.map(c => ({ name: c.name, ok: c.ok, why: c.ok ? '' : clip(c.why, 200) })); };

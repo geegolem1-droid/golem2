@@ -378,6 +378,25 @@ Is it still not right? Let Claude fix it:
 
 A page made here has no internet, so it cannot load outside pictures, maps or scripts. Golem keeps what you type into it, up to 200 KB for each page, if the page saves it. To start fresh: the three dots, **Clear what is saved in it**. A downloaded copy in your browser has its own memory. React components and Mermaid diagrams, which Claude can show, are kept as code but not shown as a preview.
 
+### The Studio: videos, 3D models and games
+
+Your **Animation Agent** in the Development team makes videos, 3D models and games with Blender. Blender is a free program that runs on your PC. Golem finds it by itself when it is installed.
+
+1. Open **Tools, Studio** and press **Connect Blender**. Golem tries out how fast your PC draws; that happens once. If it says there is no Blender, press **Get Blender, free**, install it and press **Look again**. It needs version 4.2 or newer.
+2. Say what should happen, choose **Video**, **3D model** or **Game**, and press **Make it**. You can also ask in a chat: press **Compose** and pick the Animation Agent, or give Titan a bigger job.
+3. The agent writes the scene, looks at test pictures and puts right what is wrong. Then your film is made in the background, picture by picture, and you see it fill a strip of film.
+4. When it is ready, it plays on the Studio page and you hear about it in the chat. **Save** gives you an MP4.
+
+Good to know:
+
+- **It takes time.** On a slower PC a film of six seconds can take from some minutes to more than an hour. The page says how long is left. You can **Pause** it, close Golem and go on later: nothing that is made gets lost. Smaller films are faster: choose the size under **How films are made**.
+- **Change it** by saying so, for example "make the sky orange" or "let the ball bounce twice". The film is then made again. The three dots offer another size, a picture from the film, and a Blender file, so you can go on by hand.
+- **Say it well.** Say who or what is in it, what happens first and last, and the mood. Two or three things that happen are better than ten.
+- **3D models** open beside the chat. Drag to turn them. **Save** gives you a GLB file, which Blender and most game programs can open. Roblox Studio can import GLB files too.
+- **Games** are web pages with 3D inside and play in Golem or your browser, with the arrow keys or a finger, also without internet. Ask for the models first, or just for the game.
+- Films have no sound. People are simple figures, not real faces.
+- Films and models stay on this PC and are not in the backups you export, because they are large. The scene is, so a film can be made again.
+
 ## Hermes
 
 If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and follow the three steps there. After that Hermes is one of your agents: write to it, loop it in, or tell Golem to ask it something. Golem shows you each prompt before it sends it, unless you switch that off. When Hermes wants to run something, you get the question in the chat.

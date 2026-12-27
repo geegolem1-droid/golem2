@@ -60,7 +60,8 @@ function start({ look = 'day', ground = '', into = document.body, shadows = true
 
   // ---- the clock ----
   const jobs = new Set(); let last = 0, at = 0; const every = fn => { jobs.add(fn); return () => jobs.delete(fn); };
-  const fit = () => { const r = into === document.body ? { width: innerWidth, height: innerHeight } : into.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; fit(); addEventListener('resize', fit); if (into !== document.body) new ResizeObserver(fit).observe(into);
+  // A frame can be there before it has a size, and then hears of no change later. So the picture itself is watched, not only the window.
+  let was = ''; const fit = () => { const w = Math.max(1, canvas.clientWidth || innerWidth), h = Math.max(1, canvas.clientHeight || innerHeight), dots = Math.min(devicePixelRatio || 1, 2), now = [w, h, dots].join(); if (now === was) return; was = now; renderer.setPixelRatio(dots); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(canvas);
   renderer.setAnimationLoop(now => { const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; at += dt; for (const fn of jobs) fn(dt, at); for (const m of mixers) m.update(dt); if (who) { chase(dt); sun.target.position.copy(who.position); sun.position.copy(who.position).add(eye.set(-9, 16, 11)); } renderer.render(scene, camera); });
   return { THREE, scene, camera, renderer, canvas, sun, floor, box, ball, cylinder, model, remove, add: o => (scene.add(o), o), key, move, tapped, touch, follow, hud, say, sound, every, near: (a, b, r = 1) => a.position.distanceTo(b.position) < r };
 }

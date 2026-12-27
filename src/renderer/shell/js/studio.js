@@ -77,8 +77,9 @@ function studioView(root) {
       !busy && studio.looked && h('p.small', 'After installing it, come back and press Look again.'));
   };
   function drawScreen() {
-    const top = studio.on && made.find(c => !c.hidden && best(c)?.film), f = top && best(top), key = !studio.on ? 'setup' + studio.state + studio.lost + studio.looked : f ? f.film : 'none'; if (key === onScreen) return; onScreen = key; screen.className = 'screen' + (f ? ' lit' : '');
+    const top = studio.on && made.find(c => !c.hidden && best(c)?.film), f = top && best(top), first = !f && studio.jobs[0], still = first ? posterOf(rows.get(first.creation)) : '', key = !studio.on ? 'setup' + studio.state + studio.lost + studio.looked : f ? f.film : 'none' + (first?.id || '') + still; if (key === onScreen) return; onScreen = key; screen.className = 'screen' + (f ? ' lit' : '');
     if (!studio.on) { fill(screen, setup()); fill(under); return; }
+    if (first) { fill(screen, still && h('img.first', { src: '/_blob/' + still, alt: '' }), h('div.screen-say', h('b', first.title), h('p', 'Your first film is being made. It plays here when it is ready.'))); fill(under); return; }
     if (!f) { fill(screen, h('div.screen-say', h('b', 'Nothing on the screen yet'), h('p', 'Say what you want to see. The first film plays here.'))); fill(under); return; }
     const v = h('video', { src: '/_blob/' + f.film, poster: '/_blob/' + f.poster, controls: true, loop: true, playsInline: true, preload: 'metadata', 'aria-label': top.title, onerror: () => fill(screen, h('div.screen-say', h('b', top.title), h('p', 'This film is not on this PC any more. Open it to make it again.'))) }); v.style.setProperty('--r', f.w / f.h); fill(screen, h('img.spill', { src: '/_blob/' + f.poster, alt: '' }), v);
     fill(under, h('div.grow', h('h2', top.title), h('span.muted.small', `${secs(f.seconds)}, ${f.w} by ${f.h}, made ${ago(f.made)}`)), h('button.btn', { onclick: run(async () => { if (await call('creations:download', { id: top.id, version: f.n })) toast('Saved.'); }) }, icon('download', 15), 'Save'), h('button.btn', { onclick: () => nav.go('creations/' + top.id) }, 'Open'));
@@ -102,6 +103,6 @@ function studioView(root) {
 }
 // In Systems, where the connection was in Golem 8.3.
 function blenderView(root) {
-  const sc = scope(), box = h('div'); const draw = () => fill(box, row(studio.on ? `Blender ${studio.version}` : 'Blender', studio.on ? studio.path || 'Connected' : studio.lost || 'Not connected yet', h('button.btn', { onclick: () => nav.go('studio') }, 'Open the Studio')), h('p.muted.small.pad', 'Golem gives Blender only its own program and the scene your Animation Agent wrote down. No agent writes code for Blender, and Blender has no internet here.')); root.append(h('div.page', h('div.page-head', h('div', h('h1', 'Blender'), h('p.muted', 'For videos, 3D models and games.'))), box)); need().then(draw).catch(e => toast(e.message, { bad: true })); sc.on('studio-shown', draw); return () => sc.end();
+  const sc = scope(), box = h('div'); const draw = () => fill(box, row(studio.on ? `Blender ${studio.version}` : 'Blender', studio.on ? studio.path || 'Connected' : studio.lost || 'Not connected yet', h('button.btn', { onclick: () => nav.go('studio') }, 'Open the Studio')), h('p.muted.small.pad', 'Golem gives Blender only its own program and the scene your Animation Agent wrote down. No agent writes code for Blender, and Blender has no internet here.')); root.append(box); need().then(draw).catch(e => toast(e.message, { bad: true })); sc.on('studio-shown', draw); return () => sc.end();
 }
 export function installStudio(addView) { addView('studio', studioView); addSection('blender', 'Blender', 'film', blenderView); }

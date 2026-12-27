@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.1.0
+
+New
+- Studio, under Tools: videos, 3D models and games by the Animation Agent. The newest film is on the screen at the top, what is being made fills a strip of film, and everything finished hangs below.
+- The Animation Agent describes a whole scene: people who run, throw and celebrate, cars, trees, cities, letters, water, real falling, camera shots, light, weather and words. Golem checks it and names every mistake, so the agent can put it right before Blender starts.
+- After building a scene the agent sees test pictures and what can be seen in them, and improves the scene, two rounds at most.
+- Films are made in the background, one after the other, and carry on after a pause, a restart or a power cut. The news comes to the chat where the film was asked for. A project waits for its film.
+- Two new kinds of creation, Video and 3D model, with versions, a preview, the scene as text, and Save as MP4, GLB or a Blender file.
+- A 3D kit for games. A game's page has one line for it, and Golem puts the kit and the models inside, so it works without internet, also as a saved file.
+
+Changed
+- The simple Blender part of 8.3.0 is replaced. Its videos did not finish: with Blender 5 they stopped with an error, and with Blender 4 the file had another name than expected. The Animation Agent, its place in the galaxy, and a Blender that was already connected stay.
+
 ## 9.0.0
 
 New
