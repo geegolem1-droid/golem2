@@ -1064,8 +1064,9 @@ class Stage:
             r.engine = 'CYCLES'
             c = s.cycles
             c.device = 'CPU'
-            c.samples, c.use_adaptive_sampling, c.adaptive_threshold = samples, True, 0.04
-            c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 6, 2, 3, 5, 6
+            c.samples, c.use_adaptive_sampling, c.adaptive_threshold = samples, True, 0.1
+            c.use_light_tree = False  # with three lamps, trying each of them is quicker
+            c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 5, 1, 2, 5, 6
             c.caustics_reflective = c.caustics_refractive = False
             c.sample_clamp_indirect = 4
             c.use_denoising = True

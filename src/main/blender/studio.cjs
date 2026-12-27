@@ -3,7 +3,7 @@
 // background so that nothing is lost when Golem closes, and the finished files kept encrypted with their creation.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = require('../core/redact.cjs'), { find, real, enough, ask, LEAST } = require('./find.cjs'), { run } = require('./run.cjs'), S = require('./scene.cjs');
-const SIZES = { small: { name: 'Small', px: 960, cycles: 14, eevee: 24 }, normal: { name: 'Normal', px: 1280, cycles: 22, eevee: 40 }, full: { name: 'Full HD', px: 1920, cycles: 40, eevee: 64 } }, STILL = { px: 640, cycles: 12, eevee: 16 }, KEPT = 3, LONG = 25 * 60, START = { command: '', version: null, speed: null, settings: { size: 'auto', auto: true }, jobs: [] };
+const SIZES = { small: { name: 'Small', px: 960, cycles: 14, eevee: 24 }, normal: { name: 'Normal', px: 1280, cycles: 22, eevee: 40 }, full: { name: 'Full HD', px: 1920, cycles: 40, eevee: 64 } }, STILL = { px: 640, cycles: 12, eevee: 16 }, KEPT = 3, LONG = 25 * 60, ROUNDS = 2, START = { command: '', version: null, speed: null, looked: false, settings: { size: 'auto', auto: true }, jobs: [] };
 // What the speed of this PC is measured with: a person, metal, glass and a soft shadow, like most scenes have.
 const PROBE = { look: 'studio', seconds: 1, things: [{ id: 'p', make: 'person', at: [0, 0], do: 'wave' }, { id: 'm', make: 'ball', r: 0.4, at: [1, 0.4], material: 'gold' }, { id: 'g', make: 'ball', r: 0.3, at: [-0.9, -0.3], material: 'glass' }] };
 const stopped = (text = 'Stopped.') => Object.assign(new Error(text), { name: 'AbortError' }), even = v => Math.max(2, Math.round(v / 2) * 2), sizeOf = ([a, b], px) => a >= b ? [px, even(px * b / a)] : [even(px * a / b), px];
@@ -16,7 +16,8 @@ class Studio {
   }
   emit() { for (const fn of this.listeners) fn(); }
   // ---- what is kept ----
-  book() { return { ...START, ...this.store.get('blender', {}) }; }
+  // Golem 8.3 kept the way to Blender under another name.
+  book() { const b = { ...START, ...this.store.get('blender', {}) }; if (!b.command && b.executable) b.was = b.executable; return b; }
   change(fn) { this.store.update('blender', structuredClone(START), b => { for (const k of Object.keys(START)) b[k] ??= structuredClone(START[k]); fn(b); }); this.emit(); }
   jobs() { return [...this.hidden, ...this.book().jobs]; }
   job(id) { const j = this.jobs().find(x => x.id === id); if (!j) throw new Error('That film is not in the list any more.'); return j; }
@@ -31,16 +32,18 @@ class Studio {
   // ---- connecting ----
   // Looks for Blender, or takes the one the owner pointed at, and measures once how fast it is here.
   async connect(picked = '') {
-    if (this.state) return this.view(); this.state = 'looking'; this.lost = ''; this.emit();
+    if (this.state) return this.working; let over; this.working = new Promise(r => { over = r; }); this.state = 'looking'; this.lost = ''; this.emit();
     try {
       let command, version; if (this.given) { command = this.given; version = await ask(command, this.env); if (version && !enough(version, this.least)) { this.lost = `Blender ${version.slice(0, 2).join('.')} is too old. Golem needs ${this.least.join('.')} or newer.`; version = null; } }
       else if (picked) { command = { file: real(picked), args: [] }; version = await ask(command, this.env); if (!version) this.lost = 'That file is not Blender. Pick blender.exe, in the folder where Blender is.'; else if (!enough(version, this.least)) { this.lost = `That is Blender ${version.slice(0, 2).join('.')}. Golem needs ${this.least.join('.')} or newer.`; version = null; } }
-      else { const f = await find({ least: this.least, env: this.env, platform: this.platform, picked: this.book().command }); ({ command, version } = f); if (!version) this.lost = f.old ? `The Blender on this PC is version ${f.old}. Golem needs ${this.least.join('.')} or newer.` : 'Golem found no Blender on this PC.'; }
-      if (!version) { this.change(b => { b.command = ''; b.version = null; }); return this.view(); }
-      this.state = 'testing'; this.emit(); const speed = await this.quick(() => this.measure(command)); this.change(b => { b.command = command.file; b.version = version.join('.'); b.speed = speed; }); this.audit.add({ actor: 'owner', action: 'Blender connected', target: version.join('.') });
-    } catch (e) { this.lost = clip(redact(e.message), 300); this.audit.add({ actor: 'golem', action: 'Blender could not be used', outcome: 'failed', detail: redact(`${e.message} ${e.notes || ''}`) }); } finally { this.state = ''; this.emit(); this.next(); }
+      else { const f = await find({ least: this.least, env: this.env, platform: this.platform, picked: this.book().command || this.book().was }); ({ command, version } = f); if (!version) this.lost = f.old ? `The Blender on this PC is version ${f.old}. Golem needs ${this.least.join('.')} or newer.` : 'Golem found no Blender on this PC.'; }
+      if (!version) { this.change(b => { b.command = ''; b.version = null; b.looked = true; }); return this.view(); }
+      this.state = 'testing'; this.emit(); const speed = await this.quick(() => this.measure(command)); this.change(b => { b.command = command.file; b.version = version.join('.'); b.speed = speed; b.looked = true; delete b.executable; }); this.audit.add({ actor: 'owner', action: 'Blender connected', target: version.join('.') });
+    } catch (e) { this.lost = clip(redact(e.message), 300); this.audit.add({ actor: 'golem', action: 'Blender could not be used', outcome: 'failed', detail: redact(`${e.message} ${e.notes || ''}`) }); } finally { this.state = ''; over(this.view()); this.emit(); this.next(); }
     return this.view();
   }
+  // The first time somebody needs it, Golem looks by itself.
+  async first() { if (!this.on && (this.state || !this.book().looked)) await this.connect(); return this.on; }
   async measure(command) {
     const folder = path.join(this.dir, 'speed'), base = this.ready(S.plan(PROBE), { px: STILL.px, engine: 'cycles', samples: STILL.cycles }); let said;
     // A PC without a graphics card can end Blender at the second way of drawing. The first result still counts.
@@ -67,6 +70,10 @@ class Studio {
   // Runs with the way of drawing that suits this PC. When Blender itself falls over with the graphics card, the other way is taken from then on.
   async drawn(fn) { const engine = this.engine(); try { return await fn(engine); } catch (e) { if (engine !== 'eevee' || e.name === 'AbortError' || !e.crashed) throw e; this.change(b => { b.speed = { ...b.speed, eevee: 0, cycles: b.speed?.cycles || 4 }; }); this.audit.add({ actor: 'golem', action: 'Blender does not get along with the graphics card', outcome: 'done', detail: 'Golem draws with the processor from now on.' }); return fn('cycles'); } }
 
+  // ---- scenes ----
+  // A scene as it is kept: read, checked, and set out one thing to a line. What is wrong with it comes back as a list.
+  fit(kind, text) { const scene = S.parse(text); S.plan(scene, { model: kind === 'model' }); const out = S.tidy(scene); if (out.length > S.MOST.text) throw new Error('The scene is too long. Use copies instead of writing many things out.'); return out; }
+
   // ---- trying a scene out ----
   // A few test pictures with what can be seen in each. A model is shown from the front and from behind.
   async stills(creation, { signal, hear } = {}) {
@@ -74,6 +81,25 @@ class Studio {
     const { said, taken } = await this.drawn(engine => this.once('stills', this.ready(plan, { px: STILL.px, engine, samples: STILL[engine], stills: at }), { signal, hear }, folder => at.map((_, i) => fs.readFileSync(path.join(folder, `still-${i}.png`))))), rows = said.stills.at(-1).rows, times = rows.map(r => r.seconds).sort((a, b) => a - b), still = times[Math.floor((times.length - 1) / 2)];
     const say = this.telling(rows, plan); this.seen.set(creation.id, { n: creation.version, still }); while (this.seen.size > 50) this.seen.delete(this.seen.keys().next().value);
     return { pictures: taken, ...say, frames: N, still, times: rows.map(r => (r.frame - 1) / plan.fps) };
+  }
+  // Lets the agent see its own scene before the owner does, and put right what is wrong. One request for the look, and one more only when
+  // something is still plainly wrong after the change.
+  async look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool }) {
+    if (!this.on) return ''; const c = this.creations.at(id), title = c.title, model = c.kind === 'model', row = { id: newId('s'), action: 'test_creation', title: `Test pictures of "${clip(title, 60)}"`, status: 'running', detail: 'Blender is building the scene' }; steps.push(row); push(); let fixed = 0, r = null, seen = 0;
+    const base = () => [...talk, ...(talk.at(-1).role === 'user' ? [] : reply.text && talk.at(-1).role === 'tool' ? [{ role: 'assistant', content: reply.text }] : [])], say = t => { row.detail = t; push(); }; let out = '';
+    try {
+      for (let round = 0; ; round++) {
+        const at = this.creations.at(id); if (at.outside) taint();
+        if (at.version !== seen) { if (model && !at.file?.model) await this.model(id, { signal }); let n = 0; r = await this.stills(at, { signal, hear: m => { if (m.t === 'built') say('Taking test pictures'); if (m.t === 'still') say(`${++n === 1 ? '1 test picture' : n + ' test pictures'} taken`); } }); seen = at.version; if (!at.file?.film) this.attach(id, at.version, { poster: this.keep(at, 'poster.png', r.pictures[model ? 0 : Math.min(2, r.pictures.length - 1)], 'image/png'), draft: true }); }
+        const end = bad => { row.status = bad ? 'failed' : 'done'; row.detail = bad ? `Something is still not right: ${clip(r.wrong[0], 160)}` : fixed ? 'Looked at the test pictures and improved the scene' : 'The test pictures look right'; out = `Golem took test pictures of "${title}"${fixed ? ' and the scene was improved after them' : ''}.${bad ? ' Still wrong: ' + r.wrong.join(' ') : ''}`; };
+        if (round >= ROUNDS || (round && !r.wrong.length)) { end(r.wrong.length); break; } say(round ? 'Something is still not right. Changing it' : 'Looking at the test pictures');
+        const start = `<app_notes>\nGolem built "${title}" (${id}, version ${at.version}) in Blender and took test pictures${model ? ', from the front and from behind' : `, at ${r.times.map(t => t.toFixed(1)).join(', ')} seconds`}. They are small and a little rough, the ${model ? 'model' : 'film'} itself is not.\nWhat can be seen in them:\n${r.facts}\n${r.wrong.length ? 'Plainly wrong:\n' + r.wrong.map(w => '- ' + w).join('\n') + '\n' : ''}`, finish = `The scene now:\n${at.text}\n\nCompare them with what the owner asked for: ${wish}\nLook at them like a picky director: is the main thing clear and large enough, does anything float, sink in or overlap, is something hidden or cut off, does the light fit, does anything look empty? Fix it with change_creation, once, with everything that has to change and nothing else. If it is good, change nothing and answer only: OK\n</app_notes>`;
+        const send = async pics => ask([...base(), { role: 'user', content: start + finish, images: pics }], { signal, tools: [tool], from: 'Testing creations' }); let a; try { a = await send(r.pictures.map(p => 'data:image/png;base64,' + p.toString('base64'))); } catch (e) { if (signal.aborted || e.code === 'limit') throw e; a = await send([]); } // not every model can see
+        const call = a.toolCalls.find(x => x.name === 'change_creation'); if (!call) { end(r.wrong.length); break; } say('Changing the scene');
+        talk.push({ role: 'assistant', content: a.text, toolCalls: [call], raw: a.toolCalls.length === 1 ? a.raw : null, by: a.toolCalls.length === 1 ? a.by : 'mixed' }); await use({ ...call, args: { ...call.args, id } }); if (this.creations.at(id).version !== seen) fixed++; else if (steps.at(-1).status !== 'done') { end(r.wrong.length); break; }
+      }
+    } catch (e) { if (signal.aborted) throw e; row.status = 'failed'; row.detail = r ? 'Could not finish looking at it: ' + clip(e.message, 160) : clip(e.message, 200); out = r ? `Golem could not finish looking at "${title}".` : `Blender could not build "${title}": ${clip(e.message, 200)}`; if (!r) row.broken = true; }
+    try { row.tests = { id, version: this.creations.at(id).version }; } catch { /* deleted meanwhile */ } push(); return out;
   }
   // What stage.py saw, in words, and what is plainly wrong with it.
   telling(rows, plan) {
@@ -102,7 +128,7 @@ class Studio {
   // Made at once, because a game may be waiting for it.
   async model(id, { signal } = {}) {
     const c = this.creations.at(id), plan = S.plan(c.text, { model: true }); const { said, taken } = await this.once('model', this.ready(plan, { px: 320, engine: 'cycles', samples: 1 }), { signal }, folder => fs.readFileSync(path.join(folder, 'model.glb')));
-    const m = said.model.at(-1); this.attach(id, c.version, { model: this.keep(c, 'model.glb', taken, 'model/gltf-binary'), bytes: taken.length, faces: m.faces, size: m.size, names: m.names, moving: plan.frames > 1, seconds: plan.seconds, made: nowIso() }); return { ...m, moving: plan.frames > 1 };
+    const m = said.model.at(-1); this.attach(id, c.version, { ...(c.file?.poster ? {} : { draft: true }), model: this.keep(c, 'model.glb', taken, 'model/gltf-binary'), bytes: taken.length, faces: m.faces, size: m.size, names: m.names, moving: plan.frames > 1, seconds: plan.seconds, made: nowIso() }); return { ...m, moving: plan.frames > 1 };
   }
 
   // ---- films ----
@@ -136,15 +162,17 @@ class Studio {
     if (seen.done < N) await run({ command: this.command(), what: 'frames', folder, plan, signal, quietFor: 1200000, start: this.start, hear: m => { if (m.t === 'begin') { seen.step = 'pictures'; seen.done = m.all - m.todo; } if (m.t === 'frame') { seen.done++; took.push(m.seconds); if (took.length > 12) took.shift(); if (took.length > 1) seen.each = took.reduce((a, b) => a + b, 0) / took.length; } this.emit(); } });
     film.frames = false; seen.step = 'film'; this.emit(); await run({ command: this.command(), what: 'film', folder, plan, signal, limit: 1800000, quietFor: 1800000, start: this.start }); if (film.gone) throw stopped();
     const data = fs.readFileSync(path.join(folder, 'film.mp4')), poster = fs.readFileSync(path.join(folder, `f${String(Math.max(1, Math.round(N * 0.4))).padStart(5, '0')}.png`)); if (data.length > 195 * 1024 * 1024) throw new Error('The film is larger than Golem can keep. Make it shorter or smaller.');
-    const row = { film: this.keep(c, 'film.mp4', data, 'video/mp4'), poster: this.keep(c, 'poster.png', poster, 'image/png'), w: plan.size[0], h: plan.size[1], seconds: plan.seconds, bytes: data.length, quality: j.size, made: nowIso() }; this.attach(j.creation, j.n, row); return row;
+    const row = { draft: false, film: this.keep(c, 'film.mp4', data, 'video/mp4'), poster: this.keep(c, 'poster.png', poster, 'image/png'), w: plan.size[0], h: plan.size[1], seconds: plan.seconds, bytes: data.length, quality: j.size, made: nowIso() }; this.attach(j.creation, j.n, row); return row;
   }
+  // Twelve pictures along a film, as far as they are made.
+  strip(id, cells = 12) { const j = this.job(id); return Array.from({ length: cells }, (_, i) => { const f = path.join(this.dir, id, `f${String(Math.max(1, Math.round((i + 0.5) / cells * j.all))).padStart(5, '0')}.png`); return fs.existsSync(f) ? f : ''; }); }
   // The pictures of a film take room until it is put together.
   room(plan, left) { let free; try { const f = fs.statfsSync(this.dir); free = f.bavail * f.bsize; } catch { return; } const need = left * plan.size[0] * plan.size[1] * 1.6 + 3e8; if (free < need) throw new Error(`There is not enough room on the disk: this film needs about ${(need / 1e9).toFixed(1)} GB while it is made. Free some space, then press Try again.`); }
   async blend(id, n = 0) { const c = this.creations.at(id, n), plan = S.plan(c.text); return this.drawn(async engine => (await this.once('blend', this.ready(plan, { px: 1920, engine, samples: SIZES.full[engine] }), {}, folder => fs.readFileSync(path.join(folder, 'scene.blend')))).taken); }
 
   // ---- for the page and for projects ----
   shown(j) { const l = this.live.get(j.id), left = l ? Math.max(0, (l.all - l.done) * l.each) + (l.step === 'build' ? 15 : 0) + l.all * 0.02 : j.all * j.each, done = l?.done || 0; return { ...j, done, step: j.state === 'working' ? l?.step || 'build' : '', left: Math.round(left), leftText: long(left) }; }
-  view() { const b = this.book(); return { on: this.on, state: this.state, lost: this.lost || '', version: b.version || (this.given && this.on ? 'test' : ''), path: b.command, engine: this.engine(), speed: b.speed, settings: { ...START.settings, ...b.settings }, jobs: this.jobs().map(j => this.shown(j)), sizes: Object.entries(SIZES).map(([id, z]) => ({ id, name: z.name, px: z.px })) }; }
+  view() { const b = this.book(); return { on: this.on, state: this.state, lost: this.lost || '', looked: !!b.looked, version: b.version || (this.given && this.on ? 'test' : ''), path: b.command, engine: this.engine(), speed: b.speed, settings: { ...START.settings, ...b.settings }, jobs: this.jobs().map(j => this.shown(j)), sizes: Object.entries(SIZES).map(([id, z]) => ({ id, name: z.name, px: z.px })) }; }
   // Waits until nothing of a project is being made any more. A film that is paused or has a problem is not waited for.
   async settle(project, signal) { while (this.on && this.jobs().some(j => j.project === project && ['waiting', 'working'].includes(j.state))) await new Promise((ok, no) => { const over = () => { clearTimeout(t); this.listeners.delete(look); signal?.removeEventListener('abort', stop); }, look = () => { over(); ok(); }, stop = () => { over(); no(stopped()); }, t = setTimeout(look, 5000); if (signal?.aborted) { stop(); return; } signal?.addEventListener('abort', stop, { once: true }); this.listeners.add(look); }); }
   close() { this.closing = true; this.film_?.ctl.abort(stopped('closing')); }
