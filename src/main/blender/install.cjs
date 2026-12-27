@@ -7,7 +7,8 @@ function install({ core, on, ui, app }) {
   on('blender:get', s.none(), () => blender.status());
   on('blender:choose', s.none(), () => blender.choose());
 
-  const vector = s.arr(s.num({ min: -100, max: 100 }), { max: 3 });\n  const scale = s.arr(s.num({ min: 0.01, max: 20 }), { max: 3, optional: true });
+  const vector = s.arr(s.num({ min: -100, max: 100 }), { max: 3 });
+  const scale = s.arr(s.num({ min: 0.01, max: 20 }), { max: 3, optional: true });
   const object = s.obj({
     name: s.str({ min: 1, max: 48 }),
     shape: s.str({ enum: ['cube', 'sphere', 'cylinder', 'cone', 'torus'] }),
