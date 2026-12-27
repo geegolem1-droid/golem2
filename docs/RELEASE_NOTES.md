@@ -1,3 +1,14 @@
+## New in 9.1
+- **The Studio.** Open **Tools, Studio**, say what should happen, and press **Make it**. Your Animation Agent writes the scene, looks at test pictures, fixes them, and Blender makes the film on your PC. You see it grow picture by picture and it plays right there when it is ready.
+- **Videos that work.** Players who run, shoot and celebrate, words in gold, confetti, rain, cars, cities, balls that really fall: up to a minute long and in up to full HD, saved as MP4. This takes the place of the simple video part of 8.3, which could not finish a video.
+- **3D models and games.** Models you can turn and save, and games in 3D that carry the models inside and play without internet.
+- **Easy on your PC.** Films are made behind everything else. Pause them, close Golem, go on later: nothing is lost.
+- **Safe.** The agent never writes code for Blender. It writes down a scene, Golem checks it, and only Golem's own program builds it, without internet.
+
+To start: you need Blender 4.2 or newer, which is free. Open **Tools, Studio** and press **Connect Blender**.
+
+Installing by hand: run `Golem-Setup-9.1.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.0.1
 - **Menu sounds.** Menus, buttons and switches now click like machined metal. There are eight sounds, from a light tick when the mouse moves over a menu to one for something that worked and one for a mistake.
 - **As loud as you like.** Open **Systems, Menu sounds** to change the volume or switch them off. They play over your song, and stay silent while you talk to Golem or Anansi, on calls, and while Golem is locked or frozen.

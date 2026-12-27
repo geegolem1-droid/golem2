@@ -9,7 +9,7 @@ const STRONG = { gemini: ['gemini-4-hydrogen', 'gemini-3.8-flash'], openrouter: 
 const LIGHT = /flash-lite|openrouter\/free/i; // a model the owner chose that is not one of the light ones counts as strong already
 // Problems another model may not have. A refusal, a wrong key or local-only mode is not one of them.
 const ELSEWHERE = new Set(['limit', 'credit', 'model', 'down', 'timeout', 'stream', 'empty', 'request', 'network']);
-const MAKE = /\b(make|build|create|design|code|write|draw|generate|program|develop)\b[^.?!\n]{0,120}\b(games?|apps?|(web ?)?pages?|web ?sites?|quiz(zes)?|tools?|scripts?|programs?|code|html|css|animations?|svg|pictures?|drawings?|diagrams?|logos?|posters?|dashboards?|calculators?|timers?|simulat(or|ion)s?|trackers?|roblox|creations?)\b/i;
+const MAKE = /\b(make|build|create|design|code|write|draw|generate|program|develop|animate|render|model)\b[^.?!\n]{0,120}\b(games?|apps?|(web ?)?pages?|web ?sites?|quiz(zes)?|tools?|scripts?|programs?|code|html|css|animations?|svg|pictures?|drawings?|diagrams?|logos?|posters?|dashboards?|calculators?|timers?|simulat(or|ion)s?|trackers?|roblox|creations?|videos?|films?|movies?|clips?|3d|models?|blender)\b/i;
 const CHANGE = /\b(change|fix|improve|add|remove|make it|redo|update|bigger|smaller|faster|slower|better|bug|broken|does ?n[o']t work|not working)\b/i;
 const GUIDE = `When you make a page, game, tool or picture for the owner:
 - First decide who uses it, the one thing it must do well, and what happens on every click and key.

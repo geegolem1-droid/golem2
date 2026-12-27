@@ -23,7 +23,7 @@ const KITS = [
   [/\b(creations?|change it|fix it|make it)\b/i, ['change_creation', 'read_creation', 'list_creations', 'make_creation']],
   [/\b(projects?|team|apollo|titan|agents?)\b/i, ['check_projects', 'start_project', 'ask_lead', 'search_group_chats']],
   [/\b(round table)\b/i, ['bring_to_round_table', 'check_projects']],
-  [/\b(blender|3d|animation|render)\b/i, ['blender_status', 'blender_create_animation']],
+  [/\b(blender|3d|animation|render|video|film)\b/i, ['make_3d', 'make_creation']],
   [/\b(watch|keep an eye|let me know when|tell me when)\b/i, ['start_watch', 'look_at_attention']],
   [/\b(plan|today|tomorrow|week|remind|reminder|task|to-?do|when|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tonight|morning|move|cancel|finish(ed)?|done)\b/i, DAY]
 ];

@@ -41,7 +41,7 @@ function draw(root, sc) {
         row('Memory and space', `${gb(d.memory.free)} of ${gb(d.memory.total)} memory is free, and ${gb(d.disk)} of space`, d.memory.total < 12e9 ? badge('Small models only', 'warn') : null)),
       h('section.group', h('h2', 'Models'), h('p.muted.small', 'Tried with Golem\'s own tools on a Windows PC with 16 GB of memory and no graphics card. Your PC may be slower or faster.'), h('div.cards.two', d.models.map(model))),
       list('Works without internet', '', HERE, 'check'), list('Shows what was saved', 'Without internet these stop where the last sync ended.', SAVED, 'clock'), list('Needs internet', '', NEEDS, 'close'),
-      h('section.group', h('h2', 'Two things to know'), h('p.muted', 'The live voice call with High John runs on Gemini, so it is off while offline mode is on. Talk to him in a chat with the microphone button instead.'), h('p.muted', 'Anansi is a separate app with a Gemini key of its own. This switch does not change it.')));
+      h('section.group', h('h2', 'Three things to know'), h('p.muted', 'The live voice call with High John runs on Gemini, so it is off while offline mode is on. Talk to him in a chat with the microphone button instead.'), h('p.muted', 'The Studio makes its videos and 3D models with a long plan, and that is more than a small model can write well. Pages and small games work.'), h('p.muted', 'Anansi is a separate app with a Gemini key of its own. This switch does not change it.')));
   };
   show(); sc.on('offline', take); sc.on('ai', show); sc.every(20000, () => call('offline:get').catch(() => {})); return call('offline:get').then(take);
 }
