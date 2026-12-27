@@ -1,13 +1,13 @@
 // Systems, Texting and calls: write to High John from any phone, or call High John, Tutor bot or Chronos with the camera on, also while this PC is off.
 // Setting it up, what High John may know, and the conversation.
-import { h, fill, call, run, toast, dialog, toggle, badge, ago, safeLink, row } from './lib.js';
+import { h, fill, call, run, toast, dialog, menu, toggle, badge, ago, safeLink, row } from './lib.js';
 import { on, emit, nav } from './state.js';
 import { qr } from './phone.js';
 import { addSection } from './settings.js';
 const CF = 'https://dash.cloudflare.com/profile/api-tokens', BLUE = 'https://dashboard.sendblue.com', show = n => /^\+1\d{10}$/.test(n) ? `(${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
 const secret = (label, placeholder) => h('input.input', { type: 'password', autocomplete: 'off', maxLength: 300, 'aria-label': label, placeholder }), field = (label, el) => h('label.field', label, el), errors = fn => async () => { try { return await fn(); } catch (e) { toast(e.message, { bad: true }); return undefined; } };
 const cloudflare = token => h('li', h('b', 'Cloudflare. '), 'Make a free account, or sign in: ', safeLink('https://dash.cloudflare.com/sign-up', 'dash.cloudflare.com'), '. No card is needed. Open ', safeLink(CF, 'API Tokens'), ', press Create Token, choose the template "Edit Cloudflare Workers", then your account and All zones. Golem uses the token once and does not save it.', field('Cloudflare token', token));
-const WHO = { owner: 'You', john: 'High John', tutor: 'Tutor bot', chronos: 'Chronos' }, NEW = 'reminders by text, emails that you ask for by text, agents that finish what they say, marks you can add one by one that hold on better, arrows and highlights, your GoPro as the camera, the token count beside Mute, calls with Chronos, texts that look things up in Golem, Tutor bot\'s new voice, and High John knowing about his memory and Supermemory';
+const WHO = { owner: 'You', john: 'High John', tutor: 'Tutor bot', chronos: 'Chronos' }, NEW = 'reminders by text, emails that you ask for by text, agents that finish what they say, marks you can add one by one that hold on better, arrows and highlights, your GoPro as the camera, the token count beside Mute, calls with Chronos, texts that look things up in Golem, Tutor bot\'s new voice, High John knowing about his memory and Supermemory, and High John and Chronos knowing how all of Golem works';
 // Said wherever a call starts, because an older helper cannot say it itself.
 export const oldHelper = () => h('div.callout', h('b', 'Calls still run on an older helper. '), 'Press Set up again, with a Cloudflare token, to get ' + NEW + '. ', h('button.btn.sm', { onclick: () => nav.go('settings/texts') }, 'Open Texting and calls'));
 // Makes a link that works once: opened here in the PC's own browser, or shown as a code for the phone.
@@ -16,6 +16,15 @@ export async function videoCall(who, where) {
   await dialog({ title: `Call ${WHO[who]} from your phone`, body: [h('p', 'Scan this with your phone\'s camera and open the link.'), qr(r.code), h('p.muted.small', 'It works once, for ten minutes. Whoever opens it can talk to High John about your plans, so do not send it to anybody.')] });
 }
 export const callButtons = (where, onerror = e => toast(e.message, { bad: true })) => h('div.row', ['john', 'tutor', 'chronos'].map(who => h('button.btn.sm', { 'aria-label': `Call ${WHO[who]} from ${where === 'here' ? 'this computer' : 'your phone'}`, onclick: () => videoCall(who, where).catch(onerror) }, WHO[who])));
+// The Video call button beside an agent. It says what is still missing, and offers the one step that fixes it, instead of opening a page where that agent is not there.
+const SINCE = { chronos: 6 }; // the first helper that knows this agent; an older one would let High John answer
+export async function askVideo(anchor, who) {
+  let st = await call('texts:state'); const name = WHO[who], again = () => setup(st, () => {}), stuck = !!st.on && (!!st.error || !st.calls); if (stuck) st = await call('texts:sync').catch(() => call('texts:state')); const ask = async (title, text, label, go, more = []) => { const v = await dialog({ title, body: h('p', text), actions: [{ label: 'Not now', value: null }, ...more, { label, value: 'go', primary: true }] }); if (v === 'go') await go(); else if (v === 'again') await again(); };
+  if (!st.on) return st.gemini ? ask('Set up video calls first', `${name} can talk with you on a video call and see what your camera sees. That needs a small helper in your own free Cloudflare account, set up once.`, 'Set up', again) : ask('Add your Gemini key first', `On a video call ${name} thinks with Gemini. Add the key in Systems, AI provider, and then press Video call again.`, 'Add the key', () => nav.go('settings/ai'));
+  if (st.helper && st.helper < (SINCE[who] || 0)) return ask(`Set up again to call ${name}`, `Your helper online is from an older Golem that does not know ${name} yet, so High John would answer instead. Setting it up again takes a Cloudflare token and about a minute.`, 'Set up again', again);
+  if (st.error || !st.calls) return ask('The helper online does not answer', `${st.error || 'It was just set up, and a new one can take a few minutes.'} If it stays like this, set it up again.`, 'Try again', () => askVideo(anchor, who), [{ label: 'Set up again', value: 'again' }]);
+  return menu(anchor.isConnected ? anchor : document.querySelector('.video-ask') || document.body, [{ label: 'On this computer', icon: 'computer', run: run(() => videoCall(who, 'here')) }, { label: 'On my phone', icon: 'phone', run: run(() => videoCall(who, 'phone')) }, ...(st.old ? ['-', { label: 'Set up again, for what is new', icon: 'retry', run: run(again) }] : [])]);
+}
 // Tutor bot's voice: pick one, or hear it first. A sample costs a few hundred Gemini tokens once.
 let playing = null;
 async function hear(id) { playing?.stop(); playing = null; const b = atob(await call('texts:sample', { name: id })), u = Uint8Array.from(b, c => c.charCodeAt(0)), ctx = new AudioContext(), s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(u.buffer); s.connect(ctx.destination); s.onended = () => ctx.close(); playing = s; s.start(); }

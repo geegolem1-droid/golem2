@@ -4,6 +4,7 @@ import { state, on, emit, nav, scope } from './state.js';
 import { loader } from './loaders.js';
 import { golemBall } from './ball.js';
 import { homePanel, startRest } from './home.js';
+import { askVideo } from './texts.js';
 export const current = { chat: null, id: '', isPrivate: false, agent: '' };
 const agentBy = id => [...state.team.agents, ...(state.team.staff || [])].find(a => a.id === id), agentOf = () => agentBy(current.chat?.agent || current.agent);
 export const agentName = () => agentOf()?.name || '';
@@ -111,8 +112,9 @@ export function loopMenu(anchor, c, members = []) {
 function drawTop() {
   const c = current.chat; if (c?.talk) return; // the page of the project draws its own
   const total = (c?.messages || []).reduce((n, m) => n + tokenCount(m.text), 0) + (c?.partial ? tokenCount(c.partial.text) : 0);
-  emit('top', { tools: c && !c.private && !c.project ? [h('button.btn.sm', { title: 'Bring another agent into this chat. It then becomes a project.', onclick: e => loopMenu(e.currentTarget, c) }, icon('team', 15), 'Loop in')] : [], clear: !c, title: c ? c.title : current.isPrivate ? 'Private chat' : agentOf()?.name || '', note: c ? `${agentOf()?.name ? agentOf().name + ' · ' : ''}${tokenLabel(total)}` : '', icon: c?.private || current.isPrivate ? 'ghost' : !c && agentOf()?.icon || '', actions: c && !c.private ? e => chatMenu(e.currentTarget, c) : null });
+  emit('top', { tools: [agentOf()?.id === 'chronos' && videoButton('chronos'), c && !c.private && !c.project && h('button.btn.sm', { title: 'Bring another agent into this chat. It then becomes a project.', onclick: e => loopMenu(e.currentTarget, c) }, icon('team', 15), 'Loop in')].filter(Boolean), clear: !c, title: c ? c.title : current.isPrivate ? 'Private chat' : agentOf()?.name || '', note: c ? `${agentOf()?.name ? agentOf().name + ' · ' : ''}${tokenLabel(total)}` : '', icon: c?.private || current.isPrivate ? 'ghost' : !c && agentOf()?.icon || '', actions: c && !c.private ? e => chatMenu(e.currentTarget, c) : null });
 }
+export const videoButton = who => h('button.btn.sm', { class: 'video-ask', title: 'Talk with the camera on', onclick: run(e => askVideo(e.currentTarget || e.target.closest('button'), who)) }, icon('video', 15), 'Video call');
 export function chatMenu(anchor, c) {
   menu(anchor, [{ label: c.pinned ? 'Unpin' : 'Pin', icon: 'pin', run: run(async () => { await call('chats:pin', { id: c.id, pinned: !c.pinned }); if (current.chat?.id === c.id) current.chat.pinned = !c.pinned; }) },
     { label: 'Rename', icon: 'edit', run: run(async () => { const t = await promptBox('Rename chat', { value: c.title }); if (t?.trim()) { await call('chats:rename', { id: c.id, title: t.trim().slice(0, 80) }); if (current.chat?.id === c.id) { current.chat.title = t.trim(); drawTop(); } } }) },

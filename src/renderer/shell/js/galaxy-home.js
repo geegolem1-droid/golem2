@@ -1,11 +1,12 @@
 // Home: every agent as a planet, with what it is doing right now. The picture itself comes from galaxy-worker.js. This file puts the names on it,
 // keeps them from covering each other, and says what a click does. High John is the black hole in the middle: a click calls him.
-import { h, fill, icon, call, menu, clock } from './lib.js';
+import { h, fill, icon, call, menu, clock, toast } from './lib.js';
 import { state, scope, nav, on } from './state.js';
 import { PLACES, GUESTS, layout, eyes, bodies, order } from './galaxy.js';
 import { steer, moved } from './galaxy-view.js';
 import { frozen } from './freeze.js';
 import { contact } from './team.js';
+import { askVideo } from './texts.js';
 import * as panel from './panel.js';
 import { callJohn, live } from './john-call.js';
 import { face, wide, paint, ready } from './pixel-words.js';
@@ -94,7 +95,7 @@ export function homeView(root) {
   const hit = e => { if (!view || !agents.length) return null; const x = e.clientX / view.s, y = e.clientY / view.s; let best = null; for (const b of order(look(), eyes(hand.view, view.cx, view.cy))) { const john = b.a.id === 'golem', d = Math.hypot((x - b.p.x) / (john ? 1.6 : 1), y - b.p.y), R = john ? 60 * hand.view.zoom : b.R; if (d < R + 7) best = b.a.id; } return best; };
   function pick(id) {
     const a = agents.find(x => x.id === id); if (!a) return; if (id === 'golem') { callJohn(); return; } const el = els.get(id), scripts = a.runs === 'scripts';
-    menu(el, [a.state === 'asks' && { label: 'See what needs your OK', icon: 'shield', run: () => panel.toggle(true, 'approvals') }, a.open && { label: a.open.startsWith('projects/') ? 'Open the project' : 'Open the chat', icon: 'projects', run: () => nav.go(a.open) }, scripts ? { label: 'Write in the Group Chat', icon: 'team', run: () => nav.go('group') } : { label: `Message ${a.name}`, icon: 'chats', run: () => contact(id) }, { label: a.off ? 'Switch on in the locker' : 'Open the locker', icon: 'lock', run: () => nav.go('group/agents/' + id) }, a.last && { label: `Last: ${a.last.what}, ${clock(a.last.t)}`, icon: 'clock', run: () => nav.go('settings/activity') }]);
+    menu(el, [a.state === 'asks' && { label: 'See what needs your OK', icon: 'shield', run: () => panel.toggle(true, 'approvals') }, a.open && { label: a.open.startsWith('projects/') ? 'Open the project' : 'Open the chat', icon: 'projects', run: () => nav.go(a.open) }, scripts ? { label: 'Write in the Group Chat', icon: 'team', run: () => nav.go('group') } : { label: `Message ${a.name}`, icon: 'chats', run: () => contact(id) }, id === 'chronos' && !a.off && { label: 'Video call', icon: 'video', run: () => askVideo(el, id).catch(e => toast(e.message, { bad: true })) }, { label: a.off ? 'Switch on in the locker' : 'Open the locker', icon: 'lock', run: () => nav.go('group/agents/' + id) }, a.last && { label: `Last: ${a.last.what}, ${clock(a.last.t)}`, icon: 'clock', run: () => nav.go('settings/activity') }]);
   }
   names.addEventListener('click', e => { if (e.target !== names) return; const id = hit(e); if (id) pick(id); }); names.addEventListener('dblclick', e => { if (e.target === names && !hit(e)) hand.reset(); }); names.addEventListener('mousemove', e => { if (hand.turning()) return; const id = e.target === names ? hit(e) : ''; names.classList.toggle('over', !!id); for (const [k, el] of els) el.classList.toggle('near', k === id || el.matches(':hover')); });
 

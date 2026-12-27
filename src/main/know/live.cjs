@@ -1,6 +1,6 @@
 'use strict';
 // How Golem is at this moment, in rows for the same search as the map: the version, what is switched off or not connected, and what went wrong last.
-// It never holds a key, an address, a name of somebody or what is in a file. away: for texts and calls, where also the times are left out that change all day.
+// It never holds a key, an address, a name of somebody or what is in a file. away: for texts and calls. There also the times are left out that change all day, and the words of errors that may name something of the owner's.
 const { scrub } = require('../core/redact.cjs'), { clip } = require('../core/util.cjs');
 const WEEK = 7 * 864e5, LAST = 10;
 // Names of the owner's things stand in quotes in Golem's messages, or behind a colon. What is left says what went wrong without saying with what.
@@ -28,6 +28,6 @@ function now(core, { away = false } = {}) {
   part(() => { for (const c of core.proactive.list().filter(c => c.on && c.last)) add(`${c.title}, the last time`, c.ok ? `It worked${away ? '' : `, ${at(c.last)}: ${c.note}`}.` : `It failed${at(c.last) ? `, ${at(c.last)}` : ''}: ${c.note}`, `${c.id} check failed worked`); });
   part(() => { const f = core.automations.list(); if (f.length) add('Automations now', `${f.filter(x => x.state === 'on').length} on, ${f.filter(x => x.state !== 'on').length} off or paused. ${f.filter(x => x.runs[0]?.status === 'failed').length} failed at the last run.`, 'workflow failed'); });
   part(() => { const seen = new Set(), t = +core.now(), bad = core.audit.list({ limit: 1500 }).filter(r => ['failed', 'blocked'].includes(r.outcome) && t - Date.parse(r.t) < WEEK).filter(r => { const k = r.action + (r.action === 'Background job failed' ? r.target : ''); return !seen.has(k) && seen.add(k); }).slice(0, LAST);
-    for (const r of bad) add(`Did not work: ${plain(r.action)}${r.action === 'Background job failed' ? ` (${plain(r.target)})` : ''}`, `${at(r.t)}. ${r.outcome === 'blocked' ? 'It was not allowed: ' + r.why : r.detail || 'No reason was written down.'}`, 'failed error problem wrong why'); if (!bad.length) add('Problems', 'Nothing failed in the last seven days, as far as the activity log shows.', 'failed error wrong why'); }); return rows;
+    for (const r of bad) add(`Did not work: ${plain(r.action)}${r.action === 'Background job failed' ? ` (${plain(r.target)})` : ''}`, `${at(r.t)}. ${r.outcome === 'blocked' ? 'It was not allowed: ' + r.why : away && r.action !== 'Background job failed' ? 'The reason is in Golem, under Systems, Safety, Activity.' : r.detail || 'No reason was written down.'}`, 'failed error problem wrong why'); if (!bad.length) add('Problems', 'Nothing failed in the last seven days, as far as the activity log shows.', 'failed error wrong why'); }); return rows;
 }
 module.exports = { now, plain };
