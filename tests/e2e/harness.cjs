@@ -71,4 +71,4 @@ async function windowsSees(g, selectors) {
   const code = `Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr h, uint m, IntPtr w, IntPtr l); }'; [void][W]::SetProcessDPIAware(); ${asks}`;
   return (await new Promise((ok, no) => execFile('powershell', ['-NoProfile', '-Command', code], { timeout: 60000 }, (e, out) => e ? no(e) : ok(out.trim())))).split(/\s+/).map(Number);
 }
-module.exports = { step, hoverClick, open, undraggable, windowsSees, fakeAI, launch, ready, seed22, folder, guarded };
+module.exports = { endAll, step, hoverClick, open, undraggable, windowsSees, fakeAI, launch, ready, seed22, folder, guarded };
