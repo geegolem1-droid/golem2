@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.7.0
+
+New
+- High John knows how all of Golem works, down to its code: where something is, what a page, setting, agent or check does, how the parts work together, which file does what, and what came with which version. He looks it up before he answers, and says so when Golem's map has no answer.
+- He also knows how Golem is right now: the version, what is switched off, what is not connected, and what did not work in the last seven days.
+- This works in his chat, on a call from Home, by text, and on video calls. Texts and video calls use a copy without anything of yours in it, so they work while the PC is off, and he says from when the copy is. How Golem works in Systems, Texting and calls switches the copy off.
+- Chronos knows the same, in his chat and on video calls.
+- A Video call button for Chronos: at the top of his chat, in his menu on Home, and under Agents. It asks whether to call on this computer or on your phone.
+
+Changed
+- When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
+- A small menu at the right edge of the window no longer reaches past it.
+
 ## 9.1.1
 
 New

@@ -1,3 +1,12 @@
+## New in 9.7
+- **Ask High John anything about Golem.** "Where do I turn off the menu sounds?" "Which file does the lock?" "What is switched off right now?" "Why did that check fail?" He looks it up in Golem itself, down to the code, and says so when he does not know. It works in his chat, on a call from Home, by text and on video calls.
+- **Also with the PC off.** By text and on video calls he uses a copy of how Golem works. Nothing of yours is in it, and he says from when it is.
+- **Video call Chronos.** The button is at the top of his chat, in his menu on Home, and under Agents. If something is missing, it says what and helps you fix it.
+
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works.
+
+Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.1.1
 - **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
 - **Google Drive videos play in Golem.** Press the link or the Drive button in the email. Google Docs, Sheets, Slides and folders open too.

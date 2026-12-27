@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.1.1",
+  "version": "9.7.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/tingostone92-hue/golem2",
@@ -47,7 +47,9 @@
     "files": [
       "src/**",
       "package.json",
-      "!**/*.{md,map,ts}"
+      "!**/*.{md,map,ts}",
+      "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
+      "anansi/README.md"
     ],
     "icon": "src/renderer/assets/icon.png",
     "win": {

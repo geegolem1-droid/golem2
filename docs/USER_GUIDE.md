@@ -249,7 +249,7 @@ On a call, ask High John to show you something or do it for you. He works only i
 - **Open anything by name:** "Open my planner", "Show me the text size", "Go to the history essay". It works for pages, settings, chats, assignments, projects, agents and their lockers, group chats, emails, creations, automations, research, notes and colleges. When two things fit, he asks which one.
 - **Move around:** "Scroll down", "Go back", "Close this", "Search for backups".
 - **Use a page:** "Add an assignment called Poster, due Friday", "Make it light", "Tick off the lab report".
-- **Ask how it works:** "How do I share my calendar with you?" He looks it up in this guide and can take you there.
+- **Ask how it works:** "How do I share my calendar with you?" He looks it up in Golem and can take you there.
 
 Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, he asks out loud. The ring then says **Say yes or no**, and Golem listens for your own yes. While he asks, the microphone is closed for a moment so that he cannot hear himself, so answer when he is done. Anything unclear counts as no. Your mouse and keyboard keep working all the time.
 
@@ -257,14 +257,28 @@ He never types a PIN, password or key, never presses **Allow** on a question fro
 
 Golem opens on Home, also when you open it again from its icon next to the clock. If you had half a message in a field, it stays where you were. To open Golem on something else, go to **Systems, Look** and choose under **Start**.
 
+#### Ask High John how Golem works
+
+High John and Chronos know how all of Golem works, down to its code. Ask in chat, on a call, by text or on a video call:
+
+- "Where do I turn that off?" or "How do I get reminders by text?"
+- "Why did that check fail?", "What is switched off right now?" or "Which version is this?"
+- "Which file does the lock?" or "What came with 9.1?"
+
+He looks it up before he answers, and says so when he does not know. In chat you see it as the step **Look at how Golem works**. He cannot change the code. A change to Golem goes through **Update Requests**, and what needs your yes still needs it.
+
+By text and on video calls he uses a copy, so it works with the PC off. He then says from when it is. Your names, files, messages and keys are not in it. Switch it off with **How Golem works** in **Systems, Texting and calls**.
+
 ### Video call High John, Tutor bot or Chronos
 
 They hear you, see what your camera sees, and answer out loud. It is a private web page and not Apple's FaceTime.
 
 1. Set it up in **Systems, Texting and calls, Set up**. For calls alone, leave the Sendblue fields and your phone number empty and paste only the Cloudflare token.
-2. On your computer: open **Call** and press **High John**, **Tutor bot** or **Chronos**. The page opens in your web browser and uses your webcam.
+2. On your computer: open **Call** and press **High John**, **Tutor bot** or **Chronos**. The page opens in your web browser and uses your webcam. For Chronos there is also a **Video call** button at the top of his chat, in his menu on Home, and under **Agents**.
 3. On your phone: scan the code from **Call from your phone**, or text High John "video call" and open the link. To call again without a new link, press **Keep this device signed in** and save the page as a bookmark.
 4. Allow the microphone and the camera when the browser asks.
+
+**When Golem says "Set up again":** the helper online is from an older Golem, because Golem does not keep your Cloudflare token and cannot renew it by itself. Press **Set up again** in **Systems, Texting and calls** and paste a new token. Your numbers and keys stay. Without it, calls and texts still work, but not what is new there.
 
 **Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". "Highlight this" moves the mark to the new thing. "Also highlight this", "and can you highlight this" or "in addition" adds one and keeps the others. Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
 

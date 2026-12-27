@@ -27,7 +27,8 @@ function readWindow(missed = []) {
   for (const [id, label] of school.filter(Boolean)) add(id, `${name.school || 'School'} > ${label}`, label); for (const [id, label] of tools) add(id, `${name.tools || 'Tools'} > ${label}`, label);
   // The lists beside the menu: each has the name of its section, and links in it.
   const lists = app.slice(app.indexOf('const LISTS = {')), heads = all(lists, /^ {2}(\w+)\(\) \{/gm).filter(m => name[m[1]]); heads.forEach((m, i) => { for (const l of all(lists.slice(m.index, heads[i + 1]?.index ?? lists.indexOf('\n};')), new RegExp(`\\blink\\('([\\w/-]+)', ${STR}`, 'g'))) if (say(l[2]) !== name[m[1]]) add(l[1], `${name[m[1]]} > ${say(l[2])}`, say(l[2])); for (const l of all(lists.slice(m.index, heads[i + 1]?.index ?? lists.indexOf('\n};')), /\[\['([\w/-]+)', '([^']+)'\], \['([\w/-]+)', '([^']+)'\]\]/g)) { add(l[1], `${name[m[1]]} > ${l[2]}`, l[2]); add(l[3], `${name[m[1]]} > ${l[4]}`, l[4]); } });
-  for (const f of shell) if (f !== JS + 'app.js') for (const l of all(text(f), new RegExp(`\\blink\\('([\\w/-]+)', ${STR}`, 'g'))) { const top = l[1].split('/')[0]; if (name[home[top]] && !where.has(l[1])) add(l[1], `${where.get(top)?.path || name[home[top]]} > ${say(l[2])}`, say(l[2])); }
+  for (const f of shell) if (f !== JS + 'app.js') for (const l of all(text(f), new RegExp(`\\blink\\('([\\w/-]+)', ${STR}`, 'g'))) { const top = l[1].split('/')[0]; if (name[home[top]] && (!where.has(l[1]) || l[1] === top)) add(l[1], `${where.get(top)?.path || name[home[top]]} > ${say(l[2])}`, say(l[2])); }
+  for (const g of systems) out.push({ k: 'page', n: g.label, w: name.systems || 'Systems', t: `Opens ${g.pages.map(p => extra[p]?.[1] || sections.find(s => s[0] === p)?.[1] || p).join(', ')}.`, s: g.about });
   const group = {}; for (const g of systems) for (const p of g.pages) { const [to, label] = extra[p] || ['settings/' + p, sections.find(s => s[0] === p)?.[1] || p]; group[to] = `${name.systems || 'Systems'} > ${g.label} > ${label}`; add(to, group[to], label, g.about, about[p] || ''); }
   for (const [, label, , to] of more) add(to, group[to] || where.get(to)?.path || where.get(to.split('/')[0])?.path || `${name[home[to.split('/')[0]]] || ''}, or by its name in the search bar, Ctrl+K`.replace(/^, or /, ''), label);
   // Settings: the list that the search bar uses, with the line that stands under each one on its page.
@@ -53,9 +54,9 @@ function readFiles() {
 }
 // A document with headings. rows: a table with a folder in its first column becomes one row for each line.
 function sections(md, k, { deep = 4, prefix = '' } = {}) {
-  const out = []; for (const s of String(md).replace(/\r/g, '').replace(/```mermaid[\s\S]*?```/g, '').split(new RegExp(`^(?=#{2,${deep}} )`, 'm')).slice(1)) {
-    const [head, ...rest] = s.split('\n'), n = prefix + head.replace(/^#+ /, ''), lines = [], own = []; for (const l of rest) { const m = /^\| (`[^|]+`) \| (.+) \|\s*$/.exec(l); if (m) own.push([m[1].replace(/`/g, ''), m[2]]); else lines.push(l); }
-    const clean = t => t.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(), body = clean(lines.join('\n').replace(/^\|[ -|]*\|\s*$/gm, '')); if (body.replace(/\|.*\|/g, '').trim().length > 20 || (body && !own.length)) out.push({ k, n, w: '', t: body }); for (const [a, b] of own) out.push({ k, n: a, w: '', t: clean(b) });
+  const out = [], LEAD = /^(?:- )?\*\*([^*\n]{3,60}):\*\* (.+)$/; for (const s of String(md).replace(/\r/g, '').replace(/```mermaid[\s\S]*?```/g, '').split(new RegExp(`^(?=#{2,${deep}} )`, 'm')).slice(1)) {
+    const [head, ...rest] = s.split('\n'), n = prefix + head.replace(/^#+ /, ''), lines = [], own = [], named = []; for (const l of rest) { const m = /^\| (`[^|]+`) \| (.+) \|\s*$/.exec(l); if (m) own.push([m[1].replace(/`/g, ''), m[2]]); else { const p = k === 'guide' && rest.length > 8 && LEAD.exec(l); if (p) named.push([p[1], p[2]]); lines.push(l); } }
+    const clean = t => t.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(), body = clean(lines.join('\n').replace(/^\|[ -|]*\|\s*$/gm, '')); if (body.replace(/\|.*\|/g, '').trim().length > 20 || (body && !own.length)) out.push({ k, n, w: '', t: body }); for (const [a, b] of own) out.push({ k, n: a, w: '', t: clean(b) }); for (const [a, b] of named) out.push({ k, n: a, w: 'User guide, ' + n, t: clean(b) }); // a paragraph with a name of its own is also found by that name
   } return out;
 }
 module.exports = { readWindow, readAnansi, readFiles, sections, value };

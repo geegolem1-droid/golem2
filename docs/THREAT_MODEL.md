@@ -69,6 +69,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Your own Cloudflare account and Google Gemini | In a video call: your voice, one picture a second while the camera is on, and the copy of your plans when you ask about it | Only during a call that you started |
 | Your own Cloudflare account | The goals of your projects and your research notes, for calls with Chronos | Only after you switch on Projects and research notes |
 | Google's search, through Gemini | A question that Chronos looks up during a call | Only on a call with Chronos, at most ten in one call |
+| Your own Cloudflare account and Google Gemini | A map of Golem's pages, settings, agents and files, and what is switched off, not connected or did not work last. Without names, contents, addresses, keys or agents you added | After you set up Systems, Texting and calls, until you switch off How Golem works there |
 | Your Cloudflare relay, Apple or Google push | Sealed messages only | After you set up a phone |
 | AgentMail, to your own address only | Everything Golem emails you, from Eshu's inbox: work that is due, questions that need your yes, finished projects, answers, and what you ask an agent to email you | After you add Eshu's key, type your address and switch the inbox on. Each kind has its own switch |
 | Supermemory, a space of its own | The Group Chat without keys, passwords and sign-in codes | After you switch shared memory on in Chronos' locker |

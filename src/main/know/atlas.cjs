@@ -2,13 +2,13 @@
 // Golem's map of itself, for High John and Chronos: everything read.cjs finds in the code, the guide and notes that ship with it, and what is only
 // known while Golem runs: its agents, tools, checks and automations. It is made when somebody asks for the first time.
 const fs = require('node:fs'), path = require('node:path'), { readWindow, readAnansi, readFiles, sections } = require('./read.cjs'), { SCOPES, LEVELS } = require('../core/permissions.cjs'), { TRIGGERS } = require('../automation/flow.cjs'), { DEPTS } = require('../agents/team.cjs');
-const ROOT = path.join(__dirname, '../../..'), doc = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return ''; } }, DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ROOT = path.join(__dirname, '../../..'), doc = (f, missed) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { missed.push(f + ' is not in the app'); return ''; } }, DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const VERSIONS = 14; // of the change log, how many go along to the helper online
 let still = null;
 // What only changes with a new Golem.
 function fixed() {
   if (still) return still; const missed = [], guide = sections(fs.readFileSync(path.join(__dirname, '../home/user-guide.txt'), 'utf8'), 'guide');
-  still = { missed, rows: [...guide, ...sections(doc('anansi/README.md'), 'guide', { prefix: 'Anansi: ' }), ...readWindow(missed), ...readAnansi(), ...sections(doc('docs/ARCHITECTURE.md'), 'inside'), ...sections(doc('docs/THREAT_MODEL.md'), 'safe'), ...sections(doc('docs/CHANGELOG.md'), 'version', { deep: 2, prefix: 'Golem ' }), ...readFiles()] }; return still;
+  still = { missed, rows: [...guide, ...sections(doc('anansi/README.md', missed), 'guide', { prefix: 'Anansi: ' }), ...readWindow(missed), ...readAnansi(), ...sections(doc('docs/ARCHITECTURE.md', missed), 'inside'), ...sections(doc('docs/THREAT_MODEL.md', missed), 'safe'), ...sections(doc('docs/CHANGELOG.md', missed), 'version', { deep: 2, prefix: 'Golem ' }), ...readFiles()] }; return still;
 }
 const often = m => m < 1 ? `${Math.round(m * 60)} seconds` : m === 1 ? 'minute' : m % 1440 === 0 ? m === 1440 ? 'day' : `${m / 1440} days` : m % 60 === 0 ? m === 60 ? 'hour' : `${m / 60} hours` : `${m} minutes`;
 // own: also the agents that the owner added. They stay on this PC.
