@@ -9,7 +9,7 @@ function command({ packaged, resources, env = process.env }) {
 }
 // No action, automation or agent is registered here on purpose: what other people write to the owner is not for an AI, and only the owner answers.
 function install({ core, on, ui, app }) {
-  const { store, audit, permissions } = core, every = !app?.isPackaged && process.env.GOLEM_PHONE_FAST ? { news: 400, quiet: 400, pause: 200, back: 400, asks: 400, busy: 400, none: 400, alert: 200 } : {};
+  const { store, audit, permissions } = core, every = !app?.isPackaged && process.env.GOLEM_PHONE_FAST ? { news: 400, quiet: 400, pause: 200, back: 400, asks: 400, busy: 400, none: 400, notes: 400, alert: 200 } : {};
   const m = core.messages = new Messages({ helper: new Helper(command({ packaged: !!app?.isPackaged, resources: process.resourcesPath }), SAYS), store, audit, notify: n => core.showNotice?.(n), held: () => !!permissions.settings().paused, every });
   // The window only hears that something changed. What it is, it asks for, and a locked Golem does not answer.
   let last = 0, timer = null; m.on('change', () => { if (timer) return; timer = setTimeout(() => { timer = null; last = Date.now(); ui.send('messages', { status: m.status, unread: core.sentry.locked ? 0 : m.unread() }); }, Math.max(0, 150 - (Date.now() - last))); });

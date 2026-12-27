@@ -58,7 +58,7 @@ function welcome(box) {
   fill(box, h('div.im-welcome', h('h1', 'Your iPhone\'s messages, here'), h('p.im-lead', 'Golem reads them over Bluetooth, the way a car does. No Apple password, and nothing passes through the internet.'),
     h('p', 'Keep your iPhone beside this PC, unlocked. Golem tells you each tap, one at a time, and notices when you have done it. An iPhone that is only half paired is removed from this PC and paired afresh.'),
     view.status === 'nobt' && h('p.badtext', 'This PC has no Bluetooth. A small Bluetooth adapter for a USB port adds it.'), !view.available && h('p.badtext', 'This works on Windows only.'), h('div.row.im-acts', h('button.btn.primary', { disabled: !view.available, onclick: () => pair('start') }, 'Connect my iPhone')),
-    h('p.muted.small.im-fine', 'You get recent messages and every new one, and you can answer one person at a time. Photos, older history and what you send from the iPhone itself stay on the iPhone. This part is new and has only met a pretend iPhone so far. If it gets stuck on yours, press Copy log and paste it to Claude.')));
+    h('p.muted.small.im-fine', 'Your iPhone gives about the last day of messages. From then on Golem keeps every new one, and you can answer one person at a time. Photos, older history and what you send from the iPhone itself stay on the iPhone. If it gets stuck, press Copy log and paste it to Claude.')));
 }
 
 // ---- the page ----
@@ -75,7 +75,7 @@ function messagesView(main, part) {
   function drawList() {
     const [text, look, label, act] = LINE[view.status](view); line.className = 'im-line ' + look; fill(line, h('i'), h('span', text), label && h('button.link', { onclick: act }, label));
     const w = words.trim().toLowerCase(), named = w ? view.threads.filter(t => t.title.toLowerCase().includes(w)) : view.threads, sum = JSON.stringify([named, hits, w]); if (sum === lastList) return; lastList = sum; const keep = rows.scrollTop;
-    fill(rows, named.map(t => entry(t)), w && hits?.length > 0 && [h('div.side-head', 'In messages'), hits.map(x => entry({ key: x.key, title: x.title, group: x.key.startsWith('g:'), at: x.at, unread: 0 }, { id: x.id, text: (x.mine ? 'You: ' : '') + x.text }))], !named.length && !(w && hits?.length) && h('p.im-none', w ? 'Nothing fits.' : view.status === 'on' && view.imported ? 'New messages show up here.' : view.status === 'on' ? 'Connected. Your iPhone has not given any messages yet; the first ones can take a minute.' : view.settings.on ? 'Your messages come as soon as your iPhone is connected.' : 'Switched off.')); rows.scrollTop = keep;
+    fill(rows, named.map(t => entry(t)), w && hits?.length > 0 && [h('div.side-head', 'In messages'), hits.map(x => entry({ key: x.key, title: x.title, group: x.key.startsWith('g:'), at: x.at, unread: 0 }, { id: x.id, text: (x.mine ? 'You: ' : '') + x.text }))], !named.length && !(w && hits?.length) && h('p.im-none', w ? 'Nothing fits.' : view.status === 'on' && view.imported ? 'New messages show up here.' : view.status === 'on' ? 'Connected. Your iPhone has not given any messages yet. The first ones can take a minute.' : view.settings.on ? 'Your messages come as soon as your iPhone is connected.' : 'Switched off.')); rows.scrollTop = keep;
   }
 
   // ---- right ----
