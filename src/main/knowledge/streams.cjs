@@ -98,6 +98,6 @@ class Streams {
   }
   // What the helper online gets. The key of Supermemory goes along only with its own switch.
   away() { const items = this.copy(); if (!items) return null; const { cloud } = this.settings(), key = cloud && this.cloud?.on ? this.vault.get('supermemory') : ''; return { items, ...(key ? { key, url: this.cloud.base } : {}) }; }
-  describe() { const v = this.settings(), n = this.count(), copy = v.away ? this.copy() : null; return { streams: Object.entries(STREAMS).map(([id, [label, about]]) => ({ id, label, about, on: v.on[id], count: n[id] })), private: v.private, away: v.away, cloud: v.cloud, held: this.library.list().filter(d => d.private).length, supermemory: !!this.cloud?.on, copied: copy?.length || 0 }; }
+  describe() { const v = this.settings(), n = this.count(), copy = v.away ? this.copy() : null; return { streams: Object.entries(STREAMS).map(([id, [label, about]]) => ({ id, label, about, on: v.on[id], count: n[id] })), private: v.private, away: v.away, cloud: v.cloud, hidden: this.library.list().filter(d => d.private).length, supermemory: !!this.cloud?.on, copied: copy?.length || 0 }; }
 }
 module.exports = { Streams, STREAMS, STUDY };

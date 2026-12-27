@@ -16,7 +16,7 @@ function install({ core, on, ui }) {
   // The copy for texts and calls follows at the next look, and at once when a switch was changed.
   st.listeners.add(() => { if (core.texts.on) core.texts.sync().catch(() => {}); ui.send('john-memory', true); });
   on('john-memory:get', s.none(), () => ({ ...st.describe(), ...there() }));
-  on('john-memory:set', s.obj({ on: s.obj(Object.fromEntries(Object.keys(STREAMS).map(k => [k, s.bool({ optional: true })])), { optional: true }), private: s.bool({ optional: true }), away: s.bool({ optional: true }), cloud: s.bool({ optional: true }) }), v => { if (v.cloud && !core.supermemory.on) throw new Error('Connect Supermemory first, in the tab next to this one.'); const has = o => Object.fromEntries(Object.entries(o || {}).filter(([, x]) => x !== undefined)); const { on: some, ...rest } = v; st.set({ ...has(rest), on: has(some) }); return st.describe(); });
+  on('john-memory:set', s.obj({ on: s.obj(Object.fromEntries(Object.keys(STREAMS).map(k => [k, s.bool({ optional: true })])), { optional: true }), private: s.bool({ optional: true }), away: s.bool({ optional: true }), cloud: s.bool({ optional: true }) }), v => { if (v.cloud && !core.supermemory.on) throw new Error('Connect Supermemory first, in the tab next to this one.'); const has = o => Object.fromEntries(Object.entries(o || {}).filter(([, x]) => x !== undefined)); const { on: some, ...rest } = v; st.set({ ...has(rest), on: has(some) }); return { ...st.describe(), ...there() }; });
   on('john-memory:try', s.obj({ query: s.str({ min: 2, max: 200 }) }), ({ query }) => st.look(query, { limit: 12 }));
 }
 module.exports = { install };

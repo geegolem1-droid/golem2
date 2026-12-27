@@ -64,3 +64,7 @@ test('asked whether he has a memory or Supermemory, High John knows how it stand
     await w.call('john-memory:set', { away: false }); await core.texts.sync(); await core.texts.sync(); assert.equal(S.data.get('far'), undefined); assert.equal((await w.call('john-memory:get')).held, null);
   } finally { globalThis.fetch = real; S.close(); }
 });
+test('the page of his memory: a change and a look give the same answer, and private items are counted also when the helper holds a copy', async () => {
+  const w = await build({}); w.core.library.add({ type: 'note', title: 'Diary', text: 'mine', isPrivate: true, source: { kind: 'user' } }); const get = () => w.call('john-memory:get'); assert.equal((await get()).hidden, 1); assert.deepEqual(await w.call('john-memory:set', { away: true }), await get());
+  const { texts } = w.core, was = texts.describe.bind(texts); Object.defineProperty(texts, 'on', { get: () => true }); texts.sync = async () => {}; texts.describe = () => ({ ...was(), old: false, live: true, held: { count: 12, key: false, far: null } }); const s = await get(); assert.equal(s.hidden, 1); assert.equal(s.held.count, 12); assert.deepEqual(await w.call('john-memory:set', { away: true }), s);
+});

@@ -22,6 +22,29 @@ Changed
 - Requests to ChatGPT may not touch how Anansi is packed, and any change to Anansi needs a second yes.
 - Going back to an older Golem on GitHub takes the Anansi of that version along.
 
+## 7.0.0
+
+New
+- On the voice call from Home, High John gets around Golem: he opens anything by name, scrolls, searches, presses and fills in, only inside Golem's window. He looks up how things work in the user guide. A ring shows what he touches, and the mouse and keyboard stay with the owner.
+- Before anything that sends, deletes, publishes, installs, pays or changes an account he asks out loud. Golem checks the owner's own words. Approval cards, PINs, passwords, keys and codes are never his. While he puts such a question the microphone sends silence, so his own voice from the loudspeakers cannot be the yes.
+- Video calls: "highlight this" moves the mark; "also", "and can you", "in addition" and the like add one. The owner's own words decide, not the agent. Two things with the same name get a number.
+- Video calls: a small voice detector runs in the page. A noise no longer stops the agent. Words that are meant for it do, and "stop", "wait" and its name stop it at once, also in the middle of a sentence.
+
+Changed
+- Marks follow by corners, by the look of the thing and by its colors at once, look a little ahead, and go back to the shape they started with. Only a lost mark is looked up again.
+- Going to another menu ends the browser session: its pages close, with their sound. Opening the Browser again brings the tabs back in their order, with the one that was in front. The others load when they are clicked. Back, the place on the page and what was typed into ordinary forms come back too.
+- The tabs are there after Golem was closed as well, also when it was ended in the Task Manager. Then without Back and without typed words.
+- A page with unsaved work stays, without sound, until you are back. A sign-in stays for ten minutes, so that its code can be read in Email.
+- A download that has started goes on.
+- Calls has its own button in the main menu, right under Tools. It was the last line of the list under Chats.
+
+Fixed
+- A tab that closes itself, as some sign-ins do, is gone. Before, it stayed as an empty tab.
+- Two saves in the same thousandth of a second: the later one counts.
+- Knowledge, High John's memory: a change draws the page once, not twice, and the number of private items is right while texting is set up.
+
+Needs Set up again in Systems, Texting and calls (helper version 7).
+
 ## 6.7.0
 
 New

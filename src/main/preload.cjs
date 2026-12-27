@@ -9,7 +9,7 @@ const CHANNELS = new Set([
   'audit:list',
   'auto:copy', 'auto:delete', 'auto:describe', 'auto:get', 'auto:get-run', 'auto:kit', 'auto:list', 'auto:rollback', 'auto:run', 'auto:runs', 'auto:sample', 'auto:save', 'auto:state', 'auto:stop',
   'backups:delete', 'backups:export', 'backups:import', 'backups:list', 'backups:now', 'backups:restore',
-  'browser:account-add', 'browser:account-remove', 'browser:account-rename', 'browser:account-sign-in', 'browser:account-sign-out', 'browser:account-use', 'browser:accounts', 'browser:ask', 'browser:back', 'browser:bounds', 'browser:deploy', 'browser:end', 'browser:forward', 'browser:here', 'browser:stay', 'browser:logs', 'browser:navigate', 'browser:next', 'browser:open', 'browser:outside', 'browser:picture', 'browser:reload', 'browser:state', 'browser:stop', 'browser:tab-close', 'browser:tab-new', 'browser:tab-select',
+  'browser:account-add', 'browser:account-remove', 'browser:account-rename', 'browser:account-sign-in', 'browser:account-sign-out', 'browser:account-use', 'browser:accounts', 'browser:ask', 'browser:back', 'browser:bounds', 'browser:deploy', 'browser:end', 'browser:forward', 'browser:here', 'browser:leave', 'browser:stay', 'browser:logs', 'browser:navigate', 'browser:next', 'browser:open', 'browser:outside', 'browser:picture', 'browser:reload', 'browser:state', 'browser:stop', 'browser:tab-close', 'browser:tab-new', 'browser:tab-select',
   'anansi:auto', 'anansi:back', 'anansi:choose', 'anansi:get', 'anansi:install', 'anansi:open', 'anansi:remove', 'anansi:settings', 'anansi:sync',
   'creations:has-data', 'creations:keep', 'fixes:copy', 'fixes:forget', 'fixes:learn', 'fixes:notes', 'fixes:paste',
   'boost:get', 'boost:models', 'boost:pick', 'boost:project', 'boost:switch',
@@ -54,7 +54,7 @@ const CHANNELS = new Set([
   'windows:open',
   'requests:approve', 'requests:back', 'requests:cancel', 'requests:drop', 'requests:get', 'requests:lesson-add', 'requests:lesson-remove', 'requests:look', 'requests:mail', 'requests:resend', 'requests:retry', 'requests:send-back', 'requests:setup', 'requests:start', 'requests:versions',
   'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
-  'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang',
+  'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',
   'phone:state', 'phone:set', 'phone:relay', 'phone:relay-remove', 'phone:offer', 'phone:cancel', 'phone:answer', 'phone:shares', 'phone:revoke'
 ]);
 contextBridge.exposeInMainWorld('golem', {

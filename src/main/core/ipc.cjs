@@ -14,7 +14,7 @@ class Ipc {
     this.map.set(channel, true);
     this.ipcMain.handle(channel, async (event, payload) => {
       if (!this.isTrusted(event)) throw new Error('Blocked: unknown sender.');
-      try { this.guard?.(channel); return { ok: true, value: await handler(schema.check(payload), event) }; }
+      try { this.guard?.(channel, payload); return { ok: true, value: await handler(schema.check(payload), event) }; }
       catch (e) { return { ok: false, error: redact(e?.message || 'Something went wrong.').slice(0, 500), code: e?.code || '' }; }
     });
     return this;

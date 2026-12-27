@@ -45,12 +45,13 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
-- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects**, **Creations** and **Calls**.
+- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too.
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
 - **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
+- **Calls** has your calls with High John and the agents, on Golem and on video, and the list of past ones.
 - **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
 
@@ -60,11 +61,15 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 
 ## The notch
 
-While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Chats, Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
+While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
 
 ## The browser
 
 **Browser**, on the far left, works like Chrome: tabs on top, one field for an address or a search, and the page below. It all stays in Golem's window. The menu on the left tucks itself away; the button with three lines brings it back.
+
+**When you go to another menu,** the browser session ends: every page closes, and so does its sound. Open **Browser** again and your tabs are back, in the same order, with the one you were on in front. The others load when you click them. Back still works, and what you typed into an ordinary form is still there. A page can come back the way it was when you left, so press **Reload** when you want the newest. After Golem itself was closed the tabs come back too, but without Back and without what you typed. A menu, a question, the lock screen or a minimized window does not end the session by itself. After unlocking, Golem opens on its start page, so the session ends then.
+
+Two kinds of page wait without sound instead of closing: one that says it has unsaved work, and for ten minutes a sign-in, so you can get its code from **Email**. **End session and close all tabs**, under the three dots, forgets the tabs.
 
 | Keys | What happens |
 | --- | --- |
@@ -182,7 +187,20 @@ Look at it from wherever you like:
 
 The three buttons at the bottom right do the same. The planets always move by themselves, slowly. Golem remembers your view until you close it. When there is no room for every name, those who rest give way; point at a planet to see who it is.
 
-**Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Chats, Calls**.
+**Press High John to call him.** He answers out loud, and you can talk over him. He knows your plans, your memories and what your agents are doing, and he can ask the rest of Golem for email, grades or the web. A change still needs a press on **Allow**. The call shows in the notch at the top, on every page. Press **Hang up**, Escape or High John again to end it. This needs your Gemini key in **Systems, AI**, and nothing else. The words are under **Calls**.
+
+#### High John gets around Golem for you
+
+On a call, ask High John to show you something or do it for you. He works only inside Golem's window; the rest of the PC is Anansi's part. A gold ring shows what he touches, and the call goes on while the page changes.
+
+- **Open anything by name:** "Open my planner", "Show me the text size", "Go to the history essay". It works for pages, settings, chats, assignments, projects, agents and their lockers, group chats, emails, creations, automations, research, notes and colleges. When two things fit, he asks which one.
+- **Move around:** "Scroll down", "Go back", "Close this", "Search for backups".
+- **Use a page:** "Add an assignment called Poster, due Friday", "Make it light", "Tick off the lab report".
+- **Ask how it works:** "How do I share my calendar with you?" He looks it up in this guide and can take you there.
+
+Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, he asks out loud. The ring then says **Say yes or no**, and Golem listens for your own yes. While he asks, the microphone is closed for a moment so that he cannot hear himself, so answer when he is done. Anything unclear counts as no. Your mouse and keyboard keep working all the time.
+
+He never types a PIN, password or key, never presses **Allow** on a question from Golem, and cannot unlock or unfreeze Golem. He cannot read a website that is open in the Browser; the **Ask** button there can. Locking or freezing Golem ends the call.
 
 Golem opens on Home, also when you open it again from its icon next to the clock. If you had half a message in a field, it stays where you were. To open Golem on something else, go to **Systems, Look** and choose under **Start**.
 
@@ -195,7 +213,9 @@ They hear you, see what your camera sees, and answer out loud. It is a private w
 3. On your phone: scan the code from **Call from your phone**, or text High John "video call" and open the link. To call again without a new link, press **Keep this device signed in** and save the page as a bookmark.
 4. Allow the microphone and the camera when the browser asks.
 
-**Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
+**Marks on your screen:** ask any of them for an arrow, a highlight or a ring, such as "put an arrow on the red mug", "highlight both cables" or "track the ball". "Highlight this" moves the mark to the new thing. "Also highlight this", "and can you highlight this" or "in addition" adds one and keeps the others. Up to six marks at once, and each follows its thing. When the thing leaves the picture its mark goes away, and it comes back with it. Golem looks for it for half a minute. "Take the arrow off the mug" removes one, **Clear marks** removes all.
+
+**Talking over them:** on a video call they finish what they say. A noise does not stop them. Say "stop", "wait" or their name, or simply talk to them, and they stop and listen. A loud television close by can still stop them.
 
 **Brainstorm with Chronos:** tell him what you want to make or get done, and show what you have. He gives a few ways, looks things up on the web when he has to, and keeps an idea when you like it. Golem then offers it with **Save to Research notes**. He sees your projects and research notes only when you switch on **Projects and research notes** in **Systems, Texting and calls**.
 
