@@ -1326,10 +1326,12 @@ def do_photo(plan):
     at, last = time.time(), [0]
 
     def heard(*what):
-        m = re.search(r'(?:Sample|Rendering)\D{0,3}(\d+)\s*/\s*(\d+)', ' '.join(x for x in what if isinstance(x, str)))
+        text = ' '.join(x for x in what if isinstance(x, str))
+        m, part = re.search(r'Sample\D{0,3}(\d+)\s*/\s*(\d+)', text), re.search(r'(\d+)\s*/\s*(\d+) Tiles', text)
         if m and time.time() - last[0] > 0.7:
             last[0] = time.time()
-            say('sample', n=int(m[1]), all=int(m[2]))
+            done, of = (int(part[1]), int(part[2])) if part else (0, 1)  # a very large photo is drawn in a few parts, one after the other
+            say('sample', n=round(1000 * (done + int(m[1]) / max(1, int(m[2]))) / of), all=1000)
     bpy.app.handlers.render_stats.append(heard)
     path = os.path.join(FOLDER, 'photo.png')
     shoot(st.scene, plan['frames'], path)
