@@ -177,6 +177,16 @@ Two kinds of page wait without sound instead of closing: one that says it has un
 2. Press an account to use it. New tabs then open with it. Tabs that are open keep the account they started with, and show its letter when more than one is in use.
 3. **Sign out** clears the sign-ins and cookies of that account in this browser. **Remove** also takes it off the list.
 
+**Tab groups** keep tabs that belong together side by side, under a name and a color.
+
+- **Let an agent do it:** press **Ask** and write "Organize my tabs", or press **Organize my tabs** there. It also works for one change, such as "Put the biology tab in School" or "Rename Sport to Lacrosse". No tab closes, and **Undo** puts everything back.
+- **By account:** open **Systems, Browser** and switch on **Group tabs by account**, or use the three dots in the Browser. The tabs of each account then stand together under its name, and new ones join by themselves. This needs no AI. Switch it off and your own groups come back.
+- **By hand:** right-click a tab and pick **New group with this tab**, or drag a tab into a group, out of it, or between two others. Drag the name of a group to move all of it.
+- **Fold a group** with a click on its name. The tab you have open stays in sight. Another click brings the rest back.
+- **Name, color, ungroup:** right-click the name of a group.
+
+To sort your tabs, your AI gets the names and websites of all open tabs and the names of your groups, and only when you ask for it. It gets no full addresses and no text from the pages. In offline mode the model on this PC does it, so nothing leaves your PC; with many tabs that can take a minute. One clear change, such as "Put the biology tab in School", needs no AI when only one tab fits. A small model picks wrong more often, so look at what it did: **Undo** puts it back. The groups come back with your tabs, also after Golem was closed.
+
 **Keep Golem unlocked while you browse:** click the small lock left of the tabs. Open and gold means that Golem does not lock by itself here, for example while you watch a video. Closed means that it locks as usual. Go to another page, or minimise Golem, and it locks after the time you set in **Systems, Privacy and lock**, also with the lock open. **Ctrl + Shift + L** always locks, and so does locking Windows.
 
 Good to know:
@@ -184,7 +194,7 @@ Good to know:
 - It uses the same engine as Chrome, but it is not the Chrome on your PC. Your Chrome bookmarks, passwords and sign-ins are not in it.
 - Google may refuse to sign you in inside another app. Golem then shows **Open it there**, which opens the page in your usual browser. A sign-in made there does not come back to Golem's browser.
 - These accounts are only for web pages. The email and calendar accounts are in **Systems, Accounts**.
-- **Ask**, next to the address field, opens a chat beside the page. The **Researcher** answers with the open page in view; **Chronos** and **Apollo** are there too, and Apollo starts missions. It reads the page only when you press Send, and only the open tab. Take the tick off **Use this page** to ask without it. Mark some text first to ask only about that. The three dots hold the session history and **End session and close all tabs**. Golem notes when you used the browser, not which pages you opened.
+- **Ask**, next to the address field, opens a chat beside the page. The **Researcher** answers with the open page in view; **Chronos** and **Apollo** are there too, and Apollo starts missions. It reads the page only when you press Send, and only the open tab. When you ask it to sort your tabs, it gets the names and websites of all of them instead of the page. Take the tick off **Use this page** to ask without it. Mark some text first to ask only about that. The three dots hold the session history and **End session and close all tabs**. Golem notes when you used the browser, not which pages you opened.
 
 ## Agent team and projects
 

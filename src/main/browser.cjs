@@ -1,7 +1,7 @@
 'use strict';
 // The browser inside Golem's own window: tabs, and a separate sign-in for each account. A web page is drawn by a view of its own on top of
 // the window. It has no bridge to Golem, no permissions, and only opens http and https.
-const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs');
+const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs'), { TabGroups } = require('./tab-groups.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
 const CODE_WAIT = 10 * 60e3, STUCK = 3000; // how long a sign-in may wait for its code, and how long a page may take to close
@@ -45,6 +45,7 @@ class GolemBrowser {
     Object.assign(this, { WebContentsView, session, store, getWindow, send, show, openOutside, isLocked, isFrozen, hasPin, home, signInAt });
     this.tabs = []; // `view` is the page of a tab. It is null while the tab is only remembered.
     this.active = '';
+    this.groups = new TabGroups(this); // which tabs belong together, and in which order they show
     this.sessionRow = null;
     this.lastChat = ''; // the side chat of the session before, so that it is still there on coming back
     this.remember();
@@ -122,7 +123,8 @@ class GolemBrowser {
     }));
   }
   begin() { if (!this.sessionRow) this.sessionRow = { id: newId('bs'), startedAt: nowIso(), chatId: this.lastChat }; }
-  state() {
+  state() { return this.groups.onto(this.all()); }
+  all() {
     const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view?.webContents.navigationHistory;
     return {
       sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
@@ -142,11 +144,11 @@ class GolemBrowser {
   }
 
   // ---- tabs ----
-  addTab(value, { account = this.book().current, behind = false } = {}) {
+  addTab(value, { account = this.book().current, behind = false, group = '' } = {}) {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
     const url = safeURL(value || this.home), id = newId('bt');
-    this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false });
+    this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group });
     if (!behind || !this.active) this.active = id;
     this.wake(this.tabs.at(-1)); this.layout(); this.emit();
     return id;
@@ -158,7 +160,7 @@ class GolemBrowser {
     Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
-      try { this.addTab(target, { account, behind: disposition === 'background-tab' }); } catch { /* The blocked target is not opened. */ }
+      try { this.addTab(target, { account, behind: disposition === 'background-tab', group: tab.group }); } catch { /* The blocked target is not opened. */ }
       return { action: 'deny' };
     });
     page.on('will-navigate', (event, target) => { try { safeURL(target); } catch { event.preventDefault(); } });
@@ -203,7 +205,7 @@ class GolemBrowser {
   select(id) { const row = this.tab(id); this.active = id; this.wake(row); this.layout(); this.emit(); return this.state(); }
   drop(row) {
     const i = this.tabs.indexOf(row); if (i < 0) return;
-    this.tabs.splice(i, 1); if (this.active === row.id) this.active = (this.tabs[i] || this.tabs[i - 1])?.id || '';
+    const near = this.groups.near(row); this.tabs.splice(i, 1); if (this.active === row.id) this.active = near?.id || '';
     this.shut(row);
   }
   // Ends the page of a tab at once.
@@ -237,7 +239,9 @@ class GolemBrowser {
     if (input.alt && !c && (k === 'arrowleft' || k === 'arrowright')) { if (k === 'arrowleft') this.back(); else this.forward(); return true; }
     return false;
   }
-  next(step) { const i = this.tabs.findIndex(t => t.id === this.active); if (i >= 0) this.select(this.tabs[(i + step + this.tabs.length) % this.tabs.length].id); }
+  next(step) { const row = this.groups.visible(), i = row.findIndex(t => t.id === this.active); if (i >= 0) this.select(row[(i + step + row.length) % row.length].id); }
+  // Groups of tabs, by the owner's own hand: see tab-groups.cjs.
+  group(input) { this.groups.do(input); this.emit(); return this.state(); }
 
   // ---- where the page is drawn ----
   // The Browser page says where the free space is, in its own pixels, and whether a web page may be drawn there now.
@@ -324,16 +328,16 @@ class GolemBrowser {
       return !t.error && at?.url === t.url && entries.includes(at) ? { entries, index: entries.indexOf(at) } : null;
     } catch { return t.kept; }
   }
-  // The open tabs, for the next start of Golem: address, name, account, their order and the one in front.
+  // The open tabs, for the next start of Golem: address, name, account, group, their order and the one in front.
   keep() {
-    const tabs = this.tabs.map(({ url, title, account }) => ({ url, title, account })), active = this.tabs.findIndex(t => t.id === this.active), is = JSON.stringify([active, tabs.map(t => [t.url, t.account])]);
-    if (is === this.saved) return; this.saved = is; this.store.set('browser-tabs', { tabs, active });
+    const groups = this.groups.save(), tabs = this.tabs.map(({ url, title, account, group }) => ({ url, title, account, group })), active = this.tabs.findIndex(t => t.id === this.active), is = JSON.stringify([active, groups, tabs.map(t => [t.url, t.account, t.group])]);
+    if (is === this.saved) return; this.saved = is; this.store.set('browser-tabs', { tabs, active, groups });
   }
   remember() {
-    const { tabs = [], active = 0 } = this.store.get('browser-tabs', {}), known = new Set(this.book().list.map(a => a.id));
-    for (const [i, { url, title, account }] of tabs.slice(0, MOST_TABS).entries()) try {
+    const { tabs = [], active = 0, groups } = this.store.get('browser-tabs', {}), known = new Set(this.book().list.map(a => a.id));
+    this.groups.load(groups); for (const [i, { url, title, account, group }] of tabs.slice(0, MOST_TABS).entries()) try {
       if (!known.has(account)) continue; const id = newId('bt');
-      this.tabs.push({ id, url: safeURL(url), title: clip(title || hostOf(url), 100), icon: '', loading: false, account, refused: false, error: '', from: '', view: null, kept: null, stays: false }); if (i === active || !this.active) this.active = id;
+      this.tabs.push({ id, url: safeURL(url), title: clip(title || hostOf(url), 100), icon: '', loading: false, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group: typeof group === 'string' ? group : '' }); if (i === active || !this.active) this.active = id;
     } catch { /* an address that does not open any more is left out */ }
   }
   dispose() { this.leave({ now: true }); }

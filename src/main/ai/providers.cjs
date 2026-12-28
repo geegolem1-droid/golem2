@@ -132,7 +132,7 @@ function bodyFor(p, config, messages, options = {}) {
   });
   const body = { model, stream: true, messages: list };
   if (tools) body.tools = tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
-  if (p.kind === 'ollama') { if (options.json) body.format = 'json'; if (options.local) { const { keep, think, ...rest } = options.local; body.options = { ...rest, ...(options.maxTokens ? { num_predict: options.maxTokens } : {}) }; if (keep) body.keep_alive = keep; if (think !== undefined) body.think = think; } return { path: '/api/chat', body, format: 'ndjson' }; }
+  if (p.kind === 'ollama') { if (options.json) body.format = typeof options.json === 'object' ? options.json : 'json'; if (options.local) { const { keep, think, ...rest } = options.local; body.options = { ...rest, ...(options.maxTokens ? { num_predict: options.maxTokens } : {}) }; if (keep) body.keep_alive = keep; if (think !== undefined) body.think = think; } return { path: '/api/chat', body, format: 'ndjson' }; }
   if (options.maxTokens) body.max_tokens = options.maxTokens;
   if (options.json) body.response_format = { type: 'json_object' };
   return { path: '/chat/completions', body, format: 'sse' };

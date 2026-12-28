@@ -69,6 +69,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Google, Canvas, College Scorecard | What the feature needs | After you connect or use it |
 | Sendblue, your own Cloudflare account and Google Gemini | Your texts with High John. Cloudflare also holds the Sendblue and Gemini keys as secrets, and a copy of your schoolwork, calendar and tasks | After you set up Systems, Texting and calls. Each part of the copy has a switch |
 | Your AI provider | In the browser's side chat: the text of the open tab, or a picture of it when it has no text | Only when you press Send there with Use this page on. Never a Google sign-in page, and never a picture of a page with a password or card field |
+| Your AI provider | The names and websites of all open tabs and the names of their groups, without email addresses. No full address and no text of a page | Only when you ask there to sort or group your tabs. In offline mode it stays on this PC |
 | ChatGPT, by your own hand | The prompt that CodeBot wrote, or the code and what is wrong with it | Only when you copy and paste it yourself |
 | Google | Asks for the one document that you linked to an assignment | When you link it, at your targets and before it is due |
 | Your AI provider | That linked document and the rubric | Before it is due, only for an assignment where you switched on Let GradeBot check it |
@@ -95,11 +96,13 @@ There is no telemetry and no crash report upload.
 
 ## The browser's tabs
 
-On leaving the Browser its pages are closed, so no website goes on running behind Golem. Two kinds stay for a while, hidden and without sound: a page that says it has unsaved work, and for ten minutes a page with a field for a password or a code. The addresses and names of the open tabs are kept in Golem's encrypted data for the next start. Where a tab had been before and what was typed into it stay in memory only, and end with Golem. **End session and close all tabs** deletes both. Frozen, Golem shows the tabs that were open, and no other page opens.
+On leaving the Browser its pages are closed, so no website goes on running behind Golem. Two kinds stay for a while, hidden and without sound: a page that says it has unsaved work, and for ten minutes a page with a field for a password or a code. The addresses and names of the open tabs are kept in Golem's encrypted data for the next start. Where a tab had been before and what was typed into it stay in memory only, and end with Golem. The groups of the tabs are kept with them. **End session and close all tabs** deletes all of it. Frozen, Golem shows the tabs that were open, and no other page opens.
 
 ## The side chat in the browser
 
 What a page says reaches the agent marked as outside content, so it cannot give orders. After reading a page, every change an agent wants to make is asked about first, and it may not open an address that only the page named. The text of a page is not kept in the chat.
+
+One question looks at more than the open tab: when the owner asks to sort or group the tabs. Code looks for that in the owner's own words (`wants` in `tab-sort.cjs`), never an AI and never a page. The AI then gets the names, the websites and the groups of the open tabs, with email addresses and keys taken out, and nothing else: no address, no page, no memory, no earlier chat and no tools. A website chooses what its tab is called and could write an order there. All the answer can do is put numbered tabs into groups with a short name, so the worst is a wrong group, which Undo takes back. It cannot open, close, move to another account or read a tab. The log says how many tabs were sorted, not which. Grouping by account asks no AI.
 
 ## Texting with High John
 
