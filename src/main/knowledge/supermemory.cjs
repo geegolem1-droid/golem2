@@ -60,7 +60,7 @@ class Supermemory {
     if (send.calls && this.spoken) for (const x of this.spoken()) add('g-' + x.id, 'calls', 'call', x.text, x.updated);
     if (send.library) for (const d of this.library.list()) { if (d.private || (d.source.crew && this.skipTalks?.())) continue; const text = this.store.get('doc-' + d.id, {}).text; if (!text?.trim()) continue; add('g-' + d.id, 'library', d.type === 'note' && !d.source.outside ? 'note' : d.type === 'note' ? 'document' : d.type, `${d.title}\n\n${text}`, d.updated, { title: d.title, ...(d.source.url ? { url: redact(d.source.url) } : {}) }); }
     // Chat sharing includes the owner's requests and bounded findings from agents, never private chats or long pasted messages.
-    if (send.chats) for (const c of this.chats.list({ talks: true })) { if (c.private || (c.talk && this.skipTalks?.()) || // these are in the shared memory of Chronos then
+    if (send.chats) for (const c of this.chats.list({ talks: true })) { if (c.private || this.chats.closed?.(c) || (c.talk && this.skipTalks?.()) || // these are in the shared memory of Chronos then
        this.now() - Date.parse(c.updated) < 180000) continue;
       const messages = (this.store.get('chat-' + c.id)?.messages || []).filter(m => m.text && m.text.length <= PASTED && !m.text.startsWith('/') && (m.role === 'user' || (m.role === 'assistant' && m.agent && m.agent !== 'golem')));
       const said = messages.filter(m => m.role === 'user').map(m => `${m.t.slice(0, 10)}: ${m.text}`);

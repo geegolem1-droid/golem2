@@ -1,3 +1,14 @@
+## New in 9.15
+- **Investments.** Open **Tools, Investments** and add the stocks you own. Each gets a page with its numbers, the top stories with source and day, and what it told the SEC.
+- **The Investment bot.** It is on Apollo's team. Press **Research it** on a stock, and it says in plain words what is good, what is risky and what to watch. Or ask it in a chat.
+- **Ideas.** Press **Find ideas** for other companies to look into, each with why, the main risks and what it rests on.
+- **Prices need a free key.** Under **Sources and privacy** is the link to Alpha Vantage. Everything else works without one.
+- **Private.** Your list stays on this PC, and only the Investment bot knows it until you share it. That page also says what goes to whom.
+
+It is AI research and can be wrong, and prices are closing prices. Golem never buys or sells anything.
+
+Installing by hand: run `Golem-Setup-9.15.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.14.1
 - **Full screen for videos.** In **Browser**, press the full screen button of a video, or F on YouTube. **Esc** brings Golem back the way it was.
 - **The lock comes first.** When Golem locks, or has to ask you something, the video leaves full screen by itself.
