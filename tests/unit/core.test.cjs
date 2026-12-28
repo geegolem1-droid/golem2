@@ -129,6 +129,15 @@ test('store: killed while Windows held the old file: the finished newer copy cou
   const cut = fs.readFileSync(at('app.gdb.tmp')), old = fs.readFileSync(at('app.gdb')); s = make(); assert.equal(s.get('app').n, 2, 'nothing is lost'); s.flush(); assert.equal(fs.existsSync(at('app.gdb.tmp')), false); assert.equal(make().get('app').n, 2);
   fs.writeFileSync(at('app.gdb.tmp'), cut.subarray(0, cut.length - 9)); assert.equal(make().get('app').n, 2, 'a copy that was cut off is left alone'); assert.ok(!fs.readdirSync(path.join(dir, 'data')).some(f => f.includes('damaged'))); fs.writeFileSync(at('app.gdb.tmp'), old); assert.equal(make().get('app').n, 2, 'an older copy never wins');
 });
+test('store: what the owner did is on the disk before they hear it is done, and only that', async () => {
+  const fs = require('node:fs'), path = require('node:path'), { Ipc } = require('../../src/main/core/ipc.cjs'), w = world(), saved = n => new Store({ dir: w.dir, key: w.key }).get(n, 'nothing'), h = {}, ipc = new Ipc({ handle: (c, f) => { h[c] = f; } }, { isTrusted: () => true }); ipc.saving = fn => w.store.saving(fn);
+  w.store.set('stream', 1); ipc.on('add', s.obj({ t: s.str() }), async ({ t }) => { w.store.set('plan', [t]); await null; w.store.set('undo', [t]); w.audit.add({ action: t }); if (t === 'boom') throw new Error(t); return t; });
+  assert.deepEqual(await h.add({}, { t: 'one' }), { ok: true, value: 'one' }); assert.deepEqual([saved('plan'), saved('undo'), saved('stream'), saved('audit')], [['one'], ['one'], 'nothing', 'nothing'], 'another writer and the long log wait for the timer');
+  assert.equal((await h.add({}, { t: 'boom' })).ok, false); assert.deepEqual(saved('plan'), ['boom'], 'also when it fails halfway'); assert.equal(w.store.flush(), true); assert.equal(saved('stream'), 1); assert.equal(saved('audit').length, 2);
+  // Windows holds the file for longer than a moment: the owner still gets their answer, and the timer tries again.
+  const real = fs.renameSync; fs.renameSync = () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }); }; try { assert.equal((await h.add({}, { t: 'three' })).ok, true); } finally { fs.renameSync = real; } assert.ok(w.store.dirty.has('plan')); assert.ok(w.store.timer);
+  for (let i = 0; i < 100 && w.store.dirty.size; i++) await new Promise(r => setTimeout(r, 20)); assert.deepEqual(saved('plan'), ['three']); assert.ok(!fs.existsSync(path.join(w.dir, 'data', 'plan.gdb.tmp')));
+});
 test('only data from the first seconds is put aside without asking', () => {
   const { onlyFirstSeconds, putAside } = require('../../src/main/core/aside.cjs'), fs = require('node:fs'), path = require('node:path'), dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'golem-aside-')), t = Date.now() / 1000;
   assert.equal(onlyFirstSeconds(dir), false); fs.mkdirSync(path.join(dir, 'data')); const f = path.join(dir, 'data', 'a.gdb'); fs.writeFileSync(f, 'x'); fs.writeFileSync(path.join(dir, 'keyring.json'), JSON.stringify({ created: new Date().toISOString() }));

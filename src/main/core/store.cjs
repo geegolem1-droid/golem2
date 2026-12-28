@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
+const { AsyncLocalStorage } = require('node:async_hooks');
 const { seal, open } = require('./crypto-box.cjs');
 
 // Windows can hold a file for a moment after it was written, for example while a virus scanner reads it. Moving it then fails.
@@ -17,7 +18,7 @@ class Store extends EventEmitter {
   constructor({ dir, key, migrations = {}, delay = 250 }) {
     super();
     this.dir = path.join(dir, 'data'); this.key = key; this.migrations = migrations; this.delay = delay;
-    this.cache = new Map(); this.dirty = new Set(); this.timer = null; this.problems = [];
+    this.cache = new Map(); this.dirty = new Set(); this.timer = null; this.problems = []; this.asked = new AsyncLocalStorage();
     fs.mkdirSync(this.dir, { recursive: true });
   }
   file(name) { if (!NAME.test(name)) throw new Error('Bad collection name: ' + name); return path.join(this.dir, name + '.gdb'); }
@@ -75,8 +76,16 @@ class Store extends EventEmitter {
     this.emit('change', name);
   }
   mark(name) {
-    this.dirty.add(name);
+    this.dirty.add(name); this.asked.getStore()?.add(name);
     if (!this.timer) { this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.delay); this.timer.unref?.(); }
+  }
+  // What the owner adds or changes is on the disk before they hear it is done, so Golem can be shut the moment after. Only what fn itself changed:
+  // what others are writing, such as an answer still coming in, keeps waiting for the timer. So does the Activity log, which is long and grows with every step.
+  async saving(fn) {
+    const names = new Set();
+    try { return await this.asked.run(names, fn); } finally {
+      for (const name of names) if (name !== 'audit' && this.dirty.has(name) && this.cache.get(name) !== undefined) try { this.write(name); this.dirty.delete(name); } catch { /* the timer tries again, and tells the owner when it keeps failing */ }
+    }
   }
   // When it was saved. Always later than the time before, also within the same thousandth of a second, because after a crash the later copy counts.
   stamp() { this.last = Math.max(Date.now(), (this.last || 0) + 1); return new Date(this.last).toISOString(); }

@@ -57,7 +57,7 @@ class Actions {
   async run(action, input, ctx, summary, why) {
     ctx.signal?.throwIfAborted?.();
     try {
-      const result = await action.run(input, ctx);
+      const result = await this.audit.store.saving(() => action.run(input, ctx));
       this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: 'done', detail: summary === PRIVATE ? '' : clip(result?.note || '', 300), why, who: ctx.agent, undo: result?.undo });
       return { status: 'done', result: result === undefined ? {} : result, untrusted: !!action.untrusted };
     } catch (e) {
