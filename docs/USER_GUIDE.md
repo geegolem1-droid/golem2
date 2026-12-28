@@ -605,7 +605,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 
 Both need a PIN. Set it in **Systems, Privacy and lock**.
 
-- **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser.
+- **Lock (Ctrl+L):** the lock screen covers everything until you type the PIN. It also works while you type, on a call and in a website in the Browser. Projects of your agents go on behind it, and whatever needs your yes waits for you. The Round Table and your own chats stop.
 - **Freeze (Ctrl+Shift+L):** everything stays in sight. You can go through the menus on the left and scroll, also in a website. No button, field, call or link works until you press Ctrl+Shift+L again and type the PIN. Work that agents are doing goes on, but a question that needs your OK waits. If Golem is closed while it is frozen, it opens locked.
 
 ### Your songs

@@ -43,6 +43,7 @@ const SAY = {
   save_note: 'Save a note or draft for the owner.',
   check_math: 'Works algebra out exactly. Use it before you say an answer.',
   study_timer: 'Start, pause, resume or stop the study timer.',
+  read_creation: 'Read the whole text of something made before. Do this before you change it.',
   make_creation: 'Make a page, document, code or picture the owner keeps. A page is one complete HTML file.',
   change_creation: 'Change something made before, with the whole new text or exact edits.',
   web_search: 'Search the web. Needs internet.', read_page: 'Read one web page. Needs internet.',
@@ -58,7 +59,7 @@ const short = t => ({ name: t.name, description: SAY[t.name] || first(t.descript
 // tools: all this conversation may use. asked: what the question is about. found: names the model asked for, or that were used before.
 // sum: Golem worked the sum of the question out already, so the algebra tool would only be in the way.
 function pick(asked, tools, found = new Set(), { most = MOST, sum = false } = {}) {
-  const have = new Map(tools.filter(t => !(sum && t.name === 'check_math')).map(t => [t.name, t])), names = [], add = n => { if (have.has(n) && !names.includes(n)) names.push(n); };
+  const have = new Map(tools.filter(t => !(sum && t.name === 'check_math')).map(t => [t.name, t])), names = [], add = n => { if (have.has(n) && !names.includes(n)) names.push(n); if (n === 'change_creation' && have.has(n)) add('read_creation'); }; // nothing can be changed without reading it
   for (const n of found) add(n); const hits = KITS.filter(([p]) => p.test(asked)); for (const [, list] of hits) add(list[0]); for (const [, list] of hits) list.forEach(add);
   // A conversation without a job in it, such as a hello, needs no tools but the way to them.
   return [...names.slice(0, Math.max(most, found.size)).map(n => short(have.get(n))), ASK];

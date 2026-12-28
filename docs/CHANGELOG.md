@@ -2,6 +2,25 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.9.2
+
+Fixed
+- When an agent's change to a page could not be saved, Golem gave up at once and passed on "The fix did not fit" in place of the real errors. Now it asks again with the reason, then for the whole page, and the real errors always go along.
+- Line numbers in error messages of a page were 12 too high, so agents looked at the wrong line. They are right now, and the line itself is shown with them.
+- Broken code goes to CodeBot. Before, it went to whoever made it, also to agents that cannot change anything.
+- A page that is made again or typed into an answer becomes the next version, not one more copy that has to be repaired too.
+- An agent that only says it repaired something is tested anyway. When a test fails, that stands at the start of its result, before the agent's own words.
+- Half a page, cut off in the middle, is never saved.
+- Offline: agents can read a whole page before they change it, and have room to write a whole one. The Animation Agent knows how to make a flat game and leaves Blender out of it.
+
+Changed
+- A project goes on while Golem is locked. Steps that need your yes still wait for you. The Round Table, your own chats, the computer and browsers stop as before.
+- Without checks from an AI, which is always so offline, Golem presses every button and the usual keys, and looks whether a game moves.
+- A page, an app or a flat game is one task and one file in a plan.
+
+Good to know
+- Making something offline uses more memory and takes longer than before. A small model on the PC still makes simpler games than one online.
+
 ## 9.9.1
 
 Changed

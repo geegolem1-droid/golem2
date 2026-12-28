@@ -2,7 +2,7 @@
 // Gid Bot watches the projects, reads their test results, and is the one who asks the owner for a yes, in Golem and by email.
 // Every decision here is fixed code. AI is only used to put things into words when the owner asks something.
 const crypto = require('node:crypto'), { promisify } = require('node:util'), scrypt = promisify(crypto.scrypt), { nowIso, clip, sha256 } = require('../core/util.cjs'), { form } = require('../ai/style.cjs'), { fence } = require('../ai/policy.cjs');
-const { alone, kindOf, parse, KINDS } = require('./rule.cjs'), { results } = require('./results.cjs'), { INBOXES, fresh, senders, bare } = require('./post.cjs');
+const { alone, kindOf, parse, KINDS } = require('./rule.cjs'), { results } = require('./results.cjs'), { GAME_3D } = require('../creations/repair.cjs'), { INBOXES, fresh, senders, bare } = require('./post.cjs');
 const BOOK = 'crew-gidbot', SECRET = 'gidbot-password', HASH = { N: 2 ** 16, r: 8, p: 2, maxmem: 2 ** 28 }, TRIES = 5, ROUNDS = 2, LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 class GidBot {
@@ -27,8 +27,10 @@ class GidBot {
     const { on } = this, room = this.room(id), p = this.team.settings(id), lead = this.team.lead(id); if (on) this.tell(room, lead, 'gidbot', 'The work is finished. Please make sure that the checks went through.');
     const r = await results(this.core, id, signal); if (!r.failed.length) { if (on) this.tell(room, 'gidbot', lead, r.text, { kind: 'result' }); return { ok: true, text: r.text }; }
     const why = r.failed.map(f => `- "${f.title}": ${clip(f.why, 600)}`).join('\n'), again = p.sentBack || 0; if (!on || again >= (this.core.ai.offline ? 1 : ROUNDS)) { if (on) this.tell(room, 'gidbot', lead, `The checks still do not pass${again ? ', and I sent it back already' : ''}. This project is not done.\n${why}`, { kind: 'result' }); return { stuck: 'The checks did not pass. ' + r.failed.map(f => `"${f.title}": ${clip(f.why, 200)}`).join(' ') }; }
-    this.tell(room, 'gidbot', lead, `This is not done yet, because these checks failed or did not run. Please have it fixed (${again + 1} of ${this.core.ai.offline ? 1 : ROUNDS}).\n${why}`, { kind: 'question' }); const can = a => { try { return !this.team.worker(a).outside && !this.team.off(a); } catch { return false; } };
-    return { again: r.failed.slice(0, 5).map(f => ({ title: `Fix "${f.title}"`, agent: can(f.agent) ? f.agent : 'operator', outside: f.outside, brief: `The creation "${f.title}" (${f.id}) did not pass its test:\n${clip(f.why, 1500)}\n\nRead it with read_creation, find the cause and fix it with change_creation. Keep everything else as it is. Golem tests it again afterwards.` })) };
+    this.tell(room, 'gidbot', lead, `This is not done yet, because these checks failed or did not run. Please have it fixed (${again + 1} of ${this.core.ai.offline ? 1 : ROUNDS}).\n${why}`, { kind: 'question' }); const can = a => { try { return !this.team.worker(a).outside && !this.team.off(a) && this.team.allows({ project: id }, a)('change_creation'); } catch { return false; } };
+    // Broken code goes to the one who writes code, whoever made it. A 3D game and a film stay with the one who knows the kit.
+    const fixer = f => [...(f.code && p.code !== 'chatgpt' && !GAME_3D.test(f.code) ? ['codebot'] : f.code && GAME_3D.test(f.code) ? ['animation'] : []), f.agent, 'codebot'].find(can) || 'operator';
+    return { again: r.failed.slice(0, 5).map(f => ({ title: `Fix "${f.title}"`, agent: fixer(f), outside: f.outside, brief: `The creation "${f.title}" (${f.id}) did not pass its test:\n${clip(f.why, 1500)}\n\nRead it with read_creation, find the cause and fix it with change_creation. Keep everything else as it is. Golem tests it again afterwards.` })) };
   }
   // The lead cannot go on. Gid Bot asks the owner, with a real request that says yes or no to one thing.
   stuck(id, note) {

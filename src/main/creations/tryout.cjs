@@ -26,7 +26,9 @@ function makeTryOut({ BrowserWindow, session }) {
     const win = new BrowserWindow({ width: WIDTH, height: HEIGHT, show: false, skipTaskbar: true, focusable: false, webPreferences: { session: ses, offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, devTools: false, backgroundThrottling: false } }), c = win.webContents;
     let last = null, timer; c.setFrameRate(20); c.setAudioMuted(true); c.on('paint', (_e, _r, image) => { last = image; });
     c.setWindowOpenHandler(() => ({ action: 'deny' })); c.on('will-frame-navigate', e => e.preventDefault()); c.on('will-attach-webview', e => e.preventDefault()); c.on('will-prevent-unload', e => e.preventDefault()); c.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
-    c.on('console-message', e => { if (e.level === 'error') say(e.message + (e.lineNumber ? ` (line ${e.lineNumber})` : '')); });
+    // With the line itself, because a small model counts lines badly.
+    const rows = shown(creation).split('\n'), line = n => n && /golem3d/i.test(creation.text) ? '' : n ? ` (line ${n}${rows[n - 1]?.trim() && rows[n - 1].length < 2000 ? ': ' + rows[n - 1].trim().slice(0, 100) : ''})` : '';
+    c.on('console-message', e => { if (e.level === 'error') say(e.message + line(e.lineNumber)); });
     const shot = () => { if (!last || last.isEmpty()) return ''; const size = last.getSize(), small = size.width > WIDTH ? last.resize({ width: WIDTH }) : last; return 'data:image/jpeg;base64,' + small.toJPEG(72).toString('base64'); };
     // One colour from edge to edge means there is nothing to see.
     const blank = () => { if (!last || last.isEmpty()) return false; const b = last.toBitmap(); for (let i = 4; i < b.length; i += 4) if (Math.abs(b[i] - b[0]) > 6 || Math.abs(b[i + 1] - b[1]) > 6 || Math.abs(b[i + 2] - b[2]) > 6) return false; return true; };
