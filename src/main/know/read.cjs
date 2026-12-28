@@ -55,7 +55,7 @@ function readFiles() {
 // A document with headings. rows: a table with a folder in its first column becomes one row for each line.
 function sections(md, k, { deep = 4, prefix = '' } = {}) {
   const out = [], LEAD = /^(?:- )?\*\*([^*\n]{3,60}):\*\* (.+)$/; for (const s of String(md).replace(/\r/g, '').replace(/```mermaid[\s\S]*?```/g, '').split(new RegExp(`^(?=#{2,${deep}} )`, 'm')).slice(1)) {
-    const [head, ...rest] = s.split('\n'), n = prefix + head.replace(/^#+ /, ''), lines = [], own = [], named = []; for (const l of rest) { const m = /^\| (`[^|]+`) \| (.+) \|\s*$/.exec(l); if (m) own.push([m[1].replace(/`/g, ''), m[2]]); else { const p = k === 'guide' && rest.length > 8 && LEAD.exec(l); if (p) named.push([p[1], p[2]]); lines.push(l); } }
+    const [head, ...rest] = s.split('\n'), n = prefix + head.replace(/^#+ /, ''), lines = [], own = [], named = []; for (const l of rest) { const m = /^\| (`[^|]+`) \| (.+) \|\s*$/.exec(l); if (m) own.push([m[1].replace(/`/g, ''), m[2]]); else { const p = k === 'guide' && rest.length > 3 && LEAD.exec(l); if (p) named.push([p[1], p[2]]); lines.push(l); } }
     const clean = t => t.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(), body = clean(lines.join('\n').replace(/^\|[ -|]*\|\s*$/gm, '')); if (body.replace(/\|.*\|/g, '').trim().length > 20 || (body && !own.length)) out.push({ k, n, w: '', t: body }); for (const [a, b] of own) out.push({ k, n: a, w: '', t: clean(b) }); for (const [a, b] of named) out.push({ k, n: a, w: 'User guide, ' + n, t: clean(b) }); // a paragraph with a name of its own is also found by that name
   } return out;
 }

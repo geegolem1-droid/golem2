@@ -14,7 +14,7 @@ function createCore({ dir, protector, fetcher, showNotice = () => {}, now = () =
   const audit = new Audit(store), vault = new Vault(store, protector), permissions = new Permissions({ store, audit, now: () => +now() }), actions = new Actions({ permissions, audit });
   const files = new Files({ store, key, dir }), backups = new Backups({ store, key, dir, files }), prefs = new Prefs(store), records = new Records({ store, audit }), sentry = new Sentry({ store, audit });
   const memory = new Memory(store, audit), ai = new AI({ store, vault, audit, fetcher }), notices = new Notices({ store, prefs: () => prefs.get(), show: showNotice, now });
-  for (const a of golemActions({ records, store, memory, now })) actions.add(a);
+  for (const a of golemActions({ records, store, memory, now, dates: async ctx => core.canvas?.fresh(ctx) })) actions.add(a);
   const chats = new Chats({ store, ai, actions, memory, audit, prefs: () => prefs.get(), now });
   const boost = chats.boost = new Boost({ store, ai, audit, now });
   const reminders = new Reminders({ records, notify: n => notices.add(n), now: () => +now() });
@@ -31,9 +31,9 @@ function createCore({ dir, protector, fetcher, showNotice = () => {}, now = () =
   // Pause, lock and the tray all stop the same things.
   // One that fails is written down and never keeps the others from stopping.
   const each = (...stops) => { for (const stop of stops) try { stop(); } catch (e) { try { audit.add({ action: 'Something could not be stopped', outcome: 'failed', detail: String(e.stack || e.message) }); } catch { /* the next one still has to stop */ } } };
-  core.stopEverything = why => each(() => core.team?.stopAll(), () => core.classroom?.stopAll(why), () => chats.stopAll(), () => core.research?.stopAll(), () => core.automations?.stopAll(), () => core.computer?.stop(why), () => core.desks?.closeAll());
+  core.stopEverything = why => each(() => core.team?.stopAll(), () => core.classroom?.stopAll(why), () => chats.stopAll(), () => core.research?.stopAll(), () => core.automations?.stopAll(), () => core.computer?.stop(why), () => core.desks?.closeAll(), () => core.canvasWeb?.stop(why), () => core.canvasWeb?.closeHands());
   // Sentry hides the screen, so what the owner was watching stops. Background work they switched on carries on, and so does what they started by text from their phone.
-  core.stopForLock = () => each(() => core.team?.stopAll('Golem was locked.', { far: false }), () => core.classroom?.stopAll('Golem was locked.'), () => chats.stopAll({ far: false }), () => core.computer?.stop('Golem was locked'), () => core.desks?.closeAll());
+  core.stopForLock = () => each(() => core.team?.stopAll('Golem was locked.', { far: false }), () => core.classroom?.stopAll('Golem was locked.'), () => chats.stopAll({ far: false }), () => core.computer?.stop('Golem was locked'), () => core.desks?.closeAll(), () => core.canvasWeb?.closeHands());
   // The one way to lock, for the owner, the clock and Windows. The lock screen comes first and waits for nothing: were Golem locked while the
   // window still showed the old page, every button and every web page in it would be dead.
   core.showLock = () => {};

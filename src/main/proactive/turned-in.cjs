@@ -24,7 +24,7 @@ function moments(due, mind) {
 
 function install(core) {
   const { proactive: pro, mind, canvas, notices, permissions } = core, school = () => core.school, now = () => core.now(), idOf = a => a.same || a.id;
-  const allowed = () => permissions.settings().levels.canvas >= 1, looks = () => { const s = canvas.state(); return s.token && !s.paused && allowed(); }, seen = a => !!a.turned.read && +now() - Date.parse(a.turned.read) < FRESH;
+  const allowed = () => permissions.settings().levels.canvas >= 1, looks = () => { const s = canvas.state(); return s.sees && !s.paused && allowed(); }, seen = a => !!a.turned.read && +now() - Date.parse(a.turned.read) < FRESH;
   // Work that could still be missing. Paper, work without hand-in and tests on a calendar are left out.
   const open = () => { const have = new Set(), t = +now(); return school().assignments().filter(a => { const id = idOf(a), w = a.turned, due = R.time(a.due); if (have.has(id) || !due || due <= t || due - t > 48 * HOUR || a.opens) return false; have.add(id); return !DONE.includes(w.state) && !['paper', 'none'].includes(w.how) && !(w.state === 'said' && !(w.how === 'online' && looks())) && !(!w.how && EXAM.test(a.title)) && !mind.settled(topicOf(a)); }); };
   const key = (a, m) => `turned-${idOf(a).slice(0, 200)}-${a.due}-${m.id}`, told = a => core.store.get('mind-seen', {})[a];
@@ -32,7 +32,7 @@ function install(core) {
   // Nothing can be said in a quiet time, so nothing is looked up then either.
   const can = m => { if (mind.asleep()) return false; const q = mind.quiet(); return !q || q.id === m.through; };
   const waiting = () => open().map(a => ({ a, all: ready(a).filter(can) })).filter(x => x.all.length);
-  const reason = () => canvas.state().error || 'Canvas did not answer.', dueText = a => `due ${a.due.slice(0, 10) === localDate(now()) ? 'today' : a.due.slice(0, 10) === localDate(addDays(now(), 1)) ? 'tomorrow' : nice(a.due.slice(0, 10))} at ${clock(a.due)}`;
+  const reason = () => canvas.trouble() || 'Canvas did not answer.', dueText = a => `due ${a.due.slice(0, 10) === localDate(now()) ? 'today' : a.due.slice(0, 10) === localDate(addDays(now(), 1)) ? 'tomorrow' : nice(a.due.slice(0, 10))} at ${clock(a.due)}`;
   // What Progress report bot and GradeBot know about it, and what that means right before it is due.
   const STAGES = { ready: { who: 'gradebot', title: n => `${n} is ready to turn in`, end: 'Now turn it in yourself.' }, open: { who: 'gradebot', title: (n, l) => `${n} is not turned in, and ${count(l.parts.length, 'part')} ${l.parts.length === 1 ? 'is' : 'are'} not there yet`, end: '' }, part: { who: 'progress-report-bot', title: n => `${n} is not finished yet`, end: '' }, done: { who: 'progress-report-bot', title: n => `${n} is finished, but not turned in`, end: 'Now turn it in yourself.' } };
   const looked = new Map(), look = async (a, signal) => { try { looked.set(idOf(a), await core.progress.look(idOf(a), { signal })); } catch { looked.delete(idOf(a)); } };
@@ -49,7 +49,7 @@ function install(core) {
   }
   const say = list => mind.tell(list.map(({ a, m }) => ({ ...words(a), key: key(a, m), kind: 'due', due: R.time(a.due), topic: topicOf(a), open: pageOf(a), source: 'Turned-in check', actions: acts(a), ref: { work: idOf(a), title: a.title }, through: m.through || '' })));
   // Reads Canvas again. True when it worked, or when there is nothing to read.
-  async function read() { const s = canvas.state(); if (s.paused || !allowed() || !(s.token || s.feed)) return true; try { await canvas.sync(); return true; } catch (e) { canvas.patch({ error: clip(e.message, 200) }); return false; } finally { core.refreshToday?.(); } }
+  async function read() { const s = canvas.state(); if (s.paused || !allowed() || !(s.sees || s.link)) return true; try { await canvas.sync({ quick: true }); return true; } catch (e) { canvas.patch({ error: clip(e.message, 200) }); return false; } finally { core.refreshToday?.(); } }
 
   pro.add({ id: 'turnedin', title: 'Turned-in check', about: 'Looks whether your work is turned in: 90 minutes before your quiet hours for what is due that night or before 10 AM, and one hour before it is due. For what is missing it says how far along it is and which part of the rubric is not there yet. When Canvas cannot tell, it asks you. It never turns anything in.', scope: 'golem', data: 'Your School list, what Canvas shows about your own work, and a Google Doc that you linked to an assignment, read only. GradeBot uses your AI here only for assignments where you switched that on', every: 5, async run({ byHand, signal }) {
     ending(); if (byHand) return byHandLook(signal); const first = waiting(); if (!first.length) return { note: 'Nothing to check right now' };
@@ -69,7 +69,7 @@ function install(core) {
   }
   // A student's token stops after a while, and then Golem is blind again.
   function ending() {
-    const s = canvas.state(); if (!s.token || !s.tokenEnds || mind.quiet()) return; const left = Math.round((new Date(s.tokenEnds + 'T00:00') - new Date(localDate(now()) + 'T00:00')) / (24 * HOUR)); if (left < 0 || left > WARN) return;
+    const s = canvas.state(); if (!s.useToken || !s.tokenEnds || mind.quiet()) return; const left = Math.round((new Date(s.tokenEnds + 'T00:00') - new Date(localDate(now()) + 'T00:00')) / (24 * HOUR)); if (left < 0 || left > WARN) return;
     mind.tell([{ key: 'cv-token-' + s.tokenEnds, kind: 'other', title: `Your Canvas token ${s.tokenGuess ? 'may run' : 'runs'} out ${left === 0 ? 'today' : left === 1 ? 'tomorrow' : 'on ' + nice(s.tokenEnds)}`, body: 'Make a new one in Canvas and add it in Systems, Accounts. Without it Golem cannot see what is turned in.', open: 'settings/accounts', source: 'Turned-in check', why: 'Canvas lets a token live only for a while' }]);
   }
   // The two buttons under a question.
