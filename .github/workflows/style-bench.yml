@@ -1,0 +1,41 @@
+name: Answer style, offline models
+# How the small models keep to the rule for answers. Test branch only, never merged.
+on:
+  push:
+    branches: ['claude/style-bench']
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { model: 'lfm3:1.7b', what: 'style' }
+          - { model: 'lfm3:1.7b', what: 'usual' }
+          - { model: 'qwen3.5:4b', what: 'bigger' }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Install Ollama and get the model
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
+          $p = Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru; $p.WaitForExit()
+          for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; break } catch { Start-Sleep 2; if ($i -eq 5) { Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" serve -WindowStyle Hidden } } }
+          & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe pull ${{ matrix.model }} 2>&1 | Select-Object -Last 1
+      - name: Try it
+        shell: bash
+        env: { MINUTES: 14, WHAT: '${{ matrix.what }}', M: '${{ matrix.model }}' }
+        run: |
+          run() { node tests/live/offline-bench.cjs "$@" 2>&1; }
+          case "$WHAT" in
+            style) run "$M" 4 style;;
+            usual) run "$M" 2 easy; run "$M" 1;;
+            bigger) run "$M" 1 style;;
+          esac
