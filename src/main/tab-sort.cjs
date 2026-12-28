@@ -76,6 +76,16 @@ function read(answer, count, asked = '') {
 const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, plain = name => tidy(name.replace(/[`*_~[\]\\]|:\/\//g, ' ')); // in an answer a name is only a name: no bold, no link
 const listed = groups => { const all = groups.map(g => `**${plain(g.name) || 'No name'}** (${g.count})`); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]; };
 
+// "Put the guitar tab in Music" and "Take this out of Sport" need no AI when one open tab, and no other, has those words in its name or website and the group is there.
+const PLACE = /(?:^|please,?\s+|you\s+)(?:(?:put|move|add|drag)\s+(.+?)\s+(?:in|to|into|under)|(?:take|remove|move|get|pull)\s+(.+?)\s+(?:out\s+of|from))\s+(?:the\s+|my\s+)?["“']?(.+?)["”']?(?:\s+(?:tab\s*)?group)?(?:,?\s+please)?[.!?]*$/i;
+function place(text, tabs, groups, active) {
+  const m = PLACE.exec(String(text).trim()), group = m && groups.find(g => g.name && g.name.toLowerCase() === m[3].toLowerCase()); if (!group) return null;
+  const what = (m[1] || m[2]).toLowerCase(), said = /^(?:the\s+|my\s+)?(.+?)\s+(?:tab|one|page)$/.exec(what), from = m[2] ? tabs.filter(t => t.group === group.id) : tabs; let hit = [];
+  if (/^(?:this|the current|the open)(?:\s+(?:tab|one|page))?$|^it$/.test(what)) hit = from.filter(t => t.id === active);
+  else if (said && !/\b(?:a|an|every|each|all|other|any|first|second|third|last|next|new|old|and|or|not)\b/.test(said[1])) { const words = said[1].split(/[^\p{L}\p{N}]+/u).filter(Boolean); hit = words.length ? from.filter(t => words.every(w => new RegExp(`(^|[^\\p{L}\\p{N}])${escape(w)}([^\\p{L}\\p{N}]|$)`, 'iu').test(`${t.title || ''} ${site(t.url)}`))) : []; }
+  return hit.length === 1 ? { tab: hit[0], group, out: !!m[2] } : null;
+}
+
 // The job for a question in the Ask panel, or null when it is no job for the tabs. chats.send runs it in place of a normal answer.
 function tabJob(text, browser, audit) {
   const g = browser.groups, what = wants(text, { names: g.by ? [] : g.list.map(x => x.name), undo: !!g.before }); if (!what) return null;
@@ -89,6 +99,8 @@ function tabJob(text, browser, audit) {
     // A new name for a group is clear without an AI.
     const to = /\brename\s+(?:the\s+|my\s+)?["“']?(.+?)["”']?(?:\s+(?:tab\s*)?group)?\s+(?:to|as|into)\s+["“']?(.+?)["”']?(?:\s+please)?[.!]*$/i.exec(text), named = to && shown.find(x => x.name.toLowerCase() === to[1].toLowerCase());
     if (named) { g.arrange({ groups: [{ name: to[2], tabs: tabs.filter(t => t.group === named.id).map(t => t.id) }] }); browser.emit(); return say(`That group is called **${plain(tidy(to[2]))}** now.`); }
+    const sure = place(text, tabs, shown, browser.active);
+    if (sure) { const there = (sure.tab.group === sure.group.id) !== sure.out; if (!there) { g.arrange(sure.out ? { groups: [], loose: [sure.tab.id] } : { groups: [{ name: sure.group.name, tabs: [sure.tab.id] }] }); browser.emit(); } const name = plain(sure.group.name); return say(there ? `That tab is ${sure.out ? 'not in' : 'in'} **${name}** already.` : sure.out ? `That tab is out of **${name}** now. It is still open.` : `That tab is in **${name}** now.`); }
     const row = { id: newId('s'), action: 'group_tabs', title: 'Sort the tabs', status: 'running', detail: `Looking at the names and websites of ${many(tabs.length, 'tab')}` }; reply.steps.push(row); push();
     const messages = request(text, tabs, shown, browser.active, whole, near); let plan = null;
     for (let i = 0; i < 2 && !plan; i++) { const r = await send(messages, shape(text, tabs, shown, whole)), got = read(r.text, tabs.length, text); if (got.groups.length || got.loose.length) plan = got; else messages.push({ role: 'assistant', content: clip(r.text || 'Nothing', 500) }, { role: 'user', content: near ? 'Answer with the JSON only.' : `Write only ${tabs.length} lines like "1: School", one for each tab: its number, a colon and the name of its group.` }); }
