@@ -1,0 +1,12 @@
+{ "look": "dark", "shape": "portrait", "ground": "wood",
+ "things": [
+  {"id":"cup","make":"group","at":[0,0],"parts":[
+    {"id":"base","make":"cylinder","r":0.24,"h":0.14,"at":[0,0,0.07],"material":"marble"},
+    {"id":"bowl","make":"lathe","outline":[[0.02,0.14],[0.16,0.15],[0.05,0.22],[0.035,0.36],[0.07,0.42],[0.2,0.55],[0.25,0.78],[0.265,0.8],[0.24,0.79],[0.18,0.56],[0.0,0.46]],"material":"gold"},
+    {"id":"left","make":"tube","points":[[-0.22,0,0.74],[-0.36,0,0.72],[-0.34,0,0.58],[-0.17,0,0.5]],"r":0.016,"material":"gold"},
+    {"id":"right","make":"tube","points":[[0.22,0,0.74],[0.36,0,0.72],[0.34,0,0.58],[0.17,0,0.5]],"r":0.016,"material":"gold"}]},
+  {"id":"ball","make":"ball","r":0.06,"at":[0.42,-0.22],"color":"white","kind":"rubber"},
+  {"id":"stars","make":"star","size":0.05,"material":"gold","background":true,"copies":{"count":26,"as":"scatter","area":[2.2,1.6],"seed":4,"vary":0.5,"turn":"random"},"at":[0,0.7,0.01],"turn":[90,0,0]},
+  {"id":"glow","make":"ball","r":0.05,"background":true,"material":{"kind":"glow","color":"#ffcf80","glow":8},"copies":{"count":14,"as":"scatter","area":[4,1,1.4],"seed":2},"at":[0,2.6,0.8]}],
+ "camera": {"on":["cup"],"fills":0.68,"side":14,"height":8,"lens":85,"blur":0.6},
+ "words": {"text":"Champions","place":"bottom","size":"normal","font":"serif"} }

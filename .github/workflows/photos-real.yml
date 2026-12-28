@@ -1,0 +1,32 @@
+name: Real photos on Windows
+on:
+  push:
+    branches: ['claude/photos-real']
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { blender: 4.5.3, python: '3.11', size: normal }
+          - { blender: 5.3.1, python: '3.13', size: normal }
+          - { blender: 5.3.1, python: '3.13', size: huge }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v6
+        with: { python-version: '${{ matrix.python }}' }
+      - run: python -m pip install -q bpy==${{ matrix.blender }}
+      - name: Try it
+        timeout-minutes: 20
+        run: node tests/windows/photos-real.cjs ${{ matrix.size }}
+      - uses: actions/upload-artifact@v5
+        if: ${{ always() }}
+        with: { name: 'real-${{ matrix.blender }}-${{ matrix.size }}', path: real, retention-days: 3 }
