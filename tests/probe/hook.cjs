@@ -1,0 +1,4 @@
+'use strict';
+// Loaded beside Golem's own main process: runs what the probe sends, without a debugger, because a debugger keeps a page awake.
+const http = require('node:http'), electron = require('electron'), win = () => electron.BrowserWindow.getAllWindows().find(w => w.webContents.getURL().startsWith('golem://app/shell/index'));
+http.createServer(async (q, r) => { let raw = ''; for await (const c of q) raw += c; const { js, main } = JSON.parse(raw); try { const v = await Promise.race([main ? new Function('electron', 'win', `return (async () => { ${main} })()`)(electron, win) : win().webContents.executeJavaScript(js, true), new Promise(x => { setTimeout(x, 15000, 'NO ANSWER'); })]); r.end(JSON.stringify({ v })); } catch (e) { r.end(JSON.stringify({ e: e.message })); } }).listen(+process.env.PROBE_PORT, '127.0.0.1');
