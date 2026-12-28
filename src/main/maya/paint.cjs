@@ -30,9 +30,15 @@ const PATTERNS = {
 };
 // How many meters one tile covers at scale 1, and how many steps of the pattern it holds.
 const TILE = { noise: [2.7, 8], camo: [2.7, 8], marble: [5, 8], stone: [3.2, 16], wood: [1.8, 4], planks: [3.8, 8], stripes: [2, 8], rings: [2, 8], checker: [2, 8], bricks: [1.4, 8], dots: [2, 8], cells: [2, 8], grain: [0.55, 4], waves: [2.7, 8], worn: [4, 16] };
+// Working a pattern out takes much longer than colouring it, and one scene uses the same few again and again. So the last few stay.
+const fields = new Map();
+function field(pattern, size) {
+  const key = pattern + size, old = fields.get(key); if (old) return old; const [, n] = TILE[pattern], fn = PATTERNS[pattern], f = new Float64Array(size * size * 3); for (let y = 0, o = 0; y < size; y++) for (let x = 0; x < size; x++, o += 3) { const [k, h, light = 1] = fn((x + 0.5) / size * n, (y + 0.5) / size * n, n); f[o] = k; f[o + 1] = h; f[o + 2] = light; }
+  if (fields.size > 3) fields.delete(fields.keys().next().value); fields.set(key, f); return f;
+}
 function tile(pattern, base, second, { size = 512, bump = false } = {}) {
-  const [, n] = TILE[pattern], fn = PATTERNS[pattern], a = rgb(base), b = rgb(second), colour = Buffer.alloc(size * size * 3), high = bump ? Buffer.alloc(size * size) : null;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const [k, h, light = 1] = fn((x + 0.5) / size * n, (y + 0.5) / size * n, n), c = mix(a, b, k), i = (y * size + x) * 3; for (let j = 0; j < 3; j++) colour[i + j] = byte(c[j] * light); if (high) high[y * size + x] = Math.round(clamp(h) * 255); }
+  const f = field(pattern, size), a = rgb(base), b = rgb(second), colour = Buffer.alloc(size * size * 3), high = bump ? Buffer.alloc(size * size) : null;
+  for (let i = 0; i < f.length; i += 3) { const k = f[i], light = f[i + 2]; for (let j = 0; j < 3; j++) colour[i + j] = byte(lerp(a[j], b[j], k) * light); if (high) high[i / 3] = Math.round(clamp(f[i + 1]) * 255); }
   return { colour: png(size, size, colour), high: high && png(size, size, high, 1) };
 }
 // The sky as a picture that is laid round everything: rows from straight up to straight down, with stars where there are some.

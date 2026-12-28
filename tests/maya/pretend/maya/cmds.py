@@ -45,8 +45,10 @@ def path(n):
 
 def node(name):
     """By its whole way or the end of it. A name that two things have is refused, as Maya does."""
-    found = []
+    found, leaf = [], name.split('|')[-1]
     for n in NODES:
+        if n.name != leaf:
+            continue
         ways = [path(n)] if len(n.parents) < 2 else [path(p) + '|' + n.name for p in n.parents]
         if any(w == name or w.endswith('|' + name) for w in ways):
             found.append(n)
