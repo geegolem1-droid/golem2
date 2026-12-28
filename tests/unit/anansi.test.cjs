@@ -24,7 +24,7 @@ function bridge({ platform = 'win32', privateGuide = false, picked = '', launchE
   return { app, docs, files, saved, launched: () => launched };
 }
 
-test('Anansi guide is created, refreshed in place, and respects a private note', () => {
+test('Athena guide is created, refreshed in place, and respects a private note', () => {
   const { app, docs } = bridge();
   const first = app.updateGuide();
   const body = docs[0].text;
@@ -41,7 +41,7 @@ test('Anansi guide is created, refreshed in place, and respects a private note',
   assert.equal(first.id, docs[0].id);
 });
 
-test('Anansi launcher only accepts an Anansi.exe selected through the picker', async () => {
+test('Athena launcher only accepts an Anansi.exe selected through the picker', async () => {
   const { app, saved, launched } = bridge({ picked: 'C:\\Anansi.exe' });
   await app.choose();
   assert.equal(saved.get('anansi-executable'), 'C:\\Anansi.exe');
@@ -51,9 +51,9 @@ test('Anansi launcher only accepts an Anansi.exe selected through the picker', a
   await assert.rejects(wrong.app.choose(), /Choose Anansi\.exe/);
 });
 
-test('Anansi launcher reports a missing app and launch errors', async () => {
+test('Athena launcher reports a missing app and launch errors', async () => {
   const absent = bridge({ platform: 'linux' });
-  await assert.rejects(absent.app.open(), /Anansi\.exe was not found/);
+  await assert.rejects(absent.app.open(), /Athena was not found/);
   const broken = bridge({ picked: 'C:\\Anansi.exe', launchError: 'The application could not start.' });
   await broken.app.choose();
   await assert.rejects(broken.app.open(), /could not start/);

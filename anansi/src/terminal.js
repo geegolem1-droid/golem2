@@ -7,7 +7,7 @@ var MAX_OUTPUT = 12e3;
 var PLACE = String.raw`(?:terminal|command prompt|command line|powershell|cmd|console)`;
 var TOOLS = String.raw`(?:git|npm|npx|node|pnpm|yarn|python3?|py|pip3?|winget|choco|scoop|docker|cargo|go|dotnet|java|ipconfig|ping|systeminfo|tasklist|whoami|hostname|sfc|dir|ls|cd|mkdir|echo)`;
 function asksForCommand(text) {
-  const t2 = String(text || "").trim().toLowerCase().replace(/^(?:please|hey|ok|okay|anansi|[,\s])+/, "");
+  const t2 = String(text || "").trim().toLowerCase().replace(/^(?:please|hey|ok|okay|athena|anansi|[,\s])+/, "");
   if (!t2) return false;
   if (directCommand2(text)) return true;
   if (new RegExp(String.raw`\b(?:don'?t|do not|never|without|stop|no)\b[^.;!?]*\b(?:${PLACE}|commands?)\b`).test(t2)) return false;
@@ -19,7 +19,7 @@ function directCommand2(text) {
   const t2 = String(text || "").trim();
   let m2 = /^\/(terminal|powershell|cmd)\s+([\s\S]+)$/i.exec(t2);
   if (m2) return { command: m2[2].trim(), shell: m2[1].toLowerCase() === "cmd" ? "cmd" : "powershell" };
-  m2 = /^(?:please\s+|anansi,?\s+)*(?:run|execute)\s+(?:the\s+|this\s+)?(?:terminal\s+)?command\s*:\s*([\s\S]+)$/i.exec(t2);
+  m2 = /^(?:please\s+|(?:athena|anansi),?\s+)*(?:run|execute)\s+(?:the\s+|this\s+)?(?:terminal\s+)?command\s*:\s*([\s\S]+)$/i.exec(t2);
   return m2 ? { command: m2[1].trim().replace(/^`+|`+$/g, ""), shell: "powershell" } : null;
 }
 var flat = (s2) => String(s2).replace(/\s+/g, " ").trim().toLowerCase();

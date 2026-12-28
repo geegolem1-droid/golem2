@@ -4,7 +4,7 @@ module.exports = async ({ google, state, P, js, senses, win, away, mode, mouse, 
   const speaks = () => js(senses, "window.spokenOut = []; OPS.speak = ({ text }) => { spokenOut.push(text); return true; }; 1");
   const spoken = () => js(senses, 'spokenOut');
   const clear = async () => { for (const r of await all()) await P(`anansi.call('cancel-reminder', ${r.id})`); };
-  const settings = async () => { await P("anansi.call('open-settings', 'prompts')"); const s = await until('settings', () => win('Anansi settings')); await until('the form', () => js(s, "!!document.getElementById('p-save')?.textContent")); await sleep(1300); return s; };
+  const settings = async () => { await P("anansi.call('open-settings', 'prompts')"); const s = await until('settings', () => win('Athena settings')); await until('the form', () => js(s, "!!document.getElementById('p-save')?.textContent")); await sleep(1300); return s; };
   const stamp = (ms) => { const d = new Date(Date.now() + ms), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   await step('A prompt that is said is set without asking again, and runs by itself, silently', async () => {
     await clear(); await speaks();
@@ -14,7 +14,7 @@ module.exports = async ({ google, state, P, js, senses, win, away, mode, mouse, 
     await until('the prompt', async () => (await all()).length === 1, 9000);
     need(await P("$('approval').hidden"), 'It asked for an OK');
     await until('its answer', async () => /19 days/.test(await P("$('answer').innerText")), 20000);
-    const q = JSON.stringify(google.asked.at(-1).q); need(/Anansi schedule: the person set this up/.test(q), 'not marked as scheduled');
+    const q = JSON.stringify(google.asked.at(-1).q); need(/Athena schedule: the person set this up/.test(q), 'not marked as scheduled');
     need((await spoken()).length === 0, `It spoke: ${await spoken()}`); need((await mode()) !== 'big', 'The big view opened by itself');
     const [r] = await all(); need(r.last?.how === 'done' && /19 days/.test(r.last.text) && r.at > Date.now() + 50 * 60000, JSON.stringify(r));
     await clear();

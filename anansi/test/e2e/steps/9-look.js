@@ -15,7 +15,7 @@ module.exports = async ({ BrowserWindow, panel, P, js, mouse, mode, state, speec
     await speech(10); await silence(5); state.hearName(0.95);
     await until('the island', async () => (await mode()) === 'hears');
     const talk = speech(30, 0.12); await sleep(420); await shot('look-2-hears', area); await talk;
-    google.live.heard('Anansi, what is the tallest mountain in Washington?');
+    google.live.heard('Athena, what is the tallest mountain in Washington?');
     google.live.speak('Mount Rainier. It is 14,410 feet high.', 1200);
     await until('speaking', async () => (await mode()) === 'speaks'); await sleep(300); await shot('look-3-speaks', area);
     google.live.done();

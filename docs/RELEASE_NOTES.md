@@ -1,3 +1,15 @@
+## New in 9.16
+- **Anansi is Athena again.** Say "Athena" now. "Anansi" still works. Your keys, settings, chats and schedules are the same.
+- **The same job, many times.** Say "rename these 40 photos to Trip and a number" or "do this for every row". Athena does the first one, writes a script from it, and the script does the rest.
+- **You stay in charge.** The big view shows how far it is, with **Stop**, **Undo** and **Show the script**. Before it deletes, one card shows every file.
+- **Every Friday, by itself.** Press **Save script**, or say "save that as Friday PDFs and do it every Friday at 4".
+
+Once after this update: open Athena's settings and press **Start** beside "Practise its name", so it knows its new name in your voice.
+
+It does not script sending, posting, buying, signing in, votes or schoolwork.
+
+Installing by hand: run `Golem-Setup-9.16.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.15
 - **Investments.** Open **Tools, Investments** and add the stocks you own. Each gets a page with its numbers, the top stories with source and day, and what it told the SEC.
 - **The Investment bot.** It is on Apollo's team. Press **Research it** on a stock, and it says in plain words what is good, what is risky and what to watch. Or ask it in a chat.

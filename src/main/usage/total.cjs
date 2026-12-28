@@ -1,5 +1,5 @@
 'use strict';
-// One number for everything: every request that Golem, its texts and calls, Crew and Anansi sent to an AI on the internet.
+// One number for everything: every request that Golem, its texts and calls, Crew and Athena sent to an AI on the internet.
 // Nothing here is guessed. A part that keeps no count is named as missing, and what ran on this PC stands beside the total, because it uses up no limit.
 const { lastDays, company, sum, whole } = require('./counts.cjs');
 const AIS = { gemini: 'Gemini', anthropic: 'Claude', openai: 'OpenAI', xai: 'Grok', deepseek: 'DeepSeek', groq: 'Groq', openrouter: 'OpenRouter', custom: 'Your own AI server', copilot: 'GitHub Copilot', ollama: 'Ollama' };
@@ -29,7 +29,7 @@ function total({ now, mine, far, online = {}, crew, crewApp = { folder: '', set:
   if (crew.list) add('crew', 'Crew', crew.list, there(crew), { counted: true, since: crew.since }); else { rows.push({ id: 'crew', name: 'Crew', counted: false }); missing.push({ id: 'crew', name: 'Crew', why: crew.error || (crewApp.set ? 'The count is in Crew now. It starts the next time Crew opens.' : 'Crew does not keep a count yet. Its card below adds one.') }); }
   // A new version of Crew was put over the old one, and the count went with it.
   if (crew.list && crewApp.folder && !crewApp.set) missing.push({ id: 'crew', name: 'Crew', why: 'Crew was changed, and its count stopped. Its card below adds it again.' });
-  if (anansi.list) add('anansi', 'Anansi', anansi.list, there(anansi), { counted: true }); else if (anansi.error) { rows.push({ id: 'anansi', name: 'Anansi', counted: false }); missing.push({ id: 'anansi', name: 'Anansi', why: anansi.error }); }
+  if (anansi.list) add('anansi', 'Athena', anansi.list, there(anansi), { counted: true }); else if (anansi.error) { rows.push({ id: 'anansi', name: 'Athena', counted: false }); missing.push({ id: 'anansi', name: 'Athena', why: anansi.error }); }
   return { ...spans(all), here: { today: sum(all.slice(-1), 'here'), month: sum(all, 'here') }, rows, missing, ais: Object.values(ais).filter(a => a.month).sort((a, b) => b.month - a.month), days: all.map(({ day, requests }) => ({ day, requests })) };
 }
 module.exports = { total };

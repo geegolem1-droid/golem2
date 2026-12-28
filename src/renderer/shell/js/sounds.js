@@ -37,7 +37,7 @@ function page(root) {
   const volume = v => { state.prefs.menuVolume = v; if (loud) loud.gain.value = v; };
   const slider = h('input.song-volume', { type: 'range', min: 0, max: 100, value: Math.round(level() * 100), 'aria-label': 'Menu sound volume', oninput: e => volume(e.target.value / 100), onchange: e => { volume(e.target.value / 100); play('click'); setPref({ menuVolume: e.target.value / 100 }); } });
   root.append(h('section.group', row('Menu sounds', 'Machined metal, for menus, buttons and switches', toggle(state.prefs.menuSounds, async v => { await setPref({ menuSounds: v }); if (v) { await open(); play('on'); } }, 'Menu sounds')), row('Menu sound volume', '', slider),
-    h('p.muted.small.song-note', 'They play over your song without stopping it. They are silent while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen.')));
+    h('p.muted.small.song-note', 'They play over your song without stopping it. They are silent while you talk to Golem or Athena, while Golem reads aloud, on calls, and while Golem is locked or frozen.')));
 }
 export function installSounds() {
   addSection('sounds', 'Menu sounds', 'speaker', page);

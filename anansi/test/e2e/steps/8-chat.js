@@ -40,7 +40,7 @@ module.exports = async ({ app, google, native, state, P, js, senses, page, win, 
     google.onStep = () => (n++ ? [{ text: 'I am watching that chat.' }] : [{ functionCall: { name: 'monitor', args: { action: 'add', kind: 'reply', put: 'paste', to_window: 'Essay', what: 'The algebra chat replies', their_words: words } } }]);
     await P(`anansi.call('ask', ${JSON.stringify(words)})`);
     await until('the watch', async () => (await list()).length === 1, 9000);
-    need(await P("$('approval').hidden"), 'It asked for an OK'); const [w] = await list(); need(/copy the whole reply and paste it at the end in "Anansi practice Essay", without sending it/.test(w.line[1]), w.line[1]);
+    need(await P("$('approval').hidden"), 'It asked for an OK'); const [w] = await list(); need(/copy the whole reply and paste it at the end in "Athena practice Essay", without sending it/.test(w.line[1]), w.line[1]);
     await sleep(3000); native.focus(mine.id);
     const asked = google.asked.length;
     await js(c, `raw = (t) => t.replace('First', '**First**'); next = [[${JSON.stringify(LONG)}, { gap: 900, code: 'y = 2x + 1' }]]; ask('How do I write the equation of a line?'); 1`);
@@ -108,20 +108,20 @@ module.exports = async ({ app, google, native, state, P, js, senses, page, win, 
     const looks = [];
     google.onStep = (model, q) => { const t = q.contents[0].parts[0].text; looks.push(model); const lines = t.split('\n').slice(1); const at = lines.findIndex((l) => /Practice moves/.test(l)); return [{ text: JSON.stringify(at < 0 ? { reply: false, from: 0, to: 0 } : { reply: true, from: at + 1, to: at + 1 }) }]; };
     await js(c, "msg(true, 'When is practice? I am asking for everyone.'); 1"); await until('the first look', () => looks.length === 1, 14000); await sleep(3000);
-    need(!fs.existsSync(path.join(dir, 'Anansi')), 'It took the person\'s own words for a reply');
+    need(!fs.existsSync(path.join(dir, 'Athena')), 'It took the person\'s own words for a reply');
     await js(c, "msg(false, 'Practice moves to 5 PM on Tuesday.'); 1");
-    const file = await until('the file', () => { try { return fs.readdirSync(path.join(dir, 'Anansi'))[0]; } catch { return null; } }, 15000);
-    const got = fs.readFileSync(path.join(dir, 'Anansi', file), 'utf8'); need(got.trim() === 'Practice moves to 5 PM on Tuesday.', JSON.stringify(got));
+    const file = await until('the file', () => { try { return fs.readdirSync(path.join(dir, 'Athena'))[0]; } catch { return null; } }, 15000);
+    const got = fs.readFileSync(path.join(dir, 'Athena', file), 'utf8'); need(got.trim() === 'Practice moves to 5 PM on Tuesday.', JSON.stringify(got));
     need(looks.every((m) => m === 'gemini-3.5-flash-lite') && looks.length === 2, looks.join()); await clear(); c.destroy(); return file;
   });
   await step('Settings: the form for a chat', async () => {
     await clear(); await quiet(); await clipboard.writeText('mine');
     const c = await chat('Biology'), d = await page('Lab book', DOC('')); void d;
-    await P("anansi.call('open-settings', 'watching-for')"); const s = await until('settings', () => win('Anansi settings')); await sleep(1800);
+    await P("anansi.call('open-settings', 'watching-for')"); const s = await until('settings', () => win('Athena settings')); await sleep(1800);
     const pick = (id, name) => js(s, `{ const e = document.getElementById('${id}'); e.value = [...e.options].find((o) => o.text.includes('${name}'))?.value; } 1`);
     await pick('c-chat', 'Biology'); await pick('c-to', 'Lab book'); await shot('settings-chat');
     await js(s, "document.getElementById('c-save').click(); 1"); await until('the watch', async () => (await list()).length === 1, 9000); await sleep(500);
-    const row = await js(s, "document.getElementById('watches').innerText"); need(/Biology has a new reply[\s\S]*paste it at the end in "Anansi practice Lab book"/.test(row), row);
+    const row = await js(s, "document.getElementById('watches').innerText"); need(/Biology has a new reply[\s\S]*paste it at the end in "Athena practice Lab book"/.test(row), row);
     await js(s, "[...document.querySelectorAll('#watches button')].find((b) => b.textContent === 'Delete').click(); 1"); await until('the end', async () => (await list()).length === 0);
     c.anansiBlind = true; await js(s, "document.getElementById('c-save').click(); 1"); await until('the reason', () => js(s, "/cannot be read as text/.test(document.getElementById('c-error').textContent)"), 5000);
     s.close(); c.destroy(); d.destroy();

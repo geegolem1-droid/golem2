@@ -1,10 +1,11 @@
 var fs3 = require("node:fs");
+var { withoutCall } = require('./name');
 var NAVIGATION = /^(?:please\s+)?(?:open|go to|go|show me|show|switch to|take me to|navigate to|bring up|pull up)\b/i;
 var CHANGES = /\b(latest|newest|recent|last|next|previous|first|second|third|today|tomorrow|tonight|this|that|these|those|it|them|new|unread|current|now|random|another|other|same|if|when|unless|every|all|send|reply|submit|post|buy|pay|order|delete|remove|sign|log|turn in)\b/i;
 var STEPS = /* @__PURE__ */ new Set(["click_control", "open_app", "open_url", "open_tab", "switch_window"]);
 var MOST_STEPS = 8;
 var MOST_KEPT = 200;
-var key = (text) => String(text).toLowerCase().replace(/^(please|anansi,?|hey anansi,?)\s+/i, "").replace(/[^\p{L}\p{N}.:/ -]+/gu, " ").replace(/\s+/g, " ").trim();
+var key = (text) => withoutCall(text).toLowerCase().replace(/[^\p{L}\p{N}.:/ -]+/gu, " ").replace(/\s+/g, " ").trim();
 var Habits2 = class _Habits {
   constructor(file) {
     this.file = file;

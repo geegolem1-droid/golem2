@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
-<title>Anansi settings</title><link rel="stylesheet" href="theme.css">
+<title>Athena settings</title><link rel="stylesheet" href="theme.css">
 <style>
 body { margin: 0; background: var(--ink); padding: 26px 34px 40px; }
 h1 { margin: 0 0 4px; font-size: 24px; font-weight: 650; background: var(--metal-gold); -webkit-background-clip: text; color: transparent; }
@@ -25,10 +25,19 @@ a { color: var(--gold); }
 #list div { display: grid; grid-template-columns: 190px 1fr auto; gap: 12px; padding: 5px 0; border-bottom: 1px solid #24272e; align-items: center; }
 #list b { color: var(--gold); font-weight: 600; overflow-wrap: anywhere; }
 #list span { color: var(--silver); }
+h3 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--silver); }
+#own > p { margin: 0; color: var(--silver-lo); }
+.script { padding: 12px 0 13px; border-bottom: 1px solid #24272e; }
+.script header { display: flex; gap: 8px; align-items: center; }
+.script header div { flex: 1; min-width: 0; } .script header b { color: var(--gold); font-weight: 600; overflow-wrap: anywhere; } .script header small { display: block; overflow-wrap: anywhere; }
+.script ol { margin: 9px 0 0; padding-left: 22px; color: var(--silver); font-size: 13px; } .script li { padding: 2px 0; overflow-wrap: anywhere; } .script li::marker { color: var(--silver-lo); }
+.script form { margin-top: 10px; padding: 4px 14px 12px; border: 1px solid #2c3038; border-radius: 12px; } .script form label, .script form .row { grid-template-columns: 176px 1fr; }
+.script .steps > div { display: grid; grid-template-columns: 176px 1fr auto; gap: 12px; align-items: center; margin: 9px 0; } .script .steps input + input { margin-top: 6px; }
+.problem { color: var(--danger); }
 </style>
-<h1>Anansi settings</h1><small>Changes are saved as you make them.</small><div id="saved" role="status">Saved</div>
+<h1>Athena settings</h1><small>Changes are saved as you make them.</small><div id="saved" role="status">Saved</div>
 <h2>AI</h2>
-<p><small>Anansi runs on your own key. Requests go to Gemini or to Groq, whichever you pick.</small></p>
+<p><small>Athena runs on your own key. Requests go to Gemini or to Groq, whichever you pick.</small></p>
 <label>AI for requests<select data-set="provider"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
 <div class="row"><span>Gemini key</span><div class="key"><input type="password" id="k-gemini" autocomplete="off"><button data-key="gemini">Save</button></div></div>
 <p class="hint">Get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. There is a free tier. On the free tier Google may use what you send, including screen pictures, to improve its products.</p>
@@ -45,9 +54,9 @@ a { color: var(--gold); }
 <p class="hint">Either way, everything it does on your screen is done by the model for requests, because that one sees and clicks better.</p>
 <label>What you type is done by<select data-set="engine"><option value="gemini">The model for requests</option><option value="gemini-live">The model for talking</option></select></label>
 <label>Let another model step in<input data-set="switchModels" type="checkbox"></label>
-<p class="hint">When the model you picked is at its limit or overloaded, the next best Gemini model takes over (also for Groq, if you saved a Gemini key), and Anansi tells you which. Switched off, Anansi stops and tells you.</p>
+<p class="hint">When the model you picked is at its limit or overloaded, the next best Gemini model takes over (also for Groq, if you saved a Gemini key), and Athena tells you which. Switched off, Athena stops and tells you.</p>
 <label>Let the smallest model click too<input data-set="smallModel" type="checkbox"></label>
-<p class="hint">Only when all the good ones are at their limit. It works, but it misses more and misunderstands more. Switched off, Anansi tells you that the limit is reached instead.</p>
+<p class="hint">Only when all the good ones are at their limit. It works, but it misses more and misunderstands more. Switched off, Athena tells you that the limit is reached instead.</p>
 <label>Ask before one request uses more than<select data-set="requestLimit"><option value="50000">50,000 tokens</option><option value="200000">200,000 tokens</option><option value="500000">500,000 tokens</option><option value="0">No limit</option></select></label>
 <p class="hint">For step by step. Gemini Live cannot be paused this way.</p>
 <h2>Web search</h2>
@@ -60,43 +69,43 @@ a { color: var(--gold); }
 <p class="hint">The other one steps in when the first fails or finds nothing. Research uses both. Each search or test uses credits of that service. Get keys at <a href="https://context.dev" target="_blank">context.dev</a> and <a href="https://www.firecrawl.dev" target="_blank">firecrawl.dev</a>.</p>
 <h2>AI use today</h2>
 <div id="usage"></div>
-<p class="hint">Counts from the AI services, in tokens. About 750 words make 1000 tokens. Requests done without AI cost nothing. When a simple request such as "open my grades" worked the same way twice, Anansi repeats it without AI. <a href="#" id="forget">Forget those</a></p>
+<p class="hint">Counts from the AI services, in tokens. About 750 words make 1000 tokens. Requests done without AI cost nothing. When a simple request such as "open my grades" worked the same way twice, Athena repeats it without AI. <a href="#" id="forget">Forget those</a></p>
 <h2>Voice</h2>
 <label>Listen for its name<input data-set="alwaysListen" type="checkbox"></label>
-<p class="hint">Say "Anansi" and what you want, or what you want and then "Anansi". Until it hears its name it stays asleep: Windows listens for the name on this computer, and nothing goes to Gemini. Switched off, use the shortcut or the microphone button. Say "Anansi, go to sleep" to stop it from listening.</p>
+<p class="hint">Say "Athena" and what you want, or what you want and then "Athena". It still answers to "Anansi" too. Until it hears its name it stays asleep: Windows listens for the name on this computer, and nothing goes to Gemini. Switched off, use the shortcut or the microphone button. Say "Athena, go to sleep" to stop it from listening.</p>
 <label>Wait for a reply<input data-set="followUp" type="checkbox"></label>
 <p class="hint">After an answer it listens for 8 more seconds, so you can say "yes" or ask something else without the name.</p>
 <label>Conversation<select data-set="conversation"><option value="button">Opens with the button, the shortcut or "let's talk"</option><option value="always">Opens when I say its name too</option><option value="off">Never. I say its name every time</option></select></label>
 <p class="hint">In a conversation you do not have to say its name. The microphone stays on, and a small island at the top shows that. It ends when you say "go to sleep" or "that's all", press the shortcut, press Esc twice or lock the computer.</p>
 <label>Ends by itself after<select data-set="conversationMinutes"><option value="1">1 minute without a word to it</option><option value="3">3 minutes without a word to it</option><option value="10">10 minutes without a word to it</option></select></label>
-<label>Work out if I mean Anansi<input data-set="judge" type="checkbox"></label>
+<label>Work out if I mean Athena<input data-set="judge" type="checkbox"></label>
 <p class="hint">Without its name, each thing that is said is checked first. The recording of it, a small picture of your screen and the last few lines of the conversation go to Gemini's smallest model, about 1,000 tokens each time. What was meant for somebody else is dropped. This cannot tell who is speaking, so sending, buying and deleting always ask on the screen. While another app uses the microphone, such as a call, it only listens for its name.</p>
 <label>Ask before using my memory out loud<input data-set="askMemory" type="checkbox"></label>
 <p class="hint">Anybody in the room can ask it something. The first time in ten minutes that a spoken request needs your Supermemory, it asks on the screen.</p>
-<div class="row"><span>Practise its name</span><div class="key"><button id="practise">Start</button><small id="practise-note" role="status">Say "Anansi" five times, the way you normally do. It sets how sure Windows has to be with your voice and microphone.</small></div></div>
+<div class="row"><span>Practise its name</span><div class="key"><button id="practise">Start</button><small id="practise-note" role="status">Say "Athena" five times, the way you normally do. It sets how sure Windows has to be with your voice and microphone.</small></div></div>
 <label>Microphone<select id="micId"></select></label>
 <p class="hint">Windows listens for the name with the microphone that is set as the default in its sound settings. If you pick another one here, make it the default there too.</p>
 <label>Spoken replies<input data-set="voiceReplies" type="checkbox"></label>
 <label>Voice<select data-set="voiceName"><option value="">Gemini's own choice</option><option>Puck</option><option>Charon</option><option>Kore</option><option>Fenrir</option><option>Aoede</option><option>Leda</option><option>Orus</option><option>Zephyr</option></select></label>
 <label>Dictation keys<select data-set="dictateKeys"><option value="off">Off</option><option value="ctrl+shift">Hold Ctrl + Shift</option><option value="ctrl+win">Hold Ctrl + Windows</option><option value="ctrl+alt">Hold Ctrl + Alt</option><option value="right ctrl">Hold right Ctrl</option><option value="f8">Hold F8</option><option value="f9">Hold F9</option></select></label>
-<p class="hint">Optional. Hold them in any app and speak, and the words are typed where your cursor is. You can also say "Anansi, type" and what to write.</p>
+<p class="hint">Optional. Hold them in any app and speak, and the words are typed where your cursor is. You can also say "Athena, type" and what to write.</p>
 <label>Dictation style<select data-set="dictateStyle"><option value="raw">Word for word</option><option value="light">Without "um" and repeats</option><option value="polished">Polished sentences</option></select></label>
 <label class="top">Names and words to know<textarea data-set="dictionary" data-lines placeholder="One per line: friends, teams, games, teachers"></textarea></label>
-<p class="hint">Anansi listens for these, so names that it gets wrong now are heard and spelled right. The apps and windows you have open are added by themselves.</p>
+<p class="hint">Athena listens for these, so names that it gets wrong now are heard and spelled right. The apps and windows you have open are added by themselves.</p>
 <h2>Memory</h2>
 <div class="row"><span>Supermemory</span><div class="key"><button id="super">Connect Supermemory</button><small id="super-note" role="status"></small></div></div>
-<p class="hint">Anansi keeps its own base there, a space called "anansi", apart from what your other AI apps save. It only reads those. You sign in on Supermemory's own page in your browser. What it finds goes to Gemini with your request.</p>
+<p class="hint">Athena keeps its own base there, a space called "anansi" after its name from before, apart from what your other AI apps save. It only reads those. You sign in on Supermemory's own page in your browser. What it finds goes to Gemini with your request.</p>
 <label>Learn from chats<input data-set="learnFromChats" type="checkbox"></label>
 <p class="hint">When a chat goes quiet, Gemini picks out the few details that matter later. Passwords and codes are left out. Everything it noted is listed here, and Forget also takes it out of Supermemory.</p>
 <div id="facts" class="rows"></div>
-<div class="key"><input id="fact" type="text" maxlength="240" placeholder="Something Anansi should always know"><button id="add-fact">Remember</button></div>
-<p class="hint">Lessons from your corrections. Anansi checks them before similar tasks and saves them to Supermemory when it is connected.</p>
+<div class="key"><input id="fact" type="text" maxlength="240" placeholder="Something Athena should always know"><button id="add-fact">Remember</button></div>
+<p class="hint">Lessons from your corrections. Athena checks them before similar tasks and saves them to Supermemory when it is connected.</p>
 <div id="lessons" class="rows"></div>
 <label>Your city<input data-set="place" type="text" placeholder="For weather and places nearby"></label>
 <label>Keep conversations<input data-set="keepHistory" type="checkbox"></label>
 <p class="hint">On this computer only. They are in the drawer at the left edge of the screen. <a href="#" id="clear-chats">Delete all conversations</a></p>
 <h2 id="prompts">Scheduled prompts</h2>
-<p><small>Anansi does these by itself at the time you pick, such as "Look at Canvas and tell me what is due tomorrow". You can also just say it: "Anansi, every weekday at 7 tell me the weather". Anansi has to be running and the computer on, awake and unlocked. <span id="starts" hidden>Anansi does not start with Windows now, so it only runs these after you open it. <a href="#" id="start-too">Start it with Windows</a></span></small></p>
+<p><small>Athena does these by itself at the time you pick, such as "Look at Canvas and tell me what is due tomorrow". You can also just say it: "Athena, every weekday at 7 tell me the weather". Athena has to be running and the computer on, awake and unlocked. <span id="starts" hidden>Athena does not start with Windows now, so it only runs these after you open it. <a href="#" id="start-too">Start it with Windows</a></span></small></p>
 <div id="prompt-list" class="rows"></div>
 <form id="prompt-form" class="form">
 <label class="top">What to do<textarea id="p-text" maxlength="2000" placeholder="In full words, the way you would ask it" required></textarea></label>
@@ -106,11 +115,11 @@ a { color: var(--gold); }
 <label>If the computer was off<select id="p-missed"><option value="ask">Show me a card, and I decide</option><option value="run">Do it as soon as the computer is back</option><option value="skip">Leave that time out</option></select></label>
 <label>Read the answer out loud<input id="p-aloud" type="checkbox"></label>
 <label>It may press Send<input id="p-send" type="checkbox"></label>
-<p class="hint">Only if the job is to send or post something. Switched off, Anansi shows you a card first. Buying and deleting always ask.</p>
+<p class="hint">Only if the job is to send or post something. Switched off, Athena shows you a card first. Buying and deleting always ask.</p>
 <div class="row"><span></span><div class="key"><button id="p-save">Add</button><button id="p-cancel" type="button" hidden>Cancel</button><small id="p-error" role="status"></small></div></div>
 </form>
 <h2 id="watching-for">Watching for you</h2>
-<p><small>Say "Anansi, when the download finishes, open it" or "tell me when the game ends". It can notice an app or window that opens or closes, words that appear or disappear in a window, a new file in Downloads, Desktop or Documents, a chat that has finished its reply, and anything else that can be seen on the screen. Only the last kind uses the AI, and only while the screen changes. Nothing is ever watched that you did not ask for.</small></p>
+<p><small>Say "Athena, when the download finishes, open it" or "tell me when the game ends". It can notice an app or window that opens or closes, words that appear or disappear in a window, a new file in Downloads, Desktop or Documents, a chat that has finished its reply, and anything else that can be seen on the screen. Only the last kind uses the AI, and only while the screen changes. Nothing is ever watched that you did not ask for.</small></p>
 <div id="watches" class="rows"></div>
 <form id="chat-form" class="form">
 <label>Watch this chat<select id="c-chat"></select></label>
@@ -124,7 +133,7 @@ a { color: var(--gold); }
 </form>
 <h2>Reminders</h2><div id="reminders" class="rows"></div>
 <h2>Connected apps</h2>
-<p><small>Anansi can use other services that speak MCP. Leave the key empty to sign in with your browser. Only connect services you trust, because they receive what Anansi sends them.</small></p>
+<p><small>Athena can use other services that speak MCP. Leave the key empty to sign in with your browser. Only connect services you trust, because they receive what Athena sends them.</small></p>
 <div id="apps" class="rows"></div>
 <div id="new-app"><input id="app-name" type="text" placeholder="Name"><input id="app-url" type="text" placeholder="https://..." spellcheck="false"><input id="app-key" type="password" placeholder="Key, or empty" autocomplete="off"><button id="connect">Connect</button></div><p id="app-note" role="status"></p>
 <h2 id="golem">Golem</h2>
@@ -133,13 +142,13 @@ a { color: var(--gold); }
 <div class="row" id="golem-forget-row" hidden><span></span><div class="key"><button id="golem-forget">Forget these notes</button></div></div>
 <h2>How it works</h2>
 <label>Pointer speed<select data-set="speed"><option value="deliberate">Deliberate</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select></label>
-<label>Anansi has its own pointer<input data-set="ownMouse" type="checkbox"></label>
-<p class="hint">You keep your mouse and keyboard while Anansi works. Windows has only one real pointer, so Anansi borrows it for a moment to click and puts it straight back.</p>
+<label>Athena has its own pointer<input data-set="ownMouse" type="checkbox"></label>
+<p class="hint">You keep your mouse and keyboard while Athena works. Windows has only one real pointer, so Athena borrows it for a moment to click and puts it straight back.</p>
 <label>Ask before<select data-set="approvals"><option value="risky">Sending, deleting, buying and similar</option><option value="every">Every action</option></select></label>
 <label>Terminal commands<input data-set="terminal" type="checkbox"></label>
-<p class="hint">Only when you ask for the terminal or a command. Anansi shows you a command it wrote itself, or one that is hard to undo, before running it.</p>
+<p class="hint">Only when you ask for the terminal or a command. Athena shows you a command it wrote itself, or one that is hard to undo, before running it.</p>
 <label>Shortcut<input data-set="hotkey" type="text" spellcheck="false"></label>
-<p class="hint">Listens without the name, and opens a conversation if you allow that above. While Anansi works or talks, it stops it. The big view opens only when you press the mouse against the top edge of the screen, over Anansi.</p>
+<p class="hint">Listens without the name, and opens a conversation if you allow that above. While Athena works or talks, it stops it. The big view opens only when you press the mouse against the top edge of the screen, over Athena.</p>
 <label>See-through glass<input data-set="liveGlass" type="checkbox"></label>
 <p class="hint">The island bends the screen behind it like real glass. Switch it off to save power.</p>
 <label>Start with Windows<input data-set="startWithWindows" type="checkbox"></label>
@@ -150,6 +159,13 @@ a { color: var(--gold); }
 <label>Watch the screen<input data-set="watching" type="checkbox"></label>
 <p class="hint">Keeps up to the last 5 minutes in memory, never on disk. Pictures go to the AI only while you are connected.</p>
 <label class="top">Never look at<textarea data-set="privateApps" data-lines></textarea></label>
-<p class="hint">One app or window name per line. Anansi stops looking while one of these is in front.</p>
-<h2>Scripts</h2><p><small>Type / in the panel to run one. Ask Anansi to "save that as a script" to add your own.</small></p><div id="list"></div>
+<p class="hint">One app or window name per line. Athena stops looking while one of these is in front.</p>
+<h2 id="scripts">Scripts</h2>
+<p><small>Ask for the same job for many things, such as "rename these 40 files" or "do this for every row". Athena does the first one itself, writes a script from exactly that, and the script does the rest, without AI. It looks at every one and stops when one is different. Scripts stay on this computer and hold no passwords.</small></p>
+<h3>Your scripts</h3>
+<div id="own"></div>
+<h3>Done lately</h3>
+<div id="lately" class="rows"></div>
+<h3>Ready-made</h3>
+<p><small>Type / in the big view to run one.</small></p><div id="list"></div>
 <script src="settings.js"></script></html>

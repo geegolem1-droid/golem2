@@ -1,10 +1,10 @@
-// What Golem told Anansi: how to find things in Golem, and a short note about each project that Golem's team finished.
+// What Golem told Athena: how to find things in Golem, and a short note about each project that Golem's team finished.
 // The notes are only used while Golem itself is open and unlocked. How Golem works is no secret and can always be used.
 const { Kept, isSecret } = require('./keep');
 const { withoutSecrets } = require('./chat');
 const MOST_NOTES = 30, LONGEST_NOTE = 6000, LONGEST_GUIDE = 400000;
 const plain = (t, most) => String(t ?? '').replace(/\r/g, '').trim().slice(0, most);
-const SMALL = new Set('the a an of in on to is it and or for my me i do does how where what can you with from that this open show find golem anansi'.split(' '));
+const SMALL = new Set('the a an of in on to is it and or for my me i do does how where what can you with from that this open show find golem athena anansi'.split(' '));
 const wordsOf = (t) => [...new Set(String(t).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [])].filter((w) => !SMALL.has(w));
 
 class Golem extends Kept {

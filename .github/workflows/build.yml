@@ -63,7 +63,7 @@ jobs:
         run: npm run test:e2e
         env: { E2E_AT_ONCE: "${{ github.event.repository.private && 1 || 2 }}", E2E_PART: "${{ matrix.part }}/${{ github.event.repository.private && 5 || 2 }}", E2E_PATIENCE: "${{ github.event.repository.private && 2 || 1 }}" }
       # Last, because it moves the real mouse and opens windows, which the app tests above would notice.
-      - name: Anansi, packed for the installer, and its own tests
+      - name: Athena, packed for the installer, and its own tests
         if: ${{ matrix.part == 2 }}
         run: |
           npm run anansi
@@ -71,7 +71,7 @@ jobs:
           npm --prefix anansi audit --omit=dev
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm --prefix anansi test
-      - name: Golem puts Anansi in place on real Windows
+      - name: Golem puts Athena in place on real Windows
         if: ${{ matrix.part == 2 }}
         timeout-minutes: 8
         run: npm run test:anansi

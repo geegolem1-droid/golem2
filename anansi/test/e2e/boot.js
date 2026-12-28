@@ -23,13 +23,15 @@ process.on('unhandledRejection', (e) => { console.log('UNHANDLED', e?.stack || e
   const google = await start();
   process.env.ANANSI_GEMINI_URL = google.url;
   process.env.ANANSI_TEST_NATIVE = path.join(__dirname, 'native-linux.js');
+  process.env.ANANSI_TEST_HOME = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'athena-home-')), 'me');
+  for (const d of ['Desktop', 'Downloads', 'Documents', 'Pictures', 'Music', 'Videos']) fs.mkdirSync(path.join(process.env.ANANSI_TEST_HOME, d), { recursive: true });
   const data = app.getPath('userData');
   if (process.env.ANANSI_LIVE_GLASS) delete process.env.ANANSI_TEST_GLASS;
   require('../../dist/main.js');
   await app.whenReady();
   const win = (title) => BrowserWindow.getAllWindows().find((w) => w.getTitle() === title);
-  const panel = await until('the panel', () => win('Anansi'), 15000);
-  const senses = await until('the senses', () => win('Anansi senses'), 15000);
+  const panel = await until('the panel', () => win('Athena'), 15000);
+  const senses = await until('the senses', () => win('Athena senses'), 15000);
   await sleep(2500);
   const js = (w, code) => w.webContents.executeJavaScript(code);
   const P = (code) => js(panel, code);
@@ -37,7 +39,7 @@ process.on('unhandledRejection', (e) => { console.log('UNHANDLED', e?.stack || e
   await js(senses, `window.fakeView = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }); fakeView.getContext('2d').fillRect(0, 0, 640, 480);
     navigator.mediaDevices.getUserMedia = async (c) => { if (c.video) return fakeView.captureStream(15); return new AudioContext().createMediaStreamDestination().stream; }; 1`);
   await P("anansi.call('set-key', 'gemini', 'test-key')");
-  for (const w of BrowserWindow.getAllWindows()) if (w.getTitle() === 'Anansi settings') w.close();
+  for (const w of BrowserWindow.getAllWindows()) if (w.getTitle() === 'Athena settings') w.close();
   const native = globalThis.practice, { state } = native;
   const W = screen.getPrimaryDisplay().bounds.width, mid = Math.round(W / 2);
   const mode = () => P("big ? 'big' : island || 'flat'");
@@ -50,9 +52,9 @@ process.on('unhandledRejection', (e) => { console.log('UNHANDLED', e?.stack || e
   const asleep = () => until('sleep', async () => !(await P('state.called')) && (await mode()) === 'flat', 14000);
   const sentAudio = () => google.heard.filter((m) => m.realtimeInput?.audio).length;
   const page = async (title, body, { x: a = 100, y: b = 200, w = 500, h = 360, process: p } = {}) => {
-    const o = new BrowserWindow({ x: a, y: b, width: w, height: h, title: `Anansi practice ${title}`, frame: false, webPreferences: { backgroundThrottling: false } });
+    const o = new BrowserWindow({ x: a, y: b, width: w, height: h, title: `Athena practice ${title}`, frame: false, webPreferences: { backgroundThrottling: false } });
     if (p) o.anansiProcess = p;
-    await o.loadURL(`data:text/html,${encodeURIComponent(`<title>Anansi practice ${title}</title><style>body{margin:0;font:15px sans-serif;background:#f4f4f4}</style>${body}`)}`);
+    await o.loadURL(`data:text/html,${encodeURIComponent(`<title>Athena practice ${title}</title><style>body{margin:0;font:15px sans-serif;background:#f4f4f4}</style>${body}`)}`);
     native.focus(o.id); await sleep(250);
     return o;
   };

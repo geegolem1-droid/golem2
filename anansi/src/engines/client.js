@@ -71,7 +71,7 @@ function fromGroq(d, json) {
 }
 var GROQ = "https://api.groq.com/openai/v1";
 async function groqFetch(path2, { key, base, body, signal }) {
-  const res = await fetch(`${base || GROQ}${path2}`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${key}`, "user-agent": "Anansi", ...body ? { "content-type": "application/json" } : {} }, body: body && JSON.stringify(body), redirect: "error", signal });
+  const res = await fetch(`${base || GROQ}${path2}`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${key}`, "user-agent": "Athena", ...body ? { "content-type": "application/json" } : {} }, body: body && JSON.stringify(body), redirect: "error", signal });
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
   const wait = Number(res.headers.get("retry-after"));

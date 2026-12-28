@@ -1,6 +1,6 @@
 var { Kept, isSecret } = require('./keep');
 var NAME2 = "Supermemory";
-var SPACE2 = "anansi";
+var SPACE2 = "anansi"; // The name of its space from before. Another one would leave behind what is already in there.
 var URL_ = process.env.ANANSI_SUPERMEMORY_URL || "https://mcp.supermemory.ai/mcp";
 var FRESH = 10 * 60 * 1e3;
 var LONGEST = 1400;
@@ -13,7 +13,7 @@ var LongTerm2 = class extends Kept {
   constructor(connections2, file, onChange = () => {
   }) {
     super(file, { docs: {}, out: [], gone: [] });
-    const renamed = (text) => text.replace(/for (?:Athena|Nana),/g, "for Anansi,").replace(/chat with (?:Athena|Nana) on/g, "chat with Anansi on");
+    const renamed = (text) => text.replace(/for (?:Anansi|Nana),/g, "for Athena,").replace(/chat with (?:Anansi|Nana) on/g, "chat with Athena on");
     this.space = this.data.space ||= Object.keys(this.data.docs).length || this.data.gone.length ? "athena" : SPACE2;
     this.data.docs = Object.fromEntries(Object.entries(this.data.docs).map(([text, doc]) => [renamed(text), doc]));
     this.data.out = this.data.out.map(renamed);
@@ -55,7 +55,7 @@ var LongTerm2 = class extends Kept {
     if (general.status === "fulfilled") this.general = general.value === this.profile ? "" : general.value;
     if (own.status === "rejected" && general.status === "rejected") this.readAt = now - FRESH + 6e4;
   }
-  // Anansi's own base first, then what the person's other AI apps know.
+  // Athena's own base first, then what the person's other AI apps know.
   async search(query) {
     const q = String(query || "").slice(0, 1e3);
     const [own, general] = await Promise.allSettled([
@@ -64,7 +64,7 @@ var LongTerm2 = class extends Kept {
       this.call("search_memory", { query: q, limit: 8 })
     ]);
     if (own.status === "rejected" && general.status === "rejected") throw own.reason;
-    return [["Anansi's own base", own], ["From the person's other AI apps", general]].filter(([, r2]) => r2.status === "fulfilled").map(([title2, r2]) => `${title2}
+    return [["Athena's own base", own], ["From the person's other AI apps", general]].filter(([, r2]) => r2.status === "fulfilled").map(([title2, r2]) => `${title2}
 ${r2.value}`).join("\n\n");
   }
   has(text) {

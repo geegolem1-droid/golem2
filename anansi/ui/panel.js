@@ -18,7 +18,7 @@ let sentAt = 0;
 // Only a mouse that is pressed against the top edge makes it big, which src/edge.js decides, and nothing else does.
 const FLAT = { w: 128, h: 7, r: 4, gap: 0, dim: 0, gold: 0 };
 const ISLAND = { w: 132, h: 36, r: 18, gap: 7, dim: 0, gold: 0 };
-const OPEN = { w: 74, h: 25, r: 12.5, gap: 7, dim: 0, gold: 0 }; // A conversation is open, and nothing is being said to Anansi.
+const OPEN = { w: 74, h: 25, r: 12.5, gap: 7, dim: 0, gold: 0 }; // A conversation is open, and nothing is being said to Athena.
 const glass = new Glass($('glass'));
 const EDGE = 15, BELOW = 15; // Room around it for the shadow and the curves at the edge.
 let big = false, island = '', target = FLAT, window_ = '';
@@ -33,7 +33,7 @@ const spring = new Spring({ ...FLAT }, (now, done) => {
   if (done) fit(target.w, target.h + target.gap);
 });
 function widthNow() {
-  const wide = !$('exchange').hidden || ['approval', 'reminder', 'trouble', 'setup', 'super', 'lesson', 'displays', 'log', 'menu', 'watches'].some((id) => !$(id).hidden);
+  const wide = !$('exchange').hidden || ['approval', 'reminder', 'trouble', 'setup', 'super', 'lesson', 'repeat', 'displays', 'log', 'menu', 'watches'].some((id) => !$(id).hidden);
   if (wide) return 470;
   if (!$('extras').hidden) return 470;
   ruler.font = getComputedStyle($('box')).font;
@@ -119,7 +119,7 @@ function stretch() {
 }
 function line() {
   const keys = hotkey ? hotkey.replace(/Control|CommandOrControl/g, 'Ctrl') : '';
-  const open = state.staying ? leftOut ? `Listening. Left out ${leftOut} ${leftOut === 1 ? 'thing' : 'things'} not meant for me${leftWhy ? `, because ${leftWhy}` : ''}` : 'Listening. Say "go to sleep" to end' : state.called ? 'Listening…' : state.voice ? 'Say "Anansi", or type' : keys ? `Press ${keys} to talk, or type` : 'Ask Anansi';
+  const open = state.staying ? leftOut ? `Listening. Left out ${leftOut} ${leftOut === 1 ? 'thing' : 'things'} not meant for me${leftWhy ? `, because ${leftWhy}` : ''}` : 'Listening. Say "go to sleep" to end' : state.called ? 'Listening…' : state.voice ? 'Say "Athena", or type' : keys ? `Press ${keys} to talk, or type` : 'Ask Athena';
   const text = dictating ? { listening: 'Writing down what you say', writing: 'Writing…' }[dictating] : {
     off: hotkey === null && !state.called ? 'Shortcut taken. Pick another in Settings.' : open,
     connecting: state.called ? 'Listening…' : 'Connecting…', ready: open, thinking: 'Thinking…', working: action || 'Working…',
@@ -137,7 +137,7 @@ function render() {
   $('shell').classList.toggle('hears', !thinks && (state.called || dictating === 'listening'));
   $('mic').setAttribute('aria-pressed', state.called);
   $('mic').classList.toggle('off', !state.voice && !state.called); // The line through it means that it does not even hear its name.
-  $('mic').title = state.staying ? 'The microphone is on. Press to end the conversation.' : state.called ? 'Anansi is listening. Press to stop.' : 'Press to talk without saying the name';
+  $('mic').title = state.staying ? 'The microphone is on. Press to end the conversation.' : state.called ? 'Athena is listening. Press to stop.' : 'Press to talk without saying the name';
   $('mic').setAttribute('aria-label', state.called ? 'Stop listening' : 'Listen now');
   const stoppable = ['working', 'thinking', 'approval'].includes(state.status) || (state.status === 'connecting' && !state.called) || !!background;
   $('stop').hidden = !stoppable;
@@ -146,11 +146,11 @@ function render() {
 
 // ---------- What was said ----------
 let part = null; // The message still being written, so new pieces join it.
-let full = ''; // The whole answer as Anansi wrote it.
+let full = ''; // The whole answer as Athena wrote it.
 let question = '';
 function forget() { $('exchange').hidden = true; resize(); }
 function begin(text) {
-  if (!$('super-yes').disabled) $('super').hidden = true; // Asked again the next time Anansi starts.
+  if (!$('super-yes').disabled) $('super').hidden = true; // Asked again the next time Athena starts.
   question = text; full = '';
   $('said').textContent = text;
   $('answer').replaceChildren(); $('sources').replaceChildren(); $('sources').hidden = true; $('after').hidden = true;
@@ -294,7 +294,7 @@ function drawDisplays(list) {
   list.forEach((d, i) => {
     const [view, name, note] = cards[i].children;
     cards[i].className = d.looking ? 'on' : '';
-    cards[i].title = 'Let Anansi look at this display';
+    cards[i].title = 'Let Athena look at this display';
     if (d.picture) {
       const img = view.firstElementChild || document.createElement('img');
       img.alt = `Display ${d.n} now`;
@@ -303,7 +303,7 @@ function drawDisplays(list) {
       if (!img.isConnected) view.replaceChildren(img);
     } else { view.className = 'none'; view.textContent = d.hidden ? 'Private app showing' : 'No picture'; }
     name.textContent = `${d.n}. ${d.name || 'Display'}${d.side === 'main' ? ' (main)' : ''}`;
-    note.textContent = d.looking ? 'Anansi is looking here' : `${d.width} × ${d.height}`;
+    note.textContent = d.looking ? 'Athena is looking here' : `${d.width} × ${d.height}`;
   });
 }
 async function showDisplays(on) {
@@ -329,10 +329,43 @@ H.on('approval', (a) => {
   if (!a) return;
   $('ap-action').textContent = a.action;
   $('ap-reason').textContent = a.reason;
+  $('ap-list').hidden = !a.list?.length;
+  $('ap-list').replaceChildren(...(a.list || []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('ap-list').scrollTop = 0;
   // A short pause, so a click already on its way cannot approve something unread.
   $('allow').disabled = true;
   setTimeout(() => { if (pending?.id === a.id) $('allow').disabled = false; }, 1200);
 });
+// The same job for many things: how far the script is, what it does, and what did not work.
+let repeat = null;
+function showRepeat(r) {
+  const fresh = r?.id !== repeat?.id; repeat = r;
+  $('repeat').hidden = !r || r.state === 'off';
+  if (!r) return resize();
+  const by = { first: 'Doing the first one by hand', running: r.now ? `Now: ${r.now}` : 'Running the script', hand: r.now ? `"${r.now}" is different, so it is done by hand` : 'One is done by hand', stopped: `Stopped${r.why ? `, because ${r.why}` : ''}. ${r.left} still to do`, done: r.failed ? `Done, except ${r.failed}` : r.skipped ? `Done. ${r.skipped} left out` : 'All done', undone: 'Taken back' };
+  $('repeat').querySelector('strong').textContent = r.what;
+  $('rp-count').textContent = `${r.done} of ${r.total}`;
+  $('rp-bar').firstElementChild.style.transform = `scaleX(${r.total ? r.done / r.total : 0})`;
+  $('rp-bar').setAttribute('aria-valuemax', r.total); $('rp-bar').setAttribute('aria-valuenow', r.done);
+  $('repeat').dataset.state = r.state;
+  $('rp-now').textContent = by[r.state] || '';
+  const items = (list) => list.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; });
+  $('rp-steps').replaceChildren(...items(r.steps));
+  if (fresh || !r.steps.length) { $('rp-steps').hidden = true; $('rp-show').setAttribute('aria-expanded', false); $('rp-show').textContent = 'Show the script'; }
+  $('rp-bad').hidden = !r.bad.length || r.state === 'running'; $('rp-bad').replaceChildren(...items(r.bad.map((b) => `${b.label}: ${b.note}`)));
+  const still = ['stopped', 'done', 'undone'].includes(r.state), more = r.state === 'stopped' && r.left > 0;
+  $('rp-show').hidden = !r.steps.length; $('rp-stop').hidden = !['running', 'first', 'hand'].includes(r.state); $('rp-go').hidden = !(more || still && r.failed);
+  $('rp-go').textContent = more ? 'Go on' : r.only ? 'Try again' : `Do ${r.failed === 1 ? 'that one' : 'those'} again`; $('rp-undo').hidden = !still || !r.undo; $('rp-save').hidden = r.state !== 'done' || !!r.saved || !r.steps.length || r.failed > r.done; $('rp-close').hidden = !still;
+  resize();
+}
+H.on('repeat', showRepeat);
+const press = async (act, more) => { const r = await H.call('repeat', repeat.id, act, more); if (r?.error) { $('rp-now').textContent = r.error; resize(); } return r; };
+$('rp-show').onclick = () => { const on = $('rp-steps').hidden; $('rp-steps').hidden = !on; $('rp-show').setAttribute('aria-expanded', on); $('rp-show').textContent = on ? 'Hide the script' : 'Show the script'; resize(); };
+$('rp-stop').onclick = () => H.call('stop');
+$('rp-go').onclick = () => press(repeat.left ? 'go-on' : 'retry');
+$('rp-undo').onclick = () => press('undo');
+$('rp-close').onclick = () => press('close');
+$('rp-save').onclick = async () => { const r = await press('save'); if (r && !r.error) { $('rp-save').hidden = true; $('rp-now').textContent = 'Saved. It is in Settings, under Scripts.'; resize(); } };
 const waiting = [];
 function remind() {
   const r = waiting[0];
@@ -340,7 +373,7 @@ function remind() {
   if (!r) return;
   const [words, when] = $('reminder').children;
   words.textContent = r.text;
-  when.textContent = `${r.job ? 'Anansi was going to do this' : 'Reminder'}${r.missed ? ', missed at ' : ', '}${new Date(r.at).toLocaleString([], r.missed ? { weekday: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' })}${waiting.length > 1 ? `. ${waiting.length - 1} more` : ''}`;
+  when.textContent = `${r.job ? 'Athena was going to do this' : 'Reminder'}${r.missed ? ', missed at ' : ', '}${new Date(r.at).toLocaleString([], r.missed ? { weekday: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' })}${waiting.length > 1 ? `. ${waiting.length - 1} more` : ''}`;
   $('later').textContent = r.job ? 'Skip it' : 'In 10 minutes';
   $('done').textContent = r.job ? 'Do it now' : 'Done';
   resize();
@@ -371,7 +404,7 @@ $('super-yes').onclick = async () => {
   const r = await H.call('connect-supermemory');
   $('super-yes').disabled = false;
   if (r.error) { words.textContent = r.error; $('super-yes').textContent = 'Try again'; return; }
-  words.textContent = 'Connected. Anansi uses it from now on.'; $('super-yes').hidden = true; $('super-no').hidden = true;
+  words.textContent = 'Connected. Athena uses it from now on.'; $('super-yes').hidden = true; $('super-no').hidden = true;
   setTimeout(() => { $('super').hidden = true; }, 4000);
 };
 H.on('mic-trouble', async (on) => {

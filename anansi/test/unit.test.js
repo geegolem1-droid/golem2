@@ -31,7 +31,7 @@ test('only a mouse held against the very top of the screen opens the big view', 
   assert.equal(go(held({}, Math.floor(HOLD_MS / 60))), false, 'too short');
   assert.equal(go(held({ pressed: true })), false, 'a window being dragged');
   assert.equal(go([...held({ pressed: true }, 3), ...held({})]), false, 'still there after a drag');
-  assert.equal(go(held({ busy: true })), false, 'Anansi has the pointer');
+  assert.equal(go(held({ busy: true })), false, 'Athena has the pointer');
   assert.equal(go(Array.from({ length: 30 }, (_, i) => ({ x: 604 + i * 4 }))), false, 'sliding along the edge');
   assert.equal(go([...held({}, 4), { y: 9 }, ...held({}, 4)]), false, 'two short touches');
 });
@@ -80,22 +80,33 @@ test('the last seconds are kept, and no more', () => {
   r.clear(); assert.deepEqual(r.last(500), []);
 });
 test('the name is known however it was written down', () => {
+  for (const t of ['Athena, open Chrome', 'Hey Athina what is this', 'a Thena open it', 'Atheena', 'Ethena please', 'open my grades, Athena', 'uh theena stop', 'Athenah, hello', 'ATHENA!', 'the thena what time is it', 'Athena, was there any mail', 'Hey Athena was it raining']) assert.equal(wasCalled(t, true), true, t);
+  // The name from before 3.1.0 still works.
   for (const t of ['Anansi, open Chrome', 'Hey Ananzee what is this', 'Unnancy open it', 'Onansi', 'Ananci please', 'open my grades, Anansi', 'uh nansi stop', 'Anantsi, hello', 'ANANSI!']) assert.equal(wasCalled(t, true), true, t);
+  for (const t of ['Then a car came', 'The theme is war', 'We fly to Athens', 'Tina is my friend', 'Is there anything else', 'It was in the arena', 'Thin air', 'I think a lot', 'Athletic shoes', 'Ethan and Anna', 'Athenian democracy', 'Christina called', 'a thing or two', 'within a week']) assert.equal(wasCalled(t, true), false, t);
+  // History class and Percy Jackson are full of her.
+  for (const t of ['Athena was the goddess of wisdom', "Athena's temple is the Parthenon", 'The goddess Athena and Poseidon fought over Athens', 'Athena and Zeus', 'She is a daughter of Athena', 'Athena is the goddess of war']) assert.equal(wasCalled(t, true), false, t);
+  assert.equal(wasCalled('Athena was', false), null, 'not settled yet');
   for (const t of ['An answer is what I need', 'And see what happens then', 'I ate a banana', 'Finance is hard', 'There was an announcement', 'Hannah and Nathan are here', 'an ounce of gold', 'on and on', 'another one', 'Nancy is my friend', '']) assert.equal(wasCalled(t, true), false, t);
-  assert.equal(wasCalled('Nancy, open Chrome', true, true), true, 'Windows was fairly sure');
+  for (const t of ['Nancy, open Chrome', 'Tina, open Chrome', 'a theme, open Chrome', 'Athens open Chrome', 'Adina, stop']) assert.equal(wasCalled(t, true, true), true, `Windows was fairly sure: ${t}`);
+  for (const t of ['Time to go', 'Athletics is at four', 'Then we left', 'Teams is open']) assert.equal(wasCalled(t, true, true), false, t);
   assert.equal(wasCalled('open the', false), null, 'the name may still come');
   assert.equal(nameIn('nothing here'), false);
 });
 test('the call is taken off the request', () => {
+  assert.equal(withoutName('Hey Athena, open Chrome.'), 'open Chrome.');
+  assert.equal(withoutName('Open my grades, Athena.'), 'Open my grades');
   assert.equal(withoutName('Hey Anansi, open Chrome.'), 'open Chrome.');
-  assert.equal(withoutName('Open my grades, Anansi.'), 'Open my grades');
-  assert.equal(withoutName('Anansi.'), '');
+  assert.equal(withoutName('Open my grades Athena'), 'Open my grades');
+  assert.equal(withoutName('Athena, who was the goddess Athena?'), 'who was the goddess Athena?');
+  assert.equal(withoutName('Athena, write an essay about Athena'), 'write an essay about Athena');
+  assert.equal(withoutName('Athena.'), '');
   assert.equal(withoutName('Use the other window'), 'Use the other window');
 });
 test('sleep and stop are only taken for what they are', () => {
-  for (const t of ['go to sleep', 'Anansi, go into standby mode', 'stop listening', 'be quiet please']) assert.equal(asksForStandby(t), true, t);
+  for (const t of ['go to sleep', 'Athena, go into standby mode', 'Anansi go to sleep', 'a tina go to sleep', 'stop listening', 'be quiet please']) assert.equal(asksForStandby(t), true, t);
   for (const t of ['put the computer to sleep', 'I will go to sleep at ten']) assert.equal(asksForStandby(t), false, t);
-  for (const t of ['stop', 'Anansi, stop', 'cancel that', 'never mind', 'okay stop it now']) assert.equal(asksToStop(t), true, t);
+  for (const t of ['stop', 'Athena, stop', 'Anansi stop', 'stop it Athena', 'cancel that', 'never mind', 'okay stop it now']) assert.equal(asksToStop(t), true, t);
   for (const t of ['stop the music', "don't stop", 'cancel my subscription', 'when it stops tell me']) assert.equal(asksToStop(t), false, t);
 });
 test('the name helper keeps running after it heard the name, and is started again when it ends', async () => {
@@ -159,7 +170,7 @@ test('a new file counts when it is finished', async () => {
   fs.renameSync(path.join(w.dir, 'a.pdf.crdownload'), path.join(w.dir, 'a.pdf')); put('b.pdf'); put('empty.pdf', '');
   await w.pass(20000); assert.deepEqual(w.fired.map((f) => f[1]).sort(), ['a.pdf', 'b.pdf']);
 });
-test('the AI only looks when the screen has changed and Anansi is free', async () => {
+test('the AI only looks when the screen has changed and Athena is free', async () => {
   const w = watcher(); w.add({ kind: 'screen', what: 'The game is over', every_seconds: 10 });
   await w.pass(2000); assert.equal(w.looks, 1); w.moved = false; await w.pass(60000); assert.equal(w.looks, 1);
   w.moved = true; w.busy = true; await w.pass(60000); assert.equal(w.looks, 1);
@@ -255,7 +266,7 @@ test('reads several QR codes from one picture', () => {
 test('short commands need no AI', () => {
   const l = new ScriptLibrary({ get: () => [] });
   assert.equal(l.parseQuick('scan this QR code').name, 'scan_qr');
-  assert.equal(l.parseQuick('Anansi, scan the QR code on my screen').name, 'scan_qr');
+  assert.equal(l.parseQuick('Athena, scan the QR code on my screen').name, 'scan_qr');
   assert.equal(l.parseQuick('scan the document and email it'), null);
 });
 test('the page with your edits is a setting, and an update takes it over from the program before', () => {

@@ -1,5 +1,5 @@
-// The door between Anansi and Golem on this computer. It is a named pipe of Windows, which no web page and no other computer
-// can reach. Its name and a key are new every time Anansi starts, and they are kept in Anansi's own folder, which other
+// The door between Athena and Golem on this computer. It is a named pipe of Windows, which no web page and no other computer
+// can reach. Its name and a key are new every time Athena starts, and they are kept in Athena's own folder, which other
 // Windows accounts cannot read. Both sides prove that they know the key before anything else is said, and neither sends it.
 // What comes in can never click, type, send or approve anything: see DOES in src/main.js for the whole list.
 const net = require('node:net');
@@ -32,7 +32,7 @@ function lines(socket, onMessage, bad) {
 }
 
 class Link {
-  // dir: Anansi's own folder. does: { name: (values) => result }. onGolem(on): Golem came or went.
+  // dir: Athena's own folder. does: { name: (values) => result }. onGolem(on): Golem came or went.
   constructor({ dir, version, does, onGolem = () => {} }) { Object.assign(this, { dir, version, does, onGolem }); this.golem = null; this.sockets = new Set(); }
   async start() {
     this.key = randomBytes(32).toString('hex');
@@ -68,7 +68,7 @@ class Link {
       }
       const work = Object.hasOwn(this.does, m.do) ? this.does[m.do] : null;
       let reply;
-      try { if (!work) throw new Error('Anansi does not do that for Golem.'); reply = { id: m.id, ok: true, result: await work(m.with && typeof m.with === 'object' ? m.with : {}) ?? null }; } catch (e) { reply = { id: m.id, error: String(e?.message || e).split('\n')[0].slice(0, 300) }; }
+      try { if (!work) throw new Error('Athena does not do that for Golem.'); reply = { id: m.id, ok: true, result: await work(m.with && typeof m.with === 'object' ? m.with : {}) ?? null }; } catch (e) { reply = { id: m.id, error: String(e?.message || e).split('\n')[0].slice(0, 300) }; }
       say(reply);
     }, end);
     say({ v: 1, nonce });

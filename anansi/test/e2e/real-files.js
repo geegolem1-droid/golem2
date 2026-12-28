@@ -1,4 +1,4 @@
-// The same drag that Anansi uses, between two windows of a real file manager (pcmanfm), with real files.
+// The same drag that Athena uses, between two windows of a real file manager (pcmanfm), with real files.
 // Run it on a virtual screen: xvfb-run sh -c "openbox & sleep 1; node test/e2e/real-files.js"
 const { execFileSync, spawn } = require('node:child_process');
 const fs = require('node:fs');

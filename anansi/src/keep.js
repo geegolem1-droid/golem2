@@ -21,4 +21,6 @@ var Kept = class {
 };
 var SECRET = /\b(password|passcode|pass ?word|pin( code| number)?|cvv|cvc|social security|ssn|api ?key|secret key|private key|security code|one.?time code)\b|\b(?:\d[ -]?){13,19}\b|\b(sk|pk|ghp|gho|xox[abp]|AIza)[-_]?[A-Za-z0-9_-]{12,}/i;
 var isSecret = (text) => SECRET.test(String(text));
-module.exports = { Kept, isSecret };
+// For the steps and lists of scripts. A button called Pin is no secret, a pin with a number behind it is.
+var holdsSecret = (text) => isSecret(String(text).replace(/\bpin\b(?!\W{0,4}(is\b|code\b|number\b|\d))/gi, " "));
+module.exports = { Kept, isSecret, holdsSecret };

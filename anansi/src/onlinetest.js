@@ -3,12 +3,12 @@ var os = require("node:os");
 var path2 = require("node:path");
 var { execFile } = require("node:child_process");
 var { sleep: sleep2 } = require('./native');
-var PAGE = `<title>Anansi practice window</title><style>body{margin:0;background:#1240c8;color:#fff;font:20px Segoe UI}button,input,textarea{position:absolute;font-size:20px;box-sizing:border-box}button,input{width:240px;height:70px}</style>
-<p style="position:absolute;left:60px;top:40px">Anansi is testing itself. Please do not use the mouse or keyboard.</p>
+var PAGE = `<title>Athena practice window</title><style>body{margin:0;background:#1240c8;color:#fff;font:20px Segoe UI}button,input,textarea{position:absolute;font-size:20px;box-sizing:border-box}button,input{width:240px;height:70px}</style>
+<p style="position:absolute;left:60px;top:40px">Athena is testing itself. Please do not use the mouse or keyboard.</p>
 <button style="left:60px;top:220px" onclick="hits.push('green')">Green button</button><button style="left:340px;top:220px" onclick="hits.push('red')">Red button</button>
 <input style="left:60px;top:340px" aria-label="City" id="city"><input style="left:340px;top:340px" aria-label="Country" id="country">
 <textarea style="left:60px;top:460px;width:520px;height:120px" aria-label="Essay" id="essay"></textarea><script>window.hits=[]</script>`;
-var FACT = "This space is the own memory of Anansi, the person's desktop assistant.";
+var FACT = "This space is the own memory of Athena, the person's desktop assistant.";
 async function onlineTest2({ BrowserWindow: BrowserWindow2, screen: screen2, native: native2, reportFile, ask: ask2, talk, end, use, state, lookup: lookup2, longTerm: longTerm2, lessons: lessons2, chats: chats2, digest: digest2, memory: memory2 }) {
   const results = [];
   let out = "";
@@ -31,15 +31,15 @@ async function onlineTest2({ BrowserWindow: BrowserWindow2, screen: screen2, nat
   const need = (ok, message) => {
     if (!ok) throw new Error(message);
   };
-  const win = new BrowserWindow2({ ...screen2.getPrimaryDisplay().workArea, title: "Anansi practice window" });
+  const win = new BrowserWindow2({ ...screen2.getPrimaryDisplay().workArea, title: "Athena practice window" });
   await win.loadURL("data:text/html," + encodeURIComponent(PAGE));
   const js = (code) => win.webContents.executeJavaScript(code);
   const front = async () => {
-    const w = native2.windows().find((x2) => x2.title === "Anansi practice window");
+    const w = native2.windows().find((x2) => x2.title === "Athena practice window");
     if (w) native2.focus(w.hwnd);
     win.focus();
     await sleep2(500);
-    need(/^Anansi practice/.test(native2.foreground()?.title || ""), "Stopped, because the person is using the computer");
+    need(/^Athena practice/.test(native2.foreground()?.title || ""), "Stopped, because the person is using the computer");
   };
   const finished = async (ms = 9e4) => {
     const stop = Date.now() + ms;
@@ -53,7 +53,7 @@ async function onlineTest2({ BrowserWindow: BrowserWindow2, screen: screen2, nat
       }
       await sleep2(100);
     }
-    if (state.problems.length) throw Object.assign(new Error(`Anansi said: ${state.problems.join(" / ")}`), { limited: /limit|used up|out of credit/i.test(state.problems.join()) });
+    if (state.problems.length) throw Object.assign(new Error(`Athena said: ${state.problems.join(" / ")}`), { limited: /limit|used up|out of credit/i.test(state.problems.join()) });
   };
   const say2 = async (text) => {
     state.reset();
@@ -110,7 +110,7 @@ async function onlineTest2({ BrowserWindow: BrowserWindow2, screen: screen2, nat
     state.reset();
     await front();
     const wav = path2.join(os.tmpdir(), `anansi-practice-${process.pid}.wav`);
-    const code = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); $s.SetOutputToWaveFile('${wav}', $f); $s.Speak('Anansi, press the green button on this page.'); $s.Dispose()`;
+    const code = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); $s.SetOutputToWaveFile('${wav}', $f); $s.Speak('Athena, press the green button on this page.'); $s.Dispose()`;
     await new Promise((ok, no) => execFile("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", code], { windowsHide: true, timeout: 3e4 }, (e2) => e2 ? no(e2) : ok()));
     const sound = fs3.readFileSync(wav).subarray(44);
     fs3.rmSync(wav, { force: true });
@@ -145,8 +145,8 @@ async function onlineTest2({ BrowserWindow: BrowserWindow2, screen: screen2, nat
     return `${r2.sources.length} sources`;
   });
   await step("Supermemory keeps and finds things in its own space", async () => {
-    need(longTerm2.app, "Not connected: the person has not signed in to Supermemory in Anansi yet");
-    const there = async () => /own memory of Anansi|Anansi's own memory|desktop assistant/i.test(await longTerm2.call("search_memory", { query: "Anansi's own memory", namespace: longTerm2.space, searchMode: "memories", limit: 5 }));
+    need(longTerm2.app, "Not connected: the person has not signed in to Supermemory in Athena yet");
+    const there = async () => /own memory of Athena|Athena's own memory|desktop assistant/i.test(await longTerm2.call("search_memory", { query: "Athena's own memory", namespace: longTerm2.space, searchMode: "memories", limit: 5 }));
     if (await there()) return "was already there from before";
     longTerm2.put(FACT);
     for (let i2 = 0; i2 < 100 && (longTerm2.busy || longTerm2.data.out.length) && !longTerm2.problem; i2++) await sleep2(200);

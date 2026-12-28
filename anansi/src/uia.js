@@ -114,6 +114,18 @@ var ControlFinder2 = class {
   async apps() {
     return this.appList ||= await this.request("apps", {}, 15e3);
   }
+  // The folder that is open in File Explorer, and what is selected in it: the window in front, or else the one nearest to the front.
+  async folder(front, open = []) {
+    const list = [].concat(await this.request("folder", {}, 6e3) || []).map((f3) => ({ ...f3, picked: [].concat(f3.picked || []) }));
+    for (const hwnd of [front, ...open]) {
+      const mine = list.filter((f3) => f3.hwnd === hwnd);
+      // Tabs of one window have the same number. The one that is seen gives the window its name.
+      const seen = mine.length > 1 ? mine.filter((f3) => f3.title && (f3.title === f3.name || f3.title.startsWith(f3.name + " "))) : mine;
+      if (seen.length === 1) return { folder: seen[0].folder, picked: seen[0].picked };
+      if (mine.length > 1) throw new Error("More than one folder is open as tabs there, and it is not clear which one is meant. Ask for the name of the folder.");
+    }
+    return null;
+  }
   launch(app2) {
     return this.request("launch", { app: app2 }, 1e4);
   }

@@ -1,4 +1,4 @@
-# Anansi button finder. Reads one JSON request per line and writes one JSON reply per line.
+# Athena button finder. Reads one JSON request per line and writes one JSON reply per line.
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -478,6 +478,19 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       }
       'focused' { $out = Describe ($AE::FocusedElement) }
       'apps' { $out = @(Get-StartApps | ForEach-Object { @{ name = $_.Name; id = $_.AppID } }) }
+      'folder' {
+        # Every folder that is open in File Explorer, with what is selected in it.
+        if (-not ('Anansi.Title' -as [type])) { Add-Type -Namespace Anansi -Name Title -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);' }
+        $out = @((New-Object -ComObject Shell.Application).Windows() | ForEach-Object {
+          try {
+            $self = $_.Document.Folder.Self
+            if ($self -and $self.IsFileSystem) {
+              $t = New-Object System.Text.StringBuilder 400; [void][Anansi.Title]::GetWindowText([IntPtr][long]$_.HWND, $t, 400)
+              @{ hwnd = [long]$_.HWND; folder = "$($self.Path)"; name = "$($_.LocationName)"; title = $t.ToString(); picked = @($_.Document.SelectedItems() | Select-Object -First 2000 | ForEach-Object { "$($_.Path)" }) }
+            }
+          } catch { }
+        })
+      }
       'launch' { Start-Process -FilePath "shell:AppsFolder\$($q.app)"; $out = 'ok' }
       default { throw "Unknown op $($q.op)" }
     }

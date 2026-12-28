@@ -59,17 +59,73 @@ for (const b of document.querySelectorAll('[data-check]')) b.onclick = async () 
 };
 async function list() {
   const all = await H.call('scripts');
-  $('list').replaceChildren(...all.sort((a, b) => b.custom - a.custom).map((s) => {
+  showOwn(); showLately();
+  $('list').replaceChildren(...all.filter((s) => !s.custom).map((s) => {
     const d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span');
     b.textContent = '/' + s.name; t.textContent = s.description + (s.params.length ? ` (${s.params.join(' | ')})` : '');
     d.append(b, t);
-    if (s.custom) { const x = document.createElement('button'); x.textContent = 'Delete'; x.onclick = async () => { await H.call('delete-script', s.name); list(); }; d.append(x); }
     return d;
   }));
 }
+// ---------- The person's own scripts: what each does in words, run, change, delete ----------
+const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, more);
+const press = (text, go) => make('button', text, { type: 'button', onclick: go });
+let changing = ''; // The one that is open for changing stays open.
+async function showOwn() {
+  if (changing) return;
+  const own = await H.call('own-scripts');
+  $('own').replaceChildren(...own.length ? own.map(oneScript) : [make('p', 'None yet. After Athena did a job for many things, press "Save script", or ask it to save that as a script.')]);
+}
+function oneScript(s) {
+  const box = make('section', undefined, { className: 'script' }), head = make('header'), about = make('div'), note = make('small', '', { className: 'problem' });
+  note.setAttribute('role', 'status');
+  const from = s.find?.folder ? ` For ${s.find.pattern || 'every file'} in ${s.find.folder}.` : s.find?.times ? ` ${s.find.times} times.` : s.each ? ' Give it the list when you ask for it.' : s.params.length ? ` Needs: ${s.params.join(', ')}.` : '';
+  about.append(make('b', s.name.replace(/_/g, ' ')), make('small', `${s.description}.${from}`.replace(/\.\./g, '.')));
+  head.append(about);
+  if (s.ready) head.append(press('Run now', async () => { const r = await H.call('run-script', s.name); note.textContent = r.error || ''; if (!r.error) saved(); }));
+  const drop = press('Delete', async () => { if (!drop.dataset.sure) { drop.dataset.sure = 1; drop.textContent = 'Really delete?'; setTimeout(() => { delete drop.dataset.sure; drop.textContent = 'Delete'; }, 4000); return; } await H.call('delete-script', s.name); changing = ''; list(); });
+  head.append(press('Change', () => { changing = s.name; box.replaceWith(changeScript(s)); }), drop);
+  const steps = make('ol'); steps.append(...s.words.map((w) => make('li', w)));
+  box.append(head, steps, note);
+  return box;
+}
+// Every text in the steps can be changed, and a step can be taken out. New steps come only from Athena doing them once.
+const SAYS = { to: 'New name', folder: 'Into the folder', path: 'File', name: 'Name on the button', beside: 'Beside', text: 'Text', into: 'In the field', url: 'Address', window: 'In the window', from: 'Drag', keys: 'Keys', to_window: 'Into the window', change: 'Words to change', after: 'After', before: 'Before' };
+function changeScript(s) {
+  const box = make('section', undefined, { className: 'script' }), form = make('form'), steps = structuredClone(s.steps), problem = make('small', '', { className: 'problem' }), list_ = make('div', undefined, { className: 'steps' });
+  problem.setAttribute('role', 'status');
+  const field = (label, value) => { const l = make('label', label), i = make('input', undefined, { type: 'text', value: value || '', spellcheck: false }); l.append(i); form.append(l); return i; };
+  form.append(make('b', s.name.replace(/_/g, ' ')));
+  const what = field('What it does', s.description), folder = s.find?.folder ? field('Files from', s.find.folder) : null, pattern = folder ? field('Only these, such as *.pdf', s.find.pattern) : null;
+  const draw = () => list_.replaceChildren(...steps.map((step, i) => {
+    const row = make('div'), fields = make('div');
+    fields.append(...Object.entries(step.args).filter(([k, v]) => SAYS[k] && typeof v === 'string' && v !== '{{path}}').map(([k]) => { const f = make('input', undefined, { type: 'text', value: step.args[k], title: SAYS[k], spellcheck: false, oninput: () => { step.args[k] = f.value; } }); f.setAttribute('aria-label', `Step ${i + 1}: ${SAYS[k]}`); return f; }));
+    if (!fields.children.length) fields.append(make('small', 'Nothing to change here'));
+    row.append(make('span', `${i + 1}. ${s.words[s.steps.findIndex((o) => JSON.stringify(o) === step.was)] || step.tool}`), fields, press('Take out', () => { if (steps.length > 1) { steps.splice(i, 1); draw(); } else problem.textContent = 'One step has to stay. Delete the script instead.'; }));
+    return row;
+  }));
+  steps.forEach((step, i) => Object.defineProperty(step, 'was', { value: JSON.stringify(s.steps[i]), enumerable: false }));
+  draw();
+  const bar = make('div', undefined, { className: 'row' }), keys = make('div', undefined, { className: 'key' }), close = () => { changing = ''; list(); };
+  keys.append(make('button', 'Save'), press('Cancel', close), problem); bar.append(make('span'), keys);
+  form.append(list_, make('p', '{{name}} and other words in double brackets stand for what is different each time. Leave them as they are, or move them.', { className: 'hint' }), bar);
+  form.onsubmit = async (e) => { e.preventDefault(); const r = await H.call('change-script', s.name, { description: what.value.trim() || s.description, find: folder ? { ...s.find, folder: folder.value.trim(), pattern: pattern.value.trim() } : null, steps }); if (r.error) { problem.textContent = r.error; return; } saved(); close(); };
+  box.append(form);
+  return box;
+}
+// What the scripts did lately, also what was not finished.
+async function showLately(problem = '') {
+  const all = await H.call('repeats'), act = (id, what) => async () => { const r = await H.call('repeat', id, what); if (!r.error) saved(); showOwn(); showLately(r.error || ''); };
+  rows('lately', all.filter((r) => r.state !== 'off').map((r) => ({
+    text: r.what,
+    note: `${clock(r.at)}. ${r.done} of ${r.total} done${r.failed ? `, ${r.failed} not` : ''}${r.skipped ? `, ${r.skipped} left out` : ''}${r.state === 'undone' ? ', taken back' : r.state === 'stopped' ? `. Stopped${r.why ? `, because ${r.why}` : ''}` : r.state === 'done' ? '' : '. Not finished'}${r.bad.length ? `. ${r.bad.slice(0, 3).map((b) => `${b.label}: ${b.note}`).join(' ')}` : ''}`,
+    buttons: [...r.state === 'stopped' && r.left ? [['Go on', act(r.id, 'go-on')]] : [], ...r.undo ? [['Undo', act(r.id, 'undo')]] : [], ...r.state === 'done' && !r.saved && r.steps.length ? [['Save script', act(r.id, 'save')]] : []],
+  })), 'Nothing yet.');
+  if (problem) $('lately').prepend(make('div', problem, { className: 'problem' }));
+}
+H.on('repeats-changed', () => { showOwn(); showLately(); });
 H.on('settings', show);
 H.call('settings').then((s) => { show(s); readModels(); });
-list();
 
 async function showUsage() {
   H.call('settings').then((s) => { $('answering').textContent = s.answering || 'Nothing asked yet'; });
@@ -93,7 +149,7 @@ function rows(id, items, empty) {
   }));
 }
 const showFacts = (list) => rows('facts', list.map((f) => ({ text: f.text, note: `${f.noted ? 'Noted from a chat' : 'You asked for this'}${f.there ? ', in Supermemory' : ''}`, buttons: [['Forget', async () => showFacts(await H.call('forget', f.id))]] })), 'Nothing yet. Say "remember that..." or write it here.');
-const showLessons = (list) => rows('lessons', list.map((l) => ({ text: `${l.when}: ${l.lesson}`, note: l.there ? 'In Supermemory' : 'On this computer', buttons: [['Forget', async () => showLessons(await H.call('forget-lesson', l.id))]] })), 'None yet. Correct Anansi when it does something wrong, and the lesson shows up here.');
+const showLessons = (list) => rows('lessons', list.map((l) => ({ text: `${l.when}: ${l.lesson}`, note: l.there ? 'In Supermemory' : 'On this computer', buttons: [['Forget', async () => showLessons(await H.call('forget-lesson', l.id))]] })), 'None yet. Correct Athena when it does something wrong, and the lesson shows up here.');
 $('add-fact').onclick = async () => { const v = $('fact').value.trim(); if (!v) return; try { showFacts(await H.call('remember', v)); $('fact').value = ''; saved(); } catch (e) { $('fact').setCustomValidity(e.message.replace(/^.*Error: /, '')); $('fact').reportValidity(); $('fact').setCustomValidity(''); } };
 const clock = (t) => new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const MISSED = { ask: 'If the computer is off then: a card', run: 'If the computer is off then: as soon as it is back', skip: 'If the computer is off then: left out' };
@@ -203,18 +259,19 @@ $('super').onclick = async () => {
 };
 // Five times its name, to set how sure Windows has to be. Only two numbers are kept, no sound.
 $('practise').onclick = async () => {
-  $('practise').disabled = true; $('practise-note').textContent = 'Listening. Say "Anansi", wait a second, and say it again. Heard 0 of 5.';
+  $('practise').disabled = true; $('practise-note').textContent = 'Listening. Say "Athena", wait a second, and say it again. Heard 0 of 5.';
   const r = await H.call('practise-name');
   $('practise').disabled = false;
-  $('practise-note').textContent = r.error || (r.learned ? `Heard ${r.heard} of 5. Anansi is set to your voice and microphone now.` : `Heard only ${r.heard} of 5, so nothing was changed. Move closer, and check that the right microphone is the default one in Windows' sound settings.`);
+  $('practise-note').textContent = r.error || (r.learned ? `Heard ${r.heard} of 5. Athena is set to your voice and microphone now.` : `Heard only ${r.heard} of 5, so nothing was changed. Move closer, and check that the right microphone is the default one in Windows' sound settings.`);
 };
 H.on('name-heard', (n) => { $('practise-note').textContent = `Listening. Heard ${n} of 5.`; });
 async function showGolem() {
   const g = await H.call('golem');
-  $('golem-note').textContent = `Anansi ${g.version}. ${g.here ? 'Connected to Golem, which keeps Anansi up to date.' : 'Golem is not open. When it is, it keeps Anansi up to date.'} Golem can open these settings, start a conversation and leave notes about finished projects. It cannot click, type or send through Anansi.`;
+  $('golem-note').textContent = `Athena ${g.version}. ${g.here ? 'Connected to Golem, which keeps Athena up to date.' : 'Golem is not open. When it is, it keeps Athena up to date.'} Golem can open these settings, start a conversation and leave notes about finished projects. It cannot click, type or send through Athena.`;
   rows('golem-notes', g.notes.map((n) => ({ text: g.closed ? 'A note about a project. Unlock Golem to see it.' : n.title, note: clock(n.at) })), 'Golem left no notes yet.');
   $('golem-forget-row').hidden = !g.notes.length;
 }
 $('golem-forget').onclick = async () => { await H.call('forget-golem'); showGolem(); saved(); };
 H.on('golem-changed', () => showGolem());
 showGolem();
+list();

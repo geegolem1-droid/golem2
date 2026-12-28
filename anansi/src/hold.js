@@ -12,7 +12,7 @@ var MODIFIERS = /* @__PURE__ */ new Set([16, 17, 18, 20, 91, 92, 160, 161, 162, 
 var HOLD_MS = 220;
 var TWICE_MS = 450;
 var Hold2 = class {
-  // down(vk), sentAgo() milliseconds since Anansi itself pressed something, chord() the name of the keys.
+  // down(vk), sentAgo() milliseconds since Athena itself pressed something, chord() the name of the keys.
   // on: start(), end(), cancel(), twice()
   constructor({ down, sentAgo = () => Infinity, chord, on }) {
     Object.assign(this, { down, sentAgo, chord, on });

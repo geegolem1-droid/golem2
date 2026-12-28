@@ -2,7 +2,7 @@ var { Kept, isSecret } = require('./keep');
 var MOST_KEPT = 200;
 var MOST_SENT = 40;
 var LONGEST = 200;
-var PLAIN = new Set("a an and any are as at be by can could do does for from go going had has have how i if in into is it its just me my of on open opening or our please show so tell that the their them then there these they this those to up use using want was when whenever where which will with would you your anansi nana asks asked ask says say person".split(" "));
+var PLAIN = new Set("a an and any are as at be by can could do does for from go going had has have how i if in into is it its just me my of on open opening or our please show so tell that the their them then there these they this those to up use using want was when whenever where which will with would you your athena anansi nana asks asked ask says say person".split(" "));
 var root = (w) => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w.replace(/s$/, "");
 var words = (text) => new Set((String(text ?? "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !PLAIN.has(w)).map(root));
 var shared = (a, b) => [...a].filter((w) => b.has(w)).length;
@@ -26,15 +26,15 @@ var Lessons2 = class _Lessons extends Kept {
     return `${l.when}: ${l.lesson}`;
   }
   static forBase(l) {
-    return `Lesson for Anansi, the person's desktop assistant, from a correction by the person. ${_Lessons.text(l)}`;
+    return `Lesson for Athena, the person's desktop assistant, from a correction by the person. ${_Lessons.text(l)}`;
   }
   add({ when, lesson, id }) {
     const l = { when: tidy(when).replace(/[:.]+$/, ""), lesson: tidy(lesson) };
     if (!l.when || !l.lesson) throw new Error("Give both when it applies and what to do then");
     if (l.when.length > LONGEST || l.lesson.length > LONGEST) throw new Error(`Keep each part under ${LONGEST} characters`);
     const whole = _Lessons.text(l);
-    if (isSecret(whole)) throw new Error("Not saved. Anansi does not keep passwords, codes, card numbers or keys.");
-    if (LOOSENS.test(whole)) throw new Error("Not saved. A lesson cannot change when Anansi asks for approval. The person sets that in Settings.");
+    if (isSecret(whole)) throw new Error("Not saved. Athena does not keep passwords, codes, card numbers or keys.");
+    if (LOOSENS.test(whole)) throw new Error("Not saved. A lesson cannot change when Athena asks for approval. The person sets that in Settings.");
     const old = id ? this.find(id) : null;
     const same = this.list.find((x2) => x2 !== old && _Lessons.text(x2).toLowerCase() === whole.toLowerCase());
     if (same) return same;

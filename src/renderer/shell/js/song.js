@@ -8,7 +8,7 @@ import { live } from './john-call.js';
 const MARK = 'golem-song', wait = new Set(), broken = new Set();
 let songs = { list: [], at: '' }, el = null, want = false, late = 0, loading = null, turn = 0;
 // Why it is quiet, in the order in which it is said.
-const WHY = { frozen: 'while Golem is frozen', call: 'while you are on a call', voice: 'while somebody talks', anansi: 'while you talk to Anansi', video: 'for the video call', page: 'while a page in the Browser plays', away: 'while Golem is put away' };
+const WHY = { frozen: 'while Golem is frozen', call: 'while you are on a call', voice: 'while somebody talks', anansi: 'while you talk to Athena', video: 'for the video call', page: 'while a page in the Browser plays', away: 'while Golem is put away' };
 const cur = () => songs.list.find(s => s.id === songs.at) || null, plays = () => want && !wait.size && !!cur(), why = () => want ? Object.keys(WHY).find(k => wait.has(k)) || '' : '';
 const again = () => songs.end === 'again' || (songs.end === 'next' && songs.list.length < 2), full = s => s.artist ? `${s.title}, ${s.artist}` : s.title;
 
@@ -111,7 +111,7 @@ function page(root, sc) {
       h('p.muted.small', 'MP3, M4A, WAV or OGG. They stay on this PC, encrypted, and are not sent anywhere.')); }
     const set = JSON.stringify([!!songs.list.length, songs.on, songs.end, songs.order]); if (set === kept) return; kept = set; fill(rest, songs.list.length > 0 && [h('h2', 'Playing'), row('Start a song when I unlock Golem', 'It begins with the asteroids', toggle(songs.on, v => save({ on: v }), 'Start a song when I unlock Golem')),
       row('At each unlock', '', select(songs.order, [['next', 'The next song in the list'], ['mix', 'Any other song'], ['same', 'The same song']], v => save({ order: v }), 'At each unlock')), row('When a song ends', '', select(songs.end, ENDS, v => save({ end: v }), 'When a song ends')), row('Song volume', '', slider()),
-      h('p.muted.small.song-note', 'Songs go quiet while you talk to Golem or Anansi, on calls, while a page in the Browser plays, and while Golem is frozen or put away. Locking ends them. If "Hey Golem" is on, loud music from your speakers can keep Golem from hearing you.')]);
+      h('p.muted.small.song-note', 'Songs go quiet while you talk to Golem or Athena, on calls, while a page in the Browser plays, and while Golem is frozen or put away. Locking ends them. If "Hey Golem" is on, loud music from your speakers can keep Golem from hearing you.')]);
   };
   show(); root.append(box, rest); sc.on('songs-shown', show); sc.on('song-now', show);
 }

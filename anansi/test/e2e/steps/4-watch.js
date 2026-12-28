@@ -1,4 +1,4 @@
-// Watches: something the person asked for happens, and Anansi says or does what they told it.
+// Watches: something the person asked for happens, and Athena says or does what they told it.
 const fs = require('node:fs');
 const path = require('node:path');
 module.exports = async ({ app, google, native, state, P, js, senses, page, win, mouse, away, mode, text, speech, silence, asleep, sleep, until, need, step, shot, mid, data }) => {
@@ -79,7 +79,7 @@ module.exports = async ({ app, google, native, state, P, js, senses, page, win, 
   await step('Settings lists the watches', async () => {
     await setUp({ kind: 'window', look_for: 'Discord', what: 'Discord opens', tell: 'Discord is open.', again: true }, 'every time Discord opens tell me');
     await P("anansi.call('open-settings')");
-    const s = await until('settings', () => win('Anansi settings')); await sleep(1500);
+    const s = await until('settings', () => win('Athena settings')); await sleep(1500);
     need(/Discord opens/.test(await js(s, "document.getElementById('watches').innerText")), 'missing');
     await js(s, "document.getElementById('watches').scrollIntoView({ block: 'center' }); 1"); await sleep(300); await shot('settings-watches');
     await js(s, "[...document.querySelectorAll('#watches button')].find((b) => b.textContent === 'Delete').click()"); await sleep(500);

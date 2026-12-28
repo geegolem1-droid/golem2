@@ -15,10 +15,10 @@ var REMARKS = {
   "gemini-3.6-flash": "older, works on the free plan",
   "gemini-3.5-flash-lite": "the smallest, makes more mistakes",
   "gemini-3.1-pro-preview": "needs billing",
-  "gemini-live-1": "what Anansi was built with",
+  "gemini-live-1": "what Athena was built with",
   "gemini-3.8-live": "answers quickly",
   "gemini-3.8-live-extended-thinking": "thinks longer before it answers",
-  "gemini-4-live": "newest, not tried with Anansi yet"
+  "gemini-4-live": "newest, not tried with Athena yet"
 };
 var title2 = (id) => String(id || "").replace(/^.*\//, "").split("-").map((w) => /^\d/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 var entry = (id) => ({ id, name: title2(id), remark: REMARKS[id] || "" });

@@ -1,5 +1,5 @@
 // Which other apps use the microphone now, the way Windows shows it in its privacy settings. While somebody is on a call in
-// another app, Anansi only listens for its name.
+// another app, Athena only listens for its name.
 const { execFile } = require('node:child_process');
 const HERE = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone';
 const run = (file, args) => new Promise((ok) => { execFile(file, args, { windowsHide: true, timeout: 3000, maxBuffer: 4e6 }, (_e, out) => ok(String(out || ''))); });
@@ -19,7 +19,7 @@ function inUse(text) {
 }
 const NAMES = { chrome: 'Chrome', msedge: 'Edge', firefox: 'Firefox', discord: 'Discord', zoom: 'Zoom', 'ms-teams': 'Teams', teams: 'Teams', slack: 'Slack', golem: 'Golem', whatsapp: 'WhatsApp' };
 const named = (exe) => { const n = exe.replace(/\.exe$/i, ''); return NAMES[n.toLowerCase()] || n; };
-// own: the file names that belong to Anansi, and the helper that listens for its name.
+// own: the file names that belong to Athena, and the helper that listens for its name.
 async function micUsers(own = ['anansi.exe', 'electron.exe', 'powershell.exe']) {
   const found = inUse(await run('reg.exe', ['query', HERE, '/s', '/v', 'LastUsedTimeStop'])).filter((a) => !own.includes(String(a.exe || '').toLowerCase()));
   if (!found.length) return [];
