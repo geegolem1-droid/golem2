@@ -100,7 +100,7 @@ var StepEngine = class {
     this.emit("status", "thinking");
     try {
       const answer = await this.work(text);
-      this.talk.push(`Person: ${text}`, `Anansi: ${answer || "(done)"}`);
+      this.talk.push(`Person: ${text}`, `Athena: ${answer || "(done)"}`);
       this.talk = this.talk.slice(-12);
     } catch (e2) {
       if (!this.abort.signal.aborted) this.emit("error", friendlyError2(e2));
@@ -124,7 +124,7 @@ var StepEngine = class {
     try {
       const answer = await this.work(text, true);
       if (this.abort.signal.aborted) throw new Error("The person stopped this.");
-      this.talk.push(`Person: ${text}`, `Anansi: ${answer || "(done)"}`);
+      this.talk.push(`Person: ${text}`, `Athena: ${answer || "(done)"}`);
       this.talk = this.talk.slice(-12);
       return answer;
     } catch (e2) {
@@ -170,7 +170,7 @@ New request: ` : "";
     ai.begin(
       instructions({ unit: ai.unit, scripts: this.scripts.all(), custom: this.custom, voice: false, now: clock(), about: this.about?.(about), groups, edits: /\b(anansi|nana|athena|golem|edit|to-?\s?do)/i.test(about) }),
       tools(),
-      `${history}${text}${spoken ? "\n\n[Anansi] The person is listening, not reading. End with one short plain sentence that says what happened or what you found. No Markdown, no web addresses." : ""}${words ? `
+      `${history}${text}${spoken ? "\n\n[Athena] The person is listening, not reading. End with one short plain sentence that says what happened or what you found. No Markdown, no web addresses." : ""}${words ? `
 
 ${words}` : ""}`,
       img
@@ -195,7 +195,7 @@ ${words}` : ""}`,
         const claim = turn.text && CLAIMS.test(turn.text) && !DENIES.test(turn.text);
         if (claim && !record.tried && !record.asked && actsOn(text)) {
           record.asked = true;
-          ai.results([], "[Anansi's own record, not the person] No action was done for this request, so this is not finished. Do it now, or tell the person plainly that it is not done.");
+          ai.results([], "[Athena's own record, not the person] No action was done for this request, so this is not finished. Do it now, or tell the person plainly that it is not done.");
           continue;
         }
         if (claim && record.failed) this.emit("text", { role: "anansi", delta: `One step did not go through: ${record.failed.replace(/_/g, " ")}.

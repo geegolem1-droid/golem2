@@ -40,10 +40,10 @@ function readWindow(missed = []) {
   for (const [key, l] of lines) if (!used.has(key) && l.label.length > 2 && !(l.spot === 'urc' && !l.info)) out.push({ k: 'setting', n: l.label, w: l.spot === 'locker' ? `${where.get('group/agents')?.path || 'Lockers'}, then the agent` : group[l.spot] || where.get(l.spot)?.path || l.spot, t: l.info }); return out;
 }
 
-// Anansi's own settings page: each line with the hint under it.
+// Athena's own settings page: each line with the hint under it.
 function readAnansi() {
   let page = ''; try { page = text('anansi/ui/settings.html'); } catch { return []; } const out = [], clean = t => t.replace(/<(?:select|textarea|button)[\s\S]*?<\/(?:select|textarea|button)>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); let group = '';
-  for (const m of all(page, /<h2>([\s\S]*?)<\/h2>|<(?:label|div class="row")[^>]*>([\s\S]*?)<\/(?:label|div)>|<p class="hint"[^>]*>([\s\S]*?)<\/p>/g)) { if (m[1]) group = clean(m[1]); else if (m[2]) { const n = clean(m[2]).slice(0, 90); if (n.length > 2) out.push({ k: 'setting', n: `Anansi: ${n}`, w: `Anansi's own settings > ${group}`, t: '' }); } else if (m[3] && out.length && clean(m[3])) out.at(-1).t = (out.at(-1).t + ' ' + clean(m[3])).trim().slice(0, 500); } return out;
+  for (const m of all(page, /<h2>([\s\S]*?)<\/h2>|<(?:label|div class="row")[^>]*>([\s\S]*?)<\/(?:label|div)>|<p class="hint"[^>]*>([\s\S]*?)<\/p>/g)) { if (m[1]) group = clean(m[1]); else if (m[2]) { const n = clean(m[2]).slice(0, 90); if (n.length > 2) out.push({ k: 'setting', n: `Athena: ${n}`, w: `Athena's own settings > ${group}`, t: '' }); } else if (m[3] && out.length && clean(m[3])) out.at(-1).t = (out.at(-1).t + ' ' + clean(m[3])).trim().slice(0, 500); } return out;
 }
 
 // Every file: what it says about itself at the top, what is in it, which channels of the window it answers, and what it needs.

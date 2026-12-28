@@ -1,11 +1,11 @@
 'use strict';
-// The small count files of the owner's other two apps, Anansi and Crew. Each app counts its own requests on this PC and keeps only numbers in a
+// The small count files of the owner's other two apps, Athena and Crew. Each app counts its own requests on this PC and keeps only numbers in a
 // file. Golem reads that file and nothing else of theirs: not their settings, which hold keys, and nothing about what was asked.
 const fs = require('node:fs'), path = require('node:path');
 const { localDate, addDays } = require('../core/util.cjs');
 const MAX = 1e6, DAYS = 30;
 const whole = v => Number.isFinite(v) && v > 0 ? Math.round(v) : 0, obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-// Which AI is behind a name in a count file. Anansi writes the name of the model that answered, and older versions a word for the kind.
+// Which AI is behind a name in a count file. Athena writes the name of the model that answered, and older versions a word for the kind.
 const HERE = 'This computer', engine = id => { const t = String(id).toLowerCase(); return t === 'local' ? HERE : /^gemini.*live/.test(t) ? 'Gemini Live (voice)' : /^gemini/.test(t) ? 'Gemini' : /^(claude|anthropic)/.test(t) ? 'Claude' : /^(openai$|gpt|o\d)/.test(t) ? 'OpenAI' : /^(grok|xai)/.test(t) ? 'Grok' : t === 'groq' || /^[\w-]+\/[\w.-]+$/.test(t) ? 'Groq' : 'Another AI'; };
 // The voice line and the rest of Gemini are one company and one key.
 const company = name => name.startsWith('Gemini') ? 'Gemini' : name;
@@ -27,11 +27,11 @@ function read(days, now) {
 }
 const sum = (list, k) => list.reduce((n, d) => n + d[k], 0);
 
-// ---- Anansi ----
-// It was called Athena before, and Nana by the owner. Anansi took the old count along when it moved, so only one of the two files is ever read.
+// ---- Athena ----
+// Its folder is still called Anansi, its name for a while, and it took the count of the very first Athena along. So only one of the two files is ever read.
 const anansiFile = appData => { if (!appData) return ''; const at = name => path.join(appData, name, 'usage.json'); return !fs.existsSync(at('Anansi')) && fs.existsSync(at('Athena')) ? at('Athena') : at('Anansi'); };
 function readAnansi(file, now) {
-  const { data, ...f } = open(file, 'Anansi'); if (!data) return f; const { list, engines } = read(data, now), asked = list.map(d => ({ asked: whole(obj(data[d.day]).requests), free: whole(obj(data[d.day]).free) })), of = l => ({ asked: sum(l, 'asked'), free: sum(l, 'free') });
+  const { data, ...f } = open(file, 'Athena'); if (!data) return f; const { list, engines } = read(data, now), asked = list.map(d => ({ asked: whole(obj(data[d.day]).requests), free: whole(obj(data[d.day]).free) })), of = l => ({ asked: sum(l, 'asked'), free: sum(l, 'free') });
   return { found: true, error: '', today: of(asked.slice(-1)), month: of(asked), engines, list, days: list.map(d => ({ day: d.day, requests: d.requests + d.here })) };
 }
 // ---- Crew ----

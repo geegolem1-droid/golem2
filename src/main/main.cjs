@@ -89,7 +89,7 @@ const ui = {
   // Links in calendar events: a page in Golem's browser, or in the PC's own one. Both only get http and https.
   page: (url, { email = '' } = {}) => { if (/^https?:\/\//i.test(url)) core.browser.start(url, { reveal: true, email }); }, outside: url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); },
   openFolder: () => shell.openPath(core.dir),
-  async chooseAnansi() { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Anansi application', extensions: ['exe'] }] }); return r.canceled ? '' : r.filePaths[0]; },
+  async chooseAnansi() { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Athena application', extensions: ['exe'] }] }); return r.canceled ? '' : r.filePaths[0]; },
   launchAnansi: executable => shell.openPath(executable),
   async save(name, data) { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(name)) }); if (r.canceled || !r.filePath) return false; await fs.promises.writeFile(r.filePath, data); return true; },
   // A file too big to hold: it goes to the disk piece by piece. When it breaks off, the half file goes again.
@@ -162,9 +162,9 @@ async function start() {
   require('./anansi/install.cjs').install({ core, ui, app, shell });
   try {
     core.anansi.updateGuide();
-    if (core.supermemory.on && core.supermemory.state().send.library) core.supermemory.sync().catch(error => core.audit.add({ action: 'Anansi knowledge sync failed', outcome: 'failed', detail: redact(error.message) }));
+    if (core.supermemory.on && core.supermemory.state().send.library) core.supermemory.sync().catch(error => core.audit.add({ action: 'Athena knowledge sync failed', outcome: 'failed', detail: redact(error.message) }));
   } catch (error) {
-    core.audit.add({ action: 'Could not update Anansi knowledge guide', outcome: 'failed', detail: redact(error.message) });
+    core.audit.add({ action: 'Could not update Athena knowledge guide', outcome: 'failed', detail: redact(error.message) });
   }
   wireEvents(); makeTray(); createWindow(); applyPrefs(core.prefs.get());
   setInterval(() => { core.tick(); const s = core.sentry.describe(); if (s.set && !s.locked && s.autoMinutes && core.browser.quietFor(powerMonitor.getSystemIdleTime()) >= s.autoMinutes * 60) core.lockNow(); }, 15000);

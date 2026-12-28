@@ -5,7 +5,7 @@ const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = requir
 const { LEAD, DEV } = require('../agents/team.cjs'), { Threads } = require('./threads.cjs'), { cardsOf } = require('../made/made.cjs');
 const KNOWS = 'chronos', BOOK = 'groupchat', SIDE = 'other', COLORS = 40, PART = 200, PART_SIZE = 300000, PAGE = 100, SHORT = 1200, LONGEST = 60000;
 // Everybody who can be named in a message and is not on the agent team.
-const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
+const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Athena', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
 const part = (room, i) => `gc-${room}-${i}`, line = (t, n) => clip(String(t || '').replace(/\s+/g, ' ').trim(), n);
 
 class GroupChat {

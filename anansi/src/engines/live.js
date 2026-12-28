@@ -17,15 +17,15 @@ var LiveEngine = class {
     this.retries = 0;
     this.cancelled = /* @__PURE__ */ new Set();
   }
-  // hands({ job, their_words }, signal) carries out a job on the screen. allowed() says whether the person really spoke to Anansi.
-  // attending() is false while Anansi sleeps. words() are names to listen for. language is what the person speaks.
+  // hands({ job, their_words }, signal) carries out a job on the screen. allowed() says whether the person really spoke to Athena.
+  // attending() is false while Athena sleeps. words() are names to listen for. language is what the person speaks.
   get delegates() {
     return !!this.voice && !!this.hands;
   }
   // Newer settings first. If Google refuses them for this model, it connects without them.
   listening() {
     const words = (this.words?.() || []).map((w) => String(w).trim()).filter((w) => w && w.length <= 60);
-    return this.plainEars ? {} : { customVocabulary: [...new Set(["Anansi", ...words])].slice(0, 100) };
+    return this.plainEars ? {} : { customVocabulary: [...new Set(["Athena", "Anansi", ...words])].slice(0, 100) };
   }
   async start() {
     this.closed = false;
@@ -142,7 +142,7 @@ var LiveEngine = class {
     this.working = true;
     const session2 = this.session;
     try {
-      // Nothing is done before it is clear that the person was speaking to Anansi.
+      // Nothing is done before it is clear that the person was speaking to Athena.
       if (this.allowed && !await this.allowed()) return;
       this.emit("status", "working");
       for (const call of calls) {
@@ -213,7 +213,7 @@ var LiveEngine = class {
     if (quiet && !this.working && Date.now() - this.lastFrameAt > TALKING_GAP_MS) this.sendFrame().catch(() => {
     });
   }
-  // While a job runs, sounds in the room must not break it off. "Anansi, stop" is heard by the name instead.
+  // While a job runs, sounds in the room must not break it off. "Athena, stop" is heard by the name instead.
   audio(data) {
     if (data && this.open && !this.closed && !(this.working && this.delegates)) this.session.sendRealtimeInput({ audio: { data, mimeType: "audio/pcm;rate=16000" } });
   }
@@ -221,7 +221,7 @@ var LiveEngine = class {
     if (this.open && !this.closed) this.session.sendRealtimeInput({ audioStreamEnd: true });
   }
   async send(text) {
-    if (!this.open || this.closed) throw new Error("Anansi is not connected");
+    if (!this.open || this.closed) throw new Error("Athena is not connected");
     this.emit("status", "thinking");
     let words = "";
     if (!this.working) [words] = await Promise.all([this.computer.brief().catch(() => ""), this.sendFrame().catch(() => {

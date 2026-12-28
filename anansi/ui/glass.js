@@ -1,5 +1,5 @@
 // Clear silver liquid glass. It bends the part of the screen that is behind it, the way a drop of water or thick glass does.
-// The picture of the screen is only drawn here. It is never kept or sent anywhere, and Anansi's own windows are not in it.
+// The picture of the screen is only drawn here. It is never kept or sent anywhere, and Athena's own windows are not in it.
 const VERTEX = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FRAGMENT = `precision highp float;
 uniform sampler2D back; uniform vec2 size, box, at, span; uniform float radius, live, dpr, time, flare, turn, gap, dim, gold;

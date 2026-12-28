@@ -54,7 +54,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
 - **Tools** holds Knowledge, Automations, Research, Investments, Studio, Computer and the updates you ask for.
 - **Calls** has your calls with High John and the agents, on Golem and on video, and the list of past ones.
-- **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
+- **Athena**, above Systems, starts Athena with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
 
 The search bar finds every page too. **Systems, Look** has the colours, light and dark, **Liquid glass** (Clear, Frosted or Off), the text size and the page Golem opens on.
@@ -413,7 +413,7 @@ The three buttons at the bottom right do the same. The planets always move by th
 
 #### High John gets around Golem for you
 
-On a call, ask High John to show you something or do it for you. He works only inside Golem's window; the rest of the PC is Anansi's part. A gold ring shows what he touches, and the call goes on while the page changes.
+On a call, ask High John to show you something or do it for you. He works only inside Golem's window; the rest of the PC is Athena's part. A gold ring shows what he touches, and the call goes on while the page changes.
 
 - **Open anything by name:** "Open my planner", "Show me the text size", "Go to the history essay". It works for pages, settings, chats, assignments, projects, agents and their lockers, group chats, emails, creations, automations, research, notes and colleges. When two things fit, he asks which one.
 - **Move around:** "Scroll down", "Go back", "Close this", "Search for backups".
@@ -501,25 +501,26 @@ Golem checks the sender, the question, the time and the password, and each answe
 
 **May approve tested steps alone** is off. When on, Gid Bot may say yes by itself to six kinds of changes to your own lists: adding or changing a task, adding or ticking off an assignment, logging training, and adding a tournament. Each one is tried and undone on a copy first, and you can undo it.
 
-### Shared memory and Anansi
+### Shared memory and Athena
 
 The shared memory of Chronos and Gid Bot is off. Its switch is in Chronos' locker, with the expected use of your free Supermemory credit. It holds the Group Chat without keys and passwords.
 
-After each project Chronos writes a short briefing for Anansi. Anansi gets it as soon as it runs while Golem is unlocked. It is also a note in **Knowledge**.
+After each project Chronos writes a short briefing for Athena. Athena gets it as soon as it runs while Golem is unlocked. It is also a note in **Knowledge**.
 
-### Anansi
+### Athena
 
-Anansi is an app of its own that sees your whole screen. It comes with Golem and is kept up to date by it.
+Athena is an app of its own that sees your whole screen. It comes with Golem and is kept up to date by it. Until version 3.0.0 it was called Anansi. It answers to both names, and your keys, settings and history stayed.
 
-- **Click Anansi** in the main menu to start it, or to talk to it when it is running. **Right-click** it for its page.
-- **Update.** When Golem brings a newer Anansi, it is put in place within a few minutes, once Anansi is not busy. Its settings are copied first, to `%APPDATA%\Anansi copies`. **Go back** brings the one from before back, and it then stays until Golem brings a newer one.
-- **Anansi's settings** opens its own settings window. Its keys are kept by Anansi, not by Golem.
-- **Remove** takes it off the PC. Its settings and keys stay unless you tick the box. Removing Golem does not remove Anansi.
-- **What they tell each other.** Golem gives Anansi a guide to its menus and the notes about finished projects, and tells it whether Golem is locked and whether you are on a call. Anansi tells Golem whether it sleeps, listens or works. Golem cannot make Anansi click, type or send, and Anansi cannot press anything in Golem through this.
-- **On a call with High John:** say "Anansi" first when you mean Anansi. High John then does not listen until Anansi is done. Everything else is for High John. He is for what is in Golem, Anansi for the rest of the PC.
-- **Locked or frozen:** Anansi does not show, say or use the project notes until Golem is open again.
+- **Click Athena** in the main menu to start it, or to talk to it when it is running. **Right-click** it for its page.
+- **Update.** When Golem brings a newer Athena, it is put in place within a few minutes, once Athena is not busy. Its settings are copied first, to `%APPDATA%\Anansi copies`. **Go back** brings the one from before back, and it then stays until Golem brings a newer one.
+- **The same job for many things.** Say "rename these 40 photos" or "do this for every row". Athena does the first one itself, writes a script from exactly that, and the script does the rest. Its big view shows how far it is, with Stop, Undo and Save script.
+- **Athena's settings** opens its own settings window. Its keys are kept by Athena, not by Golem.
+- **Remove** takes it off the PC. Its settings and keys stay unless you tick the box. Removing Golem does not remove Athena.
+- **What they tell each other.** Golem gives Athena a guide to its menus and the notes about finished projects, and tells it whether Golem is locked and whether you are on a call. Athena tells Golem whether it sleeps, listens or works. Golem cannot make Athena click, type or send, and Athena cannot press anything in Golem through this.
+- **On a call with High John:** say "Athena" first when you mean Athena. High John then does not listen until Athena is done. Everything else is for High John. He is for what is in Golem, Athena for the rest of the PC.
+- **Locked or frozen:** Athena does not show, say or use the project notes until Golem is open again.
 
-How to talk to it is in [Anansi's own guide](../anansi/README.md).
+How to talk to it is in [Athena's own guide](../anansi/README.md).
 
 ### Which AI your projects use
 
@@ -668,7 +669,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 
 ## Usage
 
-**Systems, Usage** starts with one number: every request to an AI from Golem, your texts and calls, Crew and Anansi together, today, in 7 days and in 30 days. Under it stands who sent them, and which AI answered. Each request counts once.
+**Systems, Usage** starts with one number: every request to an AI from Golem, your texts and calls, Crew and Athena together, today, in 7 days and in 30 days. Under it stands who sent them, and which AI answered. Each request counts once.
 
 - **Nothing is guessed.** A part that keeps no count yet is named, and the number says that it is without it. What a model on this PC answered stands apart, because it uses up no limit. Web searches, browsers and email are not AI requests and have their own cards.
 - **Crew:** your own team of agents, the app that calls itself Poseidon. It sends its requests itself, so it has to count them itself. Press **Count Crew** on its card once, then close Crew and start it again. Golem puts one small file into Crew's folder and one line into its `main.js`, and keeps the old `main.js` beside it. From then on Crew writes down how many requests and tokens it uses for each AI: no words, no files, no keys. **Stop counting** takes both out again. If Golem does not find Crew, show it the folder with "Start Poseidon" in it. After you put a newer Crew over the old one, press **Count Crew** again.
@@ -677,7 +678,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 Below that is a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
 
 - **Limits:** a bar for each model or kind of use. "About" means the number comes from other websites, because Google does not publish it. When Google or Groq names the real number, Golem uses that one. OpenRouter tells Golem how many free requests are left today. Claude, ChatGPT, Grok and DeepSeek have no free limit: you pay for what you use.
-- **Anansi** (Athena before) keeps its own count on this PC, and Golem reads it. Golem does not open Anansi's settings or keys. The card is split by AI.
+- **Athena** keeps its own count on this PC, and Golem reads it. Golem does not open Athena's settings or keys. The card is split by AI.
 - **Gemini for Golem:** counted by Golem, with your texts and video calls. Google does not let apps look this up with a key, so the official number is on [Google's page](https://aistudio.google.com/usage).
 - **Crew's Gemini key:** Golem can only check that the key works, for the same reason. The button opens Google's page.
 - **Tavily:** credits used and left, from Tavily itself.
@@ -709,7 +710,7 @@ Add your songs under **Systems, Songs**: press **Add songs** and pick as many as
 - **The list:** click a song to play it. In **Systems, Songs** you can also move, rename and remove songs.
 - **At each unlock:** the next song in the list, any other song, or the same one again.
 - **Keys:** the play, pause, next and previous keys of your keyboard work too.
-- **When they wait:** while you talk to Golem or Anansi, on a call, while a page in the Browser plays, and while Golem is frozen, minimized or closed to the clock. After a video call in your web browser, press play to go on, because Golem does not see when that call ends.
+- **When they wait:** while you talk to Golem or Athena, on a call, while a page in the Browser plays, and while Golem is frozen, minimized or closed to the clock. After a video call in your web browser, press play to go on, because Golem does not see when that call ends.
 - **With "Hey Golem" on**, loud music from your speakers can keep Golem from hearing you. Headphones or a lower volume help.
 
 The songs stay on this PC, encrypted like your other files. They are not in the backups you export, so keep your own copies.
@@ -720,7 +721,7 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 
 - **Louder, quieter or off:** **Systems, Menu sounds**. They are on at first, at half volume.
 - **With a song:** they play over it and do not stop it.
-- **When they are silent:** while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
+- **When they are silent:** while you talk to Golem or Athena, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
 
 ### Menu use
 
@@ -729,7 +730,7 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 - **By tab** shows every tab with its own entries. **All menus** puts every entry in one list.
 - **What counts:** a click, a key, or a result you pick in the search. Going back, Golem's start page and pages that an agent or High John opens do not count.
 - **"With the tab"** means a page came up because you opened its tab, not because you picked it.
-- **Anansi** counts when you click it to start it or to talk.
+- **Athena** counts when you click it to start it or to talk.
 - Counting began when you installed this version. It uses no AI, and the numbers stay on this PC.
 
 ## Choose an AI
@@ -758,7 +759,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 **Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
 
-**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's photos, videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
+**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's photos, videos and 3D models need a longer plan than a small model writes well, so make those online. Athena is an app of its own with its own Gemini key, and this switch does not change it.
 
 ## What Golem may do
 

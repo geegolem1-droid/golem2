@@ -13,7 +13,7 @@ Golem ships these packages. All allow this use. Checked on 2026-12-22 from `pack
 | MPL-2.0 (used unchanged; source at [kewisch/ical.js](https://github.com/kewisch/ical.js)) | ical.js |
 | SIL Open Font License 1.1 | Inter, Source Serif 4, JetBrains Mono, Cinzel, Cormorant Garamond, Jost, Jersey 10, 15, 20 and 25 (texts in `src/renderer/assets/fonts/LICENSES.txt`). Outlines of five of them are in `src/main/maya/letters.json`, for letters made of solid shapes |
 
-Anansi, which ships inside Golem, has its own packages: @google/genai and jsQR (Apache-2.0; the text of jsQR is in `anansi/ui/jsqr-license.txt`), koffi, @modelcontextprotocol/sdk and what they use (MIT, ISC, BSD, Apache-2.0), and Electron. Checked on 2026-12-26 from `anansi/package-lock.json`.
+Athena, which ships inside Golem, has its own packages: @google/genai and jsQR (Apache-2.0; the text of jsQR is in `anansi/ui/jsqr-license.txt`), koffi, @modelcontextprotocol/sdk and what they use (MIT, ISC, BSD, Apache-2.0), and Electron. Checked on 2026-12-26 from `anansi/package-lock.json`.
 
 GitHub's Copilot program (`@microsoft/copilot-sdk-win32-x64`, MIT) is not in the installer. Golem downloads it from npm when the owner connects Copilot. Using it falls under GitHub's own terms. Checked on 2026-12-27.
 

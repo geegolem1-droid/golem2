@@ -5,7 +5,7 @@ async function post(name, url, key, body, signal) {
   let res;
   const time = AbortSignal.timeout(45e3);
   try {
-    res = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "user-agent": "Anansi" }, body: JSON.stringify(body), redirect: "error", signal: signal ? AbortSignal.any([signal, time]) : time });
+    res = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "user-agent": "Athena" }, body: JSON.stringify(body), redirect: "error", signal: signal ? AbortSignal.any([signal, time]) : time });
   } catch (e2) {
     if (signal?.aborted) throw e2;
     throw new Error(time.aborted ? `${name} took too long` : `${name} cannot be reached`);

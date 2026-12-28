@@ -156,7 +156,7 @@ function createWindowsNative2() {
       const codes = parseCombo(combo);
       send([...codes.map((c) => key(c, false)), ...codes.slice().reverse().map((c) => key(c, true))]);
     },
-    // Milliseconds since the person last used the mouse or keyboard. Infinity when the last input was Anansi's own.
+    // Milliseconds since the person last used the mouse or keyboard. Infinity when the last input was Athena's own.
     personIdle() {
       const info = { cbSize: 8, dwTime: 0 };
       if (!GetLastInputInfo(info)) return Infinity;
@@ -164,7 +164,7 @@ function createWindowsNative2() {
     },
     sinceSent: () => GetTickCount() - sentTick >>> 0,
     info: (hwnd) => describe(hwnd),
-    // One exact click with Anansi's own pointer. The person's pointer is back before they notice.
+    // One exact click with Athena's own pointer. The person's pointer is back before they notice.
     tap: (x2, y, button = "left", count = 1) => borrow(x2, y, async () => {
       await sleep2(8);
       const events = [moveEvent(x2, y)];
@@ -178,7 +178,7 @@ function createWindowsNative2() {
       send(events);
       await sleep2(4);
     }),
-    // Drags with Anansi's own pointer. The person's pointer is back as soon as the thing is dropped.
+    // Drags with Athena's own pointer. The person's pointer is back as soon as the thing is dropped.
     dragAt: (p, q, options = {}) => borrow(p.x, p.y, () => drag(hand, p, q, options)),
     drag: (p, q, options = {}) => drag(hand, p, q, options),
     // Clicks with keys held, such as Ctrl to pick several files.

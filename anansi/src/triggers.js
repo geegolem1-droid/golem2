@@ -1,6 +1,6 @@
-// Things the person asked Anansi to watch for, and what to say or do when they happen.
+// Things the person asked Athena to watch for, and what to say or do when they happen.
 // Most kinds need no AI: a window opening or closing, words appearing in a window, a new file, and a chat that has finished a reply.
-// "screen" lets an AI look when the screen has changed. Nothing here is ever set up by Anansi itself.
+// "screen" lets an AI look when the screen has changed. Nothing here is ever set up by Athena itself.
 var fs = require('node:fs');
 var path = require('node:path');
 var { Kept, isSecret } = require('./keep');
@@ -78,7 +78,7 @@ var Triggers = class extends Kept {
   }
   sentence(t) {
     const name = (w) => `"${squash(w?.title).slice(0, 60)}"`;
-    const put = !t.put ? '' : `copy the whole reply${{ clipboard: ' to the clipboard', file: ' into a file in Documents\\Anansi', note: ' into a note on the screen', paste: ` and paste it ${t.field ? `in "${t.field}" in` : t.where === 'cursor' ? 'at the cursor in' : 'at the end in'} ${name(t.to)}${t.send ? ', then press Send' : ', without sending it'}` }[t.put]}`;
+    const put = !t.put ? '' : `copy the whole reply${{ clipboard: ' to the clipboard', file: ' into a file in Documents\\Athena', note: ' into a note on the screen', paste: ` and paste it ${t.field ? `in "${t.field}" in` : t.where === 'cursor' ? 'at the cursor in' : 'at the end in'} ${name(t.to)}${t.send ? ', then press Send' : ', without sending it'}` }[t.put]}`;
     const then = [put, t.tell && `say "${t.tell}"`, t.do && `do this: ${t.do}${t.send && !t.to ? ' (it may press Send for this)' : ''}`].filter(Boolean).join(', then ');
     return `${t.again ? 'Every time' : 'When'}: ${t.what}\nThen ${then}`;
   }
@@ -251,7 +251,7 @@ var Triggers = class extends Kept {
     if (reply.sure && plain(words) === s.old) return start(text);
     return { now: true, detail: { text: words, lines: reply.lines, sure: reply.sure, part, page: text, hwnd: now.hwnd, title: now.title, buttons: now.buttons, canCopy } };
   }
-  // Anansi itself sent something into this chat for another watch. The next reply there is its own doing.
+  // Athena itself sent something into this chat for another watch. The next reply there is its own doing.
   fed(hwnd, by) {
     for (const t of this.list) if (t.kind === 'reply' && t.chat.hwnd === hwnd) t.round = (by.round || 0) + 1;
   }

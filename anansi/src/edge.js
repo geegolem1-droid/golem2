@@ -1,4 +1,4 @@
-// When the big view is open. The mouse has to be pressed against the very top of the screen, on Anansi's tab,
+// When the big view is open. The mouse has to be pressed against the very top of the screen, on Athena's tab,
 // and stay there for a moment. That is the only thing that opens it, and moving the mouse away closes it.
 var HOLD_MS = 400; // Long enough that passing by, closing a window or picking a browser tab does nothing.
 var SLIDE = 14; // Moving sideways along the edge is on the way to something else.
@@ -12,7 +12,7 @@ var EdgePush = class {
   tick({ x, y, pressed, busy }, tab, now = Date.now()) {
     const there = y <= tab.top && x >= tab.left && x <= tab.right;
     if (!there) { this.since = 0; this.spent = false; return false; }
-    // Dragging a window along the top is not a push. While Anansi itself has the pointer, nothing counts.
+    // Dragging a window along the top is not a push. While Athena itself has the pointer, nothing counts.
     if (pressed) { this.spent = true; return false; }
     if (busy) { this.since = 0; return false; }
     if (!this.since || Math.abs(x - this.x) > SLIDE) { this.since = now; this.x = x; }

@@ -59,13 +59,13 @@ test('what is clear without AI: the name, a call and another app on the micropho
   assert.equal(plainly({ named: true, call: 'High John' }).yes, true); assert.match(plainly({ call: 'High John' }).why, /High John/); assert.equal(plainly({ others: ['Discord'] }).yes, false); assert.equal(plainly({ others: [] }), null);
 });
 test('the judge gets the sound, the picture and what was said, and an unsure yes is a no', async () => {
-  let asked, reply = { words: 'open my grades', to_anansi: true, sure: 0.9 };
+  let asked, reply = { words: 'open my grades', to_athena: true, sure: 0.9 };
   const http = require('node:http').createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { asked = { url: q.url, ...JSON.parse(b) }; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(reply) }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 20 } })); }); });
   await new Promise((ok) => http.listen(0, '127.0.0.1', ok));
-  const { client } = require('../src/engines/client'), ai = client({ apiKey: 'x', baseUrl: `http://127.0.0.1:${http.address().port}` }), ask = () => judge({ ai, model: 'gemini-3.5-flash-lite', pcm: Buffer.alloc(32 * 20000), picture: 'QUJD', said: ['Anansi: Which class?'], window: 'Canvas' });
+  const { client } = require('../src/engines/client'), ai = client({ apiKey: 'x', baseUrl: `http://127.0.0.1:${http.address().port}` }), ask = () => judge({ ai, model: 'gemini-3.5-flash-lite', pcm: Buffer.alloc(32 * 20000), picture: 'QUJD', said: ['Athena: Which class?'], window: 'Canvas' });
   const r = await ask(); assert.equal(r.yes, true); assert.equal(r.words, 'open my grades'); assert.equal(r.usage.input, 900);
   const parts = asked.contents[0].parts; assert.equal(parts[0].inlineData.data, 'QUJD'); assert.equal(Buffer.from(parts[1].inlineData.data, 'base64').length, 44 + 32 * 14000, 'only the end of a long one'); assert.match(parts[2].text, /Which class\?[\s\S]*Canvas/); assert.match(asked.url, /flash-lite/);
-  reply = { words: 'hm', to_anansi: true, sure: 0.3 }; assert.equal((await ask()).yes, false); reply = { oops: 1 }; await assert.rejects(ask()); http.closeAllConnections(); http.close();
+  reply = { words: 'hm', to_athena: true, sure: 0.3 }; assert.equal((await ask()).yes, false); reply = { oops: 1 }; await assert.rejects(ask()); http.closeAllConnections(); http.close();
 });
 test('which apps use the microphone, from what Windows writes', () => {
   const k = 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone', out = `\r\n${k}\\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe\r\n    LastUsedTimeStop    REG_QWORD    0x1db2f0a7c3f1b2a\r\n\r\n${k}\\NonPackaged\\C:#Users#x#AppData#Local#Discord#app-1.0#Discord.exe\r\n    LastUsedTimeStop    REG_QWORD    0x0\r\n\r\n${k}\\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\r\n    LastUsedTimeStop    REG_QWORD    0x0\r\n`;
@@ -75,8 +75,8 @@ test('a conversation opens, stays without the name, and ends', () => {
   let t = 0, talking = false; const seen = [], a = new Attention({ now: () => t, talking: () => talking, onChange: (on, why) => seen.push([on, why]) });
   a.call('name'); a.call('name', { stay: true }); assert.equal(seen.length, 2, 'it tells that it stays now'); assert.equal(a.staying, true); a.answer(); t = 100000; a.tick(); assert.equal(a.on, true); talking = true; t = 179000; a.tick(); t = 181000; a.tick(); assert.equal(a.on, false, 'other talk does not keep it open'); assert.equal(a.staying, false);
   a.call('button', { stay: true }); t += 170000; a.touch(); t += 170000; a.tick(); assert.equal(a.on, true); a.sleep('escape'); a.call('name'); assert.equal(a.staying, false); a.answer(); t += 9000; talking = false; a.tick(); assert.equal(a.on, false);
-  for (const s of ["Let's talk", 'Anansi, let’s have a conversation', 'stay with me']) assert.ok(opensTalk(s), s); for (const s of ['the talk is at five', 'open the conversation with Sam']) assert.ok(!opensTalk(s), s);
-  for (const s of ["That's all, thanks", "Okay, that's it for now.", 'Goodbye, Anansi', "we're done", 'End the conversation']) assert.ok(endsTalk(s), s); for (const s of ["That's all the homework I have, open it", 'say goodbye to Sam', 'what is that']) assert.ok(!endsTalk(s), s);
+  for (const s of ["Let's talk", 'Athena, let’s have a conversation', 'stay with me']) assert.ok(opensTalk(s), s); for (const s of ['the talk is at five', 'open the conversation with Sam']) assert.ok(!opensTalk(s), s);
+  for (const s of ["That's all, thanks", "Okay, that's it for now.", 'Goodbye, Athena', "we're done", 'End the conversation']) assert.ok(endsTalk(s), s); for (const s of ["That's all the homework I have, open it", 'say goodbye to Sam', 'what is that']) assert.ok(!endsTalk(s), s);
 });
 test('the tool for Golem is there only when Golem said something', () => {
   const names = (o) => pickTools('x', o).map((t) => t.name); assert.ok(!names({}).includes('golem_info')); assert.ok(names({ golem: true }).includes('golem_info')); assert.ok(voiceTools('x', { golem: true }).some((t) => t.name === 'golem_info'));

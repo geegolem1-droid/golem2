@@ -1,4 +1,4 @@
-// Hidden window that watches the screen, listens to the microphone and plays Anansi's voice.
+// Hidden window that watches the screen, listens to the microphone and plays Athena's voice.
 const LONG_SIDE = 1366; // Same number as in src/displays.js.
 const KEEP_MS = 5 * 60 * 1000;
 const KEEP_MAX = 90; // For each display.
@@ -158,7 +158,7 @@ function play(b64) {
 }
 function hush() { for (const s of playing) s.stop(); playing.clear(); playAt = 0; speechSynthesis.cancel(); }
 
-// How loud Anansi's own voice is right now, for the voice lines in the island.
+// How loud Athena's own voice is right now, for the voice lines in the island.
 let gauge = null, measuring = false, talking = false;
 function meter() {
   if (gauge) return gauge;

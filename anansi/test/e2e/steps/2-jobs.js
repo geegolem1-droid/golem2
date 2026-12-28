@@ -9,7 +9,7 @@ module.exports = async ({ google, state, P, js, senses, page, mouse, away, mode,
     let n = 0;
     google.onStep = (model, q) => { n++; if (n === 1) { const list = JSON.stringify(q.contents.at(-1)); const number = /(\d+) Save grades/.exec(list)?.[1]; return [{ functionCall: { name: 'click_control', args: { number: Number(number) } } }]; } return [{ text: 'I pressed Save grades.' }]; };
     await call();
-    google.live.heard('Anansi, press the save grades button');
+    google.live.heard('Athena, press the save grades button');
     google.live.call('do_on_screen', { job: 'Press the button "Save grades"', their_words: 'press the save grades button' }, 'job1');
     await until('working lines', async () => (await mode()) === 'works'); await shot('works', `400x90+${mid - 200}+0`);
     const back = await until('the result', () => google.heard.find((m) => m.toolResponse?.functionResponses?.[0]?.id === 'job1'));
@@ -24,11 +24,11 @@ module.exports = async ({ google, state, P, js, senses, page, mouse, away, mode,
     await asleep(); w.destroy();
     return `${google.asked.length} steps`;
   });
-  await step('"Anansi, stop" ends a job that is running', async () => {
+  await step('"Athena, stop" ends a job that is running', async () => {
     let going = 0;
-    google.onStep = async (model, q) => { if (JSON.stringify(q).includes('You write down speech')) return [{ text: 'Anansi, stop.' }]; going++; return [{ functionCall: { name: 'wait', args: { seconds: 0.3 } } }]; };
+    google.onStep = async (model, q) => { if (JSON.stringify(q).includes('You write down speech')) return [{ text: 'Athena, stop.' }]; going++; return [{ functionCall: { name: 'wait', args: { seconds: 0.3 } } }]; };
     await call();
-    google.live.heard('Anansi, wait for the page'); google.live.call('do_on_screen', { job: 'Wait for the page to change', their_words: 'wait' }, 'job2');
+    google.live.heard('Athena, wait for the page'); google.live.call('do_on_screen', { job: 'Wait for the page to change', their_words: 'wait' }, 'job2');
     await until('it to work', () => going >= 2);
     await speech(10); await silence(5); state.hearName(0.9);
     await until('it to stop', async () => (await mode()) !== 'works');
@@ -80,19 +80,19 @@ module.exports = async ({ google, state, P, js, senses, page, mouse, away, mode,
     await speech(10); await silence(5); state.hearName(0.95);
     await until('a plain connection', () => google.setups.at(-1) && !google.setups.at(-1).inputAudioTranscription.customVocabulary, 8000);
     google.refuseSetup = null;
-    google.live.heard('Anansi, hello'); google.live.speak('Hi.', 200); google.live.done();
+    google.live.heard('Athena, hello'); google.live.speak('Hi.', 200); google.live.done();
     await until('the answer', async () => /Hi\./.test(await text()));
     await asleep();
   });
   await step('With the talking model at its limit, it answers in the computer voice', async () => {
     await P("anansi.call('set', 'voiceBy', 'gemini')"); await sleep(200);
     await listen();
-    google.onStep = (model, q) => (JSON.stringify(q).includes('You write down speech') ? [{ text: 'Anansi, how tall is Rainier?' }] : [{ text: 'It is 14,410 feet high.' }]);
+    google.onStep = (model, q) => (JSON.stringify(q).includes('You write down speech') ? [{ text: 'Athena, how tall is Rainier?' }] : [{ text: 'It is 14,410 feet high.' }]);
     await speech(15); await silence(5); state.hearName(0.8); await silence();
     await until('the spoken answer', async () => (await spoken()).some((t) => /14,410/.test(t)));
-    need(/how tall is Rainier/.test(await text()) && !/Anansi, how/.test(await text()), await text());
+    need(/how tall is Rainier/.test(await text()) && !/Athena, how/.test(await text()), await text());
     // Only the name: it says that it is there.
-    google.onStep = () => [{ text: 'Anansi.' }];
+    google.onStep = () => [{ text: 'Athena.' }];
     await asleep(); await listen();
     await speech(8); await silence(5); state.hearName(0.8); await silence();
     await until('yes', async () => (await spoken()).includes('Yes?'));
