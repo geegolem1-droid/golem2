@@ -232,16 +232,34 @@ High John can use everything Golem keeps on your PC: saved memories, chats with 
 
 ### Text High John
 
-You can text High John and get an answer while your computer is off.
+You can text High John and get an answer while your computer is off. While it is on and Golem is open, your texts work like typing in Golem.
 
 1. In [Sendblue](https://dashboard.sendblue.com), copy your API key and API secret. On the free plan, also add your own phone as a contact and text the number once.
 2. On [API Tokens](https://dash.cloudflare.com/profile/api-tokens) in a free Cloudflare account, create a token from the template **Edit Cloudflare Workers**. It is used once and not saved.
 3. Open **Systems, Texting and calls, Set up**. Paste the keys and the token, and type the Sendblue number and your own phone number. Never paste a key in a chat.
 4. Press **Send test**, then text back.
 
-High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
+High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From that copy nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
-**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing in Golem is changed or approved by text.
+**Do things in Golem:** while Golem is open, a text runs in Golem itself, not on the copy. Text it like you type it:
+
+- "What is running right now?" or "How far is the game project?"
+- "Titan: how is the backend going?" An agent's name and a colon in front, and the text goes to that agent.
+- "Add tape to my list for Friday" or "Start a project: a page for my workouts".
+- "Stop the game project", "go on with it" or "run the Canvas check".
+
+Everything runs in a chat called **By text**, under **Chats**, with the same agents and the same rules as in Golem. What takes longer says "Give me a moment." first. A project texts you when it is finished or stuck.
+
+- **What asks you in Golem asks you by text.** Reply YES for your lists. For your calendar, and for anything that reaches somebody else, reply with the code in the text. After 30 minutes the question is closed and nothing is done.
+- **iMessage or SMS:** Apple checks who sends an iMessage. The number on a plain SMS can be faked, so before an SMS does anything, you send back a code that Golem texts to your phone.
+- **Never by text:** spending money, security, permissions, keys and passwords, deleting for good, and steps on the computer itself. They wait in Golem for you.
+- **When Golem is closed or the PC sleeps,** High John says so and answers from his copy. He offers to keep your text for up to twelve hours, and Golem does it when it is back. A text that is more than 15 minutes old asks you first.
+- **Turn it off:** text "texting off", or use the switch **Let my texts do things** in **Systems, Texting and calls**. Only on this PC can it be switched on again. There you also choose what may be allowed by text, how many texts a day count, and see everything that came from your phone.
+- **Lost your phone?** Switch it off there first. Whoever holds your phone unlocked can text like you.
+
+Pictures in a text are not looked at yet, and emails to other people are off for texts until you switch them on.
+
+**Without that switch,** he can still look things up in Golem: when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. Then he can only look, and nothing in Golem is changed or approved by text.
 
 **Get a reminder by text:** text High John "remind me to charge my GoPro at 7 PM", "remind me in 20 minutes to stretch" or "remind me every weekday at 7 AM to pack my stick". He texts back the day and time he set, and the reminder comes as a text at that time, also while your computer is off. Golem does not remind you a second time on the screen.
 

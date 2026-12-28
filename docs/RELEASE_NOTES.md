@@ -1,3 +1,12 @@
+## New in 9.11
+- **Text Golem and it really happens.** "Add tape to my list for Friday." "Titan: how far are you?" "Start a project: a page for my workouts." While Golem is open, your text runs in Golem itself, with the same agents and tools as in the app.
+- **It asks before it matters.** Reply YES for your lists, and a code for what reaches somebody else. Money, passwords, deleting and the computer itself never work by text.
+- **It tells you when Golem is closed.** High John then answers from his copy, says so, and offers to keep your text until Golem is back.
+- **See and stop everything.** Systems, Texting and calls lists what came from your phone. Text "texting off" to switch it off from anywhere.
+
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Leave **Let my texts do things in Golem** on.
+
+Installing by hand: run `Golem-Setup-9.11.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 ## New in 9.7
 - **Ask High John anything about Golem.** "Where do I turn off the menu sounds?" "Which file does the lock?" "What is switched off right now?" "Why did that check fail?" He looks it up in Golem itself, down to the code, and says so when he does not know. It works in his chat, on a call from Home, by text and on video calls.
 - **Also with the PC off.** By text and on video calls he uses a copy of how Golem works. Nothing of yours is in it, and he says from when it is.
