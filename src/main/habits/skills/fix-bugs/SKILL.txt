@@ -19,6 +19,9 @@ area: code
 ## Rules
 - Change one thing at a time, and take back what did not help.
 - After two failed fixes, stop. Your picture of the problem is wrong: read again, from the start of the data's path.
+- A change that was not saved fixed nothing. Read the reason, read the file again, and send the change once more, or the whole file.
+- Repair the file that is there. A second copy leaves the broken one behind.
+- Pass on the error word for word, with its line. "The fix did not fit" helps nobody.
 - "It works now" without knowing why is not fixed. Say so.
 
 ## Usual suspects

@@ -2,7 +2,7 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
-## Next version
+## 9.9.2
 
 Fixed
 - When an agent's change to a page could not be saved, Golem gave up at once and passed on "The fix did not fit" in place of the real errors. Now it asks again with the reason, then for the whole page, and the real errors always go along.

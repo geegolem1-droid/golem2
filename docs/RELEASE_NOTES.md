@@ -1,3 +1,12 @@
+## New in 9.9.2
+- **Your agents repair code for real.** When a change does not save, Golem asks again with the reason, and then for the whole page. The real error always goes along, with the right line.
+- **No made-up "it is fixed".** Golem tests the page itself. When a test fails, the result starts with "NOT WORKING YET".
+- **CodeBot gets the broken code,** and a page that is made again replaces the old one. You no longer get a pile of copies.
+- **Games offline.** Agents can read and write a whole game page. Golem presses the buttons and keys to check it. This takes longer and uses more memory, and a small model still makes simpler games than one online.
+- **Projects go on while Golem is locked.** Whatever needs your yes still waits for you.
+
+Installing by hand: run `Golem-Setup-9.9.2.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.9.1
 - **Shorter answers.** High John and all your agents write only the important parts.
 - **The answer is in italics.** You see at once what answers your question.
