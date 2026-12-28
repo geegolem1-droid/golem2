@@ -5,8 +5,8 @@ const { newId, nowIso, clip } = require('../core/util.cjs');
 const { POLICY, fence, looksLikeSteering, persona, verifyPolicy } = require('./policy.cjs');
 const { noticeFacts } = require('../knowledge/memory.cjs');
 const { tokens } = require('../knowledge/search.cjs');
-const small = require('../offline/kit.cjs'), sums = require('../offline/sums.cjs'), { GUIDE } = require('./boost.cjs'), checking = require('../creations/checks.cjs');
-const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2, NEAR = { steps: 5, history: 8, result: 5000 }; // NEAR: with the model on this PC
+const small = require('../offline/kit.cjs'), sums = require('../offline/sums.cjs'), { GUIDE } = require('./boost.cjs'), checking = require('../creations/checks.cjs'), repair = require('../creations/repair.cjs');
+const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2, NEAR = { steps: 5, history: 8, result: 5000, code: 16000 }; // NEAR: with the model on this PC
 const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 
 // Tools that open what is kept in Golem. An answer that leaves by email never uses them.
@@ -47,7 +47,8 @@ class Chats {
     }).filter(Boolean).slice(0, 40);
   }
   stop(id) { const run = this.live.get(id); if (run) run.abort(Object.assign(new Error('Stopped.'), { name: 'AbortError' })); return !!run; }
-  stopAll() { for (const id of this.live.keys()) this.stop(id); }
+  // keep: which conversations go on, such as the tasks of a project while Golem is locked.
+  stopAll(keep = () => false) { for (const id of [...this.live.keys()]) if (!keep(id)) this.stop(id); }
   // Starts a reply and returns the chat at once; progress arrives as events.
   // agent: who answers. to: which agent of a project should answer this one message. material: earlier results a project
   // hands over, always treated as outside text. outside: the text itself came from somebody else, so changes ask first.
@@ -97,12 +98,13 @@ class Chats {
   }
   // Tries out what was just made, like a person would, and lets the AI fix what is wrong. For a page the AI first writes checks
   // from what the owner asked for, and Golem runs them. The creation is already saved, so a problem here never costs the answer.
-  async polish({ chat, question, goal, talk, reply, steps, push, signal, ask, use, strong, taint }) {
+  async polish({ chat, question, goal, talk, reply, steps, push, signal, ask, use, strong, taint, fix = null, may = () => true }) {
     if (!this.creations) return; const seen = new Map(), scenes = new Map(), said = [], add = c => { if (this.tryOut && ['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); if (this.studio && !this.ai.offline && ['video', 'model'].includes(c?.kind)) scenes.set(c.id, c.title); };
     for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation', 'make_3d'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
+    if (fix) add(fix); // what had to be repaired is always tested, also when the agent only said that it did
     const wish = clip(goal || question.text, 4000); for (const [id] of [...scenes].slice(-3)) { const t = await this.studio.look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool: this.actions.tool('change_creation') }); if (t) said.push(t); }
     for (const [id, title] of [...seen].slice(-3)) {
-      const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = this.ai.offline ? [] : null, looks = [], missed = '', fixed = 0, best = null;
+      const row = { id: newId('s'), action: 'test_creation', title: `Test "${clip(title, 60)}"`, status: 'running', detail: 'Opening it and pressing a few things' }; steps.push(row); push(); let checks = this.ai.offline ? repair.basics(this.creations.at(id).text) : null, looks = [], missed = '', fixed = 0, best = null;
       const show = ran => { row.checks = ran.map(c => ({ name: c.name, ok: c.ok, why: c.ok ? '' : clip(c.why, 200) })); };
       const base = [...talk, ...(talk.at(-1).role === 'user' ? [] : reply.text && talk.at(-1).role === 'tool' ? [{ role: 'assistant', content: reply.text }] : [])];
       const send = async (start, pics, end, tools) => {
@@ -115,19 +117,25 @@ class Chats {
           if (page && !checks) {
             row.detail = 'Working out what to check'; push(); let got = { checks: [], looks: [] };
             try { const a = await send(head, strong ? r.pictures : [], `The owner asked for: ${wish}\n${checking.HOW}\n</app_notes>`, [checking.TOOL]); got = checking.clean(a.toolCalls.find(c => c.name === checking.TOOL.name)?.args); } catch (e) { if (signal.aborted) throw e; missed = clip(e.message, 160); }
-            checks = got.checks; looks = strong ? got.looks : []; if (checks.length) { row.detail = `Running ${checks.length === 1 ? '1 check' : checks.length + ' checks'}`; push(); const x = await this.tryOut(at, { signal, checks, only: true }); r.checks = x.checks; r.errors.push(...x.errors.filter(e => !r.errors.includes(e))); }
+            checks = got.checks.length ? got.checks : repair.basics(at.text); looks = strong ? got.looks : []; if (checks.length) { row.detail = `Running ${checks.length === 1 ? '1 check' : checks.length + ' checks'}`; push(); const x = await this.tryOut(at, { signal, checks, only: true }); r.checks = x.checks; r.errors.push(...x.errors.filter(e => !r.errors.includes(e))); }
           }
           const ran = r.checks || [], failed = ran.filter(c => !c.ok), bad = [...r.errors, ...(page ? checking.lint(at.text) : []), ...(round ? [] : looks)], n = bad.length + failed.length; show(ran);
-          const tell = (ran, bad) => { if (page) said.push(checking.report(title, ran) + (bad.length ? ' Still wrong: ' + bad.map(t => clip(t, 160)).join(' ') : '')); };
+          const tell = (ran, bad) => { row.problems = bad.map(t => clip(t, 300)); if (bad.length || ran.some(c => !c.ok)) reply.unfixed = true; if (page) said.push(checking.report(title, ran) + (bad.length ? ' Still wrong: ' + bad.map(t => clip(t, 160)).join(' ') : '')); };
           // A change that broke more than it repaired is taken back.
           if (best && n > best.n) { this.creations.save(id, best.text, { by: 'golem', outside: !!at.outside }); show(best.ran); row.status = 'failed'; row.detail = 'The fix made it worse, so Golem went back to the version before.'; tell(best.ran, best.bad); break; }
           best = { n, text: at.text, ran, bad }; const all = ran.length ? `${ran.length - failed.length} of ${ran.length} checks passed` : '', first = clip(failed[0]?.name || bad[0] || '', 160);
           const end = () => { row.status = n ? 'failed' : 'done'; row.detail = [n ? `${n === 1 ? 'A problem is' : n + ' problems are'} left: ${first}` : fixed ? 'Fixed, and it works now' : 'It opened without errors', all, missed && 'Golem could not work out more checks: ' + missed].filter(Boolean).join('. '); tell(ran, bad); };
           if (round >= ROUNDS || (!n && (page || round > 0 || !strong))) { end(); break; }
           row.detail = n ? `Found ${n === 1 ? 'a problem' : n + ' problems'}: ${first}. Fixing it` : 'It opened without errors. Looking at it'; push();
-          const list = [...bad, ...failed.map(c => `Check "${c.name}" failed: ${c.why}`)], a = await send(head + (n ? 'Problems:\n' + fence('Test of a creation', list.map(e => '- ' + e).join('\n')) : 'No errors.') + '\n', r.pictures, `Compare it with what the owner asked for: ${wish}\nFix real problems only: errors, checks that failed, parts that do not work, a blank or broken layout, text that cannot be read, something that is missing. Find the cause of each first. Use change_creation once with everything that has to change, and keep everything else as it is. When a check itself is wrong and the page is right, leave the page alone. If nothing is wrong, change nothing and answer only: OK\n</app_notes>`, [this.actions.tool('change_creation')]);
-          const call = a.toolCalls.find(c => c.name === 'change_creation'); if (!call) { end(); if (!n) row.detail = 'It works, and nothing had to change'; break; }
-          talk.push({ role: 'assistant', content: a.text, toolCalls: [call], raw: a.toolCalls.length === 1 ? a.raw : null, by: a.toolCalls.length === 1 ? a.by : 'mixed' }); await use({ ...call, args: { ...call.args, id } }); if (steps.at(-1).status !== 'done') { end(); row.status = 'failed'; row.detail = 'The fix did not fit. The version from before is kept.'; break; } fixed++;
+          const list = [...bad, ...failed.map(c => `Check "${c.name}" failed: ${c.why}`)], ways = head + (n ? 'Problems:\n' + fence('Test of a creation', list.map(e => '- ' + e).join('\n')) : 'No errors.') + '\n', wants = `Compare it with what the owner asked for: ${wish}\nFix real problems only: errors, checks that failed, parts that do not work, a blank or broken layout, text that cannot be read, something that is missing. Find the cause of each first. Use change_creation once with everything that has to change, and keep everything else as it is. When a check itself is wrong and the page is right, leave the page alone. If nothing is wrong, change nothing and answer only: OK\n</app_notes>`;
+          if (!may('change_creation')) { end(); break; } let saved = false, none = false, why = '';
+          // A change that could not be saved is asked for again, with the reason. What is really wrong with the page stays the subject.
+          for (let miss = 0; miss < repair.TRIES && !saved; miss++) {
+            const a = await send(ways + (miss ? repair.again(miss, why) : ''), r.pictures, wants, [this.actions.tool('change_creation')]), call = a.toolCalls.find(c => c.name === 'change_creation'); if (!call) { if (miss || a.cut) { why = a.cut ? repair.cutOff : why; if (miss < repair.TRIES - 1) { row.detail = 'That change could not be saved. Trying another way'; push(); continue; } } none = !miss && !a.cut; break; }
+            talk.push({ role: 'assistant', content: a.text, toolCalls: [call], raw: a.toolCalls.length === 1 ? a.raw : null, by: a.toolCalls.length === 1 ? a.by : 'mixed' }); const count = steps.length, was = this.creations.at(id).version; await use({ ...call, args: { ...call.args, id } }, { cut: a.cut, tester: true });
+            const did = steps.length > count ? steps.at(-1) : null; saved = did?.status === 'done' && this.creations.at(id).version !== was; if (!saved) { why = did?.status === 'done' ? 'It changed nothing: the text after it is the same as before.' : did?.detail || 'It could not be read.'; row.detail = 'That change could not be saved. Trying another way'; push(); }
+          }
+          if (!saved) { end(); if (none && !n) row.detail = 'It works, and nothing had to change'; else if (!none) row.detail += '. Golem could not save a fix, so the version from before is kept'; break; } fixed++;
         }
       } catch (e) { if (signal.aborted) throw e; row.status = 'failed'; row.detail = 'Could not finish the check: ' + clip(e.message, 160); said.push(`Golem could not finish testing "${title}".`); }
       try { row.tests = { id, version: this.creations.at(id).version }; } catch { /* deleted meanwhile */ } // which version this result is about
@@ -137,8 +145,8 @@ class Chats {
   }
   // A page that was typed into the answer becomes a creation at once, so it is tested like one, and the answer does not keep a
   // second copy that is out of date after the first fix. Notes with ids of creations that do not exist are taken out.
-  keepCode(chat, reply, outside) {
-    if (!reply.text || !this.creations) return; let { text } = reply; const made = this.creations.collect(chat, reply, { outside, onblock: (b, c) => { if (c.kind !== 'code') text = text.replace(b.raw, () => `*The code is in "${c.title}".*`); } }); if (made.length) reply.creations = made;
+  keepCode(chat, reply, outside, into = '') {
+    if (!reply.text || !this.creations) return; let { text } = reply; const made = this.creations.collect(chat, reply, { outside, into, onblock: (b, c) => { if (c.kind !== 'code') text = text.replace(b.raw, () => `*The code is in "${c.title}".*`); } }); if (made.length) reply.creations = made;
     const real = new Set(this.creations.list({ hidden: true }).map(c => c.id)), fake = t => [...t.matchAll(/\bcr_\w+/g)].some(m => !real.has(m[0])); reply.text = text.replace(/\*?\([^()\n]*\bcr_\w+[^()\n]*\)\*?/g, t => fake(t) ? '' : t).trim();
   }
   // Who a request counts for on the Usage page.
@@ -168,8 +176,9 @@ class Chats {
       const earlier = chat.messages.slice(0, -1).filter(m => m.role === 'user').slice(-3).map(m => m.text), sum = this.ai.offline && !question.images?.length ? sums.worked(question.text, earlier) : null;
       const by = this.sourceOf(chat, who), { deep } = this.ai.offline ? this.ai.local() : {}, bigger = deep && !boosted && !sum?.alone && small.hard(question.text) && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null; if (bigger) reply.model = this.ai.title?.(deep) || deep;
       const reach = async (messages, more) => { const options = { from: by, front: !chat.project || !!chat.talk, ...(bigger ? { use: bigger } : {}), ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
+      const making = () => boosted && (['codebot', 'animation'].includes(who) || this.boost.wants(question.text) || !!repair.target(this.creations, chat, question.text)); // writing code needs more room on this PC
       // What this answer took, as the provider counted it.
-      const ask = async (messages, more) => { const a = [messages, { ...more, ...seen?.ask() }]; let r; try { r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); } catch (e) { seen?.failed(); throw e; } seen?.done(r); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
+      const ask = async (messages, more) => { const a = [messages, { ...more, ...(this.ai.offline && making() ? { making: true } : {}), ...seen?.ask() }]; let r; try { r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); } catch (e) { seen?.failed(); throw e; } seen?.done(r); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
       const now = this.now(), near = this.ai.offline;
       // A message like /plugin:command starts something from a plugin. Text by other people makes changes ask first.
@@ -197,22 +206,23 @@ class Chats {
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
       const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: (facts ? `<app_notes>\n${facts}\n</app_notes>\n\n` : '') + (question.text || 'Look at this picture.'), images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
-      const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found, { sum: !!sum }) : all();
+      const about = topic, fix = question.mail || question.texted ? null : repair.target(this.creations, chat, question.text), found = new Set(near && fix ? ['read_creation', 'change_creation'].filter(n => this.actions.map.has(n)) : []), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found, { sum: !!sum }) : all();
       let given = [], again = false;
       const did = new Set(); let twice = false;
-      const use = async call => {
+      const use = async (call, { cut = false, tester = false } = {}) => {
         signal.throwIfAborted(); if (near) { call.name = small.real(call.name, given); Object.assign(call, small.named(call, question.text, this.open(), now));
           // Small models can ask the same thing again and again. The second time they are told to answer.
-          const key = call.name + JSON.stringify(call.args || {}); if (did.has(key)) { twice = true; talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: 'You did this already, and the result is above. Answer now with what you know.' }); return; } did.add(key); }
+          const key = call.name + JSON.stringify(call.args || {}); if (did.has(key) && !tester) { twice = true; talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: 'You did this already, and the result is above. Answer now with what you know.' }); return; } did.add(key); }
         if (near && call.name === small.MORE) { const got = small.look(String(call.args?.job || about), all()); for (const t of got) found.add(t.name); talk.push({ role: 'tool', name: call.name, toolCallId: call.id, content: got.length ? 'You can use these now: ' + got.map(t => t.name).join(', ') + (full ? '' : '. ' + small.days(now)) : 'There is no tool for that. Say so.' }); return; }
         let spec = null; try { spec = this.actions.get(call.name); } catch { /* handled below */ }
         const row = { id: newId('s'), action: call.name, title: spec?.title || call.name, status: 'running', detail: '' }; steps.push(row); push(); seen?.raw(row.id, call.args);
         let out;
         try {
+          if (cut && /^(make|change)_creation$/.test(call.name)) throw new Error(repair.cutOff); // half a page is worse than none
           if (spec && !may(call.name)) throw new Error('This agent may not use that tool.');
           if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin')) throw new Error('That action is not available in chat.');
           if (near && spec) call.args = small.mend(call.args, spec.input.json());
-          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, hidden: this.hushed(chat.id), ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
+          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, fix: fix?.id || '', hidden: this.hushed(chat.id), ...(question.texted ? { texted: question.texted } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
         row.status = out.status; delete row.approvalId;
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation;
@@ -221,7 +231,9 @@ class Chats {
         if (out.status === 'done' && out.result?.closing) closing = out.result.closing; const plain = { ...out.result }; delete plain.closing; delete plain.outsideAuthor; delete plain.undo; delete plain.open;
         if (near && !closing && out.status === 'done' && small.SAID.has(call.name) && small.single(question.text)) closing = `${out.result.note || 'Done'}: ${spec.summary ? spec.summary(call.args) : spec.title}.`;
         let content = out.status === 'done' ? JSON.stringify(near ? small.slim(plain) : plain) : `${out.status}: ${out.message || ''}`;
-        content = clip(content, near ? NEAR.result : 30000);
+        if (/^(make|change)_creation$/.test(call.name)) for (const k of did) if (k.startsWith('read_creation')) did.delete(k); // it may have changed, so it can be read again
+        // Code is read as it is, line by line. Inside JSON a small model copies the signs around it, and its change then fits nowhere.
+        if (near && call.name === 'read_creation' && out.status === 'done') { const t = out.result.text; content = `"${out.result.title}" (${out.result.id}, version ${out.result.version}), ${t.length > NEAR.code ? `the first ${NEAR.code} of ${t.length} letters` : 'all of it'}:\n${t.slice(0, NEAR.code)}`; } else content = clip(content, near ? NEAR.result : 30000);
         if (out.untrusted && out.status === 'done') { tainted = true; if (looksLikeSteering(content)) row.warning = 'This page or message contains text that tries to give Golem orders. Golem treats it as plain text.'; content = fence(row.title, content); }
         if (out.result?.outsideAuthor) tainted = true; // a skill somebody else wrote
         if (out.outside) { tainted = true; content += '\n' + fence(row.title, out.outside); }
@@ -241,13 +253,13 @@ class Chats {
         if (near && !again && !steps.length && !r.toolCalls.length && small.empty(r.text) && small.asks(question.text)) { again = true; reply.text = before.trim(); talk.push({ role: 'assistant', content: r.text }, { role: 'user', content: `That was no answer yet. Answer this: ${question.text}` }); continue; }
         if (!r.toolCalls.length || step >= last || twice) break;
         talk.push({ role: 'assistant', content: r.text, toolCalls: r.toolCalls, raw: r.raw, by: r.by });
-        for (const call of r.toolCalls) await use(call);
+        for (const call of r.toolCalls) await use(call, { cut: !!r.cut });
         // A tool that already says everything there is to say ends the answer, which saves one request.
         if (closing && r.toolCalls.length === 1) { reply.text = (reply.text ? reply.text + '\n\n' : '') + closing; push(); break; }
       }
       if (sum && !steps.length && !signal.aborted && !sums.told(sum, reply.text)) { const s = `${sum.sum} ${sum.about ? 'is about' : '='} ${sum.value}.`; reply.text = sum.alone ? s : `${s}\n\n${reply.text}`; push(); }
-      if (boosted) try { this.keepCode(chat, reply, tainted); push(); } catch { /* the answer matters more */ }
-      if (boosted && this.boost.settings().test) await this.polish({ chat, question, goal: project?.goal ? (question.text.startsWith('Project: ') ? project.goal : `${project.goal}\n\nNow: ${question.text}`) : '', talk, reply, steps, push, signal, ask, use, strong: this.boost.strong(pick), taint: () => { tainted = true; } });
+      if (boosted) try { this.keepCode(chat, reply, tainted, fix?.id); push(); } catch { /* the answer matters more */ }
+      if (boosted && this.boost.settings().test) await this.polish({ chat, question, goal: project?.goal ? (question.text.startsWith('Project: ') ? project.goal : `${project.goal}\n\nNow: ${question.text}`) : '', talk, reply, steps, push, signal, ask, use, strong: this.boost.strong(pick), fix, may, taint: () => { tainted = true; } });
       }
     } catch (e) {
       reply.stopped = signal.aborted; if (!signal.aborted) { reply.error = e.message; reply.code = e.code || ''; }

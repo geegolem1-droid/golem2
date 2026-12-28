@@ -1,7 +1,7 @@
 'use strict';
 // Things Golem and his agents make: documents, code, web pages and pictures. Each one keeps its versions, encrypted like everything else.
 // What is made in a private chat lives only in memory and goes with that chat.
-const { newId, clip } = require('../core/util.cjs');
+const { newId, clip } = require('../core/util.cjs'), { twin } = require('./repair.cjs');
 const KINDS = ['document', 'code', 'page', 'picture'], SCENES = ['video', 'model'], // the text of a video or a model is its scene, see src/main/blender
   KEEP = 30, MAX = 1000, LIMIT = 400000, LEAST = 10, DATA = 200000;
 const EXT = { javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', jsx: 'jsx', tsx: 'tsx', python: 'py', py: 'py', lua: 'lua', luau: 'luau', html: 'html', css: 'css', json: 'json', java: 'java', c: 'c', cpp: 'cpp', 'c++': 'cpp', csharp: 'cs', cs: 'cs', go: 'go', rust: 'rs', ruby: 'rb', php: 'php', swift: 'swift', kotlin: 'kt', sql: 'sql', bash: 'sh', sh: 'sh', shell: 'sh', powershell: 'ps1', ps1: 'ps1', yaml: 'yml', yml: 'yml', xml: 'xml', svg: 'svg', markdown: 'md', md: 'md', r: 'r', dart: 'dart', toml: 'toml', ini: 'ini', csv: 'csv' };
@@ -74,15 +74,15 @@ class Creations {
     return [{ kind: 'creation', title: 'Creations in this conversation', text: mine.map(c => `- ${c.id}: "${c.title}" (${c.kind}, version ${c.version})`).join('\n') + '\nTo change one, use change_creation instead of making a new one.', untrusted: false }, ...(top.text.length <= 8000 ? [{ kind: 'creation', title: `Creation "${top.title}" as it is now`, text: top.text, untrusted: !!top.outside }] : [])];
   }
   // Code that was only written into an answer is kept too. The same code again is not; a reworked one becomes the next version.
-  // onblock: hears for every piece of code which creation holds it.
-  collect(chat, message, { outside = false, onblock = null } = {}) {
+  // into: the creation this answer was asked to repair. onblock: hears for every piece of code which creation holds it.
+  collect(chat, message, { outside = false, onblock = null, into = '' } = {}) {
     const made = [];
     for (const b of blocks(message.text)) {
       if (NOT_CODE.has(b.language) || b.text.split('\n').filter(l => l.trim()).length < LEAST || b.text.length > LIMIT) continue;
       const kind = b.language === 'svg' || (b.language === 'xml' && isSvg(b.text)) ? 'picture' : b.language === 'html' && /<(!doctype|html|body)[\s>]/i.test(b.text) ? 'page' : 'code'; if (kind === 'picture' && !isSvg(b.text)) continue;
-      const by = message.agent || 'golem', t = message.t, near = this.list({ hidden: true }).filter(c => c.chatId === chat.id && c.kind === kind && (kind !== 'code' || c.language === b.language)).map(c => ({ c, text: this.at(c.id).text })); const same = near.find(x => x.text.trim() === b.text.trim()); if (same) { onblock?.(b, same.c); continue; }
-      const old = near.find(x => alike(x.text, b.text) >= 0.5), title = oneLine(kind === 'page' && /<title>([^<]{2,100})<\/title>/i.exec(b.text)?.[1] || /(?:^|\n)#{1,6}\s+([^\n]+)\s*[^#]*$/.exec(b.before)?.[1]?.replace(/[*`]/g, '') || `${chat.title} (${kind === 'picture' ? 'picture' : nameOf(b.language)})`);
-      const c = old ? this.save(old.c.id, b.text, { by, outside, t }) : this.add({ title, kind, language: b.language, text: b.text, by, agent: message.agent || chat.agent || '', chatId: chat.id, project: chat.project || '', hidden: !!chat.private, outside, t }); made.push(ref(this.row(c))); onblock?.(b, this.row(c));
+      const by = message.agent || 'golem', t = message.t, near = this.list({ hidden: true }).filter(c => (c.chatId === chat.id || (chat.project && c.project === chat.project)) && c.kind === kind && (kind !== 'code' || c.language === b.language)).map(c => ({ c, text: this.at(c.id).text })); const same = near.find(x => x.text.trim() === b.text.trim()); if (same) { onblock?.(b, same.c); continue; }
+      const title = oneLine(kind === 'page' && /<title>([^<]{2,100})<\/title>/i.exec(b.text)?.[1] || /(?:^|\n)#{1,6}\s+([^\n]+)\s*[^#]*$/.exec(b.before)?.[1]?.replace(/[*`]/g, '') || `${chat.title} (${kind === 'picture' ? 'picture' : nameOf(b.language)})`);
+      const own = near.find(x => x.c.id === into), old = own || near.filter(x => x.c.id !== into && alike(x.text, b.text) >= 0.5)[0] || (kind === 'page' && near.find(x => x.c.id === twin(this, { title, kind, project: chat.project })?.id)); const c = old ? this.save(old.c.id, b.text, { by, outside, t }) : this.add({ title, kind, language: b.language, text: b.text, by, agent: message.agent || chat.agent || '', chatId: chat.id, project: chat.project || '', hidden: !!chat.private, outside, t }); made.push(ref(this.row(c))); onblock?.(b, this.row(c));
     }
     return made;
   }
@@ -108,7 +108,9 @@ function inPage(saved, most) {
   Object.defineProperty(window, 'localStorage', { value: make(saved, true) }); Object.defineProperty(window, 'sessionStorage', { value: make({}, false) });
   const tell = t => parent.postMessage({ golem: 'problem', text: String(t).slice(0, 300) }, '*'); addEventListener('error', e => tell(e.message || 'Something in it could not be loaded.'), true); addEventListener('unhandledrejection', e => tell(e.reason?.message || e.reason));
 }
-const helper = saved => `<script>(${inPage})(${JSON.stringify(saved).replace(/[<\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))},${DATA})</script>`;
+// On one line, so the line numbers in error messages are those of the page itself.
+const IN_PAGE = String(inPage).replace(/\r?\n\s*/g, ' ');
+const helper = saved => `<script>(${IN_PAGE})(${JSON.stringify(saved).replace(/[<\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))},${DATA})</script>`;
 // saved: what this page kept from the last time.
 function shown(c, saved = {}) {
   if (c.kind === 'picture') return `<!doctype html><meta charset="utf-8"><title>Picture</title><style>html,body{margin:0;height:100%;background:#fff}body{display:grid;place-items:center}svg{max-width:100vw;max-height:100vh}</style>${c.text.replace(/^\s*<\?xml[^>]*\?>/, '')}`;

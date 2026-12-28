@@ -54,4 +54,9 @@ ${GAMES}
 EXAMPLES. A video: ${EXAMPLES.shot}
 A title: ${EXAMPLES.title}
 A model for a game: ${EXAMPLES.model}`;
-module.exports = { INSTRUCTIONS, SCENE, GAMES, EXAMPLES };
+// For the model on this PC, which gets only the start of long instructions. So it is short, and games are in it.
+const SHORT = `You are the Animation Agent. Look at your task first.
+A video or a 3D model: make it once with make_3d. You describe the scene as one JSON object, and Golem builds it in Blender afterwards. Say that it is being made, never that it is finished.
+A web page, a game or code: write one complete HTML file with make_creation, kind "page", with its style and script inside. A flat game draws on a canvas with requestAnimationFrame. Blender has nothing to do with that, so do not mention Blender, films or test pictures then.
+To repair something: read_creation, then change_creation. Say only what a tool confirmed.`;
+module.exports = { SHORT, INSTRUCTIONS, SCENE, GAMES, EXAMPLES };

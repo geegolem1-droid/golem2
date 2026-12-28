@@ -2,7 +2,8 @@
 // Picks the provider, adds the key, and runs requests. Callers never see the key.
 const { SPECS, ProviderError, chat, models, checkKey, resolve } = require('./providers.cjs');
 const { newId } = require('../core/util.cjs'), { fit } = require('../offline/kit.cjs'), { localFetch, Line } = require('../offline/line.cjs');
-const ROOM = 8192, ANSWER = 1800, SLOW = 20 * 60e3, KEEP = '10m'; // how much the model on this PC holds, what is kept free for its answer, and how long it may take
+const ROOM = 8192, ANSWER = 1800, MAKING = { room: 16384, answer: 6000 }, // making: a whole page has to fit, both to read and to write
+  SLOW = 20 * 60e3, KEEP = '10m'; // how much the model on this PC holds, what is kept free for its answer, and how long it may take
 // Ollama also offers models that run on its makers' computers, under the same address on this PC. Their names end in "cloud".
 const NO_MODEL = 'Offline mode is on, but there is no model on this PC yet. Get one in Systems, Offline mode, or turn offline mode off.';
 // Some models write their thoughts into the answer. The owner asked for the answer.
@@ -55,7 +56,7 @@ class AI {
   from(name) { return { chat: (m, o) => this.chat(m, { ...o, from: name }), json: (m, o) => this.json(m, { ...o, from: name }) }; }
   // onStart: called before every request that is really sent, so a caller can count them and stop at a limit.
   // front: the owner is waiting for this one, so offline it goes before work in the background.
-  async chat(messages, { signal, onText, onStart, use, from = '', timeout = 180000, front = false, ...options } = {}) {
+  async chat(messages, { signal, onText, onStart, use, from = '', timeout = 180000, front = false, making = false, ...options } = {}) {
     const near = this.offline, config = this.config(use);
     if (near) {
       if (!config.model) throw new ProviderError(NO_MODEL, 'private');
@@ -63,7 +64,7 @@ class AI {
       // A picture goes to the other model when that one can see and there is memory for it.
       if (messages.some(m => m.images?.length) && !this.sees(config.model)) { const { deep } = this.local(); if (deep && deep !== config.model && this.sees(deep) && this.fits(deep)) config.model = deep; }
       if (!this.sees(config.model)) messages = messages.map(m => m.images?.length ? { ...m, images: undefined, content: `${m.content || ''}\n[A picture came with this. The model on this PC cannot look at pictures. Tell the owner so, and ask them to describe it.]` } : m);
-      const big = !!this.local().deep && config.model === this.local().deep, room = big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
+      const big = !!this.local().deep && config.model === this.local().deep, room = making ? MAKING.room : big ? ROOM * 1.5 : ROOM, most = options.maxTokens || (making ? MAKING.answer : big ? ANSWER * 2 : ANSWER); messages = fit(messages, options.tools, room - most); options = { ...options, maxTokens: most, local: { num_ctx: room, temperature: options.json ? 0.1 : 0.3, keep: KEEP, think: false } }; timeout = SLOW;
     }
     onStart?.(); const id = newId('r'), ctl = new AbortController(), late = () => ctl.abort(new ProviderError('The AI took too long to answer.', 'timeout')); let timer = near ? null : setTimeout(late, timeout), mine = false;
     const stop = () => ctl.abort(signal.reason); if (signal?.aborted) stop(); signal?.addEventListener('abort', stop, { once: true });
