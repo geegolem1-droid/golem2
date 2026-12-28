@@ -12,6 +12,8 @@ const SOURCES = {
 };
 const DAILY = 25, KEY = 'alphavantage';
 class SourceError extends Error { constructor(m, code) { super(m); this.name = 'SourceError'; this.code = code; } }
+// GDELT puts spaces around every sign: "Long - term plan : up 1 . 5 %". A dash between two names stays, because it often stands before the outlet.
+const headline = t => String(t || '').replace(/\s+/g, ' ').replace(/(\d) ([.,]) (?=\d)/g, '$1$2').replace(/ (['’]) ?(s|t|re|ll|ve|d|m)\b/gi, "'$2").replace(/([$€£]) (?=\d)/g, '$1').replace(/ ([,.:;!?%)])/g, '$1').replace(/\( /g, '(').replace(/([a-z\d]) - (?=[a-z])/g, '$1-').trim();
 // One request after the other, with room in between.
 class Turn {
   constructor(gap) { this.gap = gap; this.next = 0; }
@@ -42,12 +44,13 @@ class Sources {
   // ---- news ----
   async news(query, { signal, days = 14, most = 75 } = {}) {
     const url = 'https://api.gdeltproject.org/api/v2/doc/doc?' + new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: String(most), timespan: days + 'd', sort: 'hybridrel' });
-    for (let i = 0; ; i++) {
-      await this.newsTurn.take(signal); const r = await this.ask(url, { label: 'The news source', signal, timeout: 45000 }), text = await r.text();
-      if (r.status === 429 || /limit requests/i.test(text.slice(0, 300))) { if (i) throw new SourceError('The news source is busy. Try again in a minute.', 'limit'); await sleep(this.retry, signal); continue; }
+    // The news source is free for everybody and often too busy to answer at once, so Golem asks up to three times.
+    for (let i = 1; ; i++) {
+      await this.newsTurn.take(signal); let r, text; try { r = await this.ask(url, { label: 'The news source', signal, timeout: 40000 }); text = await r.text(); } catch (e) { if (signal?.aborted || i >= 3) throw e instanceof SourceError || signal?.aborted ? e : new SourceError('The news source could not be reached.', 'down'); await sleep(this.retry, signal); continue; }
+      if (r.status === 429 || /limit requests/i.test(text.slice(0, 300))) { if (i >= 3) throw new SourceError('The news source is busy. Try again in a minute.', 'limit'); await sleep(this.retry * i, signal); continue; }
       if (!r.ok) throw new SourceError(`The news source could not answer (error ${r.status}).`, 'down'); if (!text.trim() || text.trim() === '{}') return [];
       let d; try { d = JSON.parse(text); } catch { throw new SourceError('The news source could not answer this time.', 'down'); }
-      return (Array.isArray(d.articles) ? d.articles : []).map(a => ({ title: String(a.title || '').replace(/\s+([,.:;!?%])/g, '$1').replace(/\s+/g, ' ').trim(), url: String(a.url || ''), site: String(a.domain || '').replace(/^www\./, ''), seen: stamp(a.seendate) })).filter(a => a.title && /^https:\/\//.test(a.url));
+      return (Array.isArray(d.articles) ? d.articles : []).map(a => ({ title: headline(a.title), url: String(a.url || ''), site: String(a.domain || '').replace(/^www\./, ''), seen: stamp(a.seendate) })).filter(a => a.title && /^https:\/\//.test(a.url));
     }
   }
   // ---- prices ----
@@ -74,4 +77,4 @@ class Sources {
 }
 // 20261227T231500Z, the way GDELT writes when it saw a story
 const stamp = t => { const m = /^(\d{4})(\d\d)(\d\d)T?(\d\d)?(\d\d)?/.exec(String(t || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0))).toISOString() : ''; };
-module.exports = { Sources, SourceError, SOURCES, DAILY, stamp };
+module.exports = { headline, Sources, SourceError, SOURCES, DAILY, stamp };

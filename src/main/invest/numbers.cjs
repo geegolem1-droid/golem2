@@ -22,8 +22,12 @@ const good = r => r && typeof r.val === 'number' && Number.isFinite(r.val) && /^
 const latest = rows => { const by = new Map(); for (const r of rows) { const old = by.get(r.end); if (!old || String(r.filed) > String(old.filed)) by.set(r.end, r); } return [...by.values()].sort((a, b) => a.end.localeCompare(b.end)); };
 function unitOf(units, per) { const names = Object.keys(units || {}), want = per ? /^[A-Z]{3}\/shares$/ : /^[A-Z]{3}$/, fit = names.filter(n => want.test(n)); return fit.includes(per ? 'USD/shares' : 'USD') ? (per ? 'USD/shares' : 'USD') : fit[0] || names[0]; }
 // The facts of one company: { rows: [{ key, label, about, unit, values: [{ value, start, end, form, filed, url }] }], quarter, last }
+// Some companies from elsewhere changed from the American rules to the international ones. The rules of the newest yearly report count.
 function readFacts(doc) {
-  const all = doc?.facts || {}, us = all['us-gaap'], home = us || all['ifrs-full'] || {}, cik = doc?.cik, out = {}, quarter = {};
+  const us = doc?.facts?.['us-gaap'], other = doc?.facts?.['ifrs-full'], a = us && readBy(doc, true), b = other && readBy(doc, false); return a && b ? b.last > a.last ? b : a : a || b || readBy(doc, true);
+}
+function readBy(doc, american) {
+  const all = doc?.facts || {}, us = american && (all['us-gaap'] || {}), home = us || all['ifrs-full'] || {}, cik = doc?.cik, out = {}, quarter = {};
   for (const [key, [label, about, kind, usTags, otherTags]] of Object.entries(ROWS)) {
     const place = key === 'shares' ? all.dei || {} : home, per = ['eps', 'dividend'].includes(key); let best = null;
     for (const tag of us || key === 'shares' ? usTags : otherTags) {
@@ -34,7 +38,10 @@ function readFacts(doc) {
     if (best.pick.length) out[key] = { key, label, about, unit: best.unit, values: best.pick.slice(kind === 'now' ? -1 : -5).map(fact) };
     const q = best.part.at(-1), was = q && best.part.find(r => { const d = (Date.parse(q.end) - Date.parse(r.end)) / DAY; return d > 350 && d < 380; }); if (q && q.end > (best.pick.at(-1)?.end || '') && ['revenue', 'profit'].includes(key)) quarter[key] = { now: fact(q), was: was ? fact(was) : null, unit: best.unit };
   }
-  const last = Object.values(out).filter(r => r.values[0].start).map(r => r.values.at(-1).end).sort().at(-1) || ''; return { rows: Object.keys(ROWS).filter(k => out[k]).map(k => out[k]), quarter, last, missing: Object.keys(ROWS).filter(k => !out[k]).map(k => ROWS[k][0]) };
+  const last = Object.values(out).filter(r => r.values[0].start).map(r => r.values.at(-1).end).sort().at(-1) || '';
+  // A number the company stopped reporting years ago is not one of today. It counts as missing.
+  for (const k of Object.keys(out)) if (last && Date.parse(last) - Date.parse(out[k].values.at(-1).end) > 200 * DAY) delete out[k]; for (const k of Object.keys(quarter)) if (last && quarter[k].now.end < last) delete quarter[k];
+  return { rows: Object.keys(ROWS).filter(k => out[k]).map(k => out[k]), quarter, last, missing: Object.keys(ROWS).filter(k => !out[k]).map(k => ROWS[k][0]) };
 }
 // ---- words ----
 const SIGN = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥', CAD: 'C$' };
@@ -68,5 +75,5 @@ const NAMES = { '10-K': 'Yearly report', '10-Q': 'Quarterly report', '20-F': 'Ye
 function filings(doc, most = 8) {
   const r = doc?.filings?.recent || {}, out = []; for (let i = 0; i < (r.form || []).length && out.length < most; i++) { const form = r.form[i]; if (!NAMES[form] && form !== '8-K') continue; const items = String(r.items?.[i] || '').split(',').map(x => ITEMS[x.trim()]).filter(Boolean), accn = r.accessionNumber?.[i]; out.push({ form, date: r.filingDate?.[i] || '', what: form === '8-K' ? [...new Set(items)].slice(0, 3).join('. ') || 'News it had to report' : NAMES[form], url: paper(doc.cik, accn) }); } return out;
 }
-const profile = d => ({ name: clip(nice(d.name), 120), industry: clip(String(d.sicDescription || ''), 80), sic: /^\d{3,4}$/.test(String(d.sic || '')) ? String(d.sic).padStart(4, '0') : '', exchange: String((d.exchanges || []).find(Boolean) || ''), site: /^https:\/\//.test(d.investorWebsite || '') ? d.investorWebsite : /^https:\/\//.test(d.website || '') ? d.website : '' });
+const profile = d => ({ name: clip(nice(d.name), 120), industry: clip(String(d.sicDescription || '').replace(/^Services-/i, '').replace(/\s+/g, ' ').trim(), 80), sic: /^\d{3,4}$/.test(String(d.sic || '')) ? String(d.sic).padStart(4, '0') : '', exchange: String((d.exchanges || []).find(Boolean) || ''), site: /^https:\/\//.test(d.investorWebsite || '') ? d.investorWebsite : /^https:\/\//.test(d.website || '') ? d.website : '' });
 module.exports = { readFacts, lines, filings, profile, change, steady, money, say, percent, part, year, on, paper, ROWS };
