@@ -1,7 +1,8 @@
 'use strict';
 // Notes, documents, saved pages and research reports. The text is stored apart from the list so searching stays quick.
 const zlib = require('node:zlib'), { newId, nowIso, clip } = require('../core/util.cjs'), pdf = require('./pdf-text.cjs'), { plain } = require('./search.cjs');
-const TYPES = ['note', 'document', 'page', 'report'];
+// classnote: a note for school, which has pictures and a page of its own, see src/main/school/notes.cjs.
+const TYPES = ['note', 'document', 'page', 'report', 'classnote'];
 // Reads one file out of a .docx (a zip). Only what Word itself writes is supported.
 function unzip(buf, want) {
   let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--; if (e < 0) throw new Error('That is not a Word document.'); let at = buf.readUInt32LE(e + 16);
@@ -17,18 +18,19 @@ class Library {
   list(status = 'active') { return this.all().filter(d => status === 'any' || d.status === status); }
   row(id) { const d = this.all().find(x => x.id === id); if (!d) throw new Error('That item is no longer in Knowledge.'); return d; }
   get(id) { return { ...this.row(id), ...this.store.get('doc-' + id, { text: '', versions: [] }) }; }
-  add({ type = 'note', title, text = '', project = '', tags = [], source = {}, fileId = '', isPrivate = false }) {
-    if (!TYPES.includes(type)) throw new Error('Unknown kind of item.'); const t = nowIso(), row = { id: newId('d'), type, title: clip((title || text.split('\n')[0] || 'Untitled').trim(), 200), project, tags, source: { kind: 'owner', ...source }, fileId, private: isPrivate, status: 'active', size: text.length, preview: clip(plain(text, title || text.split('\n')[0]), 220), links: [], created: t, updated: t };
+  add({ type = 'note', title, text = '', project = '', tags = [], source = {}, fileId = '', isPrivate = false, more = {} }) {
+    if (!TYPES.includes(type)) throw new Error('Unknown kind of item.'); const t = nowIso(), row = { id: newId('d'), type, title: clip((title || text.split('\n')[0] || 'Untitled').trim(), 200), project, tags, source: { kind: 'owner', ...source }, fileId, private: isPrivate, status: 'active', size: text.length, preview: clip(plain(text, title || text.split('\n')[0]), 220), links: [], created: t, updated: t, ...more };
     this.store.set('doc-' + row.id, { text: text.slice(0, 2_000_000), versions: [] }); this.store.update('library', [], rows => { rows.push(row); }); return row;
   }
   async addFile({ name, type, data }) { const text = await textOfFile(name, data), f = this.files.add({ name, type, data }); return this.add({ type: 'document', title: name.replace(/\.\w{1,5}$/, ''), text, fileId: f.id, source: { kind: 'file', name } }); }
   change(id, fn) { this.row(id); this.store.update('library', [], rows => { const d = rows.find(x => x.id === id); fn(d); d.updated = nowIso(); }); return this.row(id); }
   edit(id, { title, text, project, tags, isPrivate, source }) {
+    if (text !== undefined && this.row(id).type === 'classnote') throw new Error('Change this note on its own page: School, Notes.');
     if (text !== undefined) this.store.update('doc-' + id, { text: '', versions: [] }, b => { if (b.text !== text) { b.versions.unshift({ at: nowIso(), text: b.text }); b.versions.splice(10); b.text = text.slice(0, 2_000_000); } });
     return this.change(id, d => { if (title) d.title = title; if (text !== undefined) { d.size = text.length; d.preview = clip(plain(text, d.title), 220); } if (project !== undefined) d.project = project; if (tags) d.tags = tags; if (isPrivate !== undefined) d.private = isPrivate; if (source) d.source = { ...d.source, ...source }; });
   }
   link(id, other, on) { if (id === other) throw new Error('An item cannot link to itself.'); this.change(id, d => { d.links = d.links.filter(x => x !== other); if (on) d.links.push(other); }); }
   status(id, status) { if (!['active', 'archived', 'deleted'].includes(status)) throw new Error('Unknown state.'); this.change(id, d => { d.status = status; }); this.audit.add({ actor: 'owner', action: 'Knowledge item ' + (status === 'active' ? 'restored' : status), target: this.row(id).title }); }
-  purge(days = 30) { const old = new Date(Date.now() - days * 864e5).toISOString(); for (const d of this.all()) if (d.status === 'deleted' && d.updated < old) { this.store.delete('doc-' + d.id); if (d.fileId) try { this.files.remove(d.fileId); } catch { /* already gone */ } this.store.update('library', [], rows => rows.filter(x => x.id !== d.id)); } }
+  purge(days = 30) { const old = new Date(Date.now() - days * 864e5).toISOString(); for (const d of this.all()) if (d.status === 'deleted' && d.updated < old) { for (const p of [].concat(this.store.get('doc-' + d.id, {}).pics || [], this.store.get('doc-' + d.id, {}).dropped || [])) try { this.files.remove(p.file); } catch { /* already gone */ } this.store.delete('doc-' + d.id); if (d.fileId) try { this.files.remove(d.fileId); } catch { /* already gone */ } this.store.update('library', [], rows => rows.filter(x => x.id !== d.id)); } }
 }
 module.exports = { Library, textOfFile, TYPES };

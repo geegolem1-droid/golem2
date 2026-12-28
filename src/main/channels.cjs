@@ -129,7 +129,7 @@ function register(ipc, core, ui) {
 
   on('backups:list', none, () => backups.list());
   on('backups:now', none, () => { const name = backups.auto('manual'); audit.add({ actor: 'owner', action: 'Backup made' }); return name; });
-  on('backups:export', s.obj({ passphrase: s.str({ min: 10, max: 200, trim: false }) }), async ({ passphrase }) => { const done = await ui.save(`golem-backup-${new Date().toISOString().slice(0, 10)}.golembackup`, await backups.exportTo(passphrase)); if (done) audit.add({ actor: 'owner', action: 'Backup exported' }); return done; });
+  on('backups:export', s.obj({ passphrase: s.str({ min: 10, max: 200, trim: false }) }), async ({ passphrase }) => { const done = await ui.save(`golem-backup-${new Date().toISOString().slice(0, 10)}.golembackup`, await backups.exportTo(passphrase)); if (done) audit.add({ actor: 'owner', action: 'Backup exported' }); return done && { left: backups.files?.left || 0 }; });
   on('backups:import', s.obj({ passphrase: s.str({ min: 1, max: 200, trim: false }) }), async ({ passphrase }) => { const f = await ui.pick([{ name: 'Golem backup', extensions: ['golembackup'] }]); if (!f) return false; const n = backups.restore(await backups.readExport(f.data, passphrase)); audit.add({ actor: 'owner', action: 'Backup restored', detail: n + ' collections' }); ui.reload(); return true; });
   on('backups:restore', s.obj({ name: s.str({ max: 120 }) }), ({ name }) => { const n = backups.restore(backups.readAuto(name)); audit.add({ actor: 'owner', action: 'Backup restored', detail: n + ' collections' }); ui.reload(); return true; });
   on('backups:delete', s.obj({ name: s.str({ max: 120 }) }), ({ name }) => { backups.remove(name); audit.add({ actor: 'owner', action: 'Backup deleted' }); });

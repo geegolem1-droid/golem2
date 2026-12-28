@@ -19,7 +19,7 @@ const CHANNELS = new Set([
   'calendar:event', 'calendar:follow', 'calendar:go', 'calendar:key', 'calendar:look', 'calendar:refresh', 'calendar:remove', 'calendar:save', 'calendar:unfollow', 'calendar:view',
   'canvas:disconnect', 'canvas:feed', 'canvas:settings', 'canvas:token',
   'chats:delete', 'chats:get', 'chats:list', 'chats:pin', 'chats:rename', 'chats:retry', 'chats:search', 'chats:send', 'chats:stop',
-  'classroom:clear', 'classroom:get', 'classroom:lesson-accept', 'classroom:lesson-remove', 'classroom:lesson-save', 'classroom:list', 'classroom:proof', 'classroom:prove', 'classroom:quiz', 'classroom:retry', 'classroom:send', 'classroom:stop', 'classroom:teacher', 'classroom:teachers',
+  'notes:add-picture', 'notes:classes', 'notes:delete', 'notes:drop-picture', 'notes:find', 'notes:get', 'notes:list', 'notes:picture-text', 'notes:put-back', 'notes:read', 'notes:save', 'notes:set', 'notes:shot', 'notes:state', 'notes:stop',
   'checks:list', 'checks:run', 'checks:set',
   'made:list', 'made:look', 'made:tidy', 'creations:download', 'creations:get', 'creations:list', 'creations:remove', 'creations:rename', 'creations:save',
   'command:add-task', 'command:done', 'command:get', 'command:layout',

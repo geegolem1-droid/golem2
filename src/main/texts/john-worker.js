@@ -36,7 +36,7 @@ const STUDIES = /\b(school|class|course|teacher|grade|homework|assignment|essay|
 async function far(memo, q, who) {
   const none = bad => Object.assign([], { bad }); if (!memo.key || !/^https?:\/\//.test(memo.url || '')) return none(''); let d; try { const r = await fetch(`${memo.url}/ns/golem/search`, { method: 'POST', signal: AbortSignal.timeout(3500), headers: { Authorization: 'Bearer ' + memo.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q, searchMode: 'hybrid', limit: 12, include: { documents: true } }) }); if (r.status === 404) return none(''); if (!r.ok) return none(r.status === 401 || r.status === 403 ? 'it did not accept the key' : r.status === 402 ? 'its credit for this month is used up' : `it answered with error ${r.status}`); d = await r.json(); } catch { return none('it did not answer in time'); }
   return (d.results || []).map(x => { const m = { ...x.included?.document?.metadata, ...x.metadata }, t = String(x.memory || x.chunk || '').trim().slice(0, 600); return { t, m, k: x.memory ? 'worked out over time' : String(m.title || 'from your Knowledge').slice(0, 90), q: x.memory ? 1 : 0, o: x.memory || ['note', 'lesson'].includes(m.golem) ? 0 : 1, live: x.isLatest !== false }; })
-    .filter(x => x.t && x.live && !['habit', 'build'].includes(x.m.golem) && (who !== 'tutor' || (x.m.golem === 'lesson' ? x.m.agent === 'coach' : x.m.golem !== 'agent' && STUDIES.test(x.t)))).slice(0, 5);
+    .filter(x => x.t && x.live && !['habit', 'build', 'lesson'].includes(x.m.golem) && (who !== 'tutor' || (x.m.golem !== 'agent' && STUDIES.test(x.t)))).slice(0, 5);
 }
 // said: gets how Supermemory did, so that Golem can show it.
 async function recall(memo, q, who, said = () => {}) {

@@ -12,9 +12,9 @@ class Files {
   at(id) { if (!/^f[a-z0-9]{8,40}$/.test(id)) throw new Error('Unknown file.'); return path.join(this.dir, id + '.gbf'); }
   list() { return this.store.get('files', []); }
   info(id) { const f = this.list().find(x => x.id === id); if (!f) throw new Error('That file is no longer in Golem.'); return f; }
-  add({ name, type = '', data, apart = false }) {
+  add({ name, type = '', data, apart = false, last = false }) {
     const body = Buffer.from(data); if (!body.length) throw new Error('That file is empty.'); if (body.length > MAX) throw new Error('Files can be up to 200 MB.');
-    const row = { id: newId('f'), name: clip(String(name || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_'), 160), type: BY_EXT[String(name).split('.').pop().toLowerCase()] || (SHOW.test(type) ? type : 'application/octet-stream'), size: body.length, added: nowIso(), ...(apart ? { apart: true } : {}) };
+    const row = { id: newId('f'), name: clip(String(name || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_'), 160), type: BY_EXT[String(name).split('.').pop().toLowerCase()] || (SHOW.test(type) ? type : 'application/octet-stream'), size: body.length, added: nowIso(), ...(apart ? { apart: true } : {}), ...(last ? { last: true } : {}) };
     fs.writeFileSync(this.at(row.id), seal(this.key, 'file:' + row.id, body), { mode: 0o600 });
     this.store.update('files', [], rows => { rows.push(row); }); return row;
   }
@@ -23,8 +23,10 @@ class Files {
   // Kept out of exports: the owner's songs would fill them.
   apart(id) { this.store.update('files', [], rows => { const f = rows.find(x => x.id === id); if (f) f.apart = true; }); }
   canShow(type) { return SHOW.test(type); }
-  // For exports: everything, unless it would make the backup unwieldy.
-  pack(limit = 150 * 1024 * 1024) { const all = this.list().filter(f => !f.apart); if (all.reduce((n, f) => n + f.size, 0) > limit) return null; const out = {}; for (const f of all) { try { out[f.id] = this.read(f.id).toString('base64'); } catch { /* a missing file must not stop the backup */ } } return out; }
+  // For exports: as much as fits without making the backup unwieldy, the newest first. last: only after all others, because there can be hundreds. left says how many stayed out.
+  pack(limit = 150 * 1024 * 1024) {
+    const out = {}; let sum = 0; this.left = 0; for (const f of this.list().filter(x => !x.apart).sort((a, b) => !!a.last - !!b.last || b.added.localeCompare(a.added))) { if (sum + f.size > limit) { this.left++; continue; } try { out[f.id] = this.read(f.id).toString('base64'); sum += f.size; } catch { /* a missing file must not stop the backup */ } } return out;
+  }
   unpack(files) { for (const [id, body] of Object.entries(files || {})) fs.writeFileSync(this.at(id), seal(this.key, 'file:' + id, Buffer.from(body, 'base64')), { mode: 0o600 }); }
 }
 module.exports = { Files };

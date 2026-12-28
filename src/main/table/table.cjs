@@ -7,7 +7,7 @@ const { nowIso, clip, newId, sleep } = require('../core/util.cjs'), { hostOf } =
 const BOOK = 'round-table', LIMITS = [15, 30, 60], AT_ONCE = 3, MOST_SEATS = 8, EXTRA = 10, STILL = 8 * 60e3, SLOW = 45, WAITS = 4, MOVES = 40, SHOWN = 10 * 60e3; // so long a job that is over stays on the table, unless somebody opens it again
 // The areas whose content belongs to the owner alone. What came from there is only handed to an agent whose locker is open for that area.
 const OWN = { mail: 'Email', calendar: 'Calendar', canvas: 'Canvas', files: 'Documents', computer: 'This computer', plugins: 'Plugins', hermes: 'Hermes' };
-const MEMORY = new Set(['search_memory', 'search_knowledge', 'look_back']);
+const MEMORY = new Set(['search_memory', 'search_knowledge', 'look_back', 'look_at_class_notes']);
 const paused = m => Object.assign(new Error(m), { name: 'Pause' }), list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 
 class RoundTable {

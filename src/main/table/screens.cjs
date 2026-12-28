@@ -13,11 +13,11 @@ class Screens {
     Object.assign(this, { core, now }); this.last = new Map(); this.reads = new Set(); this.jobs = new Map(); this.looks = []; this.work = new Map(); this.showing = null; this.listeners = new Set(); this.watching = false; this.closer = ''; this.count = 0;
     core.eyes = who => !this.watching ? 0 : this.closer === who ? 2 : 1; core.desks.listeners.add((who, what) => this.heard(who, what));
     core.chats.listeners.add(e => this.chat(e));
-    core.research?.listeners.add(j => this.research(j)); core.classroom?.listeners.add(e => { if (e.type !== 'live') this.emit(); });
+    core.research?.listeners.add(j => this.research(j));
   }
   emit(what = 'state', who = '') { for (const fn of this.listeners) fn(what, who); }
   // ---- who is at work ----
-  // An agent is active while its answer in a chat is on its way, whatever that is for, while it is on a voice call in Golem, and in a lesson.
+  // An agent is active while its answer in a chat is on its way, whatever that is for, and while it is on a voice call in Golem.
   // Video calls run online: Golem hears of one up to a minute later and not with whom, so they do not count. `what` is the step it is at.
   chat(e) {
     if (e.type === 'sent') { this.work.set(e.chatId, { who: this.core.lockers?.answering(e.chatId) || 'golem', chat: e.chatId, what: 'Thinking', since: this.now(), secret: this.secret(e.chatId) }); this.emit(); }
@@ -26,7 +26,7 @@ class Screens {
   }
   active(who) {
     const mine = [...this.work.values()].filter(w => w.who === who), on = this.call(who); if (on) { const w = mine.filter(x => on.chats.includes(x.chat)).at(-1); return { who, chat: w?.chat || '', what: on.doing || w?.what || CALL, since: on.since, secret: on.secret, place: { label: CALL, open: on.open } }; }
-    const l = this.core.classroom?.live.get(who); return mine.at(-1) || (l ? { who, chat: '', what: l.kind === 'proof' ? 'Takes a test' : 'Learns', since: l.t, secret: false, place: { label: l.topic ? 'Classroom: ' + clip(l.topic, 80) : 'Classroom', open: 'classroom/' + who } } : null);
+    return mine.at(-1) || null;
   }
   // The live call with High John, or a voice call with any agent. What High John asks the rest of Golem to do on his call runs in hidden chats.
   call(who) {

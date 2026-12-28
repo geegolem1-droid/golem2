@@ -2,6 +2,21 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.17.0
+
+New
+- Notes, under School. Type, and it is saved while you type. Sorted by day, with a class if you like, and a search that also finds words from pictures.
+- Pictures in notes: from the webcam with a preview, a screenshot with the part you mark, pasted, dropped or picked. The camera is on only while you look through it.
+- Golem reads the writing in a picture when you press, puts the text beside it and marks words it cannot read with [?]. It says first where the picture goes. In offline mode the bigger model does it on the PC.
+- Private notes, earlier versions, and 30 days to put back a deleted note or picture.
+- High John, Apollo and the schoolwork agents find your notes when you ask, never the private ones.
+
+Changed
+- An exported backup with more than 150 MB of files keeps as many as fit, the newest first, and says how many stayed out. Before, it left out all of them.
+
+Removed
+- The Classroom and all of its code. The first start of this version erases for good what belonged to it: the lessons, the Classroom chats, the test scores of lessons, the choice of Teacher, and the copies of Classroom talk in the Group Chat, on this PC and in Supermemory. Everything else in the Group Chat stays, and so do the other chats, instructions and memories of the agents.
+
 ## 9.16.0
 
 New

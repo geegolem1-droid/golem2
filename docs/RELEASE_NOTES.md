@@ -1,3 +1,14 @@
+## New in 9.17
+- **Notes for the school day.** Open **School, Notes** and type. It is saved while you type, sorted by day and class, and easy to search.
+- **Written notes, through your webcam.** Press **Use the camera**, hold up the page and take the picture. Press **Read the writing**, and the words stand beside it. What Golem cannot read is marked **[?]**.
+- **Screenshots and pictures.** Press **Take a screenshot** and drag over the part you want, or paste or drop a picture.
+- **Yours.** Golem says where a picture goes before you press. The lock makes a note private. Deleted notes can come back for 30 days.
+- **Ask about them.** "What did I write down in Biology on Tuesday?"
+
+**The Classroom is gone.** The first start erases its lessons, its chats, the lesson test scores and the copies of its talk in the Group Chat, for good. Everything else in the Group Chat stays, and so do your agents' other chats, instructions and memories.
+
+Installing by hand: run `Golem-Setup-9.17.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.16
 - **Anansi is Athena again.** Say "Athena" now. "Anansi" still works. Your keys, settings, chats and schedules are the same.
 - **The same job, many times.** Say "rename these 40 photos to Trip and a number" or "do this for every row". Athena does the first one, writes a script from it, and the script does the rest.
