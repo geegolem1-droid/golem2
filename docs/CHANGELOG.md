@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.12.0
+
+New
+- Autodesk Maya as a second program for videos, on the same Studio page. The Animation Agent writes the same scene for both.
+- Golem asks which program makes a video, in the chat and on the Studio page: once per video, only when both can be used, and not when the owner named one or keeps one for always. When nobody can press a button, as in an email, it takes the one from the last time.
+- Try Maya: finds Maya 2022 or newer, starts it without its window, draws a test and makes a two second clip. What Maya says when it fails is shown as it is.
+- A finished video can be made again in the other program, and saved as a Maya project (.zip).
+- Films from Maya's pictures are put together by Golem itself: words, glow and H.264, in a window nobody sees and without internet.
+
+Not in Maya
+- 3D models and games stay with Blender. Arnold is not used, because it puts a watermark on what it draws this way without a licence of its own.
+
 ## 9.3.1
 
 New

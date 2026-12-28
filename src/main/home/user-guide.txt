@@ -439,17 +439,21 @@ Good to know:
 
 ### The Studio: videos, 3D models and games
 
-Your **Animation Agent** in the Development team makes videos, 3D models and games with Blender. Blender is a free program that runs on your PC. Golem finds it by itself when it is installed.
+Your **Animation Agent** in the Development team makes videos, 3D models and games. It works with Blender, a free program that runs on your PC. For videos it can also use Autodesk Maya, if you have it. Golem finds both by itself when they are installed.
 
 1. Open **Tools, Studio** and press **Connect Blender**. Golem tries out how fast your PC draws; that happens once. If it says there is no Blender, press **Get Blender, free**, install it and press **Look again**. It needs version 4.2 or newer.
 2. Say what should happen, choose **Video**, **3D model** or **Game**, and press **Make it**. You can also ask in a chat: press **Compose** and pick the Animation Agent, or give Titan a bigger job.
 3. The agent writes the scene, looks at test pictures and puts right what is wrong. Then your film is made in the background, picture by picture, and you see it fill a strip of film.
 4. When it is ready, it plays on the Studio page and you hear about it in the chat. **Save** gives you an MP4.
 
+**Blender or Maya.** When both can be used, Golem asks which one should make your video, in the chat or on the Studio page. Press one. Tick **Always use this one** and it stops asking; **Program for videos** under **How films are made** changes that again. Golem also does not ask when you name one yourself, for example "make it in Maya". Models and games are always made in Blender. The three dots on a video make it again in the other program.
+
+**To use Maya** you need Autodesk Maya 2022 or newer on this PC and an Autodesk account of your own. Autodesk gives students free access, for school and learning only: nothing you sell or earn money with. Install Maya, open it once, sign in and close it. Then open **Tools, Studio**, go down to **Autodesk Maya** and press **Try Maya**. Golem starts Maya without its window and makes a short test clip. If something is wrong, you see what Maya itself said. Maya draws with your graphics card, and it takes longer to start than Blender.
+
 Good to know:
 
 - **It takes time.** On a slower PC a film of six seconds can take from some minutes to more than an hour. The page says how long is left. You can **Pause** it, close Golem and go on later: nothing that is made gets lost. Smaller films are faster: choose the size under **How films are made**.
-- **Change it** by saying so, for example "make the sky orange" or "let the ball bounce twice". The film is then made again. The three dots offer another size, a picture from the film, and a Blender file, so you can go on by hand.
+- **Change it** by saying so, for example "make the sky orange" or "let the ball bounce twice". The film is then made again. The three dots offer another size, a picture from the film, and a Blender or Maya file, so you can go on by hand.
 - **Say it well.** Say who or what is in it, what happens first and last, and the mood. Two or three things that happen are better than ten.
 - **3D models** open beside the chat. Drag to turn them. **Save** gives you a GLB file, which Blender and most game programs can open. Roblox Studio can import GLB files too.
 - **Games** are web pages with 3D inside and play in Golem or your browser, with the arrow keys or a finger, also without internet. Ask for the models first, or just for the game.

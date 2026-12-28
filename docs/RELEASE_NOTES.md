@@ -1,3 +1,15 @@
+## New in 9.12
+- **Blender or Maya.** Ask for a video, and Golem asks which program should make it: Blender or Autodesk Maya. Press one, and it goes to work there. It asks in the chat and on the Studio page.
+- **It learns your pick.** Tick **Always use this one** and it stops asking. Name one yourself, like "make it in Maya", and it does not ask either.
+- **Try Maya.** Open **Tools, Studio** and go down to **Autodesk Maya**. Golem finds Maya, starts it and makes a short test clip. If it does not work, you see what Maya itself said.
+- **Move a video over.** The three dots on a video make it again in the other program, or save it as a Maya file to work on by hand.
+
+Models and games stay with Blender. Without Maya nothing changes for you, and Golem does not ask.
+
+For Maya you need Autodesk Maya 2022 or newer and your own Autodesk account. Install it, open it once, sign in and close it. Golem never signs in for you and never touches your license. Autodesk gives students free access, but only for school and learning, not for anything that earns money.
+
+Installing by hand: run `Golem-Setup-9.12.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.3.1
 - **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
 - **It says the real reason.** Golem used to show one sentence for every microphone problem. Now it shows what Windows really said, which switch is off if one is, and what to press.

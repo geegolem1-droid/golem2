@@ -214,6 +214,14 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - A model is opened by three.js inside the same closed frame as every creation, without internet.
 - Something from outside in the chat marks the scene as from outside, and this goes on to who reads it later.
 
+## Autodesk Maya
+
+- The rules for Blender hold for Maya: no agent writes code for it, it gets a file of plain data and Golem's own `stage.py`, none of Golem's keys, a folder of its own, time limits, and it ends when Golem ends.
+- Maya gets settings of its own in that folder, so the owner's settings, scripts and plug-ins are not loaded.
+- Maya keeps its internet, unlike Blender, because Autodesk's license check needs it. Golem has no wall around that.
+- Golem never downloads or installs Maya, never signs in to Autodesk, accepts nothing for the owner, and does not read or change license files. It starts `mayapy`, which Autodesk ships for this, and passes on what it says.
+- The film is put together in a hidden window with a session of its own. It can load the pictures of this one film and Golem's fonts, and nothing else.
+
 ## Removing access
 
 - Google: Settings, Accounts, Disconnect. Golem also withdraws the access at Google. Check at [myaccount.google.com/connections](https://myaccount.google.com/connections).
