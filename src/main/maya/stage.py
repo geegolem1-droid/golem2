@@ -3,9 +3,12 @@
 # Maya's own Hardware 2.0 renderer. It works only in the folder it is given, never uses Arnold, and never touches anything of Autodesk's
 # licence: Maya looks after that itself. Works with Maya 2022 and later.
 #   mayapy stage.py <what> <folder>
-import json, os, re, sys, threading, time
+import json, os, re, subprocess, sys, threading, time
 
 FOLDER = ''
+WAY = 'here'  # 'here': this program draws. 'render': Maya's own Render program does, where drawing in here does not work
+RENDER = os.environ.get('GOLEM_RENDER') or os.path.join(os.path.dirname(sys.executable), 'Render.exe' if os.name == 'nt' else 'Render')
+CHILD = None
 AT = 'start'  # how far it came, for the message when something goes wrong
 
 
@@ -288,7 +291,59 @@ def newest(where, since):
     return max(found, key=os.path.getmtime) if found else ''
 
 
+def whole(path):
+    """A PNG that is written to its end."""
+    try:
+        with open(path, 'rb') as f:
+            f.seek(-12, 2)
+            return f.read()[4:8] == b'IEND'
+    except (OSError, ValueError):
+        return False
+
+
+def far(camera, size, first, final, out):
+    """Draws a row of pictures with Render, the program Autodesk ships for that, from the scene as it is now. out(n) says where one goes."""
+    global CHILD
+    if not os.path.isfile(RENDER):
+        raise RuntimeError('Maya has no Render program beside it')
+    into = os.path.join(FOLDER, 'far')
+    os.makedirs(into, exist_ok=True)
+    for old in os.listdir(into):
+        if old.endswith('.png'):
+            os.remove(os.path.join(into, old))
+    scene = os.path.join(FOLDER, 'draw.ma')
+    cmds.file(rename=scene.replace('\\', '/'))
+    cmds.file(save=True, type='mayaAscii', force=True)
+    with open(os.path.join(FOLDER, 'render.log'), 'wb') as log:
+        CHILD = subprocess.Popen(([sys.executable] if RENDER.endswith('.py') else []) + [RENDER, '-r', 'hw2', '-proj', FOLDER, '-rd', into, '-im', 'picture', '-fnc', '3', '-pad', '5', '-s', str(first), '-e', str(final), '-b', '1', '-x', str(size[0]), '-y', str(size[1]), '-cam', last(camera), scene], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, cwd=FOLDER)
+        left, at = set(range(first, final + 1)), time.time()
+        while left:
+            over = CHILD.poll() is not None  # asked before looking, so nothing it wrote last is missed
+            for d, _, files in os.walk(into):
+                for f in sorted(files):
+                    m = re.search(r'(\d+)\.png$', f, re.I)
+                    n = int(m.group(1)) if m else first if first == final and f.lower().endswith('.png') else None
+                    if n in left and whole(os.path.join(d, f)):
+                        os.replace(os.path.join(d, f), out(n))
+                        left.discard(n)
+                        yield n, time.time() - at
+                        at = time.time()
+            if over:
+                break
+            time.sleep(0.2)
+        CHILD.wait()
+    CHILD = None
+    if left:
+        with open(os.path.join(FOLDER, 'render.log'), encoding='utf-8', errors='replace') as f:
+            told = [l.strip() for l in f if re.search(r'error|fail|licen|cannot|unable', l, re.I)]
+        raise RuntimeError('Maya drew nothing. Its Hardware 2.0 renderer needs a graphics card that works on this PC' + ('. It said: ' + told[-1][:200] if told else ''))
+
+
 def shoot(camera, size, path, where, frame=None):
+    if WAY == 'render':
+        for _ in far(camera, size, frame or 1, frame or 1, lambda n: path):
+            pass
+        return
     if frame is not None:
         cmds.currentTime(frame)
     since = time.time()
@@ -323,8 +378,11 @@ def card(where):
 
 # ---------------------------------------------------------------- what Golem asks for
 def load():
+    global WAY
     with open(os.path.join(FOLDER, 'set.json'), encoding='utf-8') as f:
-        return json.load(f)
+        plan = json.load(f)
+    WAY = plan.get('way') or WAY
+    return plan
 
 
 def do_hello():
@@ -333,8 +391,17 @@ def do_hello():
 
 def do_try():
     step('draw')
+    global WAY
     where = drawer()
-    card(where)
+    try:
+        card(where)
+    except Exception as e:  # not every Maya draws inside another program; then its Render program is asked
+        say('note', text='drawing here: ' + str(e)[:300])
+        WAY = 'render'
+        try:
+            card(where)
+        except Exception as f:
+            raise RuntimeError('%s (and before that: %s)' % (f, e))
     say('card')
     plan = load()
     st = Stage(plan)
@@ -342,7 +409,7 @@ def do_try():
     shoot(st.eye, plan['size'], os.path.join(FOLDER, 'still-0.png'), where, 1)
     at = time.time()
     shoot(st.eye, plan['size'], os.path.join(FOLDER, 'still-1.png'), where, plan['frames'])
-    say('speed', seconds=round(time.time() - at, 3))
+    say('speed', seconds=round(time.time() - at, 3), way=WAY)
 
 
 def do_stills():
@@ -363,6 +430,13 @@ def do_frames():
     todo = [f for f in range(1, n + 1) if not os.path.exists(os.path.join(FOLDER, 'f%05d.png' % f))]
     say('begin', all=n, todo=len(todo))
     step('draw')
+    if WAY == 'render':
+        while todo:
+            row = [f for i, f in enumerate(todo) if f == todo[0] + i]
+            for f, seconds in far(st.eye, plan['size'], row[0], row[-1], lambda n: os.path.join(FOLDER, 'f%05d.png' % n)):
+                say('frame', n=f, seconds=round(seconds, 3))
+            todo = todo[len(row):]
+        return
     for f in todo:
         at = time.time()
         shoot(st.eye, plan['size'], os.path.join(FOLDER, 'f%05d.png' % f), where, f)
@@ -384,6 +458,11 @@ def leash():
                 pass
         except OSError:
             pass
+        if CHILD and CHILD.poll() is None:
+            if os.name == 'nt':
+                subprocess.call([os.path.join(os.environ.get('SystemRoot', 'C:\\Windows'), 'System32', 'taskkill.exe'), '/T', '/F', '/PID', str(CHILD.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                CHILD.kill()
         os._exit(3)
     threading.Thread(target=wait, daemon=True).start()
 
