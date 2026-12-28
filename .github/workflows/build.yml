@@ -86,6 +86,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: npm run test:live
+      # Python packages come from two public places, so this too can fail without a fault of Golem's.
+      - name: Real Python packages in the sealed room (for information, does not fail the check)
+        if: ${{ matrix.part == 2 }}
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        env: { ROOM_LOG: '${{ runner.temp }}/room.txt' }
+        run: |
+          npm run test:room
+          $code = $LASTEXITCODE; Get-Content $env:ROOM_LOG; exit $code
   # It waits for all tests above, so nothing that failed a test gets an installer that could be published.
   installer:
     needs: windows

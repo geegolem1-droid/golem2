@@ -30,6 +30,7 @@ export async function collect({ settingsOnly = false } = {}) {
   for (const x of tabs()) add('Page', x[1], x[2], () => nav.go(x[3]), 'page ' + (TAB_WORDS[x[0]] || ''), '', x[1], x[3]);
   for (const x of t.tools) add('Tool', x.title, 'orb', () => showTool(x), 'tools ' + scopes[x.scope], forYou(x.about));
   for (const x of p.packs) { const go = () => nav.go('plugins/' + x.id); add('Plugin', x.title, 'plugin', go, 'plugins tools installed', x.about); for (const k of [...x.skills, ...x.commands]) add('Skill', `${x.title}: ${k.title}`, 'plugin', () => nav.draft(`/${x.id}:${k.id} `), 'skills commands plugins', k.about.slice(0, 200)); for (const s of x.services) for (const k of p.plugins.find(c => c.id === s.conn)?.tools || []) add('Plugin tool', `${s.name}: ${k.title}`, 'plugin', go, 'tools plugins', k.about.slice(0, 200)); }
+  add('Skill', 'Skills', 'plugin', () => nav.go('plugins/skills/'), 'claude skill file add zip folder skill.md', 'Everything Golem can follow, and where you add more', 'Skills', 'plugins/skills/');
   add('Plugin', 'Create a plugin', 'plus', () => nav.go('plugins/make/'), 'make new own plugins skill', 'Teach Golem how you want something done');
   const have = new Set(p.packs.map(x => x.where)); for (const x of p.store) if (!have.has(x.id)) add('Plugin', 'Connect ' + x.name, 'plugin', () => nav.go('plugins/find/' + x.name), 'connect plugins tools store add ' + x.kind, x.about, x.name);
   for (const c of state.chats) add('Chat', c.title, 'edit', () => nav.go('chat/' + c.id), 'chats', ago(c.updated)); return out;

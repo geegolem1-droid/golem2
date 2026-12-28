@@ -22,6 +22,13 @@ const tasks = async g => JSON.stringify(await g.call('planner:get', {}));
       try { const now = await tasks(g), want = i === 1 ? 'Survives a crash' : 'Crash ' + (i - 1); if (!now.includes(want)) console.log('      files before opening:\n      ' + files.join('\n      ')); assert.ok(now.includes(want), want + ' is there'); assert.equal((await g.call('command:add-task', { title: 'Crash ' + i, date: '2030-01-06' })).status, 'done'); /* no wait: done means it is on the disk */ } finally { await g.kill(); }
     }
   });
+  await step('a skill made for Claude: its Python and JavaScript run in the sealed room of the installed app', async () => {
+    const { PRACTICE, zip } = require('../skill-files.cjs'), Q = [], ai = await H.fakeAI(() => Q.shift() || { text: 'ok' }), g = await open(H.folder());
+    try {
+      await H.ready(g, ai); const look = await g.call('packs:open', { name: 'practice-plan.skill', data: zip(PRACTICE).toString('base64') }); await g.call('packs:install', { token: look.token });
+      for (const [script, want] of [['scripts/plan.py', /Wall ball/], ['scripts/count.mjs Tuesday', /3 drills for Tuesday/]]) { Q.push({ tools: [{ name: 'run_skill_script', args: { skill: 'practice-plan', script } }] }, { text: 'Ready: ' + script }); await H.open(g, 'chat'); await g.page.fill('.composer textarea', '/practice-plan go'); await g.page.keyboard.press('Enter'); await g.page.click('.approval >> text=Allow once'); await g.page.waitForSelector('text=Ready: ' + script, { timeout: 90000 }); assert.match(ai.seen.at(-1).messages.at(-1).content, want); }
+    } finally { await g.kill(); ai.close(); }
+  });
   await step('installing again over it keeps the data', async () => { install(); const g = await open(); try { assert.match(await tasks(g), /Survives a crash/); } finally { await g.kill(); } });
   await step('killed in the first seconds of its very first start, it still opens', async () => {
     const dir = H.folder(), key = path.join(dir, 'keyring.json'), p = spawn(exe, [`--user-data-dir=${dir}`], { stdio: 'ignore' }); for (let i = 0; i < 200 && !fs.existsSync(key); i++) await wait(50); await wait(1500); execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }); await wait(1200);

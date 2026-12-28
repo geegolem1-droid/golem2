@@ -6,6 +6,7 @@
 
 | Capability | Status | Notes |
 | --- | --- | --- |
+| Skill files made for Claude | Works | Tested with made-up skills in the real app, and by reading 14 real ones. Not tried: how well Gemini, Copilot or a small offline model follow long ones on the owner's PC. Needs the internet once for Python packages |
 | High John knows Golem | Works, needs an AI key | He finds the right part of Golem's map for 125 of 129 test questions. How well he says it depends on your AI: two small models without internet gave 20 of 24 right answers. Texts and video calls were tested with a pretend Cloudflare, Sendblue and Gemini. |
 | Offline mode | Needs you | Needs Ollama, a model from the page, and enough free memory. The models were tried with Golem's own chat on a Windows machine without a graphics card; the switch and the download were tested in the app against a pretend Ollama. How fast it is on the owner's PC was not tried. |
 | GitHub Copilot for code | Needs you | Needs a GitHub account with a Copilot plan, such as the student plan. Tested with a stand-in, and with the real program and a pretend GitHub. Not tried: a real sign-in, a real plan, a real answer, and what one job costs in credits. |

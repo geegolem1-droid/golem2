@@ -1,0 +1,23 @@
+'use strict';
+// Skills made for Claude: bringing them in, running their scripts in the sealed room, and the files they make. What a skill is and how agents find
+// it is in src/main/plugins, because a skill is a part of a plugin, also when it came alone.
+const fs = require('node:fs'), path = require('node:path'), { s, id } = require('../core/schema.cjs'), { Runs } = require('./runs.cjs'), { list } = require('./claude.cjs');
+const BIG = 300_000_000;
+function install({ core, on, ui, app }) {
+  const { packs } = core, home = !app?.isPackaged && process.env.GOLEM_TEST_HOME || undefined, room = core.windows ? require('./room.cjs').makeRoom(core.windows) : null, runs = core.runs = packs.runs = new Runs({ store: core.store, files: core.files, creations: core.creations, packs, wheels: packs.wheels, audit: core.audit, room });
+  packs.small = () => !!core.ai.offline; runs.isPrivate = c => core.chats.secret.has(c); runs.listeners.add(() => ui.send('skill-files')); core.chats.listeners.add(e => { if (e.type !== 'list') return; for (const c of new Set([...runs.disks.keys()].map(k => k.split('|')[0]))) if (c && !core.chats.secret.has(c) && !core.store.has('chat-' + c)) runs.forget(c); });
+  core.actions.add({ id: 'run_skill_script', title: 'Run a script of a skill', scope: 'plugins', level: 4, untrusted: true, use: ['plugin'], why: 'Golem runs nothing that came with a skill without your yes',
+    about: 'Run a script that came with a skill, or a few lines of Python or JavaScript of your own to follow the skill. It runs in a sealed room: no internet, no other programs, no files of this PC. The current folder is the skill\'s own, and files made earlier in this conversation are still there. Give script (with its path, like scripts/make.py) or code, not both. Write results into files. The owner is asked each time, so put what belongs together into one run.',
+    input: s.obj({ skill: s.str({ min: 1, max: 120, description: 'The skill, like plugin:skill' }), script: s.str({ max: 1000, optional: true, description: 'The script to run' }), code: s.str({ max: 60000, optional: true, trim: false, description: 'Or your own code' }), language: s.str({ enum: ['python', 'javascript'], optional: true, description: 'Of your own code. Python when left out' }), args: s.arr(s.str({ max: 4000, trim: false }), { max: 60, optional: true, description: 'What comes after the script on the command line' }), stdin: s.str({ max: 200000, optional: true, trim: false }), files: s.arr(s.str({ max: 80 }), { max: 20, optional: true, description: 'Ids of files or creations the script needs, such as f… or cr_…. They lie in the current folder under their names' }) }),
+    summary: i => runs.summary(i), run: (i, ctx) => runs.run(i, ctx) });
+  const PACK = () => s.str({ min: 1, max: 60, pattern: /^[a-z0-9-]+$/ }), one = s.obj({ id: id() });
+  // Windows' own window for picking comes from here, so the page never names a path.
+  on('packs:pick', s.obj({ folder: s.bool() }), async ({ folder }) => { const [at] = await ui.pickPaths({ folder, filters: [{ name: 'Skill or plugin', extensions: ['skill', 'zip', 'plugin', 'md'] }] }); if (!at) return null; if (folder) return packs.openFolder(at); if ((await fs.promises.stat(at)).size > BIG) throw new Error('That file is too large for a plugin.'); return packs.open(path.basename(at), await fs.promises.readFile(at)); });
+  on('packs:claude', s.none(), () => { const have = new Set(packs.rows().map(r => r.source.from)); return list(home).map(({ name, title, about }) => ({ name, title, about, on: have.has('Claude Code: ' + name) })); });
+  on('packs:claude-open', s.obj({ name: s.str({ min: 1, max: 200 }) }), async ({ name }) => { const x = list(home).find(y => y.name === name); if (!x) throw new Error('That skill is no longer in Claude Code.'); const v = await packs.openFolder(x.dir, 'Claude Code: ' + name); return v; });
+  on('packs:skill', s.obj({ id: PACK(), skill: s.str({ min: 1, max: 80 }), on: s.bool() }), v => packs.turnSkill(v.id, v.skill, v.on));
+  const row = v => runs.secret.get(v) || runs.given(v);
+  on('skills:files', s.none(), () => runs.rows()); on('skills:drop', one, v => runs.drop(v.id)); on('skills:save', one, v => { const f = row(v.id); return ui.save(f.name, f.data); }); on('skills:open', one, v => { const f = row(v.id); return core.openView({ name: f.name, data: f.data }); });
+  on('skills:give', s.obj({ name: s.str({ min: 1, max: 260 }), data: s.str({ min: 1, max: 70_000_000, trim: false }), private: s.bool({ optional: true }) }), v => runs.give({ name: v.name, data: Buffer.from(v.data, 'base64'), isPrivate: !!v.private }));
+}
+module.exports = { install };

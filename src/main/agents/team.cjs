@@ -55,7 +55,7 @@ class Team {
     let a = null; if (who) try { a = this.get(who); } catch { /* removed since, so it answers as Golem */ }
     const round = !!chat.project && !!this.settings(chat.project).table, seat = round && !chat.talk;
     const no = chat.talk ? ['start_project'] : chat.project ? ['start_project', 'loop_in_agent', 'give_tasks', ...(who === 'operator' ? [] : ['hand_to_computer'])] : ['give_tasks'];
-    return name => TABLE.has(name) ? seat && !a?.staff : this.fits(name, who) && !no.includes(name) && (!a?.tools || (name === 'give_tasks' && round && chat.talk && who === 'chronos') || a.tools.test(name) || (!a.staff && !['reviewer', 'codebot'].includes(a.id) && MAKE.test(name)));
+    return name => TABLE.has(name) ? seat && !a?.staff : this.fits(name, who) && !no.includes(name) && (!a?.tools || (name === 'give_tasks' && round && chat.talk && who === 'chronos') || a.tools.test(name === 'run_skill_script' ? 'use_skill' : name) || (!a.staff && !['reviewer', 'codebot'].includes(a.id) && MAKE.test(name)));
   }
   // Some tools belong to one agent only. High John is 'golem' there.
   fits(name, who) { const list = this.chats.actions?.map?.get(name)?.only; return !list || list.includes(who || 'golem'); }

@@ -3,6 +3,7 @@ import { h, fill, icon, call, run, toast, row, toggle, badge, dialog, confirmBox
 import { state, nav, scope } from './state.js';
 import { letter, connectService, addAndConnect, serviceBadge } from './plugin-connect.js';
 import { editor } from './plugin-editor.js';
+import { skillList, skillPage, addButton, addThese, drops } from './skills.js';
 const MODES = { allow: 'Always allowed', ask: 'Asks every time', off: 'Off' }, MAX = 40e6;
 const shelves = new Map(); // libraries opened since Golem started
 const what = p => [p.skills.length && plural(p.skills.length, 'skill'), p.commands.length && plural(p.commands.length, 'command'), p.services.length && plural(p.services.length, 'connection')].filter(Boolean).join(' · ');
@@ -11,6 +12,7 @@ const packBadge = p => !p.on ? badge('Off') : p.services.some(s => s.state === '
 
 // Shows what is inside before anything is installed.
 async function preview(p) {
+  if (!p.services.length && p.skills.length + p.commands.length) return addThese([p]); // only skills
   const list = (title, rows) => rows.length > 0 && h('section.group', h('h2', title), rows.map(x => h('div.item', h('div.grow', h('b', x.title), h('div.muted.small', x.about))))), what2 = [...p.skills, ...p.commands];
   const ok = await dialog({ title: `${p.again ? 'Install again' : 'Install'} ${p.title}?`, wide: true, body: [h('p', p.about || 'No description.'), h('p.muted.small', [p.author && 'By ' + p.author, p.version && 'version ' + p.version, plural(p.files, 'file')].filter(Boolean).join(' · ')),
     p.odd.length > 0 && h('div.callout.badtext', `Careful: ${p.odd.join(', ')} contains text that tries to change how Golem behaves. Only install this if you know who made it.`), h('div.scrollbox', list('Skills', p.skills), list('Commands', p.commands),
@@ -65,9 +67,9 @@ function detail(root, id) {
 }
 
 // ---- the list and the store ----
-function home(root, find) {
-  const sc = scope(), out = h('div'), tabs = h('div.tabs', { role: 'tablist' }), q = h('input.input.big', { value: find || '', placeholder: 'Search plugins', 'aria-label': 'Search plugins', oninput: () => draw() }); let d = null, tab = find === undefined ? null : 'discover';
-  root.append(h('div.page', h('div.page-head', h('div', h('h1', 'Plugins'), h('p.muted', 'Skills and connections in one package. Install one, sign in, and Golem can use it.')), h('div.row', h('button.btn.sm', { onclick: upload }, icon('up', 15), 'Upload plugin'), h('button.btn.sm.primary', { onclick: () => nav.go('plugins/make/') }, icon('plus', 15), 'Create plugin'))), tabs, q, out));
+function home(root, find, first) {
+  const sc = scope(), out = h('div'), tabs = h('div.tabs', { role: 'tablist' }), q = h('input.input.big', { value: find || '', placeholder: 'Search plugins', 'aria-label': 'Search plugins', oninput: () => draw() }); let d = null, files = [], tab = first || (find === undefined ? null : 'discover');
+  const about = h('p.muted'), acts = h('div.row'), page = h('div.page', h('div.page-head', h('div', h('h1', 'Skills and plugins'), about), acts), tabs, q, out), plugActs = () => [h('button.btn.sm', { onclick: upload }, icon('up', 15), 'Upload plugin'), h('button.btn.sm.primary', { onclick: () => nav.go('plugins/make/') }, icon('plus', 15), 'Create plugin')]; root.append(page); drops(page, preview);
   const card = (name, about, note, on, label, go) => h('div.card.plugcard', h('div.row', letter(name), h('b.grow', name)), h('div.muted.small.grow', about), h('div.row.between', on ? badge('Installed', 'ok') : h('span.muted.small', note || ''), h('button.btn.sm', { class: on ? '' : 'primary', 'aria-label': `${label} ${name}`, onclick: go }, label)));
   const openShelf = (l, fresh) => run(async () => { shelves.set(l.id, { busy: true }); draw(); try { shelves.set(l.id, await call('packs:library', { id: l.id, ...(fresh ? { fresh: true } : {}) })); } catch (e) { shelves.delete(l.id); throw e; } finally { if (out.isConnected) draw(); } });
   const installed = word => {
@@ -86,7 +88,7 @@ function home(root, find) {
     return [group('Google'), d.libraries.map(l => shelf(l, word)), kinds.filter(k => k !== 'Google').map(group), word && !fits.length && h('p.muted', 'No app with that name in the store.'), h('section.group', h('h2', 'More places'), h('div.row.wrap', h('button.btn.sm', { onclick: run(async () => { const repo = await promptBox('Add a plugin library', { placeholder: 'github.com/name/project', label: 'Add', note: 'Any public GitHub project with a plugin marketplace made for Claude works.' }); if (!repo?.trim()) return; const id = await call('packs:add-library', { repo: repo.trim() }); toast('Library added.'); await load(); const l = d.libraries.find(x => x.id === id); if (l) openShelf(l)(); }) }, icon('plus', 15), 'Add a library from GitHub'), h('button.btn.sm', { onclick: byAddress }, icon('link', 15), 'Add by address'), h('button.btn.sm', { onclick: () => publicList(q.value.trim()) }, icon('search', 15), 'Public list')),
         h('p.muted.small', `What a plugin answers is read by your AI provider${prov ? ` (${prov})` : ''}, like everything else in a chat.`), h('p.muted.small', `${d.closed.join(', ')} only let in apps they have approved themselves, such as Claude, so Golem cannot connect to them. Zapier can reach some of them for you.`))];
   };
-  const draw = () => { if (!d) return; tab ||= d.packs.some(p => p.from !== 'golem') ? 'installed' : 'discover'; const word = q.value.trim().toLowerCase(); fill(tabs, [['installed', d.packs.length ? `Installed (${d.packs.length})` : 'Installed'], ['discover', 'Discover']].map(([k, label]) => h('button', { class: tab === k ? 'on' : '', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); } }, label))); fill(out, tab === 'installed' ? installed(word) : discover(word)); };
-  const load = run(async () => { d = await call('plugins:state'); if (out.isConnected) draw(); }); load(); sc.on('plugins', load); sc.on('connections', load); return () => sc.end();
+  const draw = () => { if (!d) return; tab ||= d.packs.some(p => p.from !== 'golem') ? 'installed' : 'discover'; const word = q.value.trim().toLowerCase(); const count = d.packs.filter(p => p.from !== 'golem').reduce((n, p) => n + p.skills.length + p.commands.length, 0), skills = tab === 'skills'; about.textContent = skills ? 'What Golem and your agents can follow, step by step. Skill files made for Claude work here.' : 'Skills and connections in one package. Install one, sign in, and Golem can use it.'; fill(acts, skills ? addButton(preview) : plugActs()); q.placeholder = skills ? 'Search skills' : 'Search plugins'; q.setAttribute('aria-label', q.placeholder); q.hidden = skills && !count; fill(tabs, [['skills', count ? `Skills (${count})` : 'Skills'], ['installed', d.packs.length ? `Installed (${d.packs.length})` : 'Installed'], ['discover', 'Discover']].map(([k, label]) => h('button', { class: tab === k ? 'on' : '', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); } }, label))); fill(out, skills ? skillList(d, word, files, preview) : tab === 'installed' ? installed(word) : discover(word)); };
+  const load = run(async () => { [d, files] = await Promise.all([call('plugins:state'), call('skills:files')]); if (out.isConnected) draw(); }); load(); sc.on('plugins', load); sc.on('skill-files', load); sc.on('connections', load); return () => sc.end();
 }
-export function installPlugins(addView) { addView('plugins', (root, id) => id?.startsWith('make/') ? editor(root, id.slice(5)) : id && !id.startsWith('find/') ? detail(root, id) : home(root, id?.slice(5))); }
+export function installPlugins(addView) { addView('plugins', (root, id) => id?.startsWith('make/') ? editor(root, id.slice(5)) : id === 'skills/' ? home(root, undefined, 'skills') : id?.startsWith('skills/') ? skillPage(root, ...id.split('/').slice(1)) : id && !id.startsWith('find/') ? detail(root, id) : home(root, id?.slice(5))); }

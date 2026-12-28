@@ -48,7 +48,7 @@ const CHANNELS = new Set([
   'offline:cancel', 'offline:choose', 'offline:get', 'offline:load', 'offline:remove', 'offline:start', 'offline:turn',
   'notices:act', 'notices:clear', 'notices:read',
   'permissions:level', 'permissions:pause',
-  'packs:add-library', 'packs:commands', 'packs:connect', 'packs:copy', 'packs:draft', 'packs:drop-library', 'packs:export', 'packs:fetch', 'packs:install', 'packs:library', 'packs:open', 'packs:remove', 'packs:save', 'packs:service', 'packs:text', 'packs:turn', 'packs:update', 'packs:write',
+  'packs:add-library', 'packs:claude', 'packs:claude-open', 'packs:commands', 'packs:connect', 'packs:copy', 'packs:draft', 'packs:drop-library', 'packs:export', 'packs:fetch', 'packs:install', 'packs:library', 'packs:open', 'packs:pick', 'packs:remove', 'packs:save', 'packs:service', 'packs:skill', 'packs:text', 'packs:turn', 'packs:update', 'packs:write', 'skills:drop', 'skills:files', 'skills:give', 'skills:open', 'skills:save',
   'plugins:cancel', 'plugins:check', 'plugins:find', 'plugins:mode', 'plugins:state',
   'prefs:set',
   'recruit:add', 'recruit:add-found', 'recruit:contact', 'recruit:discover', 'recruit:drop-contact', 'recruit:edit', 'recruit:forget-search', 'recruit:found', 'recruit:get', 'recruit:info', 'recruit:key', 'recruit:log', 'recruit:match', 'recruit:next', 'recruit:profile', 'recruit:recheck', 'recruit:remove', 'recruit:research', 'recruit:search', 'recruit:stop', 'recruit:timeline', 'recruit:unlog', 'recruit:write',

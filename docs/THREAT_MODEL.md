@@ -224,7 +224,7 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 
 ## Plugins
 
-- A plugin is a package of text and addresses of services on the internet. None of its code runs on the PC: hooks, local servers, programs and scripts are left out and named to the owner.
+- A plugin is a package of text and addresses of services on the internet. None of its code runs on the PC itself: hooks, local servers and programs are left out and named to the owner. Scripts of a skill run only in the sealed room, see below.
 - A package is untrusted. Size and number of files are limited, paths that leave the package are dropped, and the owner sees the contents before installing. Text that tries to steer Golem is pointed out. It is stored encrypted and never unpacked to disk.
 - A skill or command written by somebody else counts as outside text: after reading it Golem cannot change anything without a yes, whatever the permission level. A copy the owner edits stays marked.
 - Libraries are fetched from GitHub over https, only when the owner opens one. A plugin with a published checksum is compared with it. Otherwise Golem trusts GitHub and the project's owner.
@@ -234,6 +234,20 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - Tools that change something are level 4: they always ask, and that cannot be switched off. In plugins the owner added, reading asks too, until allowed; if such a tool changes later, it asks again.
 - A plugin that asks a question back is shown as an approval. Golem never answers "always", and never fills in a form.
 - Left over: a service can lie about which of its tools only read. Golem believes this only for the checked services in its store. A service also sees what it is asked.
+
+## Skills and their scripts
+
+A skill made for Claude can be written by anybody. Its text can try to steer an agent, and its scripts can be harmful. The tests are in `tests/unit/skills.test.cjs` and `tests/e2e/phase119.cjs`.
+
+- Adding: the owner picks a file or folder in Windows' own window, or drops a file. Golem looks inside, shows what works and what does not, and adds it only after a yes. Paths that leave the package are dropped, links in a folder are not followed, and files that can hold keys, such as `.env`, are left out. A skill is stored encrypted and never unpacked to disk.
+- Golem looks into `.claude/skills` and `.agents/skills` only when the owner presses the button for it, takes a copy, and changes nothing there. High John's hands cannot press it.
+- The instructions count as outside text: after reading them an agent cannot change anything without a yes. What a skill says about its own rights (`allowed-tools`) is ignored, and Golem tells the agent that nothing in a skill is an approval. Commands that should start by themselves (`` !`command` ``) and hooks never run.
+- Running a script is level 4. It asks every time, shows the script, what comes after it and the code word for word, and a yes counts for exactly that one run. Only the owner can give it, inside Golem: not Gid Bot, not an email, not a text, not High John. A question that came by email or text cannot even ask. Workflows and background checks have no way to it.
+- The sealed room is a hidden window with a sandbox, an empty session of its own and no bridge to Golem. Its own address gives out Golem's runner and the files of this one run, and nothing else. Every other address is refused by the content policy and again by the session: the internet, Golem's pages, creations and `file:`. There are no permissions, pop-ups or downloads. Python runs as WebAssembly (Pyodide) and JavaScript in a worker. Neither can start a program or see the PC's files, name, accounts or environment. After two minutes, or when the owner stops it, the room is ended.
+- In the room are the skill's own files, what its scripts made earlier in the same conversation, and the files named in the question. Nothing else of the owner's is there.
+- Python packages come from a list with the fingerprint of each file: Pyodide's own list (jsDelivr) and 14 from PyPI in `wheels.json`. Golem fetches them, not the room, only for a run the owner said yes to, and uses a file only when it is exactly the listed one.
+- What a script prints or makes is outside text and an outside file. A web page it made opens like every creation, in a frame without internet. Files stay encrypted on this PC until the owner deletes them. In a private chat they are only in memory and end with it.
+- Left over: a skill can still talk an agent into a wrong or useless answer. A script can waste two minutes of processor time and make a file with wrong contents, or one that is harmful in another program, such as a spreadsheet with a formula. A flaw in Chromium's sandbox itself: keep Electron current. jsDelivr and PyPI can see which package was fetched from this address.
 
 ## Creations, tests and pasted fixes
 

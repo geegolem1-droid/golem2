@@ -1,3 +1,13 @@
+## New in 9.19
+- **Your Claude skills work in Golem.** Open **Systems, Skills and plugins, Skills**, press **Add a skill** and pick a file, a zip or a folder, or take them from Claude Code on this PC.
+- **See first what works.** Before anything is added, Golem shows what the skill does, what works here and what does not.
+- **Every agent can use them.** Just ask, and the agent opens the skill that fits, or type **/** and its name. It works with Gemini, GitHub Copilot and offline mode.
+- **Scripts, safely.** Python and JavaScript of a skill run in a sealed room: no internet, none of your files, and only after your yes each time. What they make shows in the chat.
+
+What cannot work: scripts that need the internet or other programs, shell scripts, and steps in Claude's own browser. How well a skill is followed depends on your AI.
+
+Installing by hand: run `Golem-Setup-9.19.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.9.1
 - **Shorter answers.** High John and all your agents write only the important parts.
 - **The answer is in italics.** You see at once what answers your question.
