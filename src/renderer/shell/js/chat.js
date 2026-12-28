@@ -25,7 +25,7 @@ export function approvalCard(a, compact = false) {
 }
 function stepRow(s, who = 'golem') {
   const [ic, word] = STATUS[s.status] || STATUS.done, ap = s.status === 'waiting' && state.approvals.find(a => a.id === s.approvalId);
-  if (ap) return approvalCard(ap);
+  if (ap) return approvalCard(ap); if (s.status === 'waiting' && s.choose) return state.features.programAsk(s.choose);
   if (s.creation && s.status === 'done') return state.features.madeCard(s.creation); const link = s.made && s.status === 'done' && state.features.madeLinks([s.made]); // a step that can be undone keeps its button
   return h('div.step', { class: s.status }, ic ? icon(ic, 15) : loader(who), h('div.step-text', h('span', s.title, s.status !== 'done' && s.status !== 'running' ? h('em', ' · ' + word) : ''), s.detail && h('div.muted.small', s.detail), link, s.warning && h('div.warnline', icon('warning', 14), s.warning),
     s.sources?.length && h('div.sources', s.sources.map(x => h('span.source', safeLink(x.url, x.title || x.url)))),

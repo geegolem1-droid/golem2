@@ -232,9 +232,9 @@ class Chats {
           if (spec && !may(call.name)) throw new Error('This agent may not use that tool.');
           if (spec && !(spec.use || ['chat']).some(u => u === 'chat' || u === 'plugin' || (u === 'text' && question.texted?.do))) throw new Error('That action is not available in chat.');
           if (near && spec) call.args = small.mend(call.args, spec.input.json());
-          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, fix: fix?.id || '', hidden: this.hushed(chat.id), ...(question.texted ? { texted: question.texted } : {}), ...(phone ? { far: phone } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); } });
+          out = await this.actions.execute(call.name, call.args, { actor: 'chat', tainted, signal, ref: { chatId: chat.id }, who, fix: fix?.id || '', hidden: this.hushed(chat.id), ...(question.texted ? { texted: question.texted } : {}), ...(phone ? { far: phone } : {}), onStep: t => { if (row.status === 'waiting') { row.status = 'running'; delete row.approvalId; delete row.choose; } row.detail = t; push(); }, onApproval: a => { row.status = 'waiting'; row.detail = a.summary; row.approvalId = a.id; push(); }, onChoice: c => { row.status = 'waiting'; row.choose = c; push(); } });
         } catch (e) { if (signal.aborted) throw e; out = { status: 'failed', message: e.message }; }
-        row.status = out.status; delete row.approvalId;
+        row.status = out.status; delete row.approvalId; delete row.choose;
         row.detail = clip(out.message || out.result?.note || row.detail || '', 300); if (out.result?.undo) row.undo = out.result.undo; if (out.result?.sources) row.sources = out.result.sources.slice(0, 12); if (out.result?.open) row.open = out.result.open; if (out.result?.creation) row.creation = out.result.creation; if (out.result?.card) row.made = out.result.card;
         if (call.name === 'find_plugin_tools' && out.status === 'done') for (const t of out.result.tools) found.add(t.tool);
         if (out.outside) row.detail = clip(`${out.message} ${out.outside}`, 300);
@@ -273,7 +273,7 @@ class Chats {
       }
     } catch (e) {
       reply.stopped = signal.aborted; if (!signal.aborted) { reply.error = e.message; reply.code = e.code || ''; }
-      for (const s of steps) if (['running', 'waiting'].includes(s.status)) { s.status = signal.aborted ? 'stopped' : 'failed'; delete s.approvalId; }
+      for (const s of steps) if (['running', 'waiting'].includes(s.status)) { s.status = signal.aborted ? 'stopped' : 'failed'; delete s.approvalId; delete s.choose; }
     }
     if (tainted) reply.outside = true; if (suggestions.length) reply.remembered = suggestions;
     // Code that was only written into the answer is kept with the creations too.
