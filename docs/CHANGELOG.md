@@ -2,6 +2,26 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.5.0
+
+New
+- The Email page is new. The list looks and works like the one in Gmail: conversations with everybody in them, labels in their colors, files, ticks for many at once, "Show older" as far back as the mailbox goes, and search with Gmail's own words.
+- Every press changes the real mailbox: archive, delete, spam, not spam, move, labels, star, important, read, unread. Each one can be undone. Delete puts the email in Trash, and nothing is ever deleted for good.
+- Snooze, until a time you pick. Golem brings the email back to the inbox.
+- Emails show as they were designed, with fonts, tables and pictures. No script runs. Pictures from the internet wait for your press, for one email, one sender or always.
+- A press on the sender shows who it really is: the address, whether Google could confirm it, what you had from them before, with Block, Unsubscribe and a rule for their emails.
+- Writing in a window with bold, lists, colors, links, emoji and files up to 25 MB, suggestions for addresses, Bcc, your Gmail signature, quoted text, and drafts that save themselves, in Gmail too when you want. After Send there are 5 seconds to take it back.
+- Word, Excel and PowerPoint files and tables (CSV) open inside Golem.
+- Email settings: labels, rules that Gmail runs itself, the away reply, Gmail's keyboard shortcuts, pictures and Undo send.
+- Print an email, see the original, save one as a file.
+
+Changed
+- An email that you wrote yourself goes out with one press on Send, like in Gmail, and can be taken back for some seconds. What Golem or an agent wrote is still shown to you first, every time.
+- What you do in Gmail on another device now also shows in Golem, deleted emails too.
+
+Fixed
+- Delete, spam and move did not reach Gmail.
+
 ## 9.4.0
 
 New

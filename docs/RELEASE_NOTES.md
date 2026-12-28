@@ -1,3 +1,17 @@
+## New in 9.5
+- **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
+- **See who wrote.** Press the name of a sender for the real address, whether Google could confirm it, and **Block** or **Unsubscribe**.
+- **Emails look the way they were made,** with their pictures when you press **Show pictures**.
+- **A real writing window** with bold, colors, lists, links, files up to 25 MB and your signature. After **Send** you have 5 seconds to take it back.
+- **Word, Excel and PowerPoint files open in Golem.**
+- **Email settings** at the bottom of the menu on the left: labels, rules, away reply and shortcuts.
+
+If delete, archive or star are missing for a Gmail account, open **Systems, Accounts**, press the three dots beside that account, **Change permissions**, and tick **Labels and read marks**. The rules and the away reply ask for one more permission the first time you use them.
+
+Google does not let other apps mute a conversation, report phishing, schedule an email in Gmail or delete for good. Those stay in Gmail itself.
+
+Installing by hand: run `Golem-Setup-9.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.4
 - **Your agents read Canvas themselves.** Open **School, Canvas**, type your school's Canvas address and sign in once, on the school's own page. Each Apollo agent then opens your classes in a browser of its own. No access token needed, and Golem never sees your password.
 - **What they bring back.** Exact due times, what is turned in, marks, teacher comments, rubrics, files and announcements. It all goes into School, the calendar and the turned-in check, every hour and again right before something is due. It uses no AI.

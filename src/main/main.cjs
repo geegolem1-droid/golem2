@@ -32,7 +32,7 @@ let closed = false; // closed to the tray, so opening it again starts on the sta
 function guard(contents) {
   contents.setWindowOpenHandler(({ url }) => { if (url.startsWith('golem://app/_blob/')) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, preload: undefined } } }; openLink(url); return { action: 'deny' }; });
   // A creation runs in a frame of its own. It can never open the browser or leave its page.
-  contents.on('will-frame-navigate', e => { if (!e.isMainFrame) { if (!/^golem:\/\/(creation|viewer)\//.test(e.url)) e.preventDefault(); return; } if (e.url !== HOME) { e.preventDefault(); openLink(e.url); } });
+  contents.on('will-frame-navigate', e => { if (!e.isMainFrame) { if (!/^golem:\/\/(creation|viewer|app\/_letter)\//.test(e.url)) e.preventDefault(); return; } if (e.url !== HOME) { e.preventDefault(); openLink(e.url); } });
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); // the one way out that a page's own rules do not cover
   contents.on('will-attach-webview', e => e.preventDefault());
   // Ctrl+L locks from everywhere in Golem's own windows, also while a page inside a creation has the keyboard or a dialog is open.
@@ -86,6 +86,11 @@ const ui = {
   launchAnansi: executable => shell.openPath(executable),
   async save(name, data) { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(name)) }); if (r.canceled || !r.filePath) return false; await fs.promises.writeFile(r.filePath, data); return true; },
   // A file too big to hold: it goes to the disk piece by piece. When it breaks off, the half file goes again.
+  // Prints a page that holds one email. Its window is never seen, runs no script and goes nowhere else.
+  async print(url) {
+    const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } }); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-frame-navigate', e => e.preventDefault());
+    try { await w.loadURL(url); if (!app.isPackaged && process.env.GOLEM_TEST_KEY) return (await w.webContents.printToPDF({})).length > 1000; return await new Promise((ok, no) => w.webContents.print({ silent: false, printBackground: true }, (done, why) => done || /cancel/i.test(why || '') ? ok(done) : no(new Error('Windows did not print it' + (why ? `: ${why}` : '.'))))); } finally { w.destroy(); }
+  },
   async saveParts(name, size, piece) {
     const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(name)) }); if (r.canceled || !r.filePath) return false; const out = r.filePath + '.part', file = await fs.promises.open(out, 'w');
     try { for (let at = 0; at < size;) { const got = Buffer.from(await new Response(await piece(at, Math.min(size, at + 16 * 1048576) - 1)).arrayBuffer()); if (!got.length) throw new Error('The file broke off. Try again.'); await file.write(got); at += got.length; } await file.close(); await fs.promises.rename(out, r.filePath); return true; }
@@ -140,7 +145,7 @@ async function start() {
   try { tls.setDefaultCACertificates([...tls.getCACertificates('bundled'), ...tls.getCACertificates('system')]); } catch { /* managed school PCs may add their own certificates to Windows */ }
   lockSession();
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
-  protocol.handle('golem', handler({ blobs: id => { if (core.sentry.locked) throw new Error('locked'); const apart = core.studio?.blob(id); if (apart) return { type: apart.type, name: apart.name, show: core.files.canShow(apart.type), data: apart.data }; const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); }, opened: (token, range) => { if (core.sentry.locked) throw new Error('locked'); return core.shelf.answer(token, range); } }));
+  protocol.handle('golem', handler({ letter: (...a) => { if (core.sentry.locked) throw new Error('locked'); return core.letters.answer(...a); }, blobs: id => { if (core.sentry.locked) throw new Error('locked'); const apart = core.studio?.blob(id); if (apart) return { type: apart.type, name: apart.name, show: core.files.canShow(apart.type), data: apart.data }; const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); }, opened: (token, range) => { if (core.sentry.locked) throw new Error('locked'); return core.shelf.answer(token, range); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
   const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google

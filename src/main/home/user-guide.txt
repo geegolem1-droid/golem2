@@ -47,7 +47,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
-- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too. Files in an email and files shared from Google Drive open right there: see [Files and links in emails](#files-and-links-in-emails).
+- **Email** has one inbox with all your email and every message from Golem and your agents, for all accounts together or one at a time. **Approvals** is there too. See [Email](#email) and [Files and links in emails](#files-and-links-in-emails).
 - **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
@@ -65,9 +65,25 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 
 While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
 
+## Email
+
+What you press here changes the mailbox at Google or AgentMail itself, so your phone shows it too.
+
+- **The list:** tick emails, or point at one, to archive, delete, mark or snooze it. **Undo** shows at the bottom for some seconds; later use the three dots, **Undo the last change**. The rows above the list show only people, school, receipts and so on. **More** on the left has All mail, Spam, Trash and Gmail's tabs, and below it are your labels.
+- **Delete** puts an email in Trash. Gmail empties that after 30 days. Golem never deletes an email for good.
+- **Snooze** takes an email out of the inbox until the time you pick. Golem brings it back, so Golem has to be open then.
+- **Who wrote this?** Press the sender's name. You see the full address, whether Google could confirm that it is really theirs, and your last emails with them. There you can also block them, stop a newsletter, or make a rule.
+- **Pictures:** Golem holds back pictures from the internet, because they tell the sender that you opened the email. Press **Show pictures**, or always show them from that sender.
+- **Search** understands Gmail's words, such as `from:dana has:attachment older_than:1y`. The sliders in the search box fill them in for you.
+- **Write:** press **Compose**. A draft saves itself. After **Send** you have 5 seconds for **Undo**. The time is in **Email settings**. The three dots put the draft into Gmail, or send it later from an AgentMail inbox.
+- **Rules and away reply:** in **Email settings**. The first time, Google asks you to allow "Email rules and away reply" for that account.
+- **Keys:** switch on **Gmail's keyboard shortcuts** in **Email settings**, then press **?** on the list to see them all.
+
+**Only in Gmail itself:** mute a conversation, report phishing, send later from Gmail, and delete for good. Google does not let other apps do these.
+
 ## Files and links in emails
 
-- **Files:** press one under the email to open it. Pictures, PDFs, videos, sound and text show inside Golem. The arrows go to the next file, the arrow down saves it, Esc closes it. Click a picture for its full size. Golem never opens a program; it only saves one after a question.
+- **Files:** press one under the email to open it. Pictures, PDFs, videos, sound, text, and Word, Excel and PowerPoint files show inside Golem. Charts and drawings in an Office file may be left out, and Golem says so. The arrows go to the next file, the arrow down saves it, Esc closes it. Click a picture for its full size. Golem never opens a program; it only saves one after a question.
 - **Google Drive:** press the link or the Drive button. Videos play while they load, Google Docs, Sheets and Slides show as pages, and a folder shows what is in it. The globe opens Google's own page in Golem's Browser, the arrow beside it opens it in your usual browser.
 - **"Golem may not open Drive files yet":** press **Allow Drive files**, then **Open Google**, and leave the box for Drive ticked. Golem may then see all files in that Google Drive and what others shared with you, and it cannot change, delete or share any of them. Without it, email works as before.
 - **"Drive is still switched off in your Google project":** press **Open that page**, press **Enable** at Google, wait a minute, then **Try again**.
@@ -554,7 +570,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 **Systems, Permissions** has one level per area. Everything starts at "read" or lower.
 
 - Changes to your own lists can be undone from the message or the activity log.
-- Sending an email, removing an event and anything else that cannot be taken back always asks, and shows exactly what will happen. No setting turns that off.
+- An email that Golem or an agent wrote, removing an event and anything else that cannot be taken back always asks, and shows exactly what will happen. No setting turns that off. An email that you wrote yourself goes out when you press Send, after a few seconds in which you can take it back.
 - After Golem has read outside text, such as a web page or an email, it asks before any change.
 - **Pause Golem** stops all of it at once.
 - The **Activity log** shows what happened, when and why.
@@ -568,7 +584,7 @@ You do every sign-in yourself, on Google's own page. Never give Golem, or anyone
 3. Follow that page. It makes a free project, switches on what Golem needs and makes a "client" of the type **Desktop app**. Call it Golem.
 4. Copy the **Client ID** and the **Client secret** into the two boxes in Golem and press **Save**.
 5. Tick what Golem may see, press **Open Google**, and allow it in your browser.
-6. For the Email section, do this for each of your accounts in **Systems, Accounts, My own account**. Leave **Labels and read marks** ticked, or Golem cannot star, archive or mark email as read.
+6. For the Email section, do this for each of your accounts in **Systems, Accounts, My own account**. Leave **Labels and read marks** ticked, or Golem cannot star, archive, delete or move email.
 
 Good to know: the details work for the account that made them. For a second account, such as a mailbox of Golem's own, go to **Systems, Accounts**, press **Replace** and repeat the steps signed in to that account. The first one keeps working. A school account may not allow this; the school decides. If Google's one-page setup does not open for you, the longer way still works: make a project in the [Google Cloud console](https://console.cloud.google.com/), switch on the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and the [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), choose **External** in [Google Auth Platform](https://console.cloud.google.com/auth/overview) and add your address as a test user, then make a **Desktop app** client under [Clients](https://console.cloud.google.com/auth/clients). Made that way, Google ends each sign-in after 7 days.
 
