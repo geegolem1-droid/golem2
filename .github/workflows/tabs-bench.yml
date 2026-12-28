@@ -1,0 +1,34 @@
+name: Tab groups with local models
+# Tries sorting tabs with the models of offline mode, on a Windows machine without a graphics card. Test branch only, never merge.
+on:
+  push:
+    branches: ['claude/tab-groups-bench']
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['lfm3:1.7b 4', 'qwen3.5:4b 1']
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Install Ollama
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile $env:RUNNER_TEMP\OllamaSetup.exe
+          $p = Start-Process $env:RUNNER_TEMP\OllamaSetup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru; $p.WaitForExit()
+          for ($i = 0; $i -lt 30; $i++) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version; break } catch { Start-Sleep 2; if ($i -eq 5) { Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" serve -WindowStyle Hidden } } }
+      - name: Get the model
+        shell: pwsh
+        run: |
+          $m = '${{ matrix.run }}'.Split(' ')[0]; & $env:LOCALAPPDATA\Programs\Ollama\ollama.exe pull $m 2>&1 | Select-Object -Last 2
+      - name: Try it
+        shell: bash
+        run: node tests/live/tabs-bench.cjs ${{ matrix.run }} 2>&1

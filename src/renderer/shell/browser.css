@@ -31,3 +31,15 @@
 .bx-accounts{display:grid;gap:9px;margin:14px 0}.bx-account{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px 8px 8px}.bx-account.on{border-color:var(--accent)}
 .bx-pick{display:flex;align-items:center;gap:12px;flex:1 1 220px;padding:6px 8px;border-radius:9px}.bx-pick:hover{background:var(--line)}.bx-pick .grow span{display:block}.bx-pick b{overflow-wrap:anywhere}
 @media(max-width:900px){.bx-side{width:240px}.bx-apollo{font-size:0;gap:0;padding:0 8px}}
+/* Tab groups: metals, muted so that the pages stay the loudest thing. --g is the color of a group, --gi what is written on it. */
+.g-gold{--g:#d9b45f;--gi:#1b1404}.g-silver{--g:#c5cad2;--gi:#15171b}.g-steel{--g:#8ba6c4;--gi:#0f1620}.g-bronze{--g:#c08a5c;--gi:#1d0f05}.g-sage{--g:#93b39a;--gi:#0f1a12}.g-rose{--g:#d19f9b;--gi:#1f0f0e}.g-plum{--g:#ab9ac6;--gi:#15101f}.g-graphite{--g:#747982;--gi:#fff}
+:root[data-theme=light]{& .g-gold{--g:#8a6a16;--gi:#fff}& .g-silver{--g:#6d747f;--gi:#fff}& .g-steel{--g:#44678d;--gi:#fff}& .g-bronze{--g:#8c5529;--gi:#fff}& .g-sage{--g:#47704f;--gi:#fff}& .g-rose{--g:#95534e;--gi:#fff}& .g-plum{--g:#6c5690;--gi:#fff}& .g-graphite{--g:#41454c;--gi:#fff}}
+.bx-group{position:relative;flex:none;display:flex;align-items:center;gap:6px;max-width:170px;height:24px;margin:0 5px 6px 7px;padding:0 9px;border-radius:7px;background:var(--g);color:var(--gi);font-size:.76rem;font-weight:600;user-select:none}
+.bx-group:hover{background:color-mix(in srgb,var(--g) 88%,var(--ink))}.bx-group.folded{margin-right:7px}
+.bx-gname{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bx-gcount:empty,.bare .bx-gname{display:none}.bx-gcount{font-weight:500;font-variant-numeric:tabular-nums;opacity:.75}.bx-group.bare{min-width:22px;justify-content:center}
+/* One line in the color of the group runs under its name and its tabs, and around the open one. */
+.bx-group:not(.folded):after,.bx-tab.in:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--g);pointer-events:none}.bx-group:not(.folded):after{bottom:-6px;right:-5px;border-radius:2px 0 0 2px}
+.bx-tab.in.on:after{height:auto;top:0;background:none;border:2px solid var(--g);border-bottom:0;border-radius:12px 12px 0 0}
+.bx-tab.drag,.bx-group.drag{z-index:2;opacity:.82;cursor:grabbing}.bx-tab.drag{background:var(--raise);color:var(--ink)}
+.bx-tabs .at-left:before,.bx-tabs .at-right:before{content:'';position:absolute;top:4px;bottom:4px;left:-2px;width:3px;border-radius:2px;background:var(--accent);z-index:3}.bx-tabs .at-right:before{left:auto;right:-2px}.bx-group.into{outline:2px solid var(--accent);outline-offset:2px}
+.bx-colors{display:flex;gap:4px;padding:6px 8px 8px}.popmenu .bx-colors button{width:22px;height:22px;padding:0;border-radius:50%;background:var(--g)}.popmenu .bx-colors button:is(:hover,:focus){outline:2px solid var(--ink);outline-offset:1px;background:var(--g)}.popmenu .bx-colors [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--g),inset 0 0 0 5px var(--card)}

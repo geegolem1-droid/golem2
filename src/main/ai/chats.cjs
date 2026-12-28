@@ -56,8 +56,9 @@ class Chats {
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
   // kept: a chat for a text or a call. It is not saved, but its words are, with the texts and calls. So it is no private chat of the owner.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
+  // job: does this one thing in place of a normal answer, and gets nothing but a way to ask the AI. Used for sorting the Browser's tabs.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false, job = null }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId }); if (kept && !chatId) chat.kept = true;
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
@@ -67,7 +68,7 @@ class Chats {
     const suggestions = [];
     if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
     const ctl = new AbortController(); this.live.set(chat.id, ctl);
-    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
+    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, job).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
   }
   retry(id) {
@@ -141,13 +142,16 @@ class Chats {
   }
   // Who a request counts for on the Usage page.
   sourceOf(chat, who) { let name = 'Golem chat'; if (who) try { name = this.team.get(who).name; } catch { /* removed since */ } return chat.project ? `${name}, in projects` : name; }
-  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null) {
+  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null, job = null) {
     const question = chat.messages.at(-1), used = [], steps = [];
     const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}) };
     const run = this.live.get(chat.id), push = () => { run.partial = reply; this.emit({ type: 'delta', chatId: chat.id, message: { ...reply } }); };
     let tainted = outside, closing = '';
     try {
-      verifyPolicy(); if (who === 'hermes' && this.team?.hermes?.on()) await this.viaHermes(chat, question, reply, push, signal); else {
+      verifyPolicy(); if (job) {
+        const own = this.lockers?.get(who || 'golem').ai, options = { signal, from: this.sourceOf(chat, who), front: true };
+        await job({ reply, push, signal, who, ask: async messages => { const r = own && this.boost ? await this.boost.chat(messages, options, own) : await this.ai.chat(messages, options); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; } });
+      } else if (who === 'hermes' && this.team?.hermes?.on()) await this.viaHermes(chat, question, reply, push, signal); else {
       const locker = this.lockers?.get(who || 'golem'), open = locker?.memory !== false && !question.mail && (!question.texted || !!question.texted.memory), notes = open ? this.memory.recall(question.text, 8) : [];
       for (const m of notes) used.push({ kind: 'memory', title: m.text, ref: m.id });
       // The owner's Supermemory, when connected. A private chat never asks it. When it does not answer in time, the copy on this PC is enough.
