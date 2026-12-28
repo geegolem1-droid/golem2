@@ -123,11 +123,12 @@ class GolemBrowser {
     }));
   }
   begin() { if (!this.sessionRow) this.sessionRow = { id: newId('bs'), startedAt: nowIso(), chatId: this.lastChat }; }
-  state() {
+  state() { return this.groups.onto(this.all()); }
+  all() {
     const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view?.webContents.navigationHistory;
     return {
       sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
-      ...this.groups.state(), tabs: this.groups.order().map(({ id, url, title, icon, loading, account, refused, error, group }) => ({ id, url, title, icon, loading, account, refused, error, group: this.groups.of({ account, group }) }))
+      tabs: this.tabs.map(({ id, url, title, icon, loading, account, refused, error }) => ({ id, url, title, icon, loading, account, refused, error }))
     };
   }
   emit() { this.keep(); this.send('browser-state', this.state()); }

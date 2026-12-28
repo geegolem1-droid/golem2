@@ -3,6 +3,7 @@ name: Tab groups with local models
 on:
   push:
     branches: ['claude/tab-groups-bench']
+concurrency: { group: tabs-bench, cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
@@ -10,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['lfm3:1.7b 4', 'qwen3.5:4b 1']
+        run: ['lfm3:1.7b 3', 'qwen3.5:4b 1']
     runs-on: windows-latest
     timeout-minutes: 60
     steps:

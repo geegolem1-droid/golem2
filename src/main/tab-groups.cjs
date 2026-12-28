@@ -19,7 +19,8 @@ class TabGroups {
     const ids = [...new Set(this.order().map(t => this.of(t)).filter(Boolean))]; if (!this.by) return ids.map(id => ({ ...this.list.find(g => g.id === id) }));
     const { list } = this.browser.book(), folded = this.kept.folded || []; return ids.map(id => { const i = list.findIndex(a => BY + a.id === id); return { id, name: list[i]?.name || 'Account', color: COLORS[Math.max(0, i) % COLORS.length], folded: folded.includes(id), account: true }; });
   }
-  state() { return { groups: this.shown(), byAccount: this.by, sorted: !!this.before }; }
+  // What the browser tells its page, with the tabs in the order they show and the group of each.
+  onto(state) { const row = new Map(state.tabs.map(t => [t.id, t])); return { ...state, tabs: this.order().map(t => ({ ...row.get(t.id), group: this.of(t) })), groups: this.shown(), byAccount: this.by, sorted: !!this.before }; }
   // Tabs that show: a folded group hides its tabs, except the one that is open.
   visible() { const shut = new Set(this.shown().filter(g => g.folded).map(g => g.id)); return this.order().filter(t => t.id === this.browser.active || !shut.has(this.of(t))); }
   // Which tab comes to the front when this one closes: the next one that shows, or else any.
