@@ -1,6 +1,6 @@
-// Packs Anansi for Windows into release/pack: the app itself, about 2 MB, and a list with the SHA-256 of every file in it.
+// Packs Athena for Windows into release/pack: the app itself, about 2 MB, and a list with the SHA-256 of every file in it.
 // Golem ships that folder and puts it in place, see src/main/anansi in Golem. The big runtime, Electron, is not in it: it is
-// reused from the Anansi on the PC, or downloaded once and checked against the SHA-256 in the list.
+// reused from the one on the PC, or downloaded once and checked against the SHA-256 in the list.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -13,7 +13,8 @@ fs.mkdirSync(stage, { recursive: true });
 for (const p of ['dist/main.js', 'src/uia.ps1', 'src/standby.ps1', 'ui', 'assets']) fs.cpSync(path.join(root, p), path.join(stage, p), { recursive: true });
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'node_modules', f), 'utf8'));
 const pkg = require('../package.json');
-fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: 'Anansi', productName: 'Anansi', version: pkg.version, main: pkg.main }, null, 2));
+// name and productName decide the folder of its data, so they stay. shows: what its shortcuts are called.
+fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: 'Anansi', productName: 'Anansi', shows: 'Athena', version: pkg.version, main: pkg.main }, null, 2));
 // The Windows build of koffi, which lets the app call Windows directly. On Windows npm ci has already put it there.
 let modules = path.join(root, 'node_modules'), tmp = '';
 if (!fs.existsSync(path.join(modules, '@koromix/koffi-win32-x64'))) {
@@ -48,4 +49,4 @@ const files = {};
 const list = Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1)));
 const pack = { version: pkg.version, build: createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 16), runtime: { version, name, sha256 }, files: list };
 fs.writeFileSync(path.join(out, 'pack.json'), JSON.stringify(pack, null, 1));
-console.log(`Anansi ${pack.version}, build ${pack.build}: ${Object.keys(list).length} files`);
+console.log(`Athena ${pack.version}, build ${pack.build}: ${Object.keys(list).length} files`);

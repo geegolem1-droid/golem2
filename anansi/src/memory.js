@@ -19,16 +19,16 @@ var Memory2 = class _Memory extends Kept {
   }
   // What it says in Supermemory.
   static forBase(f3) {
-    return f3.noted ? `${f3.text} (From a chat with Anansi on ${new Date(f3.at).toISOString().slice(0, 10)}.)` : f3.text;
+    return f3.noted ? `${f3.text} (From a chat with Athena on ${new Date(f3.at).toISOString().slice(0, 10)}.)` : f3.text;
   }
   add(text, { noted = false, at = Date.now() } = {}) {
     const fact = String(text ?? "").replace(/\s+/g, " ").trim();
     if (!fact) throw new Error("Say what to remember");
-    if (isSecret(fact)) throw new Error("Not saved. Anansi does not keep passwords, codes, card numbers or keys.");
+    if (isSecret(fact)) throw new Error("Not saved. Athena does not keep passwords, codes, card numbers or keys.");
     if (fact.length > LONGEST) throw new Error(`Keep it under ${LONGEST} characters`);
     const same = this.list.find((f3) => f3.text.toLowerCase() === fact.toLowerCase());
     if (same) return same;
-    if (!noted && this.asked.length >= MOST) throw new Error(`Anansi already remembers ${MOST} things. Forget one first.`);
+    if (!noted && this.asked.length >= MOST) throw new Error(`Athena already remembers ${MOST} things. Forget one first.`);
     const saved = { id: this.data.next++, text: fact, ...noted ? { noted, at } : {} };
     this.data.facts.push(saved);
     if (noted && this.noted.length > MOST_NOTED) {

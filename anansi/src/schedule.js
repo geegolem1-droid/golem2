@@ -1,6 +1,6 @@
 var { Kept } = require('./keep');
 var { withoutSecrets } = require('./chat');
-// Reminders, which only tell the person, and scheduled prompts, which Anansi carries out by itself at a time.
+// Reminders, which only tell the person, and scheduled prompts, which Athena carries out by itself at a time.
 var REPEATS = ["once", "daily", "weekdays", "weekly", "days", "minutes"];
 var MISSED = ["ask", "run", "skip"]; // What to do with a prompt whose time passed while the computer was off, asleep or locked.
 var DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -188,7 +188,7 @@ var Schedule2 = class extends Kept {
     return item;
   }
   line(i2) {
-    return `${i2.id}. ${show(i2.at)}${i2.repeat === "once" ? "" : `, ${often(i2)}`}${i2.until ? `, until ${show(i2.until)}` : ""}${i2.paused ? `, paused${i2.why ? ` because ${i2.why}` : ""}` : ""}${i2.job ? ", scheduled prompt that Anansi carries out" : ""}: ${i2.text}`;
+    return `${i2.id}. ${show(i2.at)}${i2.repeat === "once" ? "" : `, ${often(i2)}`}${i2.until ? `, until ${show(i2.until)}` : ""}${i2.paused ? `, paused${i2.why ? ` because ${i2.why}` : ""}` : ""}${i2.job ? ", scheduled prompt that Athena carries out" : ""}: ${i2.text}`;
   }
   describe() {
     if (!this.list.length) return "There are no reminders or scheduled prompts.";

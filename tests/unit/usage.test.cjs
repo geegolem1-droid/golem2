@@ -1,5 +1,5 @@
 'use strict';
-// The one total on the Usage page: what Crew, Anansi and the helper for texts count for themselves, and that nothing counts twice or is made up.
+// The one total on the Usage page: what Crew, Athena and the helper for texts count for themselves, and that nothing counts twice or is made up.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { fakeCrew } = require('../fake-crew.cjs'), { Crew, LINE, NAME, KEPT } = require('../../src/main/usage/crew.cjs'), { Count, tokens } = require('../../src/main/usage/crew-count.js'), { readCrew, readAnansi, anansiFile, crewFile, lastDays } = require('../../src/main/usage/counts.cjs'), { total } = require('../../src/main/usage/total.cjs'), { Usage } = require('../../src/main/usage/usage.cjs');
 const store = () => { const m = new Map(); return { get: (k, d) => structuredClone(m.has(k) ? m.get(k) : d), set: (k, v) => m.set(k, structuredClone(v)), update(k, d, fn) { const v = this.get(k, d); fn(v); this.set(k, v); } }; }, audit = () => ({ rows: [], add(r) { this.rows.push(r); } });
@@ -35,11 +35,11 @@ test('the count knows every AI that Crew can use, whole or in pieces, and counts
   answers.push(Promise.reject(new Error('offline'))); await assert.rejects(target.fetch(`${G}/x:generateContent`), /offline/); fs.rmSync(dir, { recursive: true });
 });
 
-test('Anansi\'s own count is read, from its new folder first, and a missing, broken or odd file does no harm', () => {
+test('Athena\'s own count is read, from its own folder first, and a missing, broken or odd file does no harm', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anansi-')), now = new Date('2030-11-05T09:00:00'), put = (name, v) => { fs.mkdirSync(path.join(dir, name), { recursive: true }); fs.writeFileSync(path.join(dir, name, 'usage.json'), typeof v === 'string' ? v : JSON.stringify(v)); return path.join(dir, name, 'usage.json'); };
   assert.equal(anansiFile(''), ''); assert.deepEqual(readAnansi('', now), { found: false }); assert.deepEqual(readAnansi(anansiFile(dir), now), { found: false });
   const old = put('Athena', { '2030-11-04': { requests: 4, free: 1, ai: { gemini: { calls: 6, input: 100, output: 10 } } } }); assert.equal(anansiFile(dir), old);
-  // Anansi took the old days along, so reading both would count them twice.
+  // Athena took the old days along, so reading both would count them twice.
   const file = put('Anansi', { '2030-11-04': { requests: 4, free: 1, ai: { gemini: { calls: 6, input: 100, output: 10 } } }, '2030-11-05': { requests: 3, free: 2, ai: { 'gemini-3.8-flash': { calls: 2, input: 5, output: 5 }, 'gemini-3.8-live': { calls: 1, input: 1, output: 1 }, 'qwen/qwen3.8-27b': { calls: 1, input: 0, output: 0 }, local: { calls: 5 }, '<b>x</b>': { calls: 9 } } } }); assert.equal(anansiFile(dir), file);
   const a = readAnansi(file, now); assert.deepEqual([a.today, a.month], [{ asked: 3, free: 2 }, { asked: 7, free: 3 }]); assert.deepEqual(a.engines.map(e => [e.name, e.today, e.month, e.tokens]), [['Another AI', 9, 9, 0], ['Gemini', 2, 8, 120], ['This computer', 5, 5, 0], ['Gemini Live (voice)', 1, 1, 2], ['Groq', 1, 1, 0]]); assert.equal(a.list.at(-1).requests, 13); assert.equal(a.list.at(-1).here, 5);
   for (const odd of ['{"2030', '[]', 'null', '{"2030-11-05":{"requests":"9","ai":[1]}}']) { fs.writeFileSync(file, odd); const r = readAnansi(file, now), c = readCrew(file, now); assert.equal(r.found, true); assert.ok(r.error || r.today.asked === 0); assert.ok(c.error || c.month.requests === 0); } fs.rmSync(dir, { recursive: true });

@@ -75,11 +75,11 @@ var Chats2 = class extends Kept {
   }
   // The last few messages as words, for an AI that was not there.
   static recap(chat, most = 12) {
-    return chat.messages.filter((m2) => m2.role === "user" || m2.role === "anansi").slice(-most).map((m2) => `${m2.role === "user" ? "Person" : "Anansi"}: ${m2.text.trim().slice(0, 700)}`);
+    return chat.messages.filter((m2) => m2.role === "user" || m2.role === "anansi").slice(-most).map((m2) => `${m2.role === "user" ? "Person" : "Athena"}: ${m2.text.trim().slice(0, 700)}`);
   }
 };
 function titleOf(text) {
-  const t2 = String(text).replace(/\s+/g, " ").trim().replace(/^(?:(?:hey |ok |okay )?anansi,?\s+|please\s+|(?:can|could|would) you\s+(?:please\s+)?)+/i, "").replace(/[.?!]+$/, "");
+  const t2 = String(text).replace(/\s+/g, " ").trim().replace(/^(?:(?:hey |ok |okay )?(?:athena|anansi),?\s+|please\s+|(?:can|could|would) you\s+(?:please\s+)?)+/i, "").replace(/[.?!]+$/, "");
   const short = t2.length > 48 ? t2.slice(0, 48).replace(/\s+\S*$/, "") + "\u2026" : t2;
   return short ? short[0].toUpperCase() + short.slice(1) : "Conversation";
 }

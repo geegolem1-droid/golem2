@@ -1,3 +1,5 @@
+var { withoutCall } = require('./name');
+var { holdsSecret } = require('./keep');
 var key = (keys) => ({ tool: "press_keys", args: { keys } });
 var type = (text, press_enter = false) => ({ tool: "type_text", args: { text, press_enter } });
 var wait = (seconds) => ({ tool: "wait", args: { seconds } });
@@ -81,7 +83,7 @@ var BUILT_IN = [
   S2("volume_up", "Turn the volume up", [], Array(5).fill(key("volumeup"))),
   S2("volume_down", "Turn the volume down", [], Array(5).fill(key("volumedown"))),
   // The list of project edits
-  S2("todo", "Open your to-do list of edits for Anansi (listed as Athena) and Golem", [], [openEdits]),
+  S2("todo", "Open your to-do list of edits for Athena and Golem", [], [openEdits]),
   S2("add_edit", "Add an edit to the Athena or Golem to-do list", ["project", "text"], [openEdits, { tool: "type_text", args: { into: "New edit for {{project}}", patience: 15, text: "{{text}}", press_enter: true } }]),
   // Notes and drawings on the screen
   S2("sticky_note", "Put a note on the screen that stays there", ["text"], [{ tool: "notes", args: { action: "add", text: "{{text}}" } }]),
@@ -92,11 +94,34 @@ var BUILT_IN = [
   // Writing
   S2("note", "Open Notepad and write something", ["text"], [app2("Notepad"), wait(1.2), type("{{text}}")])
 ];
+// A place for a value: {{name}}, or with a change to it, such as {{n|2}} for 07, {{name|url}} or {{name|without:IMG_}}.
+var HOLE = /\{\{(\w+)((?:\|[^{}|]+)*)\}\}/g;
+var CHANGES = {
+  url: encodeURIComponent,
+  lower: (v) => v.toLowerCase(),
+  upper: (v) => v.toUpperCase(),
+  title: (v) => v.toLowerCase().replace(/(^|[\s(\-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()),
+  first: (v) => v.trim().split(/\s+/)[0],
+  last: (v) => v.trim().split(/\s+/).at(-1),
+  trim: (v) => v.replace(/\s+/g, " ").trim()
+};
+function change(value, how) {
+  if (/^\d{1,2}$/.test(how)) return value.padStart(Number(how), "0");
+  const m2 = /^(without|swap|start|end):([\s\S]+)$/.exec(how);
+  if (m2) {
+    if (m2[1] === "start") return value.slice(0, Number(m2[2]) || 0);
+    if (m2[1] === "end") return value.slice(-(Number(m2[2]) || value.length));
+    const [was, now = ""] = m2[1] === "swap" ? m2[2].split(">") : [m2[2]];
+    return was ? value.split(was).join(now) : value;
+  }
+  if (!Object.hasOwn(CHANGES, how)) throw new Error(`"${how}" is not a change that a script knows. There are url, lower, upper, title, first, last, trim, a number of digits such as 2, without:words, swap:old>new, start:4 and end:4`);
+  return CHANGES[how](value);
+}
 function fill(value, params) {
   if (typeof value === "string") {
-    return value.replace(/\{\{(\w+)(\|url)?\}\}/g, (_, name, asUrl) => {
+    return value.replace(HOLE, (_, name, how) => {
       if (!(name in params)) throw new Error(`This script needs "${name}"`);
-      return asUrl ? encodeURIComponent(params[name]) : String(params[name]);
+      return how.split("|").slice(1).reduce(change, String(params[name]));
     });
   }
   if (Array.isArray(value)) return value.map((v) => fill(v, params));
@@ -125,13 +150,15 @@ var ScriptLibrary2 = class {
     if (NEEDS_PAGE.has(script.name)) params = { ...params, edits_page: this.editsPage() };
     return fill(script.steps, params);
   }
-  save({ name, description, params = [], steps }, allowedTools) {
+  // each: a script that does its steps once for every item. find: where the items come from next time. See src/repeats.js.
+  save({ name, description, params = [], steps, each, find, expect, landing, asks, made }, allowedTools) {
     const id = String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
     if (!id) throw new Error("The script needs a name");
     if (BUILT_IN.some((s2) => s2.name === id)) throw new Error(`"${id}" is a built-in script`);
     if (!Array.isArray(steps) || !steps.length || steps.length > 60) throw new Error("A script needs between 1 and 60 steps");
     for (const s2 of steps) if (!allowedTools.includes(s2?.tool)) throw new Error(`A script cannot use "${s2?.tool}"`);
-    const script = { name: id, description: String(description || id), params: params.map(String), steps: steps.map((s2) => ({ tool: s2.tool, args: s2.args || {} })) };
+    const script = { name: id, description: String(description || id), params: params.map(String), steps: steps.map((s2) => ({ tool: s2.tool, args: s2.args || {}, ...s2.still ? { still: true } : {} })), ...each ? { each: true, find: find || null, expect: expect || null, landing: landing || null, asks: asks || [] } : {}, made: made || new Date().toISOString() };
+    if (holdsSecret(JSON.stringify(script.steps))) throw new Error("Not saved, because there is something in it that looks like a password, a key or a card number.");
     this.store.set("scripts", [...(this.store.get("scripts") || []).filter((s2) => s2.name !== id), script]);
     return script;
   }
@@ -154,7 +181,7 @@ var ScriptLibrary2 = class {
   }
   // Short, unmistakable commands skip the AI completely. Anything with more than one part goes to the AI.
   parseQuick(text) {
-    const t2 = text.trim().replace(/[.!]+$/, "").replace(/^(please|anansi,?|hey anansi,?)\s+/i, "");
+    const t2 = withoutCall(text.trim().replace(/[.!]+$/, ""));
     const where = /\s+(?:in|on)\s+(?:my|the)\s+((?:other|second)\s+(?:browser\s+|chrome\s+|edge\s+)?(?:window|monitor|screen|display))$/i.exec(t2);
     if (where) {
       const rest2 = t2.slice(0, where.index);
@@ -167,9 +194,15 @@ var ScriptLibrary2 = class {
     if (/^(?:open|show|show me|go to)\s+(?:my\s+|the\s+)?(?:to-?\s?do(?:\s+list)?|project edits|edits? list)$/i.test(t2) && this.editsPage()) return { name: "todo", params: {} };
     const edit = /^add\s+["“]?([^\n]{2,300}?)["”]?\s+to\s+(?:my\s+|the\s+)?(anansi|nana|athena|golem)(?:'s)?\s+(?:to-?\s?do(?:\s+list)?|list|edits)$/i.exec(t2);
     if (edit && this.editsPage()) return { name: "add_edit", params: { project: edit[2][0].toUpperCase() + edit[2].slice(1).toLowerCase(), text: edit[1] } };
-    const words = /^(?:(?:(?:take|make|add|write|new)\s+)?(?:a\s+)?(?:sticky\s+)?note\s*:|note to self\s*[:,]?)\s*([\s\S]+)$/i.exec(text.trim().replace(/^(please|anansi,?|hey anansi,?)\s+/i, ""));
+    const words = /^(?:(?:(?:take|make|add|write|new)\s+)?(?:a\s+)?(?:sticky\s+)?note\s*:|note to self\s*[:,]?)\s*([\s\S]+)$/i.exec(withoutCall(text));
     if (words) return { name: "sticky_note", params: { text: words[1].trim() } };
     if (/^(?:scan|read|check)\s+(?:(?:the|this|that|a|any)\s+)?qr(?:\s?codes?)?(?:\s+on\s+(?:the|my|this)\s+screen)?$/i.test(t2)) return { name: "scan_qr", params: {} };
+    // A script that was saved for many items knows by itself which ones, so it needs no AI either.
+    const mine = /^(?:please\s+)?(?:run|start|use|do)\s+(?:the\s+|my\s+)?(?:script\s+["\u201c']?([^"\u201d']{2,60}?)["\u201d']?|["\u201c']?([^"\u201d']{2,60}?)["\u201d']?\s+script)(?:\s+(?:now|again))?$/i.exec(t2);
+    if (mine) {
+      const script = this.find(mine[1] || mine[2]);
+      return script && !script.params.length && (!script.each || script.find) ? { name: script.name, params: {} } : null;
+    }
     if (t2.length > 60 || /[,;?\n]| and | then | with | in the | on the | for me/i.test(t2)) return null;
     const simple = {
       "scroll down": "scroll_down",
@@ -231,4 +264,4 @@ var ScriptLibrary2 = class {
     return null;
   }
 };
-module.exports = { EDITS, pageIn, ScriptLibrary: ScriptLibrary2, BUILT_IN, fill };
+module.exports = { EDITS, pageIn, ScriptLibrary: ScriptLibrary2, BUILT_IN, fill, HOLE };

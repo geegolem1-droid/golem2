@@ -26,7 +26,7 @@ function waitForSignIn(state, ms = 3e5) {
         res.writeHead(404).end();
         return;
       }
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end('<title>Anansi</title><body style="font:18px sans-serif;background:#0b0b0d;color:#f4f6f9;display:grid;place-items:center;height:90vh">You can close this tab and go back to Anansi.');
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end('<title>Athena</title><body style="font:18px sans-serif;background:#0b0b0d;color:#f4f6f9;display:grid;place-items:center;height:90vh">You can close this tab and go back to Athena.');
       clearTimeout(timer);
       const code = u.searchParams.get("code");
       if (code) resolve(code);
@@ -34,7 +34,7 @@ function waitForSignIn(state, ms = 3e5) {
     });
     server.on("error", () => {
       clearTimeout(timer);
-      reject(new Error("Anansi could not wait for the sign-in, because another program uses its address."));
+      reject(new Error("Athena could not wait for the sign-in, because another program uses its address."));
     });
     server.listen(PORT, "127.0.0.1");
   });
@@ -110,7 +110,7 @@ var Connections2 = class {
     const state = randomUUID();
     return {
       redirectUrl: BACK,
-      clientMetadata: { client_name: "Anansi desktop assistant", redirect_uris: [BACK], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" },
+      clientMetadata: { client_name: "Athena desktop assistant", redirect_uris: [BACK], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" },
       state: () => state,
       wanted: state,
       clientInformation: () => saved().client,

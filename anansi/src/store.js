@@ -24,6 +24,8 @@ var DEFAULTS = {
   askMemory: true,
   nameLow: 0.2,
   nameSure: 0.6,
+  athenaLow: 0.2,
+  athenaSure: 0.6,
   smallModel: false,
   dictateKeys: "off",
   dictateStyle: "light",

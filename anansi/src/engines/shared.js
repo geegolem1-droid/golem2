@@ -93,14 +93,14 @@ function friendlyError2(e2) {
   if (/api[ _-]?key|unauthenticated|x-api-key|authentication/i.test(text) || status2 === 401) message = `The ${who} key was not accepted. Check it in Settings.`;
   else if (tooBig(e2)) {
     const n = /limit:?\s*(\d+)/i.exec(text)?.[1];
-    message = `Your Groq plan allows ${n ? `only ${Number(n).toLocaleString("en-US")}` : "too few"} tokens a minute, and one look at your screen with Anansi's tools needs more. Groq's paid Developer plan allows more, or pick Gemini in Settings.`;
+    message = `Your Groq plan allows ${n ? `only ${Number(n).toLocaleString("en-US")}` : "too few"} tokens a minute, and one look at your screen with Athena's tools needs more. Groq's paid Developer plan allows more, or pick Gemini in Settings.`;
   } else if (e2?.groq && limited(e2)) message = /per day|\(?[RT]PD\)?/i.test(text) ? "Your Groq key has used up its allowance for today." : "Your Groq key has reached its limit for this minute. Wait a minute and try again.";
   else if (limited(e2)) {
     message = /per.?day/i.test(text) ? "Your Gemini key has used up its requests for today. They come back at midnight Pacific time." : /prepa|credit|spend|deplet/i.test(text) ? "Your Gemini account is out of credit or at its spending cap. Check it in Google AI Studio." : "Your Gemini key has reached one of its limits. Wait a minute and try again.";
     if (/free.?tier|set up billing/i.test(text)) message += " It is on Google's free plan, which has low limits.";
   } else if (busy(e2)) message = `${e2?.groq ? "Groq" : "Google's Gemini"} is overloaded right now. Try again in a minute.`;
   else if (status2 === 404 || /not found|not supported for/i.test(text)) message = `This AI model is not available to your account. Change the model in Settings. (${text.slice(0, 140)})`;
-  else if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Connection error/i.test(text)) message = "Anansi cannot reach the AI service. Check your internet connection.";
+  else if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|Connection error/i.test(text)) message = "Athena cannot reach the AI service. Check your internet connection.";
   const err = new Error(message);
   err.status = status2;
   err.limited = limited(e2);

@@ -49,7 +49,7 @@ function rule(c, channel, v, at = '') {
   if (channel === 'app:open') return LINKS.test(at) ? 'free' : 'ask'; return 'ask';
 }
 // Words on a button that do something for good, or that somebody else gets to see.
-const GRAVE = /^(?:yes,? |just |always |really )?(?:delete|remove|erase|wipe|forget|clear all|clear the|empty|discard|drop|reset|send|reply all|submit|turn (?:it )?in|hand (?:it )?in|publish|post|share|deploy|install|update now|restart|approve|allow|accept|confirm|buy|pay|order|subscribe|sign out|log out|disconnect|revoke|restore|bring back everything|cancel (?:the |this )?(?:project|event)|call |start anansi|lock golem|freeze golem|pause golem)\b/i;
+const GRAVE = /^(?:yes,? |just |always |really )?(?:delete|remove|erase|wipe|forget|clear all|clear the|empty|discard|drop|reset|send|reply all|submit|turn (?:it )?in|hand (?:it )?in|publish|post|share|deploy|install|update now|restart|approve|allow|accept|confirm|buy|pay|order|subscribe|sign out|log out|disconnect|revoke|restore|bring back everything|cancel (?:the |this )?(?:project|event)|call |start (?:athena|anansi)|lock golem|freeze golem|pause golem)\b/i;
 const YES = /\b(?:yes|yeah|yep|yup|yea|sure|okay|ok|go ahead|go for it|do it|please do|correct|confirmed?|absolutely|definitely|of course|send it|delete it|publish it|post it|oui|vas y|d'accord|si|claro)\b/, NO = /\b(?:no|nope|nah|not|don't|dont|do not|never|wait|stop|hold on|hang on|cancel|but|actually|instead|non|pas|attends)\b/;
 // A question back, such as "okay, what does that do?", is no answer.
 const HUH = /\?|\b(?:what|why|which|who|whose|how|where|when|pourquoi|quoi|quel|quelle)\b/;
@@ -71,7 +71,7 @@ class Hands {
   learn(map) { this.map = clip(scrub(String(map || '')), 3500); }
   // What he is told at the start of a call. The rest he looks up when he needs it, so a call stays quick.
   brief() {
-    return `You know Golem better than anybody, and you can work it for them while you talk: open any page or setting, scroll, search, press buttons and fill in fields. They see everything you do. You can do this only inside Golem's own window, not in the rest of their computer. That is Anansi's part.
+    return `You know Golem better than anybody, and you can work it for them while you talk: open any page or setting, scroll, search, press buttons and fill in fields. They see everything you do. You can do this only inside Golem's own window, not in the rest of their computer. That is Athena's part.
 When they ask you to open, show or change something in Golem, do it with your tools at once instead of describing it. When they ask how something works, why it went wrong or what is on or off, use how_to first and then offer to show it. It knows Golem down to its code and how it is right now. When it has no answer, say that you do not know. Look at the screen before you press something. After a step, say in a few words what they see now.
 When several things fit a name, ask which one they mean. Never guess.
 Before anything that sends, deletes, publishes, installs, pays, or changes an account or security, the tool tells you to ask. Then ask one short question out loud that names exactly what will happen, wait for their answer, and only after a clear yes call the tool again the same way. Golem checks their own words, so never say that they agreed when they did not.

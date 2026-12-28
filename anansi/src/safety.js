@@ -32,4 +32,15 @@ function riskOfTyping(text, pressEnter, win) {
   if (isMessaging(win)) return `send a message: ${String(text).slice(0, 160)}`;
   return null;
 }
-module.exports = { riskOfLabel, riskOfKeys, riskOfTyping, isMessaging, isTerminal: isTerminal2 };
+// What a script may do with it, when one item of many raises a question.
+// never: it is no work for a script at all. batch: one OK can cover all of them, if the person saw every item. each: it asks every time.
+var NEVER = /\b(send|sends|reply|post|publish|tweet|share|submit|turn in|hand in|buy|purchase|pay|order|check ?out|subscribe|donate|transfer|withdraw|authori[sz]e|agree|accept|sign ?(in|up|out)|log ?(in|out)|install|uninstall|format|reset|shut ?down|restart|run a command|give[sn]? a file|qr code|create account|register)\b/i;
+var BATCH = /\b(delete|remove|erase|discard|recycle bin|overwrite|replace|don.?t save)\b/i;
+// Buttons that are for one press by one person, and that a machine only presses to cheat or to get in somewhere.
+var CROWD = /^[\W\d]*((like|love|upvote|downvote|vote|follow|unfollow|add friend|invite|comment|retweet|repost)[\W\d]*$|(sign|log) ?(in|up|on|out)\b|register\b|create (an )?account\b)/i;
+var neverScripted = (label) => CROWD.test(String(label || "")) || !!riskOfLabel(label) && kindOfRisk(label) === "never";
+var kindOfRisk = (...texts) => {
+  const text = texts.filter(Boolean).join(" ");
+  return NEVER.test(text) ? "never" : (BATCH.test(text) || /marked this step as one to check/.test(text)) && !/permanently|\b(confirm|approve)\b/i.test(text) ? "batch" : "each";
+};
+module.exports = { kindOfRisk, neverScripted, riskOfLabel, riskOfKeys, riskOfTyping, isMessaging, isTerminal: isTerminal2 };

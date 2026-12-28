@@ -1,9 +1,9 @@
 'use strict';
-// Lets High John and Chronos look at the code of the Golem that is running. It only reads, and only files inside the app's own src folder and in Anansi, which comes with it.
+// Lets High John and Chronos look at the code of the Golem that is running. It only reads, and only files inside the app's own src folder and in Athena, which comes with it.
 const fs = require('node:fs'), path = require('node:path'), { describe } = require('../workshop/map.cjs'), { clip } = require('../core/util.cjs');
 const ROOT = path.join(__dirname, '../../..'), OK = /\.(cjs|js|css|html|cs)$/, SKIP = new Set(['vendor', 'skills', 'assets', 'node_modules']), PIECE = 24000, MOST = 29500, ROUND = 1500;
 let all = null;
-const at = f => path.join(ROOT, f), there = dir => fs.existsSync(at(dir)) ? walk(dir) : []; // Anansi's own code comes along only to be read; it runs from its own package
+const at = f => path.join(ROOT, f), there = dir => fs.existsSync(at(dir)) ? walk(dir) : []; // Athena's own code comes along only to be read; it runs from its own package
 const walk = dir => fs.readdirSync(at(dir), { withFileTypes: true }).flatMap(e => SKIP.has(e.name) ? [] : e.isDirectory() ? walk(dir + '/' + e.name) : e.isFile() && OK.test(e.name) ? [dir + '/' + e.name] : []);
 const files = () => all ||= [...walk('src'), ...there('anansi/src'), ...there('anansi/ui')].sort(), text = f => fs.readFileSync(at(f), 'utf8').replace(/\r\n/g, '\n');
 const line = (t, i) => t.slice(0, i).split('\n').length;

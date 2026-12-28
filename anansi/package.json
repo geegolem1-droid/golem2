@@ -1,8 +1,8 @@
 {
   "name": "anansi",
   "productName": "Anansi",
-  "version": "3.0.0",
-  "description": "Anansi: a screen-aware desktop assistant that sees, talks, points and clicks",
+  "version": "3.1.0",
+  "description": "Athena: a screen-aware desktop assistant that sees, talks, points and clicks",
   "main": "dist/main.js",
   "private": true,
   "scripts": {

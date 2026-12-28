@@ -135,7 +135,7 @@ test('the release tool: publishes one approved change, stops a bad one, and goes
   W('src/main/core/core.cjs', 'const MIGRATIONS = { a: [1] };\n'); git('commit', '-qam', 'data'); assert.match(tool('prepare', 'back', '4.11.0').out, /Saved data changed/);
   git('checkout', '-q', '-b', 'chatgpt/link', 'v4.11.2'); fs.rmSync(path.join(dir, U)); const id = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: dir, input: '../../keys', encoding: 'utf8' }).trim(); git('update-index', '--add', '--cacheinfo', `120000,${id},${U}`); git('commit', '-qm', 'link'); const link = git('rev-parse', 'HEAD'); git('checkout', '-qf', 'v4.11.2'); assert.match(tool('prepare', 'update', link).out, /into a link/); fs.rmSync(dir, { recursive: true, force: true });
 });
-test('Anansi, which can use the whole computer, only changes with a second yes, and how it is packed not at all', () => {
+test('Athena, which can use the whole computer, only changes with a second yes, and how it is packed not at all', () => {
   const { judge, stops, flags } = require('../../src/main/workshop/rules.cjs'), of = file => judge([{ file, status: 'modified', patch: '@@ -1 +1 @@\n-a\n+b\n' }]);
   for (const f of ['anansi/package.json', 'anansi/package-lock.json', 'anansi/scripts/package.js']) assert.ok(stops(of(f)).length, f); for (const f of ['anansi/src/safety.js', 'src/main/anansi/place.cjs']) assert.ok(flags(of(f)).length, f);
 });

@@ -58,7 +58,7 @@ async function inside(dir, deep = 3) {
 const SONG = { kind: 'bytes', optional: false, json: () => ({}), check(v) { if (!(v instanceof ArrayBuffer) && !ArrayBuffer.isView(v)) throw new Error('A song must be a file.'); if (v.byteLength > MAX) throw new Error('That song is larger than 60 MB.'); return v instanceof ArrayBuffer ? Buffer.from(v) : Buffer.from(v.buffer, v.byteOffset, v.byteLength); } };
 function install({ core, on, ui, app, getWindow }) {
   const songs = core.songs = new Songs(core), heard = new Set(); let told = '', shut = false, busy = false;
-  // Why the song waits, as far as only this side can know it: the window is put away, a page in the Browser plays, or the owner talks to Anansi.
+  // Why the song waits, as far as only this side can know it: the window is put away, a page in the Browser plays, or the owner talks to Athena.
   const why = () => ({ away: shut, page: heard.size > 0, anansi: !!core.anansi?.speaks }), tell = () => { const now = JSON.stringify(why()); if (now !== told && !core.sentry.locked) { told = now; ui.send('song-wait', why()); } }, full = v => { told = JSON.stringify(why()); return { ...v, wait: why() }; };
   // One after the other, each shown as soon as it is in. The lock stops it.
   async function addAll(paths) {
@@ -77,6 +77,6 @@ function install({ core, on, ui, app, getWindow }) {
   const watch = c => { const n = c.id; c.on('audio-state-changed', e => { if (c === getWindow()?.webContents) return; if (e.audible) heard.add(n); else heard.delete(n); tell(); }); c.once('destroyed', () => { heard.delete(n); tell(); }); };
   app.on('web-contents-created', (_e, c) => watch(c));
   app.on('browser-window-created', (_e, w) => { for (const [type, now] of [['hide', true], ['minimize', true], ['show', false], ['restore', false]]) w.on(type, () => { if (w === getWindow()) { shut = now; tell(); } }); });
-  setInterval(() => { if (songs.row().at || core.prefs.get().menuSounds) tell(); }, 700).unref?.(); // Anansi has no event for it
+  setInterval(() => { if (songs.row().at || core.prefs.get().menuSounds) tell(); }, 700).unref?.(); // Athena has no event for it
 }
 module.exports = { install, Songs, soundType, tags, inside };

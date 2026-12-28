@@ -50,12 +50,12 @@ module.exports = async ({ google, state, panel, P, mouse, away, mode, text, spee
     const loud = google.heard.filter((m) => m.realtimeInput?.audio && Buffer.from(m.realtimeInput.audio.data, 'base64')[0] === 7).length;
     need(loud === 25, `${loud} of 25 pieces of the sentence arrived`);
     const s = google.setups.at(-1);
-    need(s.inputAudioTranscription.customVocabulary?.[0] === 'Anansi', `vocabulary ${JSON.stringify(s.inputAudioTranscription)}`);
+    need(s.inputAudioTranscription.customVocabulary?.[0] === 'Athena', `vocabulary ${JSON.stringify(s.inputAudioTranscription)}`);
     need(s.realtimeInputConfig.automaticActivityDetection.silenceDurationMs === 1000, 'the pause');
     const tools = s.tools[0].functionDeclarations.map((t) => t.name);
     need(tools.includes('do_on_screen') && !tools.includes('click'), tools.join());
     await silence();
-    google.live.heard('Anansi, what day is it?');
+    google.live.heard('Athena, what day is it?');
     google.live.speak('It is Friday.', 900);
     await until('its voice lines', async () => (await mode()) === 'speaks');
     await sleep(250); await shot('speaks', `400x90+${mid - 200}+0`);
@@ -116,7 +116,7 @@ module.exports = async ({ google, state, panel, P, mouse, away, mode, text, spee
   await step('Its own voice does not wake it', async () => {
     await speech(6); await silence(6); state.hearName(0.95);
     await until('the island', async () => (await mode()) === 'hears');
-    google.live.heard('Anansi, talk'); google.live.speak('I am Anansi and I talk for a while.', 1500);
+    google.live.heard('Athena, talk'); google.live.speak('I am Athena and I talk for a while.', 1500);
     await until('its voice', async () => (await mode()) === 'speaks');
     state.hearName(0.4); await sleep(300);
     need(await mode() === 'speaks', 'It broke itself off');

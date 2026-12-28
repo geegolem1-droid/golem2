@@ -1,4 +1,4 @@
-# Anansi button finder. Reads one JSON request per line and writes one JSON reply per line.
+# Athena button finder. Reads one JSON request per line and writes one JSON reply per line.
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -120,6 +120,11 @@ public static class AnansiReader {
     var b = new StringBuilder();
     List(b, Read(AutomationElement.FromHandle(new IntPtr(hwnd)), hwnd).Controls);
     return b.ToString();
+  }
+  // The words on the window that are no button or field, with their places. Such as the name in front of a button.
+  public static string Words(long hwnd) {
+    var all = new List<AutomationElement>(); foreach (AutomationElement e in Find(AutomationElement.FromHandle(new IntPtr(hwnd)), Labels)) if (!string.IsNullOrWhiteSpace(e.Cached.Name)) all.Add(e);
+    var b = new StringBuilder(); List(b, all); return b.ToString();
   }
   // What a person would read in the window: its name, the focused field, the controls and the visible text.
   public static string Snapshot(long hwnd, int max) {
@@ -454,6 +459,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       $json = switch ($q.op) {
         'controls' { [AnansiReader]::Controls($q.hwnd) }
         'snapshot' { [AnansiReader]::Snapshot($q.hwnd, $q.max) }
+        'labels' { [AnansiReader]::Words($q.hwnd) }
         'at' { [AnansiReader]::At($q.x, $q.y) }
         'focused' { [AnansiReader]::Focused() }
         'spot' { [AnansiReader]::Spot($q.x, $q.y, $q.w, $q.h, $q.name, $q.type) }
@@ -478,6 +484,19 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       }
       'focused' { $out = Describe ($AE::FocusedElement) }
       'apps' { $out = @(Get-StartApps | ForEach-Object { @{ name = $_.Name; id = $_.AppID } }) }
+      'folder' {
+        # Every folder that is open in File Explorer, with what is selected in it.
+        if (-not ('Anansi.Title' -as [type])) { Add-Type -Namespace Anansi -Name Title -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);' }
+        $out = @((New-Object -ComObject Shell.Application).Windows() | ForEach-Object {
+          try {
+            $self = $_.Document.Folder.Self
+            if ($self -and $self.IsFileSystem) {
+              $t = New-Object System.Text.StringBuilder 400; [void][Anansi.Title]::GetWindowText([IntPtr][long]$_.HWND, $t, 400)
+              @{ hwnd = [long]$_.HWND; folder = "$($self.Path)"; name = "$($_.LocationName)"; title = $t.ToString(); picked = @($_.Document.SelectedItems() | Select-Object -First 2000 | ForEach-Object { "$($_.Path)" }) }
+            }
+          } catch { }
+        })
+      }
       'launch' { Start-Process -FilePath "shell:AppsFolder\$($q.app)"; $out = 'ok' }
       default { throw "Unknown op $($q.op)" }
     }

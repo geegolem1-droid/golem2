@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.16.0
+
+New
+- The assistant is called Athena again. It answers to "Athena", and "Anansi" still works. Golem puts Athena 3.1.0 in place of Anansi by itself: the same keys, settings, memory, lessons, chats, schedules and scripts, one shortcut, one entry in Start with Windows.
+- The same job for many things: Athena does the first one itself, writes a script from exactly that, and the script does the rest without AI. It looks at every one, stops when one is different, and does that one by hand.
+- A card in Athena's big view shows how far a script is, with Stop, Go on, Undo, Show the script and Save script.
+- Saved scripts run by their name, or on a schedule such as every Friday, and take only what is new. Athena's settings list them with their steps, to run, change or delete.
+- Athena renames, moves and copies files directly, never over another file, and takes it back on "undo". Deleting shows every file on one card first.
+
+Changed
+- The shortcut changes its name only after the new Athena has started. A shortcut of another Athena stays beside it as "Athena (old)".
+- The big view can also be opened while a script is clicking, so Stop is always in reach.
+
 ## 9.15.0
 
 New

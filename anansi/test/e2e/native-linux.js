@@ -10,8 +10,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BUTTON = { left: 1, middle: 2, right: 3 };
 const state = { down: new Set(), front: null, order: [], log: [], ears: [], extra: [] };
 const practice = () => BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && w.isVisible());
-const isApp = (w) => w.getTitle().startsWith('Anansi practice');
-const describe = (w) => ({ hwnd: w.id, title: w.getTitle(), pid: isApp(w) ? 100000 + w.id : process.pid, process: w.anansiProcess || (isApp(w) ? 'explorer' : 'Anansi') });
+const isApp = (w) => w.getTitle().startsWith('Athena practice');
+const describe = (w) => ({ hwnd: w.id, title: w.getTitle(), pid: isApp(w) ? 100000 + w.id : process.pid, process: w.anansiProcess || (isApp(w) ? 'explorer' : 'Athena') });
 const byId = (id) => practice().find((w) => w.id === Number(id));
 const stack = () => { // Front to back, as far as the test knows.
   const all = practice();
@@ -53,11 +53,12 @@ function createNative() {
     isKeyDown: (vk) => state.down.has(vk),
     foreground: () => { const w = byId(state.front); return w ? describe(w) : null; },
     windows: () => [...stack().map(describe).filter((w) => w.title), ...state.extra],
-    windowAt: (a, b) => { const w = stack().find((o) => { const r = o.getBounds(); return (isApp(o) || (o.getTitle() === 'Anansi' && state.solid)) && a >= r.x && b >= r.y && a < r.x + r.width && b < r.y + r.height; }); return w ? describe(w) : null; },
+    windowAt: (a, b) => { const w = stack().find((o) => { const r = o.getBounds(); return (isApp(o) || (o.getTitle() === 'Athena' && state.solid)) && a >= r.x && b >= r.y && a < r.x + r.width && b < r.y + r.height; }); return w ? describe(w) : null; },
     rect: (id) => { const w = byId(id); if (!w) return null; const b = w.getBounds(); return { x: b.x, y: b.y, width: b.width, height: b.height }; },
     layout: () => stack().map((w) => { const b = w.getBounds(); return { ...describe(w), rect: { x: b.x, y: b.y, width: b.width, height: b.height }, seeThrough: false }; }),
     keepInFront: () => false,
     raise() {},
+    trash: async (file) => { const fs = require('node:fs'), path = require('node:path'), bin = path.join(path.dirname(process.env.ANANSI_TEST_HOME), 'bin'); fs.mkdirSync(bin, { recursive: true }); fs.renameSync(file, path.join(bin, path.basename(file))); state.log.push(['trash', path.basename(file)]); },
     askToClose: (id) => byId(id)?.close(),
     taskbar: () => null,
     focus: (id) => { const w = byId(id); if (!w) return false; state.front = w.id; lift(w.id); w.moveTop(); w.focus(); return true; },
@@ -82,6 +83,7 @@ function createNative() {
     at: async () => ({ names: [] }),
     spot: async (_id, c) => ({ ok: true, x: c.x + c.w / 2, y: c.y + c.h / 2 }),
     focused: async () => { const w = byId(state.front); return w && isApp(w) ? page(w.id, FOCUSED).catch(() => null) : null; },
+    folder: async () => state.folder || null,
     apps: async () => [],
     launch: async () => {},
   };
@@ -92,7 +94,7 @@ function createNative() {
     setTimeout(() => child.stdout.write(state.deaf ? `{"error":"${state.deaf}"}\n` : '{"ready":true}\n'), 50);
     return child;
   };
-  state.hearName = (sure, pcm = Buffer.alloc(32000)) => { for (const c of state.ears) c.stdout.write(JSON.stringify({ heard: 'request', sure, rate: 16000, audio: pcm.toString('base64') }) + '\n'); };
+  state.hearName = (sure, pcm = Buffer.alloc(32000), name = 'athena') => { for (const c of state.ears) c.stdout.write(JSON.stringify({ heard: 'request', name, sure, rate: 16000, audio: pcm.toString('base64') }) + '\n'); };
   globalThis.practice = native;
   return native;
 }

@@ -8,7 +8,7 @@ let still = null;
 // What only changes with a new Golem.
 function fixed() {
   if (still) return still; const missed = [], guide = sections(fs.readFileSync(path.join(__dirname, '../home/user-guide.txt'), 'utf8'), 'guide');
-  still = { missed, rows: [...guide, ...sections(doc('anansi/README.md', missed), 'guide', { prefix: 'Anansi: ' }), ...readWindow(missed), ...readAnansi(), ...sections(doc('docs/ARCHITECTURE.md', missed), 'inside'), ...sections(doc('docs/THREAT_MODEL.md', missed), 'safe'), ...sections(doc('docs/CHANGELOG.md', missed), 'version', { deep: 2, prefix: 'Golem ' }), ...readFiles()] }; return still;
+  still = { missed, rows: [...guide, ...sections(doc('anansi/README.md', missed), 'guide', { prefix: 'Athena: ' }), ...readWindow(missed), ...readAnansi(), ...sections(doc('docs/ARCHITECTURE.md', missed), 'inside'), ...sections(doc('docs/THREAT_MODEL.md', missed), 'safe'), ...sections(doc('docs/CHANGELOG.md', missed), 'version', { deep: 2, prefix: 'Golem ' }), ...readFiles()] }; return still;
 }
 const often = m => m < 1 ? `${Math.round(m * 60)} seconds` : m === 1 ? 'minute' : m % 1440 === 0 ? m === 1440 ? 'day' : `${m / 1440} days` : m % 60 === 0 ? m === 60 ? 'hour' : `${m / 60} hours` : `${m} minutes`;
 // own: also the agents that the owner added. They stay on this PC.

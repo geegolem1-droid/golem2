@@ -55,11 +55,11 @@ function install(env) {
     return { note: r?.state === 'sent' ? `Sent to ${post.address}, from ${a.name}` : 'AgentMail did not take it yet. Golem tries again by itself.' };
   };
   on('crew:test', s.obj({ who: s.str({ min: 1, max: 80 }) }), v => test(v.who));
-  // Chronos to Anansi. It is kept as a note in Knowledge too. When Anansi is not open, it gets the briefing the next time it is.
+  // Chronos to Athena. It is kept as a note in Knowledge too. When Athena is not open, it gets the briefing the next time it is.
   const brief = (id, n, say) => {
-    const p = team.settings(id), made = core.creations.list().filter(c => c.project === id), text = briefing({ ...p, made }), name = `Briefing for Anansi: ${p.title}`; if (p.briefed !== n) { core.library.add({ type: 'note', title: clip(name, 160), text, source: { kind: 'golem', outside: true, crew: true } }); team.change(id, x => { x.briefed = n; }); }
+    const p = team.settings(id), made = core.creations.list().filter(c => c.project === id), text = briefing({ ...p, made }), name = `Briefing for Athena: ${p.title}`; if (p.briefed !== n) { core.library.add({ type: 'note', title: clip(name, 160), text, source: { kind: 'golem', outside: true, crew: true } }); team.change(id, x => { x.briefed = n; }); }
 const there = !!core.anansi?.reachable; core.anansi?.note({ id: `${id}-${n}`, title: clip(p.title, 160), text }).catch(() => {});
-    say('chronos', 'anansi', `${there ? 'Passed on. Ask Anansi about it whenever you like.' : 'Anansi is not open. It gets this the next time it runs while Golem is unlocked.'} The briefing is also a note in Knowledge.\n\n${text}`, 'result');
+    say('chronos', 'anansi', `${there ? 'Passed on. Ask Athena about it whenever you like.' : 'Athena is not open. It gets this the next time it runs while Golem is unlocked.'} The briefing is also a note in Knowledge.\n\n${text}`, 'result');
   };
   // The end of a project: started by code when it happens, not by an agent that has to remember it. The chat is saved after this.
   const finish = (id, { title, proof = '', state }) => {

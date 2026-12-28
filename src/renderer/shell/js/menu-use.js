@@ -34,7 +34,7 @@ export function opened(before, counts = true) {
   else for (const [id, x] of now.on) if (moved || !before.on.has(id)) out.push({ key: `${now.tab}|${x.key}`, ...(by === 'tab' || (x.first && (moved || !before.on.has(x.first))) ? { by: true } : {}) });
   add(out);
 }
-// For what opens no page in Golem, such as Anansi.
+// For what opens no page in Golem, such as Athena.
 export const countOne = key => { if (!frozen()) add([{ key }]); };
 // Everything there is to open, opened or not: the entries of every tab, drawn once for their names only.
 export const whole = (tabs, make) => tabs.map(t => { const seen = new Map(); for (const x of gather(() => make(t.id))[1]) if (!seen.has(x.key)) seen.set(x.key, x); return { ...t, items: [...seen.values()] }; });
