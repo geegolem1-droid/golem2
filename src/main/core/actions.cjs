@@ -58,10 +58,10 @@ class Actions {
     return this.after(approval.id, await this.run(action, input, { ...ctx, actor: approval.actor, agent: approval.who || '' }, approval.summary, this.whose(approval.id)), true);
   }
   async run(action, input, ctx, summary, why) {
-    ctx.signal?.throwIfAborted?.();
+    ctx.signal?.throwIfAborted?.(); let over = null; try { over = this.watch?.(action, input, ctx); } catch { /* watching must not stop the work */ } const end = r => { const fn = over; over = null; try { fn?.(r); } catch { /* the same */ } };
     try {
       const result = await this.audit.store.saving(() => action.run(input, ctx)); try { this.made?.(result, ctx); } catch { /* the list of what was made must not change what happened */ }
-      if (ctx.far) try { ctx.far.ran(action, result); } catch { /* telling about it later must not change what happened */ }
+      if (ctx.far) try { ctx.far.ran(action, result); } catch { /* telling about it later must not change what happened */ } end(result);
       this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: 'done', detail: summary === PRIVATE ? '' : clip(result?.note || '', 300), why, who: ctx.agent, undo: result?.undo });
       return { status: 'done', result: result === undefined ? {} : result, untrusted: !!action.untrusted };
     } catch (e) {
@@ -69,7 +69,7 @@ class Actions {
       this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: ctx.signal?.aborted ? 'stopped' : 'failed', detail: summary === PRIVATE ? '' : message, why, who: ctx.agent });
       if (ctx.signal?.aborted) throw e;
       return { status: 'failed', message, ...(e?.outside ? { outside: clip(redact(e.outside), 4000) } : {}) };
-    }
+    } finally { end(null); }
   }
 }
 module.exports = { Actions };

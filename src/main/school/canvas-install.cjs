@@ -22,11 +22,11 @@ function install({ core, on, ui, app }) {
     input: s.obj({ do: s.str({ enum: ['open', 'link', 'more', 'back'] }), class: s.str({ max: 200, optional: true, description: 'The name of the class' }), page: s.str({ enum: Object.keys(PAGES), optional: true, description: 'Which page of the class. front is its start page' }), assignment: s.str({ max: 300, optional: true, description: 'The name of an assignment, in place of class and page' }), link: s.num({ int: true, min: 1, max: 100, optional: true }) }),
     summary: i => i.do === 'open' ? i.assignment || [i.class, i.page].filter(Boolean).join(', ') || 'Your classes' : { link: `Link ${i.link || ''}`, more: 'The next part of the page', back: 'The page before' }[i.do], run: (i, ctx) => web.lookUp(i, ctx) });
 
-  // Changes go to the window a few times a second, pictures only while the owner watches.
-  let timer = null, watching = false; const tell = () => { timer ||= setTimeout(() => { timer = null; if (!core.sentry.locked) ui.send('canvas-web', web.view()); }, 120); timer.unref?.(); };
-  web.listeners.add((who, what) => { if (core.table && web.hands.get(who)?.url) { if (what === 'shot') core.table.shot(who); else core.table.emit(); } if (what !== 'shot') tell(); else if (watching && !core.sentry.locked) ui.send('canvas-shot', { who, shot: web.desk(who)?.shot || '' }); }); canvas.listeners.add(tell);
+  // Changes go to the window a few times a second. The pictures are on the Round Table page, with those of all other agents.
+  let timer = null; const tell = () => { timer ||= setTimeout(() => { timer = null; if (!core.sentry.locked) ui.send('canvas-web', web.view()); }, 120); timer.unref?.(); };
+  web.listeners.add((who, what) => { core.screens.heard(who, what); if (what !== 'shot') tell(); }); canvas.listeners.add(tell);
   const none = s.none(), round = all => { web.all = !!all; return core.proactive.run('canvas', { byHand: true }).finally(() => { web.all = false; }); };
-  on('canvasweb:get', none, () => web.view()); on('canvasweb:watch', s.obj({ on: s.bool(), who: s.str({ max: 80, optional: true }) }), v => { watching = v.on; web.watch(v.on ? v.who || '' : ''); return v.on ? web.shots() : {}; });
+  on('canvasweb:get', none, () => web.view());
   on('canvasweb:setup', s.obj({ site: s.str({ min: 4, max: 300 }), account: id({ optional: true }) }), v => web.setup(v)); on('canvasweb:signin', s.obj({ look: s.bool({ optional: true }) }, { optional: true }), async v => v?.look && await web.known() ? web.view() : web.signIn());
   on('canvasweb:read', s.obj({ all: s.bool({ optional: true }) }), async v => { if (!['in', 'checking'].includes(web.state().status)) web.patch({ status: 'checking', code: '', why: '' }); web.report(); await round(v.all); return web.view(); });
   on('canvasweb:stop', none, () => { web.stop(); return web.view(); }); on('canvasweb:signout', none, () => web.signOut()); on('canvasweb:remove', none, () => web.remove()); on('canvasweb:open', s.obj({ id: id() }), v => web.openClass(v.id)); on('canvasweb:class', s.obj({ id: id(), on: s.bool() }), v => web.choose(v.id, v.on));

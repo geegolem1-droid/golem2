@@ -32,7 +32,7 @@ const CHANNELS = new Set([
   'usage:get', 'usage:key', 'usage:refresh', 'menu-use:add', 'menu-use:get',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
   'groupchat:consults', 'groupchat:delete', 'groupchat:follow', 'groupchat:forget', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop', 'groupchat:thinking', 'groupchat:thread', 'groupchat:thread-raw', 'groupchat:thread-say', 'groupchat:thread-stop', 'groupchat:threads',
-  'canvasweb:class', 'canvasweb:get', 'canvasweb:open', 'canvasweb:read', 'canvasweb:remove', 'canvasweb:setup', 'canvasweb:signin', 'canvasweb:signout', 'canvasweb:stop', 'canvasweb:watch',
+  'canvasweb:class', 'canvasweb:get', 'canvasweb:open', 'canvasweb:read', 'canvasweb:remove', 'canvasweb:setup', 'canvasweb:signin', 'canvasweb:signout', 'canvasweb:stop',
   'table:ask', 'table:get', 'table:limit', 'table:more', 'table:watch',
   'files:add', 'files:pdf-text', 'files:remove', 'files:save-as', 'files:save-text',
   'google:cancel', 'google:check', 'google:client', 'google:connect', 'google:disconnect', 'google:pause', 'google:state', 'google:switches',

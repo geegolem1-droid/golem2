@@ -1,3 +1,12 @@
+## New in 9.13
+- **See who is active.** Open **Agents, Round Table**. Every agent that is working shows up there, with what it is doing: for a chat, a job, a voice call with you, a lesson or your Canvas.
+- **Open its browser.** Press an active agent and watch it read, live. Close it, and it goes on with its work.
+- **They see each other.** Ask any agent "What is everybody doing on the web?" Your Canvas stays with the agents who may open it, and private chats stay private.
+
+The Canvas screens moved here from School, Canvas. Video calls run online, outside Golem, so they do not show at the table.
+
+Installing by hand: run `Golem-Setup-9.13.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.12
 - **Blender or Maya.** Ask for a video, and Golem asks which program should make it: Blender or Autodesk Maya. Press one, and it goes to work there. It asks in the chat and on the Studio page.
 - **It learns your pick.** Tick **Always use this one** and it stops asking. Name one yourself, like "make it in Maya", and it does not ask either.

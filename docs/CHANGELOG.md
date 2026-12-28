@@ -2,6 +2,23 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.13.0
+
+New
+- The Round Table shows every agent that is active: in chats, projects and jobs, on a voice call in Golem, in a lesson, or reading Canvas, each with what it is doing and for how long. Everybody, below, has the page each one had open last.
+- Press an active agent and its browser opens on the page it reads. While you watch, it reads on in there. When you close it, the agent goes on without it.
+- Agents can look in on each other with `look_at_browsers`, also when asked by text.
+
+Changed
+- The Canvas screens moved from School, Canvas to the Round Table.
+- Up to five browsers of agents are open at once, and one closes when its answer is there or nothing happened in it for three minutes. A browser opened by a press closes when you look away.
+- A voice call that is still running when Golem locks or its window loads again is ended and kept in the list of calls.
+- Pictures are only made while somebody watches.
+- Working out a scene for Maya takes half the time.
+
+Safety
+- What an agent opens for a private chat shows to the owner only, and is forgotten when it closes. Canvas pages show only to agents who may open Canvas themselves. While Golem is locked nothing of this leaves the main part, and nothing is kept on disk.
+
 ## 9.12.0
 
 New

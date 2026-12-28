@@ -182,7 +182,7 @@ window.golem.on((type, data) => {
   if (type === 'open') { nav.go(data, { own: false }); return; }
   // Opened again after it was closed to the tray: back on the start page, unless that would lose words you typed or a call.
   if (type === 'opened') { if (state.prefs.setupDone && !state.onCall && !document.querySelector('dialog[open]') && ![...document.querySelectorAll('#main textarea, #main input:not([type]), #main [contenteditable]')].some(e => (e.value ?? e.textContent).trim())) nav.go(state.prefs.startPage, { own: false }); return; }
-  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'canvas-in') { if (route === 'canvas') return; toast('You are signed in to Canvas. The agents start to read.', { action: 'Watch them', onaction: () => nav.go('canvas') }); return; } if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
+  if (type === 'browser-key' && data === 'lock') { lockNow(); return; } if (type === 'browser-key' && data === 'freeze') { freezeNow(); return; } if (frozen() && ['talk', 'voice', 'browser-key'].includes(type)) return; if (type === 'canvas-in') { if (route === 'table') return; toast('You are signed in to Canvas. The agents start to read.', { action: 'Watch them', onaction: () => nav.go('table') }); return; } if (type === 'toast') { toast(data, { bad: true, sound: '' }); return; }
   if (type === 'memory') state.pendingMemories = data; else if (type in state && type !== 'mail') state[type] = data;
   emit(type, data);
 });

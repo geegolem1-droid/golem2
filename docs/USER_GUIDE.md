@@ -288,7 +288,18 @@ Below each message that an agent worked on is a small line, such as **Thread, 6 
 
 ### Round Table
 
-Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The **Round Table** is for those. Open **Agents, Round Table**.
+**Who is active.** Open **Agents, Round Table** to see every agent that is working right now: on a job, on a question in a chat, on a voice call with you, in a lesson, or while it reads your Canvas. Each card says what it is doing, for which chat or job, and for how long. **Everybody**, below, has the whole team, with the page that each one had open last.
+
+**Open its browser.** Press an agent that is active. If it reads web pages, its browser opens on that page and you watch it read on in there. Press **Close** and the browser closes, while the agent goes on with its work.
+
+- **No page open** means that it is thinking or writing. When it goes to a web page, you see it there.
+- **On a voice call:** you see what it looks up for you, such as High John looking at your plans. Video calls run online, outside Golem, so they do not show here.
+- **Reading, no browser:** in a chat an agent reads pages without a browser until you press it, because that is quicker and takes less memory. At a Round Table job and in Canvas it always has one.
+- **Other agents** can look in too, so you can ask any of them "What is everybody doing on the web?" Public pages are open to all. Pages in your Canvas are only for the agents who may open Canvas themselves; the rest just hear that it is Canvas.
+- **Private chats:** you see their pages while they are open. No other agent does, and they are gone when the chat has its answer.
+- While Golem is locked nothing of this shows. The pictures are never saved, and watching uses no AI.
+
+**A job for both teams.** Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The Round Table is for those.
 
 1. Write the job and press **Give it to Chronos**. You can also ask Chronos in his own chat.
 2. Chronos writes the plan and chooses who sits at the table. Gid Bot checks the plan, starts it and watches it. If the plan used something from a web page or an email, Gid Bot asks for your yes first.
@@ -299,7 +310,7 @@ Some jobs need both teams: "Plan my practice around my calendar, find three dril
 
 **Stop** ends everybody at once. **Continue** does only the parts that are still open. One job runs at a time, the next one waits.
 
-**Their browsers** run hidden on your PC and cost nothing. They have none of your sign-ins and are empty again when the agent is done. They only open and read public pages. They never type, sign in, send or download. Everybody at the table can look at these pages. What an agent found in your email, calendar or files goes only to agents whose locker allows it.
+**Their browsers** run hidden on your PC and cost nothing. They have none of your sign-ins and are empty again when the agent is done. They only open and read public pages. They never type, sign in, send or download. All agents can look at these pages, as above. At most five are open at once, and one that is not used for some minutes closes. What an agent found in your email, calendar or files goes only to agents whose locker allows it.
 
 ### Lockers
 

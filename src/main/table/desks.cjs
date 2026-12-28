@@ -2,10 +2,10 @@
 // The agents' own browsers. Each agent has one for itself, in a window nobody sees, on this PC: no cloud service, no account, no cost.
 // It has a session of its own, so it knows neither the owner's sign-ins nor what another agent has open. It opens public pages, follows links and
 // reads. It never types, sends a form, signs in, downloads or gets past a check for humans.
-// What others may see of it is decided in table.cjs. `private` marks one that nobody but the owner and its own agent may look into.
+// What others may see of it is decided in screens.cjs. `private` marks one that nobody but the owner and its own agent may look into.
 // For an agent that has to stay signed in somewhere: put({ who, kept: true, private: true }) before it is used.
 const { sleep, clip } = require('../core/util.cjs'), { READ } = require('../browser.cjs'), { isPrivate } = require('../research/web.cjs');
-const WIDTH = 1280, HEIGHT = 800, MOST = 3, LONGEST = 25000, SETTLE = 700, PAGE = 8000, LINKS = 40, SHOT = 900, WORLD = 7302;
+const WIDTH = 1280, HEIGHT = 800, LONGEST = 25000, SETTLE = 700, PAGE = 8000, LINKS = 40, SHOT = 900, WORLD = 7302;
 const CLOSED = new Set([401, 402, 403, 407, 429, 451]), HUMAN = /just a moment|attention required|verify (?:that )?you are (?:a )?human|are you a robot|unusual traffic|security check/i;
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 // The links a person could see, and whether the page asks for a sign-in or a check for humans.
@@ -18,8 +18,8 @@ class DeskError extends Error { constructor(m, code) { super(m); this.name = 'De
 
 class Desk {
   // web: Golem's rules for public pages (robots.txt, one page a second). allow: an address that tests may use though it is on this PC.
-  constructor({ who, windows, web, change, kept = false, isPrivate: closed = false, allow = '' }) {
-    Object.assign(this, { who, windows, web, change, kept, private: closed, allow }); this.win = null; this.url = this.title = this.text = this.shot = this.why = ''; this.links = []; this.loading = false; this.at = 0; this.past = []; this.wide = false; this.timer = null; this.used = Date.now(); this.hosts = new Map();
+  constructor({ who, windows, web, change, eyes = () => 0, kept = false, isPrivate: closed = false, allow = '' }) {
+    Object.assign(this, { who, windows, web, change, eyes, kept, private: closed, allow }); this.win = null; this.url = this.title = this.text = this.shot = this.why = ''; this.links = []; this.loading = false; this.at = 0; this.past = []; this.timer = null; this.used = Date.now(); this.began = 0; this.chat = ''; this.secret = this.follow = false; this.hosts = new Map();
   }
   get open() { return !!this.win && !this.win.isDestroyed(); }
   // An address on the home network is refused, whatever name it hides behind, for the page and for everything the page loads.
@@ -42,15 +42,16 @@ class Desk {
   start() {
     if (this.open) return; const { BrowserWindow, session } = this.windows, ses = this.ses = session.fromPartition(this.partition(), { cache: this.kept });
     ses.setPermissionRequestHandler((_c, _k, cb) => cb(false)); ses.setPermissionCheckHandler(() => false); this.guard(ses);
-    const win = this.win = new BrowserWindow({ width: WIDTH, height: HEIGHT, show: false, skipTaskbar: true, focusable: false, webPreferences: { session: ses, offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, devTools: false, disableDialogs: true, backgroundThrottling: false } }), c = win.webContents;
+    this.began = Date.now(); const win = this.win = new BrowserWindow({ width: WIDTH, height: HEIGHT, show: false, skipTaskbar: true, focusable: false, webPreferences: { session: ses, offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, devTools: false, disableDialogs: true, backgroundThrottling: false } }), c = win.webContents;
     c.setFrameRate(2); c.setAudioMuted(true); c.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); c.setWindowOpenHandler(() => ({ action: 'deny' })); c.on('will-attach-webview', e => e.preventDefault()); c.on('will-prevent-unload', e => e.preventDefault());
     c.on('paint', (_e, _r, image) => { this.last = image; this.timer ||= setTimeout(() => { this.timer = null; this.snap(); }, SHOT); this.timer.unref?.(); });
     c.on('did-navigate', (_e, url, code) => { this.code = code; this.url = url; this.title = hostOf(url); this.change(); }); c.on('did-navigate-in-page', (_e, url, main) => { if (main) this.url = url; }); c.on('page-title-updated', (_e, t) => { this.title = clip(t, 120); this.change(); });
     c.on('render-process-gone', () => this.close());
   }
-  // The newest picture, small while it stands on the table and larger when the owner looks closer.
-  snap() { const i = this.last; if (!i || i.isEmpty()) return; const w = this.wide ? 1200 : 560, img = i.getSize().width > w ? i.resize({ width: w, quality: 'better' }) : i; this.shot = 'data:image/jpeg;base64,' + img.toJPEG(this.wide ? 78 : 68).toString('base64'); this.change('shot'); }
-  look(wide) { if (this.wide !== wide) { this.wide = wide; this.snap(); } }
+  // The newest picture, small while it stands on the table and larger when the owner looks closer. Nobody watches: then none is made, but for the last one.
+  snap(last = false) { const i = this.last, eyes = this.eyes(this.who); if (!i || i.isEmpty() || (!eyes && !last)) return; const big = eyes === 2, w = big ? 1200 : 560, img = i.getSize().width > w ? i.resize({ width: w, quality: 'better' }) : i; this.shot = 'data:image/jpeg;base64,' + img.toJPEG(big ? 78 : 68).toString('base64'); this.change('shot'); }
+  // Another chat begins with an empty browser, so nothing of the one before shows up in it.
+  forget() { this.url = this.title = this.text = this.shot = this.why = ''; this.links = []; this.past = []; this.at = 0; this.last = null; }
   // Opens a page and reads it. Gives what the agent gets to see.
   go(url, o = {}) { return this.load(url, async () => { await sleep(SETTLE, o.signal); return this.read(); }, o); }
   // then: what happens with the page once it is there, while it still counts as loading.
@@ -73,21 +74,20 @@ class Desk {
   // The next part of a long page. The page scrolls along, so whoever watches sees where the agent is.
   async more() { if (!this.text) throw new DeskError('No page is open.', 'none'); if (this.at + PAGE >= this.text.length) throw new DeskError('That was the end of the page.', 'end'); this.at += PAGE; if (this.open) await this.run(`scrollTo(0, ${(this.at / this.text.length).toFixed(3)} * document.documentElement.scrollHeight)`).catch(() => {}); this.used = Date.now(); return this.part(); }
   // The window goes, and with it everything the pages kept. The last picture and words stay, so the others still see what was there.
-  close() { if (!this.win) return; clearTimeout(this.timer); this.timer = null; if (this.last) this.snap(); this.last = null; const { win, ses } = this; this.win = null; this.loading = false; if (win && !win.isDestroyed()) win.destroy(); if (ses && !this.kept) ses.clearStorageData().catch(() => {}); this.change(); }
+  close() { if (!this.win) return; clearTimeout(this.timer); this.timer = null; if (this.last) this.snap(true); this.last = null; const { win, ses } = this; this.win = null; this.loading = false; if (win && !win.isDestroyed()) win.destroy(); if (ses && !this.kept) ses.clearStorageData().catch(() => {}); this.change(); }
 }
 
 class Desks {
-  constructor({ windows = null, web, allow = '', now = () => Date.now() }) { Object.assign(this, { windows, web, allow, now }); this.map = new Map(); this.listeners = new Set(); this.watched = ''; }
+  constructor({ windows = null, web, allow = '', now = () => Date.now() }) { Object.assign(this, { windows, web, allow, now }); this.map = new Map(); this.listeners = new Set(); this.eyes = () => 0; this.room = null; }
   emit(who, what) { for (const fn of this.listeners) fn(who, what); }
   get can() { return !!this.windows; }
   get(who) { return this.map.get(who) || null; }
-  put({ who, kept = false, private: closed = false }) { this.get(who)?.close(); const d = new Desk({ who, windows: this.windows, web: this.web, allow: this.allow, kept, isPrivate: closed, change: what => this.emit(who, what || 'state') }); d.look(this.watched === who); this.map.set(who, d); return d; }
-  // The desk of an agent. Only so many are open at once, because each one takes memory; the one that was used least lately closes.
-  for(who) { if (!this.can) throw new DeskError('Agents have a browser only in the app.', 'none'); const d = this.get(who) || this.put({ who }), open = [...this.map.values()].filter(x => x.open && x !== d); if (!d.open && open.length >= MOST) open.filter(x => !x.loading).sort((a, b) => a.used - b.used)[0]?.close(); return d; }
+  put({ who, kept = false, private: closed = false }) { this.get(who)?.close(); const d = new Desk({ who, windows: this.windows, web: this.web, allow: this.allow, kept, isPrivate: closed, eyes: w => this.eyes(w), change: what => this.emit(who, what || 'state') }); this.map.set(who, d); return d; }
+  // The desk of an agent. room() keeps the number of open ones small, see screens.cjs.
+  for(who) { if (!this.can) throw new DeskError('Agents have a browser only in the app.', 'none'); const d = this.get(who) || this.put({ who }); this.room?.(d); return d; }
   close(who) { this.get(who)?.close(); }
   closeAll() { for (const d of this.map.values()) d.close(); }
   // A new job starts with empty desks, but one that stays signed in keeps its own.
   clear() { for (const [who, d] of this.map) { d.close(); if (!d.kept) this.map.delete(who); } }
-  watch(who) { this.watched = who; for (const [id, d] of this.map) d.look(id === who); }
 }
-module.exports = { Desks, Desk, DeskError, hostOf, MOST };
+module.exports = { Desks, Desk, DeskError, hostOf };
