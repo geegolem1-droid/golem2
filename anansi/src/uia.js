@@ -80,6 +80,10 @@ var ControlFinder2 = class {
   controls(hwnd) {
     return this.request("controls", { hwnd }).then((r2) => Array.isArray(r2) ? r2 : r2 ? [r2] : []);
   }
+  // The words that are no button or field, with their places.
+  labels(hwnd) {
+    return this.request("labels", { hwnd }, 3e3).then((r2) => Array.isArray(r2) ? r2 : r2 ? [r2] : []);
+  }
   at(x2, y) {
     return this.request("at", { x: Math.round(x2), y: Math.round(y) }, 900);
   }

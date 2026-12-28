@@ -121,6 +121,11 @@ public static class AnansiReader {
     List(b, Read(AutomationElement.FromHandle(new IntPtr(hwnd)), hwnd).Controls);
     return b.ToString();
   }
+  // The words on the window that are no button or field, with their places. Such as the name in front of a button.
+  public static string Words(long hwnd) {
+    var all = new List<AutomationElement>(); foreach (AutomationElement e in Find(AutomationElement.FromHandle(new IntPtr(hwnd)), Labels)) if (!string.IsNullOrWhiteSpace(e.Cached.Name)) all.Add(e);
+    var b = new StringBuilder(); List(b, all); return b.ToString();
+  }
   // What a person would read in the window: its name, the focused field, the controls and the visible text.
   public static string Snapshot(long hwnd, int max) {
     var root = AutomationElement.FromHandle(new IntPtr(hwnd));
@@ -454,6 +459,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       $json = switch ($q.op) {
         'controls' { [AnansiReader]::Controls($q.hwnd) }
         'snapshot' { [AnansiReader]::Snapshot($q.hwnd, $q.max) }
+        'labels' { [AnansiReader]::Words($q.hwnd) }
         'at' { [AnansiReader]::At($q.x, $q.y) }
         'focused' { [AnansiReader]::Focused() }
         'spot' { [AnansiReader]::Spot($q.x, $q.y, $q.w, $q.h, $q.name, $q.type) }

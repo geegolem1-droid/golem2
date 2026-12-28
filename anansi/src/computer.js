@@ -695,6 +695,10 @@ ${this.describeScreen(before)}`);
     return { ...best, hwnd: mark.hwnd };
   }
   // Several things have the same name, such as a Delete button in every row: the one next to these words.
+  // The words on a page that are no button, such as the name in front of one. Only read when a row matters.
+  async labels(hwnd) {
+    return ((await this.finder.labels?.(hwnd).catch(() => null)) || []).map((c) => ({ ...c, type: "Text", enabled: true }));
+  }
   async besideControl(a, patience = 2) {
     for (const end = Date.now() + patience * 1e3; ; await sleep2(250)) {
       this.check();
@@ -702,11 +706,12 @@ ${this.describeScreen(before)}`);
       if (!win) throw new Error("There is no window in front");
       if (this.screen.isPrivate()) throw new Error("A private app is in front, so Athena is not reading it.");
       const all = (await this.controls(win.hwnd)).filter((c) => c.w && c.type !== "Document");
-      const best = (name, type) => {
-        const m2 = matchControl(all, name, type);
+      const best = (name, type, from = all) => {
+        const m2 = matchControl(from, name, type);
         return m2[0]?.score >= 75 ? m2.filter((c) => c.score > m2[0].score - 3) : [];
       };
-      const at = best(a.beside), things = best(a.name, a.type), found = [];
+      const at = best(a.beside, void 0, [...all, ...await this.labels(win.hwnd)]);
+      const things = best(a.name, a.type), found = [];
       for (const row of at) for (const c of things) if (inRow(row, c) && !found.some((f3) => sameSpot(f3, c))) found.push(c);
       if (found.length === 1) return { ...found[0], hwnd: win.hwnd };
       if (found.length) throw Object.assign(new Error(`More than one "${a.name}" is beside "${a.beside}"`), { final: true });
@@ -720,7 +725,7 @@ ${this.describeScreen(before)}`);
     if (!this.repeats?.recording || !c?.name) return;
     const all = (this.last?.screen?.hwnd === c.hwnd ? this.last.screen.controls : await this.controls(c.hwnd).catch(() => [])).filter((k) => k.w && k.type !== "Document");
     const twins = all.some((k) => clean2(k.name) === clean2(c.name) && k.type === c.type && !sameSpot(k, c));
-    if (twins) Object.assign(this.seen, { twins, row: all.filter((k) => k.name && clean2(k.name) !== clean2(c.name) && inRow(k, c)).map((k) => squash(k.name)) });
+    if (twins) Object.assign(this.seen, { twins, row: [...all, ...await this.labels(c.hwnd)].filter((k) => k.name && clean2(k.name) !== clean2(c.name) && inRow(k, c)).map((k) => squash(k.name)) });
   }
   target(a) {
     if (a.beside && a.name) return this.besideControl(a, a.patience ? Math.min(20, Number(a.patience) || 2) : void 0);
