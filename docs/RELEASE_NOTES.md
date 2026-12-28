@@ -1,3 +1,13 @@
+## New in 9.8
+- **See your agents think.** In the Group Chat, press **Thread** below a message. It opens beside the chat and shows step by step what the agent thinks and does, while it happens.
+- **Talk to them there.** Write in the thread, and the agent reads it before its next step. When it is done, it answers in the thread.
+- **All in one place.** Press **3 threads** at the top of a chat to see them all. Old ones stay there to read.
+- **Tab groups in the Browser.** Press **Ask** and write "Organize my tabs", or switch on **Group tabs by account** in **Systems, Browser**. Right-click a tab to make a group yourself.
+
+Which thinking you can read depends on your AI. Gemini shows a summary. OpenAI and offline mode show none, so there you see only the steps. Messages from before this update have no thread.
+
+Installing by hand: run `Golem-Setup-9.8.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.7
 - **Ask High John anything about Golem.** "Where do I turn off the menu sounds?" "Which file does the lock?" "What is switched off right now?" "Why did that check fail?" He looks it up in Golem itself, down to the code, and says so when he does not know. It works in his chat, on a call from Home, by text and on video calls.
 - **Also with the PC off.** By text and on video calls he uses a copy of how Golem works. Nothing of yours is in it, and he says from when it is.

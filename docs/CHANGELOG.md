@@ -2,6 +2,17 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.8.0
+
+New
+- Threads in the Group Chat: below a message is a line that opens beside the chat what the agent thinks, which tools it uses, what came back, whom it asks, and its result, live and afterwards.
+- Write to an agent in its thread. It reads that before its next step, or answers there when it is done.
+- "Think longer in group chats" lets light Gemini models think first, so there is something to read. It is on, uses no extra requests, and can be switched off in the menu of a thread.
+- Tab groups in the Browser: an agent sorts the tabs when you ask, with Undo; a switch groups them by account; by hand with a right click and by dragging. Groups fold, have a name and a color, and come back with the tabs.
+
+Fixed
+- The panel beside the chat is emptied when Golem locks.
+
 ## 9.7.0
 
 New
