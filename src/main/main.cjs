@@ -94,6 +94,7 @@ const ui = {
   async pick(filters) { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters }); if (r.canceled || !r.filePaths[0]) return null; return { name: path.basename(r.filePaths[0]), data: await fs.promises.readFile(r.filePaths[0]) }; },
   // A small copy of one of Golem's own pictures, for a strip or a card.
   thumb: (file, width) => { try { const p = nativeImage.createFromPath(file); return p.isEmpty() ? '' : 'data:image/jpeg;base64,' + p.resize({ width }).toJPEG(74).toString('base64'); } catch { return ''; } },
+  jpeg: data => { try { return nativeImage.createFromBuffer(data).toJPEG(94); } catch { return null; } },
   // Only the paths, so that many large files are read one at a time. Opens where downloads land.
   async pickPaths({ folder = false, filters }) { const r = await dialog.showOpenDialog(win, { defaultPath: app.getPath('downloads'), properties: folder ? ['openDirectory'] : ['openFile', 'multiSelections'], ...(folder ? {} : { filters }) }); return r.canceled ? [] : r.filePaths; },
   removeOldCopies: () => removeOld(core)

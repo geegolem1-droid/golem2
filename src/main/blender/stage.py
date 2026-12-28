@@ -2,7 +2,7 @@
 # run as code. It gets one file with plain numbers and names, made and checked by scene.cjs, builds that scene, and makes pictures, a film
 # or a model from it. It reads and writes only in the folder it is given. Works with Blender 4.2 and later.
 #   blender -b --factory-startup ... --python stage.py -- <what> <folder>
-import json, math, os, sys, threading, time
+import json, math, os, re, sys, threading, time
 import bpy, bmesh
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector, noise
@@ -696,11 +696,11 @@ def ground(kind, tint, spread, fast):
     return o
 
 
-def grass(kind, spread, tint, seed=3):
+def grass(kind, spread, tint, far=11, seed=3):
     """Real blades near the middle: a few tiles of them, laid next to each other in different directions."""
     rng = np.random.default_rng(seed)
     tall, wide, step, count = (0.075, 0.007, 1.0, 5200) if kind == 'grass' else (0.028, 0.006, 1.0, 5200)
-    reach = min(11, max(6, spread * 2.4))
+    reach = min(far, max(6 * far / 11, spread * 2.4))
     a, b = (GROUNDS[kind] if tint is None else (tint, tint))
     mats = [material('Blade', {'kind': 'leaf', 'color': a, 'color2': b, 'pattern': ''}, True), material('Blade 2', {'kind': 'leaf', 'color': '#8ab04c' if tint is None else tint, 'pattern': ''}, True)]
     tiles = []
@@ -740,7 +740,7 @@ def light(plan, box):
         horizon = min((c for c in L['sky'] if c[0] >= -0.05), key=lambda c: abs(c[0]))[1]
         far_away(floor.data.materials[0], horizon, *((near * L['air'][1], near * L['air'][2]) if L.get('air') else (near * 5 + 6, near * 22 + 60))).inputs['Strength'].default_value = L['power']
     if kind in ('grass', 'field') and not plan['fast']:
-        grass(kind, near, g['color'] or L.get('shade'))
+        grass(kind, near, g['color'] or L.get('shade'), 28 if plan.get('photo') else 11)
     if L.get('air') and not plan['fast']:  # water between you and everything
         colour, a, b = L['air']
         for m in bpy.data.materials:
@@ -947,7 +947,7 @@ class Stage:
         s.camera = cam
         cam.rotation_mode = 'QUATERNION'
         d.clip_start, d.clip_end = 0.03, 3000
-        d.sensor_width = 36
+        d.sensor_width = d.sensor_height = 36  # the long side of the picture, also when it stands upright
         d.sensor_fit = 'HORIZONTAL' if plan['size'][0] >= plan['size'][1] else 'VERTICAL'
         wide = plan['size'][0] / plan['size'][1]
         places, turns, lenses, sharp, cuts = [], [], [], [], []
@@ -1036,7 +1036,8 @@ class Stage:
         blur = [x['blur'] for x in plan['shots']]
         if any(blur):
             d.dof.use_dof = True
-            stops = [[x['f0'], 2.4 / x['blur'] if x['blur'] else 128] for x in plan['shots']]
+            wide_open = 1.1 if plan.get('photo') else 2.4  # a photo has time for a really soft background
+            stops = [[x['f0'], wide_open / x['blur'] if x['blur'] else 128] for x in plan['shots']]
             d.dof.aperture_fstop = stops[0][1]
             make = curve_maker(d)
             for path, rows in (('dof.focus_distance', sharp), ('dof.aperture_fstop', stops)):
@@ -1076,6 +1077,14 @@ class Stage:
                     setattr(c, k, v)
                 except (AttributeError, TypeError):
                     pass
+            if self.plan.get('photo'):  # one picture that is looked at for longer than a moment: more light, and nothing smoothed away
+                c.adaptive_threshold, c.sample_clamp_indirect, c.time_limit = 0.03, 8, self.plan['photo']
+                c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 12
+                for k, v in (('denoising_prefilter', 'ACCURATE'), ('denoising_quality', 'HIGH')):
+                    try:
+                        setattr(c, k, v)
+                    except (AttributeError, TypeError):
+                        pass
         r.use_motion_blur = self.plan['motion'] and name != 'eevee'
         r.motion_blur_shutter = 0.4
         r.use_persistent_data = True
@@ -1307,6 +1316,34 @@ def do_stills(plan):
     say('stills', rows=rows)
 
 
+# One finished picture. While it is drawn, Golem hears how far it is.
+def do_photo(plan):
+    t = time.time()
+    st = ready(plan)
+    say('built', seconds=round(time.time() - t, 2), things=len(st.things))
+    at, last = time.time(), [0]
+
+    def heard(*what):
+        m = re.search(r'(?:Sample|Rendering)\D{0,3}(\d+)\s*/\s*(\d+)', ' '.join(x for x in what if isinstance(x, str)))
+        if m and time.time() - last[0] > 0.7:
+            last[0] = time.time()
+            say('sample', n=int(m[1]), all=int(m[2]))
+    bpy.app.handlers.render_stats.append(heard)
+    path = os.path.join(FOLDER, 'photo.png')
+    shoot(st.scene, plan['frames'], path)
+    bpy.app.handlers.render_stats.clear()
+    say('drawn', seconds=round(time.time() - at, 2))
+    lay_words(plan, [path], [plan['frames']])
+    # A small copy for lists and cards.
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    k = min(1, 960 / max(w, h))
+    img.scale(max(1, round(w * k)), max(1, round(h * k)))
+    img.filepath_raw, img.file_format = os.path.join(FOLDER, 'small.png'), 'PNG'
+    img.save()
+    say('photo', bytes=os.path.getsize(path))
+
+
 def do_frames(plan):
     st = ready(plan)
     N = plan['frames']
@@ -1371,7 +1408,7 @@ def main():
         return
     with open(os.path.join(FOLDER, 'plan.json'), encoding='utf-8') as f:
         plan = json.load(f)
-    {'stills': do_stills, 'frames': do_frames, 'film': do_film, 'model': do_model, 'blend': do_blend, 'speed': do_speed}[what](plan)
+    {'stills': do_stills, 'photo': do_photo, 'frames': do_frames, 'film': do_film, 'model': do_model, 'blend': do_blend, 'speed': do_speed}[what](plan)
     say('done')
 
 

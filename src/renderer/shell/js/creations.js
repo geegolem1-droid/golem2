@@ -7,7 +7,7 @@ import { current, focusBox } from './chat.js';
 import { isScene, sceneView, sceneMenu, sceneCard } from './studio.js';
 // In a small window the viewer lies over the chat instead of next to it.
 const roomy = () => innerWidth > 1100;
-const KIND = { document: ['file', 'Document'], code: ['command', 'Code'], page: ['computer', 'Web page'], picture: ['image', 'Picture'], video: ['film', 'Video'], model: ['cube', '3D model'] };
+const KIND = { document: ['file', 'Document'], code: ['command', 'Code'], page: ['computer', 'Web page'], picture: ['image', 'Picture'], photo: ['image', 'Photo'], video: ['film', 'Video'], model: ['cube', '3D model'] };
 const LANG = { js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', py: 'Python', html: 'HTML', css: 'CSS', json: 'JSON', cpp: 'C++', csharp: 'C#', cs: 'C#', php: 'PHP', sql: 'SQL', sh: 'Shell', bash: 'Shell' };
 export const kindOf = c => c.kind === 'code' && c.language ? LANG[c.language] || c.language[0].toUpperCase() + c.language.slice(1) : KIND[c.kind][1];
 const who = by => by === 'owner' ? 'you' : by === 'golem' ? 'Golem' : by === 'claude' ? 'Claude' : state.team.agents.find(a => a.id === by)?.name || 'an agent';
@@ -80,10 +80,10 @@ export function madeCard(m) { if (isScene(m)) return h('div.madebit', sceneCard(
 function creationsView(root, id) {
   if (id) { const box = h('div.made-page'); root.append(box); const v = viewer(box, id, { onclose: () => nav.go('creations') }); return () => v.end(); }
   const sc = scope(), out = h('div'), find = h('input.input', { type: 'search', placeholder: 'Find a creation', 'aria-label': 'Find a creation', oninput: () => draw() }), kinds = h('div.chips'); let rows = null, kind = '', shown = 60;
-  root.append(page('Creations', 'Everything you, Golem and your agents made: documents, code, web pages, pictures, videos and 3D models.', h('div.row.made-tools', find, kinds, h('span.grow'), h('button.btn', { onclick: run(showNotes) }, 'Notes'), h('button.btn', { onclick: () => pasteFix() }, 'Paste a fix'), h('button.btn.primary', { onclick: () => nav.draft('Make me ') }, icon('plus', 15), 'New creation')), out));
+  root.append(page('Creations', 'Everything you, Golem and your agents made: documents, code, web pages, pictures, photos, videos and 3D models.', h('div.row.made-tools', find, kinds, h('span.grow'), h('button.btn', { onclick: run(showNotes) }, 'Notes'), h('button.btn', { onclick: () => pasteFix() }, 'Paste a fix'), h('button.btn.primary', { onclick: () => nav.draft('Make me ') }, icon('plus', 15), 'New creation')), out));
   const draw = () => {
     if (!rows) return; const words = find.value.toLowerCase().split(/\s+/).filter(Boolean), hits = rows.filter(c => (!kind || c.kind === kind) && words.every(w => `${c.title} ${kindOf(c)}`.toLowerCase().includes(w)));
-    fill(kinds, [['', 'All'], ...Object.entries(KIND).map(([k, v]) => [k, { document: 'Documents', code: 'Code', page: 'Web pages', picture: 'Pictures', video: 'Videos', model: '3D models' }[k]])].map(([k, l]) => h('button.chip', { class: kind === k ? 'on' : '', 'aria-pressed': String(kind === k), onclick: () => { kind = k; draw(); } }, l)));
+    fill(kinds, [['', 'All'], ...Object.entries(KIND).map(([k, v]) => [k, { document: 'Documents', code: 'Code', page: 'Web pages', picture: 'Pictures', photo: 'Photos', video: 'Videos', model: '3D models' }[k]])].map(([k, l]) => h('button.chip', { class: kind === k ? 'on' : '', 'aria-pressed': String(kind === k), onclick: () => { kind = k; draw(); } }, l)));
     fill(out, hits.length ? h('div.cards.mades', hits.slice(0, shown).map(c => h('button.card.madebox', { onclick: () => nav.go('creations/' + c.id) }, h('span.made-ic', icon(KIND[c.kind][0], 22)), h('b', c.title), h('span.muted.small', [kindOf(c), c.count > 1 && plural(c.count, 'version'), ago(c.updated)].filter(Boolean).join(' · ')), c.hidden && h('span.muted.small', 'From a private chat, not saved')))) : empty(rows.length ? 'Nothing fits that.' : 'Nothing yet. Ask Golem to make something, such as "make me a page that quizzes me on Spanish verbs".'), hits.length > shown && h('button.btn', { onclick: () => { shown += 60; draw(); } }, 'Show more'));
   };
   call('creations:list').then(r => { rows = r; draw(); }).catch(e => toast(e.message, { bad: true })); sc.on('creations', r => { rows = r; draw(); }); return () => sc.end();

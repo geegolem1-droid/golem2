@@ -96,7 +96,7 @@ class Chats {
   // Tries out what was just made, like a person would, and lets the AI fix what is wrong. For a page the AI first writes checks
   // from what the owner asked for, and Golem runs them. The creation is already saved, so a problem here never costs the answer.
   async polish({ chat, question, goal, talk, reply, steps, push, signal, ask, use, strong, taint }) {
-    if (!this.creations) return; const seen = new Map(), scenes = new Map(), said = [], add = c => { if (this.tryOut && ['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); if (this.studio && !this.ai.offline && ['video', 'model'].includes(c?.kind)) scenes.set(c.id, c.title); };
+    if (!this.creations) return; const seen = new Map(), scenes = new Map(), said = [], add = c => { if (this.tryOut && ['page', 'picture'].includes(c?.kind)) seen.set(c.id, c.title); if (this.studio && !this.ai.offline && ['photo', 'video', 'model'].includes(c?.kind)) scenes.set(c.id, c.title); };
     for (const s of steps) if (s.status === 'done' && ['make_creation', 'change_creation', 'make_3d'].includes(s.action)) add(s.creation); for (const c of reply.creations || []) add(c);
     const wish = clip(goal || question.text, 4000); for (const [id] of [...scenes].slice(-3)) { const t = await this.studio.look({ id, wish, talk, reply, steps, push, signal, ask, use, taint, tool: this.actions.tool('change_creation') }); if (t) said.push(t); }
     for (const [id, title] of [...seen].slice(-3)) {
