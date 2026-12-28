@@ -91,3 +91,12 @@ test('locked or frozen, Golem still answers a text, because it comes from the ow
   const { w, S, texts } = await ready({ ...asks, turn: lead }); await texts.sync(); await w.call('sentry:pin', { pin: '4321' }); w.core.sentry.freeze(); assert.equal(w.core.sentry.describe().frozen, true); await S.text('What is my grade in algebra?'); await until(() => S.sent.length === 2); assert.equal(said(S)[1], 'You have a 91 in Algebra 2.'); assert.equal(w.core.sentry.describe().frozen, true);
   await w.core.sentry.unlock('4321'); w.core.lockNow(); await S.text('And my grade now?'); await until(() => S.sent.length === 4); assert.equal(said(S)[3], 'You have a 91 in Algebra 2.'); assert.equal(w.core.sentry.locked, true); w.close();
 });
+test('what the helper asks Gemini by itself is counted there, and stands once in Golem\'s own count', async () => {
+  const { w, S, form, texts } = await ready(), card = () => w.core.usage.view(), by = name => card().gemini.counted.by.find(x => x.name === name)?.month || 0, row = () => card().total.rows.find(r => r.id === 'online'); assert.equal(row().today, 0); assert.ok(!card().total.missing.some(m => m.id === 'online')); const before = card().total.today;
+  await S.text('One'); await until(() => S.sent.length === 1); await quiet(S); S.busy = 1; await S.text('Two'); await until(() => S.sent.length === 2); await quiet(S); const asked = S.asked.length + 1; await texts.sync(); await texts.sync(); assert.equal(by('Texts with High John'), asked, 'answers, and the one that was refused because of a limit'); assert.deepEqual([row().today, card().total.today - before], [asked, asked]); assert.equal(card().gemini.counted.today.limited, 1);
+  const kept = JSON.stringify(await S.data.get('tally')); assert.ok(!/One|Two|Sure/.test(kept)); w.core.store.flush();
+  // A helper made anew begins at nothing. What the old one counted stays.
+  await w.call('texts:remove', { token: S.token }); assert.equal(by('Texts with High John'), asked); await w.call('texts:setup', form); await S.text('Three'); await until(() => S.sent.length === 3); await quiet(S); await texts.sync(); assert.equal(by('Texts with High John'), asked + 1);
+  // A helper from before does not count, and Golem says so.
+  texts.save({ counts: false }); assert.match(card().total.missing.find(m => m.id === 'online').why, /Set up again/); w.close();
+});

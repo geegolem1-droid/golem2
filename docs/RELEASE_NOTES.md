@@ -1,3 +1,11 @@
+## New in 9.13.1
+- **All your AI use in one number.** **Systems, Usage** now starts with one total: Golem, your texts and video calls, Crew and Anansi. You see who sent the requests and which AI answered them.
+- **Crew is in it.** Open **Usage**, press **Count Crew** on Crew's card, then close Crew and start it again. Crew writes down only numbers: no words, no files, no keys. It counts from then on, so what it did before is not in the total.
+- **Texts, calls and Anansi count too.** They were missing before. For texts and calls, press **Set up again** once in **Systems, Texting and calls**, with a Cloudflare token ready.
+- **No guessing.** If a part does not keep a count yet, the page says so and tells you what to press.
+
+Installing by hand: run `Golem-Setup-9.13.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.3.3
 - **Easy questions are right in offline mode.** Ask "What is 2 + 2?" or "Who are you?" and you get a real answer. Golem works sums out exactly, and small questions are no longer mixed up with notes about dates and tools.
 

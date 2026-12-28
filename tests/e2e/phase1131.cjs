@@ -1,0 +1,25 @@
+'use strict';
+// Usage: one total of all AI use with Crew in it, and the button that lets Crew count.
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), H = require('./harness.cjs'), { fakeCrew } = require('../fake-crew.cjs');
+const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true }); } };
+const env = (C, more = {}) => ({ env: { GOLEM_TEST_APPS: JSON.stringify({ data: C.data, guesses: [path.join(C.downloads, 'Poseidon')], ...more }) } }), text = async l => (await l.innerText()).replace(/\s+/g, ' ');
+module.exports = {
+  async 'usage: Crew gets its count with one press, and stands in the one total'() {
+    const C = await fakeCrew(), g = await H.launch(env(C)), { page } = g; try {
+      await H.ready(g); await H.open(g, 'usage'); const total = page.locator('.use.total'), crew = page.locator('.uses .use', { has: page.locator('b >> text="Crew"') }); await total.waitFor(); assert.match(await text(total), /Without Crew.*0 requests today.*Crew not counted yet.*Crew does not keep a count yet/); await crew.locator('text=Golem found Crew on this PC').waitFor(); await shot(page, 'usage-before');
+      // Saying no changes nothing.
+      const was = fs.readFileSync(C.main, 'utf8'); await crew.locator('button >> text="Count Crew"').click(); await page.click('dialog >> text="Cancel"'); assert.equal(fs.readFileSync(C.main, 'utf8'), was); await H.step('add'); await crew.locator('button >> text="Count Crew"').click(); await page.waitForSelector('dialog >> text=No words, no files and no keys'); await page.click('dialog >> text="Count Crew"'); await crew.locator('text=Close Crew and start it again').waitFor(); assert.notEqual(fs.readFileSync(C.main, 'utf8'), was); assert.match(await text(total), /starts the next time Crew opens/);
+      await H.step('count'); await C.ask('A question', 'Another one', 'over the limit'); await page.click('button:has-text("Refresh")'); await crew.locator('text=Counted').first().waitFor(); assert.match(await text(crew), /3 requests today.*250 tokens in 30 days.*told 1 time today that a limit was reached.*Gemini 3 3/); await page.waitForFunction(() => /Crew included/.test(document.querySelector('.use.total').innerText)); assert.match(await text(total), /3 requests today 3 last 7 days 3 last 30 days 250 tokens in 30 days.*Golem 0 0 0.*Crew 3 3 3.*Crew has counted since/); await shot(page, 'usage-after');
+      await H.step('stop'); await crew.locator('button >> text="Stop counting"').click(); await page.click('dialog >> text="Take it out"'); await crew.locator('text=its count stopped').waitFor(); assert.equal(fs.readFileSync(C.main, 'utf8'), was); assert.match(await text(total), /Without Crew.*3 requests today/); assert.deepEqual(g.errors, []);
+    } finally { await g.close(); C.close(); }
+  },
+  async 'usage: Crew in another place, everything in one number, and a window as narrow as a phone'() {
+    const C = await fakeCrew(), d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, put = (app, v) => { fs.mkdirSync(path.join(C.data, app), { recursive: true }); fs.writeFileSync(path.join(C.data, app, 'usage.json'), JSON.stringify(v)); };
+    put('Anansi', { [today]: { requests: 9, free: 4, ai: { 'gemini-3.8-flash': { calls: 14, input: 90000, output: 3000 }, 'gemini-3.8-live': { calls: 3, input: 5000, output: 400 } } } }); put('Crew', { v: 1, since: today, days: { [today]: { ai: { gemini: { calls: 20, input: 40000, output: 2000, limited: 0 }, claude: { calls: 2, input: 10, output: 5, limited: 0 } } } } });
+    const ai = await H.fakeAI(() => ({ text: 'Hello.' })), g = await H.launch(env(C, { guesses: [], pick: C.downloads + path.sep + 'Poseidon' })), { page } = g; try {
+      await H.ready(g, ai); await g.call('chats:send', { text: 'Hi there' }); await page.waitForTimeout(700); await H.open(g, 'usage'); const total = page.locator('.use.total'); await total.waitFor(); assert.match(await text(total), /39 requests today.*Golem 0 0 0.*Crew 22 22 22.*Anansi 17 17 17/); assert.match(await text(total), /Another 1 request in 30 days ran on this PC/, 'the model on this PC stands apart'); await total.locator('summary').click(); assert.match(await text(total.locator('details')), /Gemini 37 37.*Claude 2 2/);
+      const v = await g.call('usage:crew', { do: 'choose' }); assert.equal(v.crew.app.set, true); assert.equal(v.crew.app.folder, C.app); await assert.rejects(g.call('usage:crew', { do: 'other' })); await g.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(760, 800)); await shot(page, 'usage-narrow'); assert.ok(await page.evaluate(() => document.querySelector('.use.total').scrollWidth <= document.querySelector('.use.total').clientWidth + 1), 'nothing is cut off');
+      await g.call('sentry:pin', { pin: '1122' }).catch(() => {}); assert.deepEqual(g.errors, []);
+    } finally { await g.close(); C.close(); ai.close(); }
+  }
+};

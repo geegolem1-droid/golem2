@@ -463,12 +463,18 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 
 ## Usage
 
-**Systems, Usage** has a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
+**Systems, Usage** starts with one number: every request to an AI from Golem, your texts and calls, Crew and Anansi together, today, in 7 days and in 30 days. Under it stands who sent them, and which AI answered. Each request counts once.
+
+- **Nothing is guessed.** A part that keeps no count yet is named, and the number says that it is without it. What a model on this PC answered stands apart, because it uses up no limit. Web searches, browsers and email are not AI requests and have their own cards.
+- **Crew:** your own team of agents, the app that calls itself Poseidon. It sends its requests itself, so it has to count them itself. Press **Count Crew** on its card once, then close Crew and start it again. Golem puts one small file into Crew's folder and one line into its `main.js`, and keeps the old `main.js` beside it. From then on Crew writes down how many requests and tokens it uses for each AI: no words, no files, no keys. **Stop counting** takes both out again. If Golem does not find Crew, show it the folder with "Start Poseidon" in it. After you put a newer Crew over the old one, press **Count Crew** again.
+- **Texts and video calls** run online, so their helper counts what it asks Gemini, and Golem fetches that count. An older helper does not count yet: press **Set up again** in Systems, Texting and calls.
+
+Below that is a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
 
 - **Limits:** a bar for each model or kind of use. "About" means the number comes from other websites, because Google does not publish it. When Google or Groq names the real number, Golem uses that one. OpenRouter tells Golem how many free requests are left today. Claude, ChatGPT, Grok and DeepSeek have no free limit: you pay for what you use.
-- **Athena (Nana):** your screen assistant keeps its own count on this PC, and Golem reads it. Golem does not open Athena's settings or keys. Athena does not note which part of it made a request, so the card is split by AI.
-- **Gemini for Golem:** counted by Golem. Google does not let apps look this up with a key, so the official number is on [Google's page](https://aistudio.google.com/usage).
-- **Gemini for Crew:** Golem can only check that the key works, for the same reason. The button opens Google's page.
+- **Anansi** (Athena before) keeps its own count on this PC, and Golem reads it. Golem does not open Anansi's settings or keys. The card is split by AI.
+- **Gemini for Golem:** counted by Golem, with your texts and video calls. Google does not let apps look this up with a key, so the official number is on [Google's page](https://aistudio.google.com/usage).
+- **Crew's Gemini key:** Golem can only check that the key works, for the same reason. The button opens Google's page.
 - **Tavily:** credits used and left, from Tavily itself.
 - **Steel:** browser hours this month, added up from your sessions. What is left of your credit is only on Steel's own page.
 

@@ -195,6 +195,15 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - A plugin that asks a question back is shown as an approval. Golem never answers "always", and never fills in a form.
 - Left over: a service can lie about which of its tools only read. Golem believes this only for the checked services in its store. A service also sees what it is asked.
 
+## Counting Crew and Anansi
+
+- Golem reads only `usage.json` of the two apps. Their settings, keys, chats and logs lie beside it and are never opened.
+- **Count Crew** changes another program of the owner: one new file and one line in its `main.js`. It happens only by the owner's own press after a question that says so. High John cannot press it, no agent has a tool for it, and it needs an unlocked Golem.
+- Golem writes only into a folder that looks like Crew, never over a file it did not make, and not when `main.js` begins in another way than the one it knows. The old `main.js` stays beside it.
+- The file runs inside Crew and sees Crew's requests to Google, Anthropic, OpenAI and xAI. It takes from them the model and the token numbers and writes only those, by day. It sends nothing. A failure in it never stops a request.
+- Whoever can change files in Crew's folder could already change Crew itself, so this opens no new way in. A made-up `usage.json` could show wrong numbers; it is checked for size and form, and every name in it is turned into one of a fixed list.
+- The helper online keeps, for each day, how many requests and tokens each kind took. No words and no phone number.
+
 ## Creations, tests and pasted fixes
 
 - A creation is tested in a hidden window with an empty session of its own. It can load itself and nothing else: no internet, no Golem page, no file, no pop-up, no permission. It is ended after 15 seconds, or a minute with checks. Checks written by the AI run in that same window and can reach no more than the page itself. What it writes in its console goes to the AI as outside text.

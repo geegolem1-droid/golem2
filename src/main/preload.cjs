@@ -27,7 +27,7 @@ const CHANNELS = new Set([
   'planner:do', 'planner:event', 'planner:get', 'planner:save',
   'school:get', 'school:remove', 'school:save', 'school:tick', 'school:timer',
   'view:close', 'view:drive', 'view:file', 'view:save',
-  'usage:get', 'usage:key', 'usage:refresh',
+  'usage:crew', 'usage:get', 'usage:key', 'usage:refresh',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
   'groupchat:consults', 'groupchat:delete', 'groupchat:follow', 'groupchat:forget', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop',
   'table:ask', 'table:get', 'table:limit', 'table:more', 'table:watch',

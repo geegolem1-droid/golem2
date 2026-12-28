@@ -80,11 +80,3 @@ test('usage: requests are split by where they came from and by model, with the l
   assert.deepEqual(row(g.limit, 'gemini-3.5-flash-lite'), { name: 'gemini-3.5-flash-lite', used: 4, max: 500, sure: false }); assert.deepEqual(row(g.limit, 'gemini-4-hydrogen'), { name: 'gemini-4-hydrogen', used: 0, max: 25, sure: true }, 'Google named its own number');
   assert.deepEqual(o('groq').limit.rows, [{ name: 'openai/gpt-oss-120b', used: 1, max: 250, sure: true }]); assert.deepEqual(o('openrouter').limit.rows, [{ name: 'Free models', used: 12, max: 50, sure: true }]); assert.match(o('openai').limit.note, /no free limit/); assert.equal(o('xai'), undefined);
 });
-test('usage: Athena\'s own count is read, and a missing, broken or odd file does no harm', () => {
-  const fs = require('node:fs'), path = require('node:path'), { readAthena, fileIn } = require('../../src/main/usage/athena.cjs'), dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'athena-')), now = new Date('2030-11-05T09:00:00'), file = fileIn(dir); fs.mkdirSync(path.dirname(file));
-  assert.deepEqual(readAthena('', now), { found: false }); assert.deepEqual(readAthena(file, now), { found: false });
-  fs.writeFileSync(file, JSON.stringify({ '2030-11-04': { requests: 4, free: 1, ai: { gemini: { calls: 6, input: 100, output: 10 } } }, '2030-11-05': { requests: 3, free: 2, ai: { gemini: { calls: 2, input: 5, output: 5 }, 'gemini-live': { calls: 1, input: 1, output: 1 }, '<b>x</b>': { calls: 9 } } } }));
-  const a = readAthena(file, now); assert.deepEqual([a.today, a.month], [{ asked: 3, free: 2 }, { asked: 7, free: 3 }]); assert.deepEqual(a.engines.map(e => [e.name, e.today, e.month, e.tokens]), [['Gemini', 2, 8, 120], ['Gemini Live (voice)', 1, 1, 2]]); assert.equal(a.days.at(-1).requests, 3);
-  for (const odd of ['{"2030', '[]', 'null', '{"2030-11-05":{"requests":"9","ai":[1]}}']) { fs.writeFileSync(file, odd); const r = readAthena(file, now); assert.equal(r.found, true); assert.ok(r.error || r.today.asked === 0); }
-  fs.rmSync(dir, { recursive: true });
-});
