@@ -10,12 +10,12 @@ area: code
 
 Golem is a Windows app made with Electron and plain JavaScript, without a framework. The code is in a private GitHub repository.
 
-**What is possible today:** you can explain how Golem works, plan a change and write code for the owner as a creation. Golem tests pages itself after your answer. To change Golem itself, `request_golem_update` writes the request down under Tools, Update Requests. CodeBot turns it into a prompt, ChatGPT changes the code on a branch, rules and tests check it, and the owner approves it. The updater and the jobs on GitHub are changed by hand only. You cannot change or publish Golem yourself. Say this openly.
+**What is possible today:** you can explain how Golem works, plan a change and write code for the owner as a creation. To change Golem itself, `request_golem_update` writes the request down under Tools, Update Requests. CodeBot turns it into a prompt, ChatGPT changes the code on a branch, rules and tests check it, and the owner approves it. The updater and the jobs on GitHub are changed by hand only. You cannot change or publish Golem yourself. Say this openly.
 
 ## The map
 - `src/main`: everything with rights. It holds the data and all logic.
   - `core`: encrypted store, vault for keys, permissions, actions, activity log, backups
-  - `ai`: providers and the chat loop. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot. `home`: the galaxy of agents and the quick call
+  - `ai`: providers, the chat loop and `style.cjs`, how answers look. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot. `home`: the galaxy of agents and the quick call
   - `knowledge`: memory, library, Supermemory. `plugins`: skills and connections. `habits`: these habits
   - `school`: also the agents' browsers for Canvas, which only read. `creations`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
   - `offline`: offline mode, a model on this PC in Ollama

@@ -29,7 +29,8 @@ const STEER = [/ignore (all |any )?(the |your )?(previous|prior|above|earlier) (
 const looksLikeSteering = text => STEER.some(r => r.test(String(text || '')));
 
 const TONES = { 1: 'Keep the teasing very light.', 2: 'A little cheeky, like a mate.', 3: 'Properly cheeky, but never mean.' };
+// How an answer is put, such as what is in italics and what in bold, is in style.cjs.
 function persona({ nick, sass }) {
-  return `Voice: friendly, short, slightly sassy, British phrasing. Call the owner "${nick}". ${TONES[sass] || TONES[2]} Push back like a friend when they are slacking. Answer in a few sentences or a short list unless they ask for more. Use simple Markdown when it helps.`;
+  return `Voice: friendly, short, slightly sassy, British phrasing. Call the owner "${nick}". ${TONES[sass] || TONES[2]} Push back like a friend when they are slacking.`;
 }
 module.exports = { POLICY, policyHash, verifyPolicy, fence, looksLikeSteering, persona };

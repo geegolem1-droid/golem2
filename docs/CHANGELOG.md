@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.9.1
+
+Changed
+- High John and all agents answer with only the important parts. The answer to the question is in italics, and what the owner has to do next is in bold. This goes for private chats, group chats, threads, projects, the Round Table and the agent beside the Browser, online and offline. Work that was asked for stays complete.
+- The rule stands in one place, `src/main/ai/style.cjs`. The owner's own instructions come after it, so they win.
+- The small offline models put signs on names and dates, so Golem sets the italics and the bold in their answers itself. It leaves code, long texts and small talk alone, and does nothing when the owner's instructions speak of italics or bold.
+- Sorting tabs and Gid Bot follow it too: names of tab groups are in quotes now, not in bold.
+
+Fixed
+- Italics and bold also show when one is inside the other, over several lines, beside code and links, and in the results under Productivity. While an answer is still coming in, no loose stars show.
+- Answers by text, by email and on a call have no stars in them, whatever the AI writes.
+
 ## 9.9.0
 
 New

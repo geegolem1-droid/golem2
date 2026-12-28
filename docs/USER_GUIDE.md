@@ -259,6 +259,12 @@ A project is a conversation. Write in it whenever you like, also after it is fin
 
 To bring another agent into a chat, press **Loop in** at the top or just say it ("loop in an operator"). The chat then becomes a project and keeps everything said so far. Private chats cannot become projects, because they are not saved.
 
+### How answers look
+
+High John and the agents write only what matters. *The answer to your question is in italics.* **What you have to do next is in bold.** When nothing is in bold, there is nothing for you to do. Warnings, and what an agent could not check, stay in the answer in normal letters.
+
+What you asked them to make, such as an essay outline, a plan, code or a research page, stays complete. Answers by text, by email and out loud have no italics and no bold. To have it another way, say so under **Knowledge, Memory, How Golem should work**, or in the locker of one agent.
+
 ### Group Chat
 
 **Agents, Development** has the **Group Chat**. It shows every message between your agents: tasks, questions, results, approvals, start and stop. Each project has its own chat. Above each message stands who wrote to whom, and each agent has its own color.

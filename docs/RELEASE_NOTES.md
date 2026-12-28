@@ -1,3 +1,13 @@
+## New in 9.9.1
+- **Shorter answers.** High John and all your agents write only the important parts.
+- **The answer is in italics.** You see at once what answers your question.
+- **What you need to do is in bold.** No bold means there is nothing for you to do.
+- **Everywhere in Golem:** private chats, group chats, threads, projects, the Round Table and offline mode. Texts, emails and spoken answers stay plain.
+
+Work you ask for, such as a plan or code, stays complete. To have it another way, tell Golem under **Knowledge, Memory, How Golem should work**.
+
+Installing by hand: run `Golem-Setup-9.9.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.9
 - **Names and addresses while you write an email.** Type a name the way it sounds, and Golem finds the person. People of the school come first when the email goes out from your school account. When two names look almost the same, Golem says so. You always pick the person yourself.
 - **Where the names come from.** Your own email, Google Contacts, the directory of your school if the school allows it, a file from Google Contacts, or people you add. See **Systems, People and addresses**.

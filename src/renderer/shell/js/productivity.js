@@ -1,5 +1,5 @@
 // Productivity brings assignment chats and the work already recorded by the agent team together.
-import { h, fill, icon, iconBtn, badge, empty, ago, page, call, run, plural } from './lib.js';
+import { h, fill, icon, iconBtn, badge, empty, ago, page, call, run, plural, markdown } from './lib.js';
 import { state, nav, scope } from './state.js';
 import { inDept } from './team.js';
 import { groupOf, groupRooms, groupView } from './groupchat.js';
@@ -74,7 +74,7 @@ function missionCard(task) {
     h('p.muted.small', `${task.agentName || state.team.agents.find(a => a.id === task.agent)?.name || task.agent} · ${task.projectTitle}`),
     when(task) && h('p.muted.small', ago(when(task))),
     task.error && h('p.badtext.small', task.error),
-    task.result && h('details', h('summary', 'Mission result'), h('p.mission-result', task.result)),
+    task.result && h('details', h('summary', 'Mission result'), h('div.mission-result', markdown(task.result))),
     room && h('button.btn.sm', { onclick: () => nav.go(`productivity/chat/${room.id}`) }, 'Open assignment chat'));
 }
 
