@@ -3,15 +3,12 @@ on: { push: { branches: ['claude/try-news'] } }
 permissions: { contents: read }
 jobs:
   try:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - run: npm ci --ignore-scripts
-      - run: node tests/live/invest.cjs news
-        if: always()
-      - run: node tests/live/invest.cjs
+      - run: node try.cjs
         if: always()
