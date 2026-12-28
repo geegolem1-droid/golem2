@@ -11,7 +11,7 @@ const ROWS = {
   eps: ['Profit per share', 'The profit divided by all shares', 'year', ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], ['DilutedEarningsLossPerShare']],
   dividend: ['Dividend per share', 'Paid out to owners for each share in the year', 'year', ['CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid'], []],
   cash: ['Cash', 'Money it has right away', 'now', ['CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'], ['CashAndCashEquivalents']],
-  debt: ['Long-term debt', 'Loans it pays back over years', 'now', ['LongTermDebt', 'LongTermDebtNoncurrent'], ['NoncurrentPortionOfNoncurrentBorrowings', 'Borrowings']],
+  debt: ['Long-term debt', 'Loans it pays back over years', 'now', ['LongTermDebt', 'LongTermDebtNoncurrent', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities', 'LongTermDebtAndCapitalLeaseObligations'], ['NoncurrentPortionOfNoncurrentBorrowings', 'Borrowings']],
   equity: ['Own money', 'What is left when all it owes is taken away', 'now', ['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'], ['EquityAttributableToOwnersOfParent', 'Equity']],
   shares: ['Shares', 'How many shares there are', 'now', ['EntityCommonStockSharesOutstanding'], ['EntityCommonStockSharesOutstanding']]
 };

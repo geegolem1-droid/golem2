@@ -8,7 +8,7 @@ const { sleep } = require('../core/util.cjs'), { nice } = require('./news.cjs');
 const SOURCES = {
   sec: { name: 'SEC EDGAR', site: 'https://www.sec.gov/edgar', about: 'Reports that companies have to file in the US. Official and free, no key.' },
   gdelt: { name: 'The GDELT Project', site: 'https://www.gdeltproject.org', about: 'Finds news stories from around the world. Free, no key.' },
-  prices: { name: 'Alpha Vantage', site: 'https://www.alphavantage.co/support/#api-key', about: 'The closing price of each trading day. Needs a free key, for 25 looks a day.' }
+  prices: { name: 'Alpha Vantage', site: 'https://www.alphavantage.co/support/#api-key', about: 'The closing price of each trading day, and news when GDELT is too busy. Needs a free key, for 25 looks a day.' }
 };
 const DAILY = 25, KEY = 'alphavantage';
 class SourceError extends Error { constructor(m, code) { super(m); this.name = 'SourceError'; this.code = code; } }
@@ -44,10 +44,10 @@ class Sources {
   // ---- news ----
   async news(query, { signal, days = 14, most = 75 } = {}) {
     const url = 'https://api.gdeltproject.org/api/v2/doc/doc?' + new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: String(most), timespan: days + 'd', sort: 'hybridrel' });
-    // The news source is free for everybody and often too busy to answer at once, so Golem asks up to three times.
-    for (let i = 1; ; i++) {
-      await this.newsTurn.take(signal); let r, text; try { r = await this.ask(url, { label: 'The news source', signal, timeout: 40000 }); text = await r.text(); } catch (e) { if (signal?.aborted || i >= 3) throw e instanceof SourceError || signal?.aborted ? e : new SourceError('The news source could not be reached.', 'down'); await sleep(this.retry, signal); continue; }
-      if (r.status === 429 || /limit requests/i.test(text.slice(0, 300))) { if (i >= 3) throw new SourceError('The news source is busy. Try again in a minute.', 'limit'); await sleep(this.retry * i, signal); continue; }
+    // The news source is free for everybody and often too busy to answer at once, so Golem asks up to three times, for about a minute.
+    const began = Date.now(), over = i => i >= 3 || Date.now() - began > 45000; for (let i = 1; ; i++) {
+      await this.newsTurn.take(signal); let r, text; try { r = await this.ask(url, { label: 'The news source', signal, timeout: 40000 }); text = await r.text(); } catch (e) { if (signal?.aborted || over(i)) throw e instanceof SourceError || signal?.aborted ? e : new SourceError('The news source could not be reached.', 'down'); await sleep(this.retry, signal); continue; }
+      if (r.status === 429 || /limit requests/i.test(text.slice(0, 300))) { if (over(i)) throw new SourceError('The news source is busy. Try again in a minute.', 'limit'); await sleep(this.retry * i, signal); continue; }
       if (!r.ok) throw new SourceError(`The news source could not answer (error ${r.status}).`, 'down'); if (!text.trim() || text.trim() === '{}') return [];
       let d; try { d = JSON.parse(text); } catch { throw new SourceError('The news source could not answer this time.', 'down'); }
       return (Array.isArray(d.articles) ? d.articles : []).map(a => ({ title: headline(a.title), url: String(a.url || ''), site: String(a.domain || '').replace(/^www\./, ''), seen: stamp(a.seendate) })).filter(a => a.title && /^https:\/\//.test(a.url));
@@ -68,6 +68,11 @@ class Sources {
   async price(symbol, signal) {
     const d = await this.vantage({ function: 'TIME_SERIES_DAILY', symbol, outputsize: 'compact' }, signal), rows = Object.entries(d['Time Series (Daily)'] || {}).map(([day, v]) => [day, +v['4. close']]).filter(([day, v]) => /^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(v) && v > 0).sort((a, b) => a[0].localeCompare(b[0]));
     if (!rows.length) throw new SourceError('Alpha Vantage has no prices for this symbol.', 'none'); return { points: rows.slice(-100), day: rows.at(-1)[0], close: rows.at(-1)[1] };
+  }
+  // News for one symbol. A second way to the top stories, because GDELT is often too busy. Prices come first, so it leaves some looks.
+  async headlines(symbol, signal) {
+    if (!this.hasKey || this.left() < 5) return []; let d; try { d = await this.vantage({ function: 'NEWS_SENTIMENT', tickers: symbol, limit: '50' }, signal); } catch (e) { if (e.code === 'none') return []; throw e; }
+    return (Array.isArray(d.feed) ? d.feed : []).map(a => { let site = ''; try { site = new URL(a.url).hostname.replace(/^www\./, ''); } catch { /* left out below */ } const mine = (Array.isArray(a.ticker_sentiment) ? a.ticker_sentiment : []).find(x => x.ticker === symbol); return { title: String(a.title || '').replace(/\s+/g, ' ').trim(), url: String(a.url || ''), site, seen: stamp(a.time_published), sure: +mine?.relevance_score >= 0.4 }; }).filter(a => a.title && a.site && a.sure && /^https:\/\//.test(a.url));
   }
   // What is inside a fund.
   async fund(symbol, signal) {
