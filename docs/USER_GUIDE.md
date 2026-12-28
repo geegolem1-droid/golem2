@@ -553,7 +553,7 @@ Projects use a stronger AI than your normal chats. So do chats in which you ask 
 
 Golem and its agents come with 26 habits: how to plan, code, find bugs, test, check facts, research and write. The one that fits your request goes along by itself. Each update brings the newest ones.
 
-- See or read them: **Plugins**, **Installed**, **Golem's habits**. There you can also switch them off, or copy and change them.
+- See or read them: **Skills and plugins**, **Installed**, **Golem's habits**. There you can also switch them off, or copy and change them.
 - Start one yourself: type **/** in a chat.
 - With Supermemory connected, a copy is kept there. Switch that off in **Knowledge**, **Supermemory**.
 - They are instructions, not training. The AI you picked stays the same AI, so hard jobs still depend on it.
@@ -771,7 +771,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 You do every sign-in yourself, on Google's own page. Never give Golem, or anyone helping you, your password or a code.
 
-1. In Golem open **Plugins** and press **Connect** at Google Calendar, Gmail or Google Drive. For Calendar, choose **Sign in with Google**, or see below for the ways without a sign-in.
+1. In Golem open **Skills and plugins** and press **Connect** at Google Calendar, Gmail or Google Drive. For Calendar, choose **Sign in with Google**, or see below for the ways without a sign-in.
 2. The first time, Golem shows **Set up Google once**. Press **Open the page** and sign in there with the Google account you want Golem to use.
 3. Follow that page. It makes a free project, switches on what Golem needs and makes a "client" of the type **Desktop app**. Call it Golem.
 4. Copy the **Client ID** and the **Client secret** into the two boxes in Golem and press **Save**.
@@ -784,7 +784,7 @@ Google has no permission for drafts alone: "Save drafts" also covers sending, bu
 
 ### Google Calendar without a sign-in
 
-Golem can only read calendars this way. They show on the **Calendar** page too. **Plugins, Google Calendar, Connect**, or **Systems, Accounts**.
+Golem can only read calendars this way. They show on the **Calendar** page too. **Skills and plugins, Google Calendar, Connect**, or **Systems, Accounts**.
 
 - **Your own private calendars: the secret link.** On a computer, open [Google Calendar's settings](https://calendar.google.com/calendar/u/0/r/settings), choose the calendar on the left, scroll to **Integrate calendar** and copy **Secret address in iCal format**. Paste it in Golem. Do this once for each calendar. Anyone with the link can read the calendar; **Reset** next to it in Google makes the old link useless. School and work accounts may hide it.
 - **Public calendars: an API key.** Google only opens public calendars to a key. Switch on the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), make an API key under [Credentials](https://console.cloud.google.com/apis/credentials), limit it to the Google Calendar API, and paste it in Golem. Then add the calendar's ID. Do not make a private calendar public just for this: everybody could then read it.
@@ -820,11 +820,39 @@ What leaves your PC, if switched on: your memories, everything in Knowledge that
 - On a new PC, connect with the same account and press **Bring back**.
 - Supermemory's terms ask for an age of 18 or older. Ask a parent if you are not.
 
+## Skills
+
+A skill teaches Golem and your agents how to do one thing your way. Skill files made for Claude work in Golem, with Gemini, GitHub Copilot or offline mode.
+
+**Add one.** Open **Systems, Skills and plugins, Skills** and press **Add a skill**:
+
+- **A file or zip**: a `.skill`, `.zip` or `SKILL.md` file. You can also drop it on the page. From the Claude app you get one like this: **Customize, Skills**, open the skill, then **Download** in its menu.
+- **A folder**: the folder with `SKILL.md` in it, or one with several skills.
+- **From Claude Code on this PC**: tick the ones you want. Golem takes a copy.
+
+Golem first shows what the skill does, what works here and what does not. Press **Add**.
+
+**Use it.** Just ask, and the agent opens the skill that fits. Or type **/** and its name. Each skill has a switch, and its page shows its instructions and files. **Remove skill** deletes it from Golem.
+
+**Scripts.** Some skills bring Python or JavaScript. Golem runs it in a sealed room without internet, without your files and without other programs, and asks you every time. Files a script makes show in the chat, and later under **Files for skills** and **Creations**. To give a skill a file of yours, press **+** in the message box, then **Add a file for a skill**.
+
+| Kind of skill | In Golem |
+| --- | --- |
+| Instructions, checklists, writing styles, templates | Works |
+| Python or JavaScript that makes or reads files | Works after your yes. The first time, some Python packages are fetched from the internet |
+| Scripts that need the internet or start other programs, such as LibreOffice or ffmpeg | Those steps do not work |
+| Shell scripts, hooks and commands that start by themselves | Left out |
+| Steps in Claude's browser or Claude's own connections | The agent prepares them. You do them, or use the Computer tab or a plugin |
+
+- How well a skill is followed depends on your AI. A small model on your PC can lose its way in a long one.
+- Some skills say in their licence that they are only for use with Claude. Golem shows you that.
+- Only add skills from people you trust.
+
 ## Plugins
 
 A plugin is one package with **skills** (instructions Golem follows), **commands** (skills you start by hand) and **connections** (apps you sign in to). It is the same format Claude uses. Claude's own sign-ins cannot be copied, so you sign in once per app in Golem.
 
-**Connect an app.** Open **Plugins, Discover** and press **Connect**. Your browser opens that app's own page. Sign in, allow Golem, and ask in a chat, for example "What is on my Notion list?"
+**Connect an app.** Open **Skills and plugins, Discover** and press **Connect**. Your browser opens that app's own page. Sign in, allow Golem, and ask in a chat, for example "What is on my Notion list?"
 
 **Install a plugin.** Press **Upload plugin** and choose a `.zip`, `.plugin`, `.skill` or `SKILL.md` file. Or open one of the libraries under **Discover**, or add a public GitHub library of your own. Golem shows what is inside first. After installing, press **Sign in** next to each connection.
 
@@ -833,7 +861,7 @@ A plugin is one package with **skills** (instructions Golem follows), **commands
 **Use it.** Just ask, and Golem opens the skill that fits. Or type **/** in a chat and pick one.
 
 - Tools that only read are allowed. Tools that change something ask you every time, and you see exactly what will happen. Open a plugin to change this for each tool, switch it off or remove it.
-- Golem does not run programs that come with a plugin: hooks, local servers and scripts. It tells you when a plugin has them.
+- Golem does not run programs that come with a plugin: hooks and local servers. It tells you when a plugin has them. Scripts of skills run only in the sealed room, after your yes.
 - Only install plugins from people you trust. After reading somebody else's skill, Golem asks before it changes anything.
 - **Public list** and **Add by address** reach any remote MCP service. Nobody has checked those, so every tool asks first.
 - GitHub needs a key you make there. Golem links to the page. Never paste a key in a chat.
@@ -882,7 +910,7 @@ Golem only reads. It cannot hand in work, post or message a teacher.
 
 1. Open **School** and press **Rubric** or **Progress** next to an assignment. Pick **Not started**, **Started**, **Half done**, **Almost done** or **Finished**. You can also tell Golem "I'm half done with my essay".
 2. Press **Set targets** to say how far you want to be by when. Golem suggests days, and asks you at each one unless you are already there.
-3. Do you write in Google Docs? Connect **Google Docs** in **Plugins** with **Read files**, then link the document here. Golem reads how long it is, without AI. Some school accounts do not allow this.
+3. Do you write in Google Docs? Connect **Google Docs** in **Skills and plugins** with **Read files**, then link the document here. Golem reads how long it is, without AI. Some school accounts do not allow this.
 4. **Let GradeBot check it before it is due** is off. With it on, the document goes to your AI right before the due time, and you hear which part of the rubric is missing.
 
 In the evening before and one hour before, Golem looks whether it is turned in. When it is not, you hear where it stands: not finished, which parts are not there yet, or ready to turn in. It never turns anything in.

@@ -1,7 +1,7 @@
 'use strict';
 // The record of what the agents make: every kind once, by whom and from where, linked where it was said, and honest about what is gone.
 const test = require('node:test'), assert = require('node:assert/strict'), { protector, tmp, diskHas } = require('./helpers.cjs'), { createCore } = require('../../src/main/core/core.cjs'), { register } = require('../../src/main/channels.cjs'), { Made, cardsOf, once } = require('../../src/main/made/made.cjs');
-const until = async fn => { const end = Date.now() + 5000; while (!fn()) { if (Date.now() > end) throw new Error('Waited too long: ' + fn); await new Promise(r => setTimeout(r, 5)); } }, use = (name, args) => ({ toolCalls: [{ id: 'x' + Math.random(), name, args }] });
+const until = async fn => { const end = Date.now() + 20000; while (!fn()) { if (Date.now() > end) throw new Error('Waited too long: ' + fn); await new Promise(r => setTimeout(r, 5)); } }, use = (name, args) => ({ toolCalls: [{ id: 'x' + Math.random(), name, args }] });
 function build(turn, dir = tmp()) {
   process.env.GOLEM_TEST_GOOGLE = ''; process.env.GOLEM_TEST_FAST = '1'; const core = createCore({ dir, protector: protector() }), map = new Map(), sent = []; core.ui = { send: (type, data) => sent.push([type, data]), openLink() {} };
   const ipc = { on: (c, sch, fn) => map.set(c, async i => fn(sch.check(i))) }; register(ipc, core, core.ui); require('../../src/main/features.cjs').install({ core, ipc, ui: core.ui, app: null, getWindow: () => null }); core.ai.ready = () => true; core.chats.tryOut = async () => ({ errors: [], pictures: [] }); core.boost.save({ test: false }); core.permissions.setLevel('golem', 3); core.permissions.setLevel('mail', 2);

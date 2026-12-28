@@ -55,7 +55,7 @@ class Permissions {
     const agent = ctx.who || (ctx.actor === 'chat' ? 'golem' : ''), no = agent && this.lockers?.blocks(agent, action); if (no) return { verdict: 'deny', reason: no };
     if (st.paused) return { verdict: 'deny', reason: 'Golem is paused' };
     const cap = Math.min(st.levels[action.scope] ?? 0, ctx.levels?.[action.scope] ?? 4);
-    if (action.level >= 4) return { verdict: 'ask', reason: 'This reaches outside Golem or cannot be undone' };
+    if (action.level >= 4) return { verdict: 'ask', reason: action.why || 'This reaches outside Golem or cannot be undone' };
     // Inside a computer session the owner started, after they approved the plan on screen.
     if (ctx.grant === true && ctx.actor === 'computer' && action.scope === 'computer' && action.level <= 3) return { verdict: 'allow', reason: 'You approved this plan' };
     if (action.level === 0) return { verdict: 'allow', reason: 'Suggestion only' };

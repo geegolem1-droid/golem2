@@ -9,7 +9,7 @@ const BOOK = 'texts-doing', KEEP = 200, AT_ONCE = 3, LONG = 1500, SHOWN = 1100, 
 // What may be allowed by text, each with its own switch. How it starts: only what stays in Golem or in the owner's own calendar.
 const BY_TEXT = { lists: true, calendar: true, projects: true, messages: false, services: false, hermes: false, code: false }, YES = new Set(['lists', 'projects']);
 // These never happen for a text. They need the owner at this PC, or have no use on a phone.
-const NEVER = new Set(['hand_to_computer', 'make_plugin', 'loop_in_agent', 'offer_research', 'text_me', 'use_pasted_code', 'look_at_investments', 'look_at_stock', 'research_stock', 'find_stock_ideas']);
+const NEVER = new Set(['hand_to_computer', 'make_plugin', 'loop_in_agent', 'offer_research', 'text_me', 'use_pasted_code', 'look_at_investments', 'look_at_stock', 'research_stock', 'find_stock_ideas', 'run_skill_script']);
 // Tools that only look. Every other one does something, so it needs to be certain who is texting.
 const LOOKS = new Set(['get_overview', 'search_memory', 'web_search', 'read_page', 'search_knowledge', 'look_at_research_notes', 'search_mail', 'read_mail', 'list_events', 'look_at_canvas', 'look_in_canvas', 'check_projects', 'ask_lead', 'read_creation', 'list_creations', 'look_at_attention', 'list_colleges', 'look_at_college', 'find_colleges', 'use_skill', 'find_plugin_tools', 'check_update_requests', 'search_group_chats', 'look_at_golem_code', 'search_crew_memory', 'look_at_table', 'look_at_browsers', 'look_back', 'look_at_progress', 'look_at_class_notes', 'check_math', 'look_at_rubric', 'see_work', 'ask_again', 'make_call_link', 'briefing']);
 // Drafts and an email to the owner's own address stay with the owner, so they count like a list. An area on the web too.

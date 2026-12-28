@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.18.0",
+  "version": "9.19.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/geegolem1-droid/golem2",
@@ -21,7 +21,8 @@
     "test:windows": "node --test --test-reporter=spec tests/windows/helper.test.cjs tests/windows/phone.test.cjs",
     "test:anansi": "node tests/windows/anansi.cjs",
     "test:installed": "node tests/windows/installed.cjs",
-    "test:live": "node tests/live/web.cjs"
+    "test:live": "node tests/live/web.cjs",
+    "test:room": "electron tests/live/room.cjs"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -38,6 +39,7 @@
     "ical.js": "^2.2.1",
     "linkedom": "^0.18.15",
     "pdfjs-dist": "^6.5.438",
+    "pyodide": "314.0.8",
     "qrcode-generator": "^2.0.4",
     "selfsigned": "^5.5.0"
   },
@@ -55,7 +57,7 @@
       "!**/*.{md,map,ts}",
       "!node_modules/@microsoft/copilot-sdk-*/**",
       "!node_modules/@microsoft/copilot-sdk/docs/**",
-      "!node_modules/koffi/**",
+      "!node_modules/pyodide/{console,console-v2}.html", "!node_modules/pyodide/pyodide.js", "!node_modules/koffi/**",
       "!node_modules/@koromix/**",
       "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
       "anansi/README.md"

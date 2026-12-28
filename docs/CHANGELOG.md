@@ -2,6 +2,24 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.19.0
+
+New
+- Skill files made for Claude work in Golem: a `.skill`, `.zip` or `SKILL.md` file, a folder, or the skills of Claude Code on this PC. Golem shows beforehand what works and what does not.
+- New tab Skills under Skills and plugins: every skill in one list with a switch, and a page for each with its instructions and files.
+- Scripts of a skill run in a sealed room, Python and JavaScript, without internet, without the PC's files and only after a yes each time. The files they make show in the chat.
+- Add a file for a skill from the + in the message box.
+- Agents know the names of all skills and open the instructions only when one fits. A small offline model is told only about those that suit the question.
+
+Changed
+- Large skills are read in parts. A plugin may be up to 20 MB; what is left out is named.
+- `$0`, `$ARGUMENTS[0]` and named arguments in a skill are filled in like in Claude.
+- Two copies of the same skill no longer lie next to each other.
+
+Good to know
+- Programs such as LibreOffice or ffmpeg, shell scripts, hooks, the internet and Claude's own browser are not there for a skill. Golem says so on its page.
+- Pyodide 314.0.8 is new in the installer and makes it about 5 MB larger.
+
 ## 9.18.0
 
 New

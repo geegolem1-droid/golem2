@@ -43,10 +43,12 @@ import { installCopilot } from './copilot.js';
 import { installSounds } from './sounds.js';
 import { installOffline } from './offline.js';
 import { installMenuUse } from './menu-use-page.js';
+import { installSkills } from './skills.js';
+import { on } from './state.js';
 import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPeople(); installLogins(); installPhone(); installTexts(); installUpdates(); installKeys();
   for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installDrive, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installInvest, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installNotes, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio]) install(addView);
-  loadAccounts(); installSong(); installSounds(); installCopilot(); installOffline(); installMenuUse();
+  loadAccounts(); installSong(); installSounds(); installCopilot(); installOffline(); installMenuUse(); installSkills(on);
 }

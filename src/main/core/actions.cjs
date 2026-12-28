@@ -55,7 +55,7 @@ class Actions {
   async runApproved(approval, ctx = {}) {
     const action = this.get(approval.actionId), input = action.input.check(approval.input);
     this.permissions.redeem(approval.id, action, input);
-    return this.after(approval.id, await this.run(action, input, { ...ctx, actor: approval.actor, agent: approval.who || '' }, approval.summary, this.whose(approval.id)), true);
+    return this.after(approval.id, await this.run(action, input, { ref: approval.ref || undefined, hidden: !!approval.hidden, ...ctx, actor: approval.actor, agent: approval.who || '' }, approval.summary, this.whose(approval.id)), true);
   }
   async run(action, input, ctx, summary, why) {
     ctx.signal?.throwIfAborted?.(); let over = null; try { over = this.watch?.(action, input, ctx); } catch { /* watching must not stop the work */ } const end = r => { const fn = over; over = null; try { fn?.(r); } catch { /* the same */ } };
