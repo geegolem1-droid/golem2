@@ -55,7 +55,7 @@ function createWindow() {
     titleBarStyle: 'hidden', titleBarOverlay: titleBar,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, spellcheck: false, devTools: !app.isPackaged || core.prefs.get().developer } });
   if (saved.maximized) win.maximize();
-  guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid) });
+  guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid), again: urls => send('made-again', urls) });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   win.on('close', e => {
     if (!win.isMinimized()) core.store.set('window', { ...win.getNormalBounds(), maximized: win.isMaximized() });
