@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix: { part: [1, 2, 3, 4, 5, 6] }
+      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8] }
     steps:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }
@@ -20,4 +20,7 @@ jobs:
       - run: node node_modules/electron/install.js
       - run: node tests/e2e/probe.cjs 20 1
         timeout-minutes: 6
-        env: { LOAD: 2, MINUTES: 4 }
+        env: { LOAD: 2, MINUTES: 2.5 }
+      - run: node tests/e2e/run.cjs "stuck or busy"
+        if: always()
+        timeout-minutes: 3
