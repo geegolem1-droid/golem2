@@ -263,6 +263,7 @@ High John works from a copy of your schoolwork, calendar and tasks, which stays 
 **Get a reminder by text:** text High John "remind me to charge my GoPro at 7 PM", "remind me in 20 minutes to stretch" or "remind me every weekday at 7 AM to pack my stick". He texts back the day and time he set, and the reminder comes as a text at that time, also while your computer is off. Golem does not remind you a second time on the screen.
 
 - **Times** are on the clock of the computer Golem runs on, also when the clocks change. An hour without AM or PM means the next one that comes, but not at night. When he cannot tell the day or time, he asks.
+- **Your own words:** text "at 7 PM text me: grab your stick" or "text me 'you got this' every weekday at 7 AM". At that time you get exactly those words, with nothing before or after them. He texts back the words and the time first, so you can see that he got them right.
 - **See, change or cancel them:** text "what reminders do I have", "move the GoPro one to 8" or "cancel the GoPro reminder". The list is also in **Systems, Texting and calls**, with a **Cancel** button.
 - **When a text cannot go out,** he tries once more. If that fails too, Golem shows it and he tells you with his next answer. Up to 50 reminders at once, and a year ahead.
 
