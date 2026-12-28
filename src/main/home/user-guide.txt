@@ -52,7 +52,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
-- **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
+- **Tools** holds Knowledge, Automations, Research, Computer, Bridge and the updates you ask for.
 - **Calls** has your calls with High John and the agents, on Golem and on video, and the list of past ones.
 - **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
@@ -574,6 +574,16 @@ Good to know:
 - **Games** are web pages with 3D inside and play in Golem or your browser, with the arrow keys or a finger, also without internet. Ask for the models first, or just for the game.
 - Films have no sound. People are simple figures, not real faces.
 - Films and models stay on this PC and are not in the backups you export, because they are large. The scene is, so a film can be made again.
+
+### Bridge against bots
+
+Under Tools, Bridge, you sit South and play with North against East and West. All three are scripts on your PC: no AI, no cost, and it works offline.
+
+- **Bidding:** point at a call to read what it would tell the others. Press a call that was made to read what it means.
+- **Playing:** cards you may not play are grey. When your side has the contract, you play both of your hands.
+- **Hint** shows what the bots would do with your cards. **How to play** has the rules in short.
+- A game has four deals. It is kept, so you can leave and go on later.
+- The bots bid a simple Standard American, without transfers and without asking for aces. They never look at hidden cards.
 
 ## Hermes
 

@@ -41,11 +41,12 @@ import { installStudio } from './studio.js';
 import { installCopilot } from './copilot.js';
 import { installSounds } from './sounds.js';
 import { installOffline } from './offline.js';
+import { installBridge } from './bridge.js';
 import { installMenuUse } from './menu-use-page.js';
 import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPeople(); installLogins(); installPhone(); installTexts(); installUpdates(); installKeys();
-  for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installDrive, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio]) install(addView);
+  for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installDrive, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio, installBridge]) install(addView);
   loadAccounts(); installSong(); installSounds(); installCopilot(); installOffline(); installMenuUse();
 }
