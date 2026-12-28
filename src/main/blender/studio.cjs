@@ -39,9 +39,9 @@ class Studio {
   // When the owner names the other program while a video is changed, it moves there.
   follow(id, text) { const p = named(text); if (p && this.can(p)) this.assign(id, p); return this.programOf(this.creations.get(id)); }
   // Which program a new video gets. It asks the owner when both can be used and nothing was said; nobody there to ask means the one from the last time.
-  async pick({ title, said = '', ask = true, chatId = '', signal, onChoice = () => {} }) {
+  async pick({ title, said = '', ask = true, chatId = '', hidden = false, signal, onChoice = () => {} }) {
     const b = this.book(), have = ['blender', 'maya'].filter(p => this.can(p) || p === 'maya' && this.maya?.found), w = which({ said, always: b.program, last: b.last, have, ask }); if (w.program) return w;
-    const q = { id: newId('w'), title, chatId, options: have.map(id => ({ id, name: NAMES[id], ready: this.can(id) })) };
+    const q = { id: newId('w'), title, chatId, hidden, options: have.map(id => ({ id, name: NAMES[id], ready: this.can(id) })) };
     const got = await new Promise((ok, no) => { const over = () => { clearTimeout(t); signal?.removeEventListener('abort', stop); this.asking = this.asking.filter(x => x !== q); this.emit(); }, stop = () => { over(); no(stopped()); }, t = setTimeout(() => { over(); ok(null); }, this.patience ?? 900000); t.unref?.(); q.answer = v => { over(); ok(v); }; if (signal?.aborted) { stop(); return; } signal?.addEventListener('abort', stop, { once: true }); this.asking.push(q); this.emit(); onChoice({ id: q.id, title, options: q.options }); });
     if (!got) return { program: have.includes(b.last) ? b.last : 'blender', why: 'late' }; this.change(x => { x.last = got.program; if (got.always) x.program = got.program; }); return { program: got.program, why: got.always ? 'always' : 'picked' };
   }

@@ -113,6 +113,12 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - Memory in texts and calls is off until the owner switches it on. Then up to 150,000 letters of saved facts, lessons, notes and the owner's own words lie in the owner's Cloudflare account. Whoever can sign in there can read them. The Supermemory key goes there only with a second switch. Switching off deletes both at the next contact.
 - Tutor bot gets only pieces about school and learning.
 
+## Private chats
+
+- A private chat is only in memory and goes when it is closed. What High John asks a lead for it stays out of the Group Chat, and so out of his own memory and the shared memory of Chronos.
+- The Activity log says that a tool was used in a private chat, without what was looked up. A change, such as an email that was sent, stands there in full.
+- Before 9.3.2 a question to a lead from a private chat was written into the Group Chat, the Activity log and, when it was on, the shared memory. The owner can take these out in Not part of a project, from Supermemory too; when its key was taken out of Golem, the copy there stays until it is connected again. Backups on this PC keep them until newer ones take their place.
+
 ## Calls with High John from Home
 
 - The line goes from the main process straight to Google. The key never reaches the window, and the window still has no internet.

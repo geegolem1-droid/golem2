@@ -10,6 +10,14 @@ For Maya you need Autodesk Maya 2022 or newer and your own Autodesk account. Ins
 
 Installing by hand: run `Golem-Setup-9.12.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
+## New in 9.3.2
+- **Private chats stay private.** When High John passed a question from a private chat to Apollo or Titan, Golem kept the question and the answer. That was a mistake, and it no longer happens.
+- **Take the old ones out.** Open **Agents, Development, Not part of a project** and press **Look through them**. Pick what goes and press **Remove**. Golem takes it out of the Group Chat, the Activity log and what High John can look up, and out of your Supermemory if a copy went there.
+
+If no **Look through them** shows, there is nothing old to remove. Backups on your PC keep the old questions until newer backups take their place.
+
+Installing by hand: run `Golem-Setup-9.3.2.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.3.1
 - **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
 - **It says the real reason.** Golem used to show one sentence for every microphone problem. Now it shows what Windows really said, which switch is off if one is, and what to press.

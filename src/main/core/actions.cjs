@@ -4,6 +4,7 @@
 const { redact } = require('./redact.cjs');
 const { clip } = require('./util.cjs');
 
+const PRIVATE = 'In a private chat';
 class Actions {
   constructor({ permissions, audit }) { this.permissions = permissions; this.audit = audit; this.map = new Map(); }
   // spec: { id, title, about, scope, level, input (schema), run(input, ctx), summary(input), untrusted }
@@ -25,22 +26,25 @@ class Actions {
     const input = action.input.check(rawInput ?? {});
     const summary = clip(redact(action.summary ? action.summary(input) : action.title), 500);
     const actor = ctx.actor || 'chat', who = ctx.who || (actor === 'chat' ? 'golem' : '');
+    // hidden: asked in a private chat. What was only looked up there stands in the Activity log without its words. Changes stand there in full.
+    const hidden = !!ctx.hidden && action.level <= 1, told = hidden ? PRIVATE : summary;
     const verdict = this.permissions.decide(action, ctx);
     if (verdict.verdict === 'deny') {
-      this.audit.add({ actor, action: action.title, target: summary, level: action.level, outcome: 'blocked', why: verdict.reason, who });
+      this.audit.add({ actor, action: action.title, target: told, level: action.level, outcome: 'blocked', why: verdict.reason, who });
       return { status: 'blocked', message: verdict.reason };
     }
     // Nobody can press Allow by text, and a yes in a text is never one.
-    if (verdict.verdict === 'ask' && ctx.texted) { this.audit.add({ actor, action: action.title, target: summary, level: action.level, outcome: 'blocked', why: 'Asked by text, and it needs a yes in Golem', who }); return { status: 'blocked', message: 'This needs the owner\'s yes, and that can only be given in Golem on the computer. Tell them so.' }; }
+    if (verdict.verdict === 'ask' && ctx.texted) { this.audit.add({ actor, action: action.title, target: told, level: action.level, outcome: 'blocked', why: 'Asked by text, and it needs a yes in Golem', who }); return { status: 'blocked', message: 'This needs the owner\'s yes, and that can only be given in Golem on the computer. Tell them so.' }; }
     if (verdict.verdict === 'ask') {
-      const row = this.permissions.request(action, input, { actor, reason: ctx.why || verdict.reason, summary, ref: ctx.ref || null, who, ttl: ctx.approvalTtl ?? this.patience?.(ctx.ref), tainted: !!ctx.tainted });
+      const row = this.permissions.request(action, input, { actor, reason: ctx.why || verdict.reason, summary, ref: ctx.ref || null, who, ttl: ctx.approvalTtl ?? this.patience?.(ctx.ref), tainted: !!ctx.tainted, hidden });
       ctx.onApproval?.(row);
       if (ctx.defer) return { status: 'waiting', approvalId: row.id, summary };
       const answer = await this.permissions.wait(row.id, ctx.signal);
+      if (answer !== 'approved' && hidden) this.permissions.strip(row.id);
       if (answer !== 'approved') return { status: answer, message: answer === 'denied' ? 'The owner said no.' : 'Nobody answered in time.' };
-      this.permissions.redeem(row.id, action, input); return this.after(row.id, await this.run(action, input, { ...ctx, actor, agent: who }, summary, this.whose(row.id)));
+      this.permissions.redeem(row.id, action, input); if (hidden) this.permissions.strip(row.id); return this.after(row.id, await this.run(action, input, { ...ctx, actor, agent: who }, told, this.whose(row.id)));
     }
-    return this.run(action, input, { ...ctx, actor, agent: who }, summary, verdict.reason);
+    return this.run(action, input, { ...ctx, actor, agent: who }, told, verdict.reason);
   }
   whose(id) { const by = this.permissions.saved().find(a => a.id === id)?.by; return by === 'gidbot' ? 'Gid Bot approved it, after a test' : by === 'email' ? 'You approved it by email' : 'You approved it'; }
   after(id, out, late = false) { try { this.ran?.(this.permissions.saved().find(a => a.id === id), out, late); } catch { /* telling about it must not change what happened */ } return out; }
@@ -54,11 +58,11 @@ class Actions {
     ctx.signal?.throwIfAborted?.();
     try {
       const result = await action.run(input, ctx);
-      this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: 'done', detail: clip(result?.note || '', 300), why, who: ctx.agent, undo: result?.undo });
+      this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: 'done', detail: summary === PRIVATE ? '' : clip(result?.note || '', 300), why, who: ctx.agent, undo: result?.undo });
       return { status: 'done', result: result === undefined ? {} : result, untrusted: !!action.untrusted };
     } catch (e) {
       const message = clip(redact(e?.message || 'It failed.'), 400);
-      this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: ctx.signal?.aborted ? 'stopped' : 'failed', detail: message, why, who: ctx.agent });
+      this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: ctx.signal?.aborted ? 'stopped' : 'failed', detail: summary === PRIVATE ? '' : message, why, who: ctx.agent });
       if (ctx.signal?.aborted) throw e;
       return { status: 'failed', message, ...(e?.outside ? { outside: clip(redact(e.outside), 4000) } : {}) };
     }

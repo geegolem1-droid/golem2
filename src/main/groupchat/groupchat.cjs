@@ -73,7 +73,7 @@ class GroupChat {
   // A page of messages: the newest, the ones before or after a number, or the ones around it.
   page(id, { before, after, around } = {}) {
     const r = this.room(id), all = this.count(r); let a = Math.max(0, (before ?? all) - PAGE), z = before ?? all; if (after !== undefined) { a = after + 1; z = Math.min(all, a + PAGE); } if (around !== undefined) { a = Math.max(0, around - PAGE / 2); z = Math.min(all, a + PAGE); }
-    return { room: this.show(r), messages: this.slice(r.id, a, z).map(m => this.brief(m)), older: a > 0, newer: z < all };
+    return { room: this.show(r), messages: this.slice(r.id, a, z).filter(m => !m.gone).map(m => this.brief(m)), older: a > 0, newer: z < all };
   }
   message(id, mid) { const r = this.room(id); for (let i = r.parts.length - 1; i >= 0; i--) { const m = this.store.get(part(r.id, i), []).find(x => x.id === mid); if (m) return m.text; } throw new Error('That message is gone.'); }
   search(query) {
@@ -173,7 +173,26 @@ class GroupChat {
     const room = this.place(ctx.ref?.chatId), who = ctx.who || 'golem'; if (!room) return; if (prompt) this.tell(room, { from: who, to: 'hermes', text: prompt }); else if (error) this.tell(room, { from: 'golem', to: who, kind: 'status', text: 'No answer from Hermes: ' + error }); else this.tell(room, { from: 'hermes', to: who, kind: question ? 'question' : 'result', text: question || answer });
   }
   // High John and a lead.
-  consulted({ to = '', from = '', text = '', error = '', outside = false }) { this.tell(this.side(), to ? { from: 'golem', to, kind: 'question', text } : { from, to: 'golem', kind: error ? 'status' : 'result', text: error ? 'No answer: ' + error : text, outside }); }
+  // ref.asked: the chat it was asked in, which is never a private one.
+  consulted({ to = '', from = '', text = '', error = '', outside = false, chatId = '' }) { const ref = { asked: chatId || 'golem' }; this.tell(this.side(), to ? { from: 'golem', to, kind: 'question', text, ref } : { from, to: 'golem', kind: error ? 'status' : 'result', text: error ? 'No answer: ' + error : text, outside, ref }); }
+  // Before 9.3.2 a question that High John passed to a lead was written down here even when he was asked in a private chat, and without saying where.
+  // These are the old ones, each with its answer. from: the saved chat it came from, as far as Golem can tell. Empty: maybe a private one.
+  consults() {
+    const r = this.side(); if (r.checked) return []; const out = [], last = new Map(), leads = [LEAD, DEV]; let chats = null;
+    for (const m of this.slice(r.id, 0, Infinity)) {
+      if (m.gone || m.ref) continue; if (m.from === 'golem' && m.kind === 'question' && leads.includes(m.to)) { const q = { id: m.id, t: m.t, to: m.to, text: clip(m.text, 300), ids: [m.id], end: m.t }; out.push(q); last.set(m.to, q); }
+      else if (m.to === 'golem' && ['result', 'status'].includes(m.kind) && last.has(m.from)) { const q = last.get(m.from); q.ids.push(m.id); q.end = m.t; q.answer = clip(m.text, 300); last.delete(m.from); }
+    }
+    for (const q of out) { chats ||= this.chats.index().filter(c => !c.private); const c = chats.find(x => x.created <= q.t && x.updated >= q.t && this.store.get('chat-' + x.id)?.messages.some((m, i, all) => m.role === 'assistant' && m.steps?.some(s => s.action === 'ask_lead') && m.t <= q.t && !(all[i + 1]?.t < q.t))); q.from = c?.title || ''; }
+    return out;
+  }
+  // The owner takes some of them out for good: here, in the Activity log, and in the shared memory of Chronos. The rest is never asked about again.
+  forget(ids) {
+    const r = this.side(), rows = this.consults().filter(q => ids.includes(q.id)), all = new Set(rows.flatMap(q => q.ids)), ns = [];
+    if (all.size) r.parts.forEach((_, i) => { const list = this.store.get(part(r.id, i), []); if (!list.some(m => all.has(m.id))) return; this.store.set(part(r.id, i), list.map(m => { if (!all.has(m.id)) return m; ns.push(m.n); return { id: m.id, n: m.n, t: m.t, from: m.from, to: m.to, kind: m.kind, text: '', gone: true }; })); });
+    if (rows.length) this.audit.blank(rows.map(q => ({ who: q.to, from: Date.parse(q.t) - 2000, to: Date.parse(q.end) + 2000 })), 'Ask a team lead'); if (ns.length) this.onForget?.(r.id, ns);
+    this.change(b => { b.rooms.find(x => x.id === r.id).checked = true; }); if (rows.length) this.audit.add({ actor: 'owner', action: 'Questions to a lead removed', target: `${rows.length} from the Group Chat` }); this.emit({ type: 'rooms' }); return rows.length;
+  }
   // Update requests: the lines of their history, with the whole prompt where one was handed over.
   update(job, [who, what, { to = '', text = '' } = {}]) {
     const id = { You: 'you', Golem: 'golem', 'High John': 'golem', Orchestrator: LEAD, Apollo: LEAD, Titan: DEV, CodeBot: 'codebot', ChatGPT: 'chatgpt' }[who]; if (!id) return; const said = clip(what, 1000);

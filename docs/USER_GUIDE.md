@@ -180,7 +180,8 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 - Write in the box at the bottom. Pick an agent or type @ and a name. Without a name it goes to Chronos.
 - When a project is finished or cancelled, its chat is saved in the list. You can read, search and delete it. **Follow up** starts a new chat that links to it.
 - **Not part of a project** holds messages that belong to none, such as those with Hermes, update requests and the Classroom.
-- Private chats never appear. Showing messages costs no AI requests.
+- Private chats never appear, and neither does what High John asks Apollo or Titan for one. Versions before 9.3.2 did write such questions into **Not part of a project**. When old ones are there, **Look through them** shows each with its answer, and you choose which ones go.
+- Showing messages costs no AI requests.
 
 ### Round Table
 
