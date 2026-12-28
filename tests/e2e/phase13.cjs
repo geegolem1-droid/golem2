@@ -27,7 +27,7 @@ module.exports = {
     const g = await H.launch(), { page } = g; await H.ready(g); await H.open(g, 'settings/look');
     assert.equal(await drawnAt(page, '#sidebar'), 255); await page.click('[aria-label^="Hide or show the menu"]'); const stage = await page.locator('#stage').boundingBox(); assert.ok(stage.x < 120); assert.equal(await drawnAt(page, '#stage'), 255); await page.click('[aria-label^="Hide or show the menu"]');
     await page.click('.status'); assert.match(await page.locator('.popmenu').evaluate(e => getComputedStyle(e).backdropFilter), /url\(.*lens/); await page.keyboard.press('Escape');
-    await page.selectOption('[aria-label="Liquid glass"]', 'off'); await page.waitForSelector('html:not(.glass)'); assert.equal(await page.locator('#frost').isVisible(), false); assert.doesNotMatch(await page.locator('.searchbar').evaluate(e => getComputedStyle(e).backdropFilter), /lens/);
+    await page.selectOption('[aria-label="Liquid glass"]', 'off'); await page.waitForSelector('html:not(.glass)'); await page.locator('#frost').waitFor({ state: 'hidden' }); /* it goes with the next frame, and a busy PC draws that later */ assert.doesNotMatch(await page.locator('.searchbar').evaluate(e => getComputedStyle(e).backdropFilter), /lens/);
     await page.reload(); await page.waitForSelector('#rail button'); assert.equal(await page.locator('html.glass').count(), 0);
     await H.open(g, 'settings/look'); await page.selectOption('[aria-label="Liquid glass"]', 'clear'); await page.waitForSelector('html.glass'); assert.equal(await drawnAt(page, '#stage'), 255);
     assert.deepEqual(g.errors, []); await g.close();

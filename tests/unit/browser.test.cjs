@@ -87,6 +87,10 @@ test('Grade this takes the selected part, the document or the editor, and says w
   got = { picked: long, text: '' }; r = await b.work(); assert.equal(r.how, 'selected'); assert.equal(asked.length, 2); b.tabs[0].url = 'https://school.instructure.com/courses/7/assignments/1'; got = { picked: '', text: long }; r = await b.work(); assert.equal(r.how, 'editor'); assert.equal(asked.length, 2, 'only Google Docs is asked for a document'); b.tabs[0].url = 'https://docs.google.com.evil.example/document/d/abcdefghijklmnopqrstuvwxyz123/edit'; await b.work(); assert.equal(asked.length, 2);
   b.tabs[0].url = 'https://accounts.google.com/x'; assert.equal((await b.work()).private, true); at.locked = true; assert.equal(await b.work(), null);
 });
+test('after Golem filled something in, an agent gets no picture of that page', async () => {
+  const { b, kids } = world(); b.start('https://shop.example/login'); b.place(BOX); const w = kids[0].webContents; w.executeJavaScriptInIsolatedWorld = async () => ({ text: 'Menu', picked: '', at: 0, closed: false }); w.capturePage = async () => ({ isEmpty: () => false, getSize: () => ({ width: 800 }), toJPEG: () => Buffer.from('jpg') }); w.session = { fetch: async () => new Response('', { status: 403 }) };
+  assert.ok((await b.read()).picture); b.tabs[0].filled = true; assert.equal((await b.read()).picture, undefined); b.tabs[0].url = 'https://docs.google.com/document/d/abcdefghijklmnopqrstuvwxyz123/edit'; assert.equal((await b.work()).picture, '');
+});
 test('leaving the browser closes its pages and keeps the tabs, and coming back opens only the one in front', async () => {
   const { b, kids, store, at } = world(), open = () => b.start(''), tick = () => new Promise(r => setTimeout(r, 5)), urls = () => b.state().tabs.map(t => t.url);
   b.start('https://a.example/'); b.addTab('https://b.example/'); b.addTab('https://c.example/'); b.select(b.tabs[1].id); b.linkChat('chat1'); const ids = b.tabs.map(t => t.id), first = b.state().sessionId;

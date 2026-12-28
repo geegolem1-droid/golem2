@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { seal, open, passKey } = require('./crypto-box.cjs');
-const SKIP = new Set(['vault', 'google-tokens', 'sync-devices', 'phones', 'phone', 'imessage']); // secrets, and what other people wrote to your iPhone, never leave this PC inside a backup
+const SKIP = new Set(['vault', 'google-tokens', 'sync-devices', 'phones', 'phone', 'imessage', 'logins']), CLOSED = name => SKIP.has(name) || /^people(-|$)/.test(name); // secrets, passwords, other people's names and what they wrote to your iPhone never leave this PC inside a backup
 
 class Backups {
   constructor({ store, key, dir, files = null, keep = 10 }) { this.files = files; this.store = store; this.key = key; this.dir = path.join(dir, 'backups'); this.keep = keep; fs.mkdirSync(this.dir, { recursive: true }); }
   collect() {
     const data = {};
-    for (const name of this.store.names()) if (!SKIP.has(name)) { const v = this.store.get(name); if (v !== undefined) data[name] = { schema: this.store.version(name), value: v }; }
+    for (const name of this.store.names()) if (!CLOSED(name)) { const v = this.store.get(name); if (v !== undefined) data[name] = { schema: this.store.version(name), value: v }; }
     return { golem: 3, made: new Date().toISOString(), data };
   }
   auto(reason = 'daily', extra) {
@@ -52,7 +52,7 @@ class Backups {
     if (pack.files) this.files?.unpack(pack.files);
     let n = 0;
     for (const [name, rec] of Object.entries(pack.data)) {
-      if (SKIP.has(name)) continue;
+      if (CLOSED(name)) continue;
       const steps = this.store.migrations[name] || [];
       let v = rec.value; for (let i = rec.schema || 0; i < steps.length; i++) v = steps[i](v);
       this.store.set(name, v); n++;

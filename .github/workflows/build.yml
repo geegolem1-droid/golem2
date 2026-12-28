@@ -14,9 +14,9 @@ jobs:
   windows:
     if: ${{ !inputs.only-installer }}
     # The app tests are shared out over two machines: one machine gets slow after many app starts, and then clicks time out.
-    strategy: { fail-fast: false, matrix: { part: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(github.event.repository.private && '[1, 2, 3, 4, 5]' || '[1, 2]') }}" } }
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: ${{ github.event.repository.private && 45 || 25 }}
     steps:
       - uses: actions/checkout@v5
         with: { ref: '${{ inputs.base || github.sha }}', persist-credentials: false }
@@ -58,9 +58,10 @@ jobs:
         run: |
           foreach ($s in 'wuauserv', 'UsoSvc', 'DoSvc', 'BITS', 'WSearch', 'SysMain', 'DiagTrack') { Set-Service $s -StartupType Disabled -ErrorAction SilentlyContinue; Stop-Service $s -Force -NoWait -ErrorAction SilentlyContinue }
       - name: Whole app on real Windows
-        timeout-minutes: 10
+        # GitHub's machines for a private repository have half the processors, so there five machines share them, one app at a time, and each step may take twice as long.
+        timeout-minutes: ${{ github.event.repository.private && 25 || 10 }}
         run: npm run test:e2e
-        env: { E2E_AT_ONCE: 2, E2E_PART: '${{ matrix.part }}/2' }
+        env: { E2E_AT_ONCE: "${{ github.event.repository.private && 1 || 2 }}", E2E_PART: "${{ matrix.part }}/${{ github.event.repository.private && 5 || 2 }}", E2E_PATIENCE: "${{ github.event.repository.private && 2 || 1 }}" }
       # Last, because it moves the real mouse and opens windows, which the app tests above would notice.
       - name: Anansi, packed for the installer, and its own tests
         if: ${{ matrix.part == 2 }}

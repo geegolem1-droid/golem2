@@ -13,9 +13,9 @@ Golem keeps running by the clock when you close the window, so reminders arrive.
 
 Golem looks for a new version when it starts and every 4 hours, and downloads it in the background. Then **Update ready, restart** shows at the top. Press it when it suits you. Golem closes, updates and opens again.
 
-The repository is private, so Golem needs a key once:
+While the repository on GitHub is private, Golem needs a key once. When it is public, it needs none.
 
-1. Open **Systems, Updates** and press **Open the GitHub page**. Sign in.
+1. Open **Systems, Updates** and press **Open the GitHub page**. Sign in as **geegolem1-droid**, the account that Golem's code is in since 9.9. A key from another account does not work.
 2. Under **Repository access** choose **Only select repositories** and pick **golem2**.
 3. Press **Generate token**, copy it, paste it in Golem and press **Save**.
 
@@ -80,6 +80,25 @@ What you press here changes the mailbox at Google or AgentMail itself, so your p
 - **Keys:** switch on **Gmail's keyboard shortcuts** in **Email settings**, then press **?** on the list to see them all.
 
 **Only in Gmail itself:** mute a conversation, report phishing, send later from Gmail, and delete for good. Google does not let other apps do these.
+
+## Names and addresses in emails
+
+Type under **To** the way you say the name. Golem looks for names that are spelled alike or sound alike, for nicknames, and for a last name with a first letter. Each line shows the full name, the address and where Golem knows the person from.
+
+- **You pick.** Golem never puts a person in by itself. When two names are nearly the same, both are marked, so read the address before you press.
+- **From your school account,** people of your school come first.
+- **An address with a typing mistake:** if you type one that is very close to somebody's you know, Golem asks whether you meant them.
+
+**Systems, People and addresses** shows where the names come from:
+
+1. **Your own email.** This works right away. Golem reads only the names in From, To and Cc.
+2. **Google Contacts and the school's directory.** Press **Allow** beside Google Contacts and **Try it** beside School or work directory, and leave the box ticked on Google's page. If **Switch it on at Google** shows, press it: the People API has to be on in your Google Cloud project, the same place as the Gmail API.
+3. **A file.** In Google Contacts on the web press **Export**, choose **Google CSV**, then press **From a file** in Golem.
+4. **By hand.** Press **Add somebody**.
+
+A school decides whether other apps may see its directory. If it does not allow that, Golem says so and uses the rest. If Google blocks Golem for your school account, its page has a button to ask the school.
+
+Names and addresses stay locked on this PC. No AI sees the list, and it is not in your backups. To take somebody out, try the name on that page, press it, and choose **Do not suggest them**.
 
 ## Files and links in emails
 
@@ -195,6 +214,33 @@ Good to know:
 - Google may refuse to sign you in inside another app. Golem then shows **Open it there**, which opens the page in your usual browser. A sign-in made there does not come back to Golem's browser.
 - These accounts are only for web pages. The email and calendar accounts are in **Systems, Accounts**.
 - **Ask**, next to the address field, opens a chat beside the page. The **Researcher** answers with the open page in view; **Chronos** and **Apollo** are there too, and Apollo starts missions. It reads the page only when you press Send, and only the open tab. When you ask it to sort your tabs, it gets the names and websites of all of them instead of the page. Take the tick off **Use this page** to ask without it. Mark some text first to ask only about that. The three dots hold the session history and **End session and close all tabs**. Golem notes when you used the browser, not which pages you opened.
+
+## Passwords and autofill
+
+Each account of the Browser has its own passwords, bookmarks and settings. Open **Systems, Autofill**. You need a PIN first.
+
+**Bring over passwords from Chrome,** one profile at a time:
+
+1. Open Chrome in that profile. Press the three dots, then **Passwords and autofill**, **Google Password Manager**, **Settings**.
+2. Beside **Export passwords** press **Download file**.
+3. In Golem press **Passwords** beside the profile, choose the account it goes to, and choose that file.
+4. Tick what you want and press **Keep the ticked ones**.
+5. Press **Delete the file** when Golem offers it. The file holds your passwords in plain text. Never put it in a chat.
+
+**Bring over the rest:** press **Bookmarks and settings** beside a profile and tick what you want. Nothing comes over without a tick.
+
+**Sign in on a website:** press the key beside the address, then your name. Golem asks for the PIN when you have not typed it since it was opened, or for 12 hours. Then press the website's own sign-in button yourself. If the page asks only for your name first, press the key again on the next page.
+
+- **Agents and your passwords:** no agent, no AI and nobody who texts High John can see or use a password. Golem fills one in only when you press.
+- Golem fills in only on the exact website a password was saved for. If nothing shows up on a page that looks right, check the address: it may be a copy.
+- On a page that is not encrypted Golem warns you first.
+- **Show** and **Copy** ask for the PIN every time. A shown password hides after 20 seconds, a copied one leaves the clipboard after 45.
+- Golem does not save what you type on a website. Press the key and **Add one**.
+- Passwords are not in your backups. Keep them in Chrome too, or export them there again when you move to a new PC.
+
+The same key puts in your email address, fills in **my details** in a form, and finds somebody's address. Press the star to keep a page as a bookmark; right-click a bookmark to rename or remove it.
+
+**What cannot come over:** sign-ins and cookies, passkeys, saved cards, history, open tabs and extensions. A school can also switch off the export in its profile. Golem does not go around either.
 
 ## Agent team and projects
 
@@ -790,6 +836,7 @@ It needs iOS 16.4 or newer, or a current Chrome on Android. The PC has to be on 
 - **Systems, Backups, Export** makes a file with your own passphrase that opens anywhere. Do this now and then and keep it on a USB stick. If Windows is reinstalled, this file is the only way back. Nobody can recover a forgotten passphrase.
 - **A new computer:** export on the old one, install Golem on the new one, and press **Restore from a file** in **Systems, Backups** there. Then add your keys and sign in again.
 - Backups never hold account sign-ins, API keys or phone keys. You add those again.
+- Backups never hold account sign-ins, API keys, phone keys, the passwords for websites or the list of people. You add those again.
 
 ## When something is wrong
 

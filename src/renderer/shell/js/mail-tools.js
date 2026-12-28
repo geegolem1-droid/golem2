@@ -24,7 +24,7 @@ export function snoozeMenu(anchor, items, done = () => {}) {
 // ---- a small window next to a button ----
 export function popover(anchor, cls, build) {
   document.querySelector('.pop')?.remove(); const p = h('div.popmenu.pop', { class: cls, role: 'dialog' }), close = () => { p.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); }, off = e => { if (!p.contains(e.target) && !e.target.closest?.('.popmenu')) close(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); anchor.focus?.(); } };
-  const put = () => { const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y }, b = p.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + 'px'; p.style.top = (r.bottom + b.height + 8 > innerHeight ? Math.max(8, Math.min(r.top - b.height - 4, innerHeight - b.height - 8)) : r.bottom + 4) + 'px'; };
+  const put = () => { const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y }, b = { width: p.offsetWidth, height: p.offsetHeight }; p.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + 'px'; p.style.top = (r.bottom + b.height + 8 > innerHeight ? Math.max(8, Math.min(r.top - b.height - 4, innerHeight - b.height - 8)) : r.bottom + 4) + 'px'; };
   (document.querySelector('dialog.modal[open]:not(.writer)') || document.body).append(p); build(p, close, put); put(); effects.lens(p); effects.sound('open'); addEventListener('pointerdown', off, true); addEventListener('keydown', key, true); return { el: p, close, put };
 }
 // ---- labels ----

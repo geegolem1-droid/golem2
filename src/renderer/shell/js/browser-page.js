@@ -8,15 +8,16 @@ import { approvalCard } from './chat.js';
 import { loader } from './loaders.js';
 import { checkList, caution } from './work.js';
 import { research } from './research-with.js';
+import { keyMenu, marksBar } from './logins.js';
 
 const HELPERS = ['assignment-bot', 'calendar-bot', 'gradebot', 'rubric-chaser', 'progress-report-bot'];
 const duration = ms => { const s = Math.floor(Math.max(0, ms) / 1000), hours = Math.floor(s / 3600), mins = Math.floor(s % 3600 / 60); return hours ? `${hours}h ${mins}m` : mins ? `${mins}m ${s % 60}s` : `${s}s`; };
 // What was typed: an address, or words to search for.
-export const urlFor = text => {
+export const urlFor = (text, engine = '') => {
   const value = text.trim(); if (!value) return '';
   if (/^https?:\/\//i.test(value)) return value;
   if (!/\s/.test(value) && (/^localhost(:\d+)?(\/|$)/i.test(value) || /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(value))) return (/^localhost/i.test(value) ? 'http://' : 'https://') + value;
-  return 'https://www.google.com/search?q=' + encodeURIComponent(value);
+  return (/^https:\/\/.*%s/.test(engine) ? engine : 'https://www.google.com/search?q=%s').replace('%s', () => encodeURIComponent(value));
 };
 const face = (account, list) => h('span.bx-face', { class: 'c' + Math.max(0, list.findIndex(a => a.id === account.id)) % 6, title: account.name }, (account.name[0] || '?').toUpperCase());
 const pretty = url => url.replace(/^https:\/\//, '').replace(/\/$/, '');
@@ -38,11 +39,14 @@ function tabsPage(root) {
     take(await call('browser:stay', { on: !now.stay })); const { set, autoMinutes: n } = state.sentry, after = n === 1 ? '1 minute' : n + ' minutes';
     toast(now.stay ? 'Golem stays unlocked while you are in the browser.' : set && n ? `Golem locks after ${after} here again.` : 'The lock is closed again.');
   }) });
+  // The key fills in a sign-in, your address or somebody's email. It is gold when a password fits this page. The star keeps the page.
+  const keyBtn = iconBtn('key', 'Passwords and autofill', () => keyMenu(keyBtn)(), 'bx-key'), star = iconBtn('star', 'Keep this page as a bookmark', run(async () => take(await call('browser:star', { on: !now.star }))), 'star');
+  const marks = marksBar(run(async (url, tab) => take(await call(tab ? 'browser:tab-new' : 'browser:navigate', { url }))));
   const more = iconBtn('more', 'More of the browser', () => menu(more, [{ label: 'New tab', icon: 'plus', run: () => newTab() }, { label: 'Open in my usual browser', icon: 'external', run: run(() => call('browser:outside')) }, '-', { label: 'Organize my tabs', icon: 'filter', run: () => { if (!beside) ask.click(); void talk.say('Organize my tabs'); } }, { label: 'Group tabs by account', icon: 'user', on: now.byAccount, run: () => groups.change({ do: 'by', on: !now.byAccount }) }, now.sorted && { label: 'Undo sorting the tabs', icon: 'undo', run: () => groups.change({ do: 'undo' }) }, '-', { label: 'Session history', icon: 'clock', run: () => nav.go('browser/history') }, { label: 'Browser settings', icon: 'settings', run: () => nav.go('settings/browser') }, '-', { label: 'End session and close all tabs', icon: 'close', run: endSession }]));
   const active = () => now.tabs.find(t => t.id === now.active), endSession = run(async () => { await call('browser:end'); nav.go('browser/history'); });
   const newTab = run(async ({ quiet } = {}) => { take(await call('browser:tab-new', {})); if (!quiet) address.focus(); });
-  const go = run(async () => { const url = urlFor(address.value); if (!url) return; address.blur(); take(await call('browser:navigate', { url })); });
-  root.append(h('div.bx', h('div.bx-strip', stay, strip, plus), h('div.bx-bar', back, ahead, again, h('form.bx-pill', { onsubmit: e => { e.preventDefault(); void go(); } }, lock, address), ask, who, more), note, h('div.bx-body', area, side)));
+  const go = run(async () => { const url = urlFor(address.value, now.search); if (!url) return; address.blur(); take(await call('browser:navigate', { url })); });
+  root.append(h('div.bx', h('div.bx-strip', stay, strip, plus), h('div.bx-bar', back, ahead, again, h('form.bx-pill', { onsubmit: e => { e.preventDefault(); void go(); } }, lock, address, star, keyBtn), ask, who, more), marks.el, note, h('div.bx-body', area, side)));
   if (research.start) { beside = true; asking = 'chronos'; side.hidden = false; ask.setAttribute('aria-pressed', 'true'); }
   const talk = sideChat(side, sc, () => now, s => take(s)), groups = groupStrip({ strip, now: () => now, take: s => take(s), close: run(async id => take(await call('browser:tab-close', { id }))) });
 
@@ -69,6 +73,7 @@ function tabsPage(root) {
     back.disabled = !now.canBack; ahead.disabled = !now.canForward; const label = t?.loading ? 'Stop loading' : 'Reload (Ctrl+R)'; if (again.title !== label) { again.title = label; again.setAttribute('aria-label', label); fill(again, icon(t?.loading ? 'close' : 'retry')); }
     fill(lock, icon(t?.url.startsWith('https:') ? 'lock' : 'warning', 14)); lock.title = t?.url.startsWith('https:') ? 'The connection is encrypted' : 'This connection is not encrypted'; showAddress();
     if (mine) { fill(who, face(mine, now.accounts)); who.title = 'New tabs use: ' + mine.name; }
+    star.classList.toggle('on', !!now.star); star.title = now.star ? 'Take this bookmark off' : 'Keep this page as a bookmark'; star.setAttribute('aria-pressed', String(!!now.star)); keyBtn.classList.toggle('on', now.fits > 0); keyBtn.title = now.fits ? 'A password fits this page' : 'Passwords and autofill'; void marks.take(now);
     note.hidden = !t?.refused; if (t?.refused && !note.childNodes.length) fill(note, icon('warning', 16), h('span.grow', 'Google does not allow this sign-in inside another app. It works in your usual browser.'), h('button.btn.sm', { onclick: run(() => call('browser:outside')) }, 'Open it there'));
     if (area.dataset.error !== (t?.error || '')) { area.dataset.error = t?.error || ''; fill(area, t?.error ? h('div.bx-error', icon('warning', 28), h('h2', t.error), h('p.muted', pretty(t.url)), h('button.btn', { onclick: run(() => call('browser:reload')) }, 'Try again')) : []); }
     place();
@@ -163,7 +168,7 @@ function historyPage(root) {
 const addAccount = run(async () => {
   const have = new Set((await call('browser:accounts')).list.map(a => a.name.toLowerCase())), known = state.accounts.filter(a => a.email && a.kind !== 'agentmail' && !have.has(a.email.toLowerCase())); let name = '';
   const field = h('input.input', { type: 'text', autocomplete: 'off', placeholder: 'you@gmail.com', 'aria-label': 'Email address or name', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); $('.modal-actions .primary', field.closest('dialog')).click(); } } });
-  name = await dialog({ title: 'Add an account to the browser', body: close => [h('p.muted', 'It gets its own sign-ins, apart from the other accounts. You sign in on the website itself. Golem never sees your password.'), known.length > 0 && h('div.people', known.map(a => h('button.person', { onclick: () => close(a.email) }, icon('user', 15), a.email))), field], actions: [{ label: 'Cancel', value: null }, { label: 'Add', primary: true, value: () => field.value.trim() || undefined }], onopen: () => field.focus() });
+  name = await dialog({ title: 'Add an account to the browser', body: close => [h('p.muted', 'It gets its own sign-ins, apart from the other accounts. You sign in on the website itself.'), known.length > 0 && h('div.people', known.map(a => h('button.person', { onclick: () => close(a.email) }, icon('user', 15), a.email))), field], actions: [{ label: 'Cancel', value: null }, { label: 'Add', primary: true, value: () => field.value.trim() || undefined }], onopen: () => field.focus() });
   if (!name) return false; const { current } = await call('browser:account-add', { name }); await call('browser:account-sign-in', { id: current }); return true;
 });
 function settings(root, sc) {

@@ -8,13 +8,13 @@ function trustedSender(event) {
   try { const u = new URL(frame.url); return u.protocol === 'golem:' && u.host === 'app' && u.pathname === '/shell/index.html'; } catch { return false; }
 }
 class Ipc {
-  constructor(ipcMain, { isTrusted = trustedSender } = {}) { this.map = new Map(); this.ipcMain = ipcMain; this.isTrusted = isTrusted; }
+  constructor(ipcMain, { isTrusted = trustedSender } = {}) { this.map = new Map(); this.ipcMain = ipcMain; this.isTrusted = isTrusted; this.saving = fn => fn(); }
   on(channel, schema, handler) {
     if (this.map.has(channel)) throw new Error('Duplicate channel ' + channel);
     this.map.set(channel, true);
     this.ipcMain.handle(channel, async (event, payload) => {
       if (!this.isTrusted(event)) throw new Error('Blocked: unknown sender.');
-      try { this.guard?.(channel, payload); return { ok: true, value: await handler(schema.check(payload), event) }; }
+      try { this.guard?.(channel, payload); return { ok: true, value: await this.saving(() => handler(schema.check(payload), event)) }; }
       catch (e) { return { ok: false, error: redact(e?.message || 'Something went wrong.').slice(0, 500), code: e?.code || '' }; }
     });
     return this;

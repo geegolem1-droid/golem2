@@ -41,7 +41,7 @@ class Phone {
       if (method === 'GET') { const f = Object.hasOwn(FILES, where) ? FILES[where] : null; if (!f) return json({ e: 'none' }, 404); const data = fs.readFileSync(path.join(this.files, f[0])); return { s: 200, h: { ...HEAD, 'Content-Type': f[1], 'Cache-Control': 'no-cache', 'Content-Security-Policy': CSP, 'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)' }, b: f[1].startsWith('image/') ? data : data.toString('utf8') }; }
       if (method !== 'POST') return json({ e: 'none' }, 405); let v; try { v = JSON.parse(body); } catch { return json({ e: 'bad' }, 400); }
       if (where === '/pair') { const now = Date.now(); this.tries = this.tries.filter(t => now - t < 60e3); if (this.tries.length > 90) return json({ e: 'slow' }, 429); this.tries.push(now); return json(this.pair(PAIR.check(v))); }
-      if (where === '/m') return await this.message(ENVELOPE.check(v), json); return json({ e: 'none' }, 404);
+      if (where === '/m') return await this.store.saving(() => this.message(ENVELOPE.check(v), json)); return json({ e: 'none' }, 404);
     } catch { return json({ e: 'bad' }, 400); }
   }
   // Every number is accepted once, so a copied message is worthless.

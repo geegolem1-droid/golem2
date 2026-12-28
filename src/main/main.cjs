@@ -1,6 +1,6 @@
 'use strict';
 const { putAside, onlyFirstSeconds } = require('./core/aside.cjs');
-const { app, BrowserWindow, WebContentsView, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, powerMonitor, protocol, safeStorage, session, shell, webFrameMain } = require('electron');
+const { app, BrowserWindow, clipboard, ClipboardItem, WebContentsView, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, nativeTheme, powerMonitor, protocol, safeStorage, session, shell, webFrameMain } = require('electron');
 const fs = require('node:fs'), path = require('node:path'), tls = require('node:tls');
 const { createCore } = require('./core/core.cjs'), { Ipc } = require('./core/ipc.cjs'), { register } = require('./channels.cjs');
 const { handler, PRIVILEGES } = require('./protocol.cjs'), { importOld, removeOld, finishRemoval } = require('./import-old.cjs');
@@ -27,6 +27,10 @@ function freezeNow() { const s = core.sentry.describe(); if (!s.set || s.frozen)
 function freeze() { core.sentry.freeze(); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
 function lockNow() { if (core.sentry.describe().set) core.lockNow(); else { show(); send('browser-key', 'lock'); } }
 function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); else if (closed) send('opened'); closed = false; } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
+let touched = 0;
+// A password on the clipboard: Windows is told to keep it out of its history and off other devices, and it goes again if it is still there.
+const APART = 'electron application/osclipboard;format="ExcludeClipboardContentFromMonitorProcessing"';
+const secretClip = { put: text => clipboard.write([new ClipboardItem({ 'text/plain': text, ...(process.platform === 'win32' ? { [APART]: new Blob([new Uint8Array(4)]) } : {}) })]), async clear(text) { if (await clipboard.readText() === text) clipboard.clear(); } };
 let closed = false; // closed to the tray, so opening it again starts on the start page
 
 function guard(contents) {
@@ -55,6 +59,8 @@ function createWindow() {
     titleBarStyle: 'hidden', titleBarOverlay: titleBar,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, spellcheck: false, devTools: !app.isPackaged || core.prefs.get().developer } });
   if (saved.maximized) win.maximize();
+  // When the owner last used the real mouse or keyboard here. Passwords are only filled in right after that (logins/filler.cjs).
+  win.webContents.on('before-mouse-event', (_e, m) => { if (m.type === 'mouseDown') touched = Date.now(); }); win.webContents.on('before-input-event', (_e, k) => { if (k.type === 'keyDown') touched = Date.now(); });
   guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid), again: urls => send('made-again', urls) });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   win.on('close', e => {
@@ -74,7 +80,7 @@ function showNotice(n) {
 }
 const ui = {
   about: () => ({ version: app.getVersion(), platform: process.platform, packaged: app.isPackaged, electron: process.versions.electron, folder: core.dir }),
-  openLink, send, freeze, reload: () => { if (win) win.webContents.reload(); },
+  secretClip, unseen: on => { if (win && !win.isDestroyed()) win.setContentProtection(on); }, pressed: () => Date.now() - touched < 3000, openLink, send, freeze, reload: () => { if (win) win.webContents.reload(); },
   // Only pages from the fixed list in core/windows-pages.cjs get here.
   ...(process.platform === 'win32' || (!app.isPackaged && process.env.GOLEM_TEST_KEY) ? { windowsPages: id => shell.openExternal('ms-settings:' + id) } : {}),
   // The page of a video call opens in the PC's own browser. Golem's browser never gets the camera or the microphone.
@@ -147,7 +153,7 @@ async function start() {
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
   protocol.handle('golem', handler({ letter: (...a) => { if (core.sentry.locked) throw new Error('locked'); return core.letters.answer(...a); }, blobs: id => { if (core.sentry.locked) throw new Error('locked'); const apart = core.studio?.blob(id); if (apart) return { type: apart.type, name: apart.name, show: core.files.canShow(apart.type), data: apart.data }; const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); }, opened: (token, range) => { if (core.sentry.locked) throw new Error('locked'); return core.shelf.answer(token, range); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
-  const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
+  const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); ipc.saving = fn => core.store.saving(fn); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
   core.windows = { BrowserWindow, session }; core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });

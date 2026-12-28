@@ -2,6 +2,29 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.9.0
+
+New
+- Under To, Cc and Bcc, Golem finds people by a name that is spelled wrong or the way it sounds, by nicknames and by parts of the address. It shows the full name, the address and the account. The account you write from decides who comes first. It never picks for you, and it marks names that are nearly the same.
+- The names come from your own email (only who it is from and to), Google Contacts, the directory of a school or company when that allows it, files from Google Contacts or Outlook, and people you add. New page: Systems, People and addresses.
+- Passwords in the Browser, separate for each account, behind the PIN. They come over with Chrome's own export or by hand. A key beside the address fills in a sign-in after your press, on the exact website only.
+- Your addresses, your email addresses and things you typed before can be filled into forms from the same key.
+- Bookmarks with a star and a bar, search engine, home page, start pages, languages, zoom and text size, for each account of the Browser. They can come over from a Chrome profile, each with a tick of its own. New page: Systems, Autofill.
+
+Changed
+- Golem's code and updates moved to the GitHub account geegolem1-droid.
+- The tests on GitHub also fit the smaller machines that a private repository gets.
+
+Fixed
+- Tasks, planner entries, things to remember, settings and chat messages are saved before Golem says that it is done. Before, a sudden end in the next moment could lose the newest one.
+- On a slow PC the list of chats could stay empty for a moment right after the start.
+- Updating Anansi, or going back to an older one, could stop with an error when Windows still held its files for a moment. Golem now waits.
+
+Good to know
+- Golem does not save a password by itself when you type one on a website. Press the key and Add one.
+- Passwords and people are not in backups, and nobody gets them from Golem: no agent, AI, script, text or call.
+- Google's directory of a school needs a yes from the school. Google asks for a permission of its own for contacts and one for the directory. Both only read.
+
 ## 9.8.0
 
 New
@@ -41,7 +64,6 @@ New
 
 Fixed
 - A new version of a creation, or a 3D model in the Studio, could stay blank when the PC was busy. It now loads once more by itself.
-
 ## 9.5.0
 
 New

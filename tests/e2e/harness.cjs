@@ -8,7 +8,10 @@ const { AsyncLocalStorage } = require('node:async_hooks'), current = new AsyncLo
 // Says how far a long test is, for the report when it fails.
 const step = text => { const s = current.getStore(); if (s) s.step = text; };
 // Ends an app with every process it started. On Windows, ending the first one can leave the others running, and one busy leftover slows down all later tests.
-const endAll = p => { if (process.platform === 'win32') try { execFileSync('taskkill', ['/T', '/F', '/PID', String(p.pid)], { stdio: 'ignore', timeout: 15000 }); return; } catch { /* already gone */ } p.kill(); };
+const endAll = p => { if (process.platform === 'win32') try { execFileSync('taskkill', ['/T', '/F', '/PID', String(p.pid)], { stdio: 'ignore', timeout: 60000 }); return; } catch { /* already gone */ } p.kill(); };
+// GitHub's machines have no graphics card, so a 3D picture is drawn by the processors, and Windows lets that drawing go before everything else. On a machine
+// with two of them nothing else gets a turn then, not even the command that ends the app. Here it waits behind the rest. On a real PC nothing changes.
+async function calm(app) { if (process.platform !== 'win32') return; try { const pid = await app.evaluate(({ app: a }) => a.getAppMetrics().find(p => p.type === 'GPU')?.pid); if (pid) os.setPriority(pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it had ended already */ } }
 // Runs one test. When it fails, says what its windows were doing and ends its apps, so they cannot disturb the next test.
 async function guarded(fn, ms) {
   const apps = []; let timer;
@@ -42,9 +45,9 @@ async function fakeAI(reply, { briefing = false } = {}) {
 async function launch({ dir = folder(), env = {}, app: entry = ROOT, exe, args = [] } = {}) {
   const app = await _electron.launch({ executablePath: exe || ELECTRON, args: [...extra, ...args, ...(exe ? [] : [entry]), `--user-data-dir=${dir}`], env: { ...process.env, GOLEM_TEST_KEY: 'e2e', GOLEM_TEST_BROWSER: 'http://127.0.0.1:9/', ...env } }); current.getStore()?.push(app);
   let page = null; for (let i = 0; i < 100 && !page; i++) { page = app.windows().find(w => w.url() === 'golem://app/shell/index.html'); if (!page) await new Promise(r => setTimeout(r, 100)); }
-  if (!page) throw new Error('The Golem window did not open.');
+  if (!page) throw new Error('The Golem window did not open.'); await calm(app);
   const errors = []; page.on('pageerror', e => errors.push('page: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  page.setDefaultTimeout(15000);   await page.waitForSelector('#app:not([hidden]), #lock:not([hidden]), .setup', { state: 'attached' });
+  page.setDefaultTimeout(15000 * (+process.env.E2E_PATIENCE || 1));   await page.waitForSelector('#app:not([hidden]), #lock:not([hidden]), .setup', { state: 'attached' });
   return { app, page, dir, errors, call: (c, i) => page.evaluate(async ([c2, i2]) => { const r = await window.golem.call(c2, i2); if (!r.ok) throw new Error(r.error); return r.value; }, [c, i]), close: () => app.close() };
 }
 async function ready(g, ai) { // skips first-run questions

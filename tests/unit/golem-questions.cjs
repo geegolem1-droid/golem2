@@ -2,6 +2,10 @@
 // Questions about Golem, the way its owner asks them, each with what a right answer has to rest on, taken from the code. High John's lookup must bring it.
 // no: about things that Golem does not have. For these the lookup must say that nothing fits, so that nobody makes something up.
 module.exports.yes = [
+  ["How do I bring my passwords from Chrome?", /Export passwords|Bring over from Chrome/],
+  ["Can the agents see my passwords?", /no agent, no AI/],
+  ["Where do the names under To in an email come from?", /People and addresses|Google Contacts/],
+  ["Where do I switch on the bookmarks bar?", /Bookmarks bar[^\n]*Autofill/],
   ["Where do I turn off the menu sounds?", /Menu sounds[^\n]*Systems/],
   ["How do I lock Golem?", /Ctrl\+L/],
   ["What does Ctrl+Shift+L do?", /[Ff]reez|frozen/],

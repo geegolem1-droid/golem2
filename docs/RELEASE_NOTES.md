@@ -1,3 +1,19 @@
+## New in 9.9
+- **Names and addresses while you write an email.** Type a name the way it sounds, and Golem finds the person. People of the school come first when the email goes out from your school account. When two names look almost the same, Golem says so. You always pick the person yourself.
+- **Where the names come from.** Your own email, Google Contacts, the directory of your school if the school allows it, a file from Google Contacts, or people you add. See **Systems, People and addresses**.
+- **Passwords in Golem's Browser, separate for each account.** Bring them over from each Chrome profile with Chrome's own export, tick the ones you want, and Golem offers to delete the file afterwards.
+- **You press, Golem fills.** Press the key beside the address. Golem fills in only on the exact website a password belongs to, never by itself, and never presses the sign-in button.
+- **More from each Chrome profile, only what you tick:** bookmarks with a bar under the address, search engine, home page, start pages, languages, zoom, text size, your addresses, and things you typed into forms.
+- **Locked.** Passwords need Golem's PIN. No agent and no AI can see or use them, and they are not in your backups.
+- **Saved right away.** Tasks, planner entries, things to remember, settings and chat messages are on your PC before Golem says it is done, so nothing is lost when it is closed the moment after.
+- **Updates come from a new place.** Golem's code is now in the GitHub account geegolem1-droid. If it is private there, Golem needs a key from that account, once: open **Systems, Updates**.
+
+To bring things over: open **Systems, Autofill** and press **Bookmarks and settings** or **Passwords** beside a Chrome profile. For your classmates: open **Systems, People and addresses**, and at your school account press **Allow** beside **Google Contacts** and **Try it** beside **School or work directory**.
+
+What cannot come over: sign-ins and cookies, passkeys, saved cards, your history and extensions. Chrome locks these for itself, and Golem does not break that lock. A school can switch off its directory or the export; then Golem says so and uses the rest.
+
+Installing by hand: run `Golem-Setup-9.9.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.8
 - **See your agents think.** In the Group Chat, press **Thread** below a message. It opens beside the chat and shows step by step what the agent thinks and does, while it happens.
 - **Talk to them there.** Write in the thread, and the agent reads it before its next step. When it is done, it answers in the thread.
@@ -32,7 +48,6 @@ If Drive is not connected yet, press **Connect Google Drive** in the tab. The fi
 Comments, suggestions, sharing and charts stay on Google's own page.
 
 Installing by hand: run `Golem-Setup-9.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
-
 ## New in 9.5
 - **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
 - **See who wrote.** Press the name of a sender for the real address, whether Google could confirm it, and **Block** or **Unsubscribe**.

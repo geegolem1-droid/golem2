@@ -3,7 +3,7 @@
 import { h, fill, icon, iconBtn, call, run, toast, dialog, confirmBox, promptBox, menu, stamp, size, ymd, effects } from './lib.js';
 import { state } from './state.js';
 import { addr, nameOf, everyone, agentic, popover } from './mail-tools.js';
-const people = v => v.split(/[,;\s]+/).map(x => (/<([^>]+)>/.exec(x)?.[1] || x).trim()).filter(Boolean), GOOD = /^[^\s@<>(),;:"[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+import { addresses, people, GOOD } from './people.js';
 
 // ---- text with a form ----
 const TAGS = new Set('A B STRONG I EM U S STRIKE DEL BR P DIV SPAN FONT BLOCKQUOTE UL OL LI H1 H2 H3 H4 PRE CODE HR SUB SUP'.split(' ')), DROP = new Set('SCRIPT STYLE NOSCRIPT TEMPLATE IFRAME OBJECT EMBED SVG MATH TITLE HEAD META LINK BASE TEXTAREA SELECT'.split(' ')), LOOKS = ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration-line', 'text-align', 'font-size', 'font-family', 'margin-left'];
@@ -29,21 +29,11 @@ function editor(d) {
   box.addEventListener('click', e => { const a = e.target.closest?.('a'); if (a && (e.ctrlKey || e.metaKey)) run(() => call('mail:go', { url: a.getAttribute('href'), here: true }))(); });
   return { box, tools, link, faces, words: () => box.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), html: () => written(box) };
 }
-// Addresses this mailbox knows, under the field while you type.
-let known = [], asked = 0; const book = async () => { if (!known.length || Date.now() - asked > 60e3) { asked = Date.now(); known = await call('mail:people').catch(() => known); } return known; };
-function addresses(value, label, extra = {}) {
-  const input = h('input.input', { value, 'aria-label': label, autocomplete: 'off', spellcheck: false, ...extra }), list = h('div.suggest', { hidden: true, role: 'listbox' }); let hits = [], at = 0;
-  const word = () => /[^,;]*$/.exec(input.value)[0].trim(), choose = p => { input.value = input.value.replace(/[^,;]*$/, '') .replace(/([,;])$/, '$1 ') + p.email + ', '; list.hidden = true; input.focus(); input.dispatchEvent(new Event('input')); }, draw = () => { fill(list, hits.map((p, i) => h('button', { role: 'option', class: i === at ? 'on' : '', 'aria-selected': String(i === at), onpointerdown: e => { e.preventDefault(); choose(p); } }, h('b', p.name || p.email), p.name && h('span.muted.small', p.email)))); list.hidden = !hits.length; };
-  input.addEventListener('input', async () => { const w = word().toLowerCase(); if (w.length < 1) { hits = []; draw(); return; } const all = await book(); if (word().toLowerCase() !== w) return; const had = new Set(people(input.value.toLowerCase())); hits = all.filter(p => !had.has(p.email) && (p.email.startsWith(w) || p.name.toLowerCase().split(/\s+/).some(n => n.startsWith(w)) || p.name.toLowerCase().startsWith(w))).slice(0, 6); at = 0; draw(); });
-  input.addEventListener('keydown', e => { if (list.hidden) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; draw(); } else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); choose(hits[at]); } else if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); list.hidden = true; } }); input.addEventListener('blur', () => { list.hidden = true; });
-  return { input, el: h('div.suggested', input, list) };
-}
-
 // ---- the window ----
 export function compose(d = {}) { return new Promise(done => { void write(d, done); }); }
 async function write(d, done) {
   const boxes = (state.accounts || []).filter(a => a.caps.includes('mail.draft') && !a.paused), start = d.account || boxes[0]?.email || '', from = h('select.input', { 'aria-label': 'From' }, boxes.map(a => h('option', { value: a.email, selected: a.email === start }, a.email + (a.role === 'golem' ? ' (Golem)' : a.kind === 'agentmail' ? ' (AgentMail)' : '')))), kind = () => boxes.find(b => b.email === from.value)?.kind, title = d.threadId ? 'Reply' : d.quote?.kind === 'forward' || d.forwardOf ? 'Forward' : 'New email';
-  const to = addresses((d.to || []).join(', '), 'To', { placeholder: 'name@example.com' }), cc = addresses((d.cc || []).join(', '), 'Cc'), bcc = addresses((d.bcc || []).join(', '), 'Bcc'), subject = h('input.input', { value: d.subject || '', 'aria-label': 'Subject', placeholder: 'Subject' }), text = editor(d), files = [...(d.attached || [])], said = h('span.muted.small.said'); let row = d.id ? d : null, dirty = false, quote = d.quote || null, over = false, sending = false, timer = 0;
+  const to = addresses((d.to || []).join(', '), 'To', { placeholder: 'Name or address' }, () => from.value), cc = addresses((d.cc || []).join(', '), 'Cc', {}, () => from.value), bcc = addresses((d.bcc || []).join(', '), 'Bcc', {}, () => from.value), subject = h('input.input', { value: d.subject || '', 'aria-label': 'Subject', placeholder: 'Subject' }), text = editor(d), files = [...(d.attached || [])], said = h('span.muted.small.said'); let row = d.id ? d : null, dirty = false, quote = d.quote || null, over = false, sending = false, timer = 0;
   if (d.threadId || d.forwardOf || d.remote) from.disabled = true;
   const most = () => kind() === 'agentmail' ? 4 : 25, all = () => files.reduce((n, f) => n + f.size, 0), chips = h('div.write-files'), add = run(async list => { for (const f of list) { if (all() + f.size > most() * 1048576) throw new Error(`Attached files can be ${most()} MB together. Share bigger ones from Google Drive.`); said.textContent = `Adding ${f.name}`; files.push(await call('files:add', { name: f.name, type: f.type, data: await f.arrayBuffer() })); showFiles(); } said.textContent = ''; touch(); }), pick = h('input', { type: 'file', multiple: true, hidden: true, onchange: async () => { await add([...pick.files]); pick.value = ''; } });
   const showFiles = () => fill(chips, files.map(f => h('span.badge', icon('file', 13), `${f.name} (${size(f.size)}) `, h('button.link', { 'aria-label': 'Take off ' + f.name, onclick: run(async () => { files.splice(files.indexOf(f), 1); showFiles(); await save(); await call('files:remove', { id: f.id }); }) }, '×'))), files.length > 1 && h('span.muted.small', size(all()) + ' together'));

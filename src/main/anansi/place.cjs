@@ -40,6 +40,8 @@ class AnansiPlace {
     for (const [name, hash] of Object.entries(this.list.files)) { const f = path.join(this.pack, name); if (name.includes('..') || path.isAbsolute(name) || !fs.existsSync(f) || sha(f) !== hash) throw new Error('A file of Anansi inside Golem is missing or was changed. Install Golem again.'); }
   }
   ready() { try { return fs.existsSync(this.exe()) && fs.readFileSync(path.join(this.where(), 'runtime-version.txt'), 'utf8').trim() === this.list.runtime.version; } catch { return false; } }
+  // Takes a folder away. Anansi may have closed only a moment ago, and Windows holds on to its files a little longer.
+  async drop(folder) { for (let i = 0; ; i++) try { fs.rmSync(folder, { recursive: true, force: true }); return; } catch (e) { if (i >= this.tries || !['EPERM', 'EACCES', 'EBUSY', 'ENOTEMPTY'].includes(e.code)) throw new Error('Windows is still using Anansi\'s files. Close Anansi from its icon by the clock and try again.'); await wait(500); } }
   async move(from, to) { for (let i = 0; ; i++) try { fs.renameSync(from, to); return; } catch (e) { if (i >= this.tries || !['EPERM', 'EACCES', 'EBUSY', 'ENOTEMPTY'].includes(e.code)) throw new Error('Windows is still using Anansi\'s files. Close Anansi from its icon by the clock and try again.'); await wait(500); } }
   // The program that Anansi runs on, from Electron's own releases on GitHub. Only when it is not there yet.
   async runtime() {
@@ -74,11 +76,11 @@ class AnansiPlace {
     this.tell('Saving a copy of its settings'); const copy = this.copyData(here?.version); this.tell('Putting the new Anansi in place');
     let gone = '';
     try {
-      if (fresh) { if (fs.existsSync(this.where())) { gone = this.where() + '.before'; fs.rmSync(gone, { recursive: true, force: true }); await this.move(this.where(), gone); } fs.mkdirSync(path.dirname(this.where()), { recursive: true }); try { fs.renameSync(fresh, this.where()); } catch (e) { if (e.code !== 'EXDEV') throw e; fs.cpSync(fresh, this.where(), { recursive: true }); } }
+      if (fresh) { if (fs.existsSync(this.where())) { gone = this.where() + '.before'; await this.drop(gone); await this.move(this.where(), gone); } fs.mkdirSync(path.dirname(this.where()), { recursive: true }); try { fs.renameSync(fresh, this.where()); } catch (e) { if (e.code !== 'EXDEV') throw e; fs.cpSync(fresh, this.where(), { recursive: true }); } }
       fs.rmSync(next, { recursive: true, force: true }); fs.mkdirSync(next, { recursive: true }); for (const name of Object.keys(this.list.files)) { const to = path.join(next, name); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(this.pack, name), to); }
       for (const [name, hash] of Object.entries(this.list.files)) if (sha(path.join(next, name)) !== hash) throw new Error('Anansi could not be copied completely. Is the disk full?');
       fs.writeFileSync(path.join(next, 'pack.json'), JSON.stringify({ version, build, by: 'Golem' }));
-      if (fs.existsSync(app)) { fs.rmSync(before, { recursive: true, force: true }); await this.move(app, before); } else if (gone && fs.existsSync(path.join(gone, 'resources', 'app', 'package.json'))) fs.cpSync(path.join(gone, 'resources', 'app'), before, { recursive: true });
+      if (fs.existsSync(app)) { await this.drop(before); await this.move(app, before); } else if (gone && fs.existsSync(path.join(gone, 'resources', 'app', 'package.json'))) fs.cpSync(path.join(gone, 'resources', 'app'), before, { recursive: true });
       await this.move(next, app);
     } catch (e) { fs.rmSync(next, { recursive: true, force: true }); await this.back({ gone, here }); throw e; }
     try { this.tools.links(this.exe(), path.join(app, 'assets', 'icon.ico')); } catch { /* Golem can still start it */ }
@@ -86,26 +88,26 @@ class AnansiPlace {
     if (!await this.comesUp(version)) {
       await this.tools.end(this.exe()); this.keep({ bad: build }); await this.back({ gone, here, bad: true }); const e = new Error(here ? `Anansi ${version} did not start, so Golem put ${here.version || 'the old one'} back.` : `Anansi ${version} did not start on this PC.`); this.audit.add({ actor: 'golem', action: 'New Anansi did not start', target: 'Anansi ' + version, outcome: 'failed' }); throw e;
     }
-    if (gone) fs.rmSync(gone, { recursive: true, force: true }); if (here?.away) this.moved();
+    if (gone) await this.drop(gone).catch(() => {}); if (here?.away) this.moved();
     this.keep({ bad: '', held: '', last: { version, from: here?.version || '', at: this.now().toISOString(), copy } }); this.audit.add({ actor: byOwner ? 'owner' : 'golem', action: here ? 'Anansi updated' : 'Anansi installed', target: 'Anansi ' + version, detail: here?.version ? 'It was ' + here.version : '' }); return { done: version, from: here?.version || '' };
   }
   // The program from before the last change, exactly as it was.
   async back({ gone = '', here, bad = false }) {
     if (here?.away) { fs.rmSync(this.where(), { recursive: true, force: true }); this.tools.start(here.away); return; }
     const app = this.app(), before = app + '.before';
-    if (gone && fs.existsSync(gone)) { fs.rmSync(this.where(), { recursive: true, force: true }); await this.move(gone, this.where()); } else if (fs.existsSync(before) && (bad || !fs.existsSync(app))) { fs.rmSync(app, { recursive: true, force: true }); await this.move(before, app); }
+    if (gone && fs.existsSync(gone)) { await this.drop(this.where()); await this.move(gone, this.where()); } else if (fs.existsSync(before) && (bad || !fs.existsSync(app))) { await this.drop(app); await this.move(before, app); }
     if (here && fs.existsSync(this.exe()) && fs.existsSync(app)) this.tools.start(this.exe());
   }
   // The owner wants the one from before. It stays, until Golem brings another one.
   async goBack() {
     if (this.doing) throw new Error('Golem is still busy with Anansi.'); const app = this.app(), before = app + '.before', here = this.installed(); if (!fs.existsSync(before)) throw new Error('There is no Anansi from before on this PC.');
-    this.doing = (async () => { this.tell('Putting the one from before back'); await this.close({ force: true }); this.copyData(here?.version); const away = app + '.away'; fs.rmSync(away, { recursive: true, force: true }); await this.move(app, away); try { await this.move(before, app); } catch (e) { await this.move(away, app); this.tools.start(this.exe()); throw e; } await this.move(away, before); this.keep({ held: this.list?.build || '' }); this.tools.start(this.exe()); this.audit.add({ actor: 'owner', action: 'Went back to an older Anansi', target: 'Anansi ' + (this.installed()?.version || '') }); })().finally(() => { this.doing = null; this.tell(''); });
+    this.doing = (async () => { this.tell('Putting the one from before back'); await this.close({ force: true }); this.copyData(here?.version); const away = app + '.away'; await this.drop(away); await this.move(app, away); try { await this.move(before, app); } catch (e) { await this.move(away, app); this.tools.start(this.exe()); throw e; } await this.move(away, before); this.keep({ held: this.list?.build || '' }); this.tools.start(this.exe()); this.audit.add({ actor: 'owner', action: 'Went back to an older Anansi', target: 'Anansi ' + (this.installed()?.version || '') }); })().finally(() => { this.doing = null; this.tell(''); });
     await this.doing;
   }
   // Takes the program off this PC. What Anansi keeps stays, unless the owner wants that gone too.
   async remove({ data = false } = {}) {
     if (this.doing) throw new Error('Golem is still busy with Anansi.'); const dir = this.where(); if (path.basename(dir).toLowerCase() !== 'anansi' || !fs.existsSync(this.exe())) throw new Error('Golem only removes Anansi from its own folder.'); this.tell('Removing Anansi');
-    try { await this.close({ force: true }); const away = dir + '.away'; fs.rmSync(away, { recursive: true, force: true }); await this.move(dir, away); fs.rmSync(away, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); this.tools.unlink(); if (data) { fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); fs.rmSync(this.copies, { recursive: true, force: true }); } this.audit.add({ actor: 'owner', action: 'Anansi removed', detail: data ? 'With its settings and keys' : 'Its settings and keys were kept' }); } finally { this.tell(''); }
+    try { await this.close({ force: true }); const away = dir + '.away'; await this.drop(away); await this.move(dir, away); await this.drop(away); this.tools.unlink(); if (data) { fs.rmSync(this.data, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); fs.rmSync(this.copies, { recursive: true, force: true }); } this.audit.add({ actor: 'owner', action: 'Anansi removed', detail: data ? 'With its settings and keys' : 'Its settings and keys were kept' }); } finally { this.tell(''); }
   }
 }
 module.exports = { AnansiPlace, BELONGINGS };

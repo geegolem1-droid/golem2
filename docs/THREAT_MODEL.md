@@ -98,6 +98,29 @@ There is no telemetry and no crash report upload.
 
 On leaving the Browser its pages are closed, so no website goes on running behind Golem. Two kinds stay for a while, hidden and without sound: a page that says it has unsaved work, and for ten minutes a page with a field for a password or a code. The addresses and names of the open tabs are kept in Golem's encrypted data for the next start. Where a tab had been before and what was typed into it stay in memory only, and end with Golem. The groups of the tabs are kept with them. **End session and close all tabs** deletes all of it. Frozen, Golem shows the tabs that were open, and no other page opens.
 
+## Passwords, people and what comes from Chrome
+
+What could go wrong, what stops it, and the test that tries it. L is `tests/unit/logins.test.cjs`, P is `tests/unit/people.test.cjs`, E is `tests/e2e/phase90.cjs`.
+
+| What could go wrong | What stops it | Test |
+| --- | --- | --- |
+| A copy of a website gets a password | The address has to be the saved one exactly, with name, port and protocol. A name saved without https may be filled on the same name with https, never the other way. The check runs before the PIN and again right before the filling. | L exact website, E |
+| A hidden field or a frame of another site collects it | Only the page itself is looked at, never a frame. A field counts when it can be seen, is on top, and is large enough. It is checked again in the moment of filling. | L page that changes, E |
+| A website, script or agent starts a filling | Golem needs a real press of the mouse or a key in its own window within the last three seconds. No agent has a tool for it. High John's hands, computer control and a frozen or locked Golem are refused. | L no press, P no tool, E |
+| An agent reads a password from the page after it was filled in | The text an agent gets of a page never holds what is in its fields. After a filling it gets no picture of that tab either, until the tab goes to another page. | `tests/unit/browser.test.cjs` after Golem filled |
+| Someone at the unlocked PC reads them | Without a PIN Golem keeps none. Showing and copying ask for the PIN each time, filling when it was not typed for a while, or each time. Wrong PINs are held up like at the lock screen. | L the PIN, E |
+| A picture of the screen, a clipboard history | The window stays out of screenshots on Windows while a password shows, and hides it after 20 seconds and on locking. A copied one is marked as not for the clipboard history or the cloud, and goes after 45 seconds, on locking and on closing. | L the clipboard, E; the mark for Windows only on Windows |
+| The data folder is copied | Each password is locked by Windows for this account (DPAPI) inside the encrypted store. They are in no backup, no export, no log and no error. | L on the disk |
+| The file from Chrome stays behind | Golem names it on the page until it is deleted or you say that you took care of it. Deleting asks first and happens only if the file is still the same one. | L Chrome's file, E |
+| The file brings in cards or ID numbers | Entries that look like a card number or a social security number are left out and counted. The same check looks at what was typed into forms. | L card and ID numbers, L a Chrome profile |
+| Golem works around Chrome's protection | It never opens `Login Data`, `Cookies` or any key of Chrome. It reads bookmarks, settings, addresses and the form list only, after a press, and keeps what is ticked. The file with the addresses also has a table of locked cards; that table is not read, and the copy of the file is deleted at once. A profile that a school runs is marked. | L a Chrome profile |
+| An unencrypted page sends the password in plain text | Golem says so and asks, each time. | L unencrypted page |
+| Names of classmates get out | The list is encrypted, in no backup, and no agent, AI, helper or phone gets it. High John's look at a page skips the parts that show it. | P by hand, P no tool, E |
+| An email goes to the wrong person | Golem only suggests. Names that are nearly the same are marked and both shown. An address one letter away from a known one gets a question. | P people of the school, E |
+| Golem asks Google for too much | Two permissions of their own, contacts and directory, both only for reading and both off until ticked. When a school says no, Golem says so and asks again only a week later or on a press. | P Google Contacts |
+
+What stays: a program that runs in the owner's Windows account can ask Windows for the same key and can read a page after a password was filled in, as with every password manager on the PC. A website that was itself taken over gets what is filled in there.
+
 ## The side chat in the browser
 
 What a page says reaches the agent marked as outside content, so it cannot give orders. After reading a page, every change an agent wants to make is asked about first, and it may not open an address that only the page named. The text of a page is not kept in the chat.

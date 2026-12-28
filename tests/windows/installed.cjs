@@ -19,7 +19,7 @@ const tasks = async g => JSON.stringify(await g.call('planner:get', {}));
   await step('a killed app loses nothing, five times in a row', async () => {
     for (let i = 1; i <= 5; i++) {
       const files = fs.readdirSync(path.join(data, 'data')).filter(f => /^(app|undo|audit)\./.test(f)).map(f => { const s = fs.statSync(path.join(data, 'data', f)); return `${f} ${s.size} ${s.mtime.toISOString().slice(14, 23)}`; }), g = await open();
-      try { const now = await tasks(g), want = i === 1 ? 'Survives a crash' : 'Crash ' + (i - 1); if (!now.includes(want)) console.log('      files before opening:\n      ' + files.join('\n      ')); assert.ok(now.includes(want), want + ' is there'); assert.equal((await g.call('command:add-task', { title: 'Crash ' + i, date: '2030-01-06' })).status, 'done'); await wait(700); } finally { await g.kill(); }
+      try { const now = await tasks(g), want = i === 1 ? 'Survives a crash' : 'Crash ' + (i - 1); if (!now.includes(want)) console.log('      files before opening:\n      ' + files.join('\n      ')); assert.ok(now.includes(want), want + ' is there'); assert.equal((await g.call('command:add-task', { title: 'Crash ' + i, date: '2030-01-06' })).status, 'done'); /* no wait: done means it is on the disk */ } finally { await g.kill(); }
     }
   });
   await step('installing again over it keeps the data', async () => { install(); const g = await open(); try { assert.match(await tasks(g), /Survives a crash/); } finally { await g.kill(); } });

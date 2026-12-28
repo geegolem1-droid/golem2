@@ -53,6 +53,8 @@ class GolemBrowser {
     this.bounds = { x: 0, y: 0, width: 0, height: 0 };
     this.here = false; // the Browser page is the one that is open, also while a menu lies over it
     this.heldAt = 0;
+    this.spoken = new Map(); // the languages each account asks websites for
+    this.own = this.logins = this.gone_ = null; // bookmarks and settings of each account, and what fits a page; joined in logins/install.cjs
   }
 
   // ---- staying unlocked ----
@@ -73,6 +75,7 @@ class GolemBrowser {
     const ses = this.session.fromPartition(partition(id));
     ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     ses.setPermissionCheckHandler(() => false);
+    const langs = this.own?.get(id).langs || []; if (langs.length && this.spoken.get(id) !== langs.join()) { this.spoken.set(id, langs.join()); ses.setUserAgent(ses.getUserAgent(), langs.join(',')); }
     return ses;
   }
   // Only looks whether Google's sign-in cookie is there. Its value is never read into Golem's data.
@@ -104,7 +107,7 @@ class GolemBrowser {
   async removeAccount(id) {
     this.account(id); if (id === MAIN) throw new Error('The first account stays. You can sign it out or rename it.');
     for (const t of this.tabs.filter(x => x.account === id)) this.drop(t);
-    await this.clear(id); const book = this.book(), list = book.list.filter(a => a.id !== id);
+    this.gone_?.(id); await this.clear(id); const book = this.book(), list = book.list.filter(a => a.id !== id);
     this.save({ list, current: book.current === id ? MAIN : book.current });
     if (!this.tabs.length) this.end(); else if (this.sessionRow) this.select(this.active); else this.emit();
     return this.accounts();
@@ -127,10 +130,12 @@ class GolemBrowser {
   all() {
     const { list, current } = this.book(), now = this.tabs.find(t => t.id === this.active), nav = now?.view?.webContents.navigationHistory;
     return {
-      sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(),
+      sessionId: this.sessionRow?.id || '', chatId: this.sessionRow?.chatId || '', active: this.active, stay: this.stay, accounts: list, account: current, canBack: !!nav?.canGoBack(), canForward: !!nav?.canGoForward(), ...this.likes(now),
       tabs: this.tabs.map(({ id, url, title, icon, loading, account, refused, error }) => ({ id, url, title, icon, loading, account, refused, error }))
     };
   }
+  // What the owner's own choices for the account of this tab say, for the bar: search engine, star, and how many sign-ins fit the page.
+  likes(t) { const a = t?.account || this.book().current, o = this.own?.get(a); return o ? { search: this.own.get(this.book().current).search?.url || '', liked: { account: a, turn: this.own.turn, show: o.showBar }, star: !!t && this.own.starred(a, t.url), fits: t && this.logins ? this.logins.forPage(a, t.url).length : 0 } : {}; }
   emit() { this.keep(); this.send('browser-state', this.state()); }
   reveal() { if (!this.shown) this.show('browser'); }
   // Opens the browser, or a new tab in it. Links from other parts of Golem come here too.
@@ -138,16 +143,19 @@ class GolemBrowser {
     const target = url && safeURL(url); if (target && this.isFrozen()) throw Object.assign(new Error('Golem is frozen.'), { code: 'frozen' }); // the tabs that are there can be read, and no other page opens
     this.begin();
     if (reveal) this.reveal(); // first, so that there is a window to put the tab in
-    if (target) { const mine = email && this.book().list.find(a => a.email === email.toLowerCase()); this.addTab(target, mine ? { account: mine.id } : {}); } else if (!this.tabs.length) this.addTab(); else this.select(this.active);
+    if (target) { const mine = email && this.book().list.find(a => a.email === email.toLowerCase()); this.addTab(target, mine ? { account: mine.id } : {}); } else if (!this.tabs.length) this.opening(); else this.select(this.active);
     this.emit();
     return this.state();
   }
+
+  // The first tabs of a session: the start pages of the account, or its home page.
+  opening() { const list = this.own?.get(this.book().current).start || []; if (!list.length) { this.addTab(); return; } for (const [i, u] of list.entries()) this.addTab(u, { behind: i > 0 }); }
 
   // ---- tabs ----
   addTab(value, { account = this.book().current, behind = false, group = '' } = {}) {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
-    const url = safeURL(value || this.home), id = newId('bt');
+    const url = safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
     this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group });
     if (!behind || !this.active) this.active = id;
     this.wake(this.tabs.at(-1)); this.layout(); this.emit();
@@ -156,7 +164,7 @@ class GolemBrowser {
   // Opens the page of a tab. A tab that was only remembered gets back the pages it had been on, where each was scrolled to, and what was typed.
   wake(tab) {
     if (tab.view || !this.sessionRow) return;
-    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true } }), page = view.webContents;
+    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true, ...(this.own?.get(account).font ? { defaultFontSize: this.own.get(account).font } : {}) } }), page = view.webContents;
     Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
@@ -166,9 +174,9 @@ class GolemBrowser {
     page.on('will-navigate', (event, target) => { try { safeURL(target); } catch { event.preventDefault(); } });
     const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
     page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
-    page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
+    page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; tab.filled = false; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
     const arrived = target => { this.onpage?.({ url: target, account, refused: refusedPage(target) }); change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) }); };
-    page.on('did-navigate', (_event, target) => arrived(target)); page.on('did-navigate-in-page', (_event, target, main) => { if (main) arrived(target); });
+    page.on('did-navigate', (_event, target) => { arrived(target); const zoom = this.own?.get(account).zoom[hostOf(target)]; if (zoom) page.setZoomFactor(zoom); }); page.on('did-navigate-in-page', (_event, target, main) => { if (main) arrived(target); });
     page.on('page-title-updated', (_event, title) => change({ title: String(title || hostOf(tab.url)).slice(0, 100) }));
     page.on('page-favicon-updated', (_event, list) => { void this.icon(tab, list?.[0]).then(icon => change({ icon })); });
     page.on('did-fail-load', (_event, code, _why, target, main) => { if (main && code !== -3) change({ url: target || tab.url, title: hostOf(target || tab.url), loading: false, error: code === -106 ? 'There is no internet connection.' : code === -105 ? 'No website was found at this address.' : 'This page could not be opened.' }); });
@@ -271,7 +279,7 @@ class GolemBrowser {
     if (host === hostOf(SIGN_IN)) return { ...base, private: true, text: '' };
     let got = null; try { got = await Promise.race([page.executeJavaScriptInIsolatedWorld(WORLD, [{ code: READ }]), new Promise(r => { setTimeout(r, 4000, null).unref?.(); })]); } catch { /* the page does not answer */ }
     const text = String(got?.text || ''), picked = clip(String(got?.picked || ''), MOST_TEXT), out = { ...base, text: picked || around(text, Number(got?.at) || 0), picked: !!picked, part: !picked && text.length > MOST_TEXT };
-    if (out.text.length < THIN && !picked && !got?.closed) try { let img = await page.capturePage(); if (!img.isEmpty()) { if (img.getSize().width > 1280) img = img.resize({ width: 1280 }); out.picture = 'data:image/jpeg;base64,' + img.toJPEG(75).toString('base64'); } } catch { /* then there is only the text */ }
+    if (out.text.length < THIN && !picked && !got?.closed && !t.filled) try { let img = await page.capturePage(); if (!img.isEmpty()) { if (img.getSize().width > 1280) img = img.resize({ width: 1280 }); out.picture = 'data:image/jpeg;base64,' + img.toJPEG(75).toString('base64'); } } catch { /* then there is only the text */ }
     return out;
   }
 
@@ -284,7 +292,7 @@ class GolemBrowser {
     if (got?.picked?.length >= FEW) return { ...base, text: got.picked, how: 'selected' }; const doc = DOCUMENT.exec(t.url)?.[1];
     if (doc) try { const r = await page.session.fetch(`https://docs.google.com/document/d/${doc}/export?format=txt`, { signal: AbortSignal.timeout(15000) }); if (r.ok && /^text\/plain/.test(r.headers.get('content-type') || '')) { const text = (await r.text()).replace(/^\uFEFF/, '').trim().slice(0, 200000); if (text) return { ...base, text, how: 'document' }; } } catch { /* then a picture */ }
     if (!doc && got?.text?.length >= FEW) return { ...base, text: got.text, how: 'editor' }; const seen = await this.read(); if (!seen) return null; if (!doc && seen.text.length >= THIN) return { ...base, text: seen.text, how: 'page' };
-    return { ...base, text: '', picture: seen.picture || (doc && !seen.private ? await this.picture() : ''), closed: !seen.picture, how: 'picture' };
+    return { ...base, text: '', picture: seen.picture || (doc && !seen.private && !t.filled ? await this.picture() : ''), closed: !seen.picture, how: 'picture' };
   }
 
   linkChat(id) {
