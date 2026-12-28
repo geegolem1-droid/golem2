@@ -1,0 +1,22 @@
+name: Why a 3D model does not open
+on:
+  push:
+    branches: ['claude/model-probe']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2] }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: node node_modules/electron/install.js
+      - run: node tests/e2e/probe.cjs 18 3
+        timeout-minutes: 8
