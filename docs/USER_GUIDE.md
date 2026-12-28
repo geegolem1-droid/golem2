@@ -46,7 +46,7 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
-- **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
+- **School** holds Planner, Briefing, School, [Notes](#notes), Canvas, Grades and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents, for all accounts together or one at a time. **Approvals** is there too. See [Email](#email) and [Files and links in emails](#files-and-links-in-emails).
 - **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
@@ -242,6 +242,21 @@ The same key puts in your email address, fills in **my details** in a form, and 
 
 **What cannot come over:** sign-ins and cookies, passkeys, saved cards, history, open tabs and extensions. A school can also switch off the export in its profile. Golem does not go around either.
 
+## Notes
+
+Notes for the school day are under **School**, **Notes**. The page opens on an empty note, so you can start typing at once. Everything is saved while you type.
+
+- The notes stand on the left, sorted by day. **Search your notes** also finds words that were read out of pictures. At the top of a note you can change its day and pick its class.
+- **Use the camera** shows what your webcam sees. Hold the written page flat and close, press **Take the picture**, and take it again if you cannot read it. **In 3 seconds** leaves you both hands for the page. The camera is on only while you look through it, and it goes off as soon as the picture is taken.
+- **Take a screenshot** hides Golem for a moment and takes a picture of your screen. Drag over the part you want, or use all of it. You can also paste a picture, drop one on the note, or press **Add a picture**. Programs you blocked for Golem on the **Computer** page are painted over.
+- **Read the writing** turns a picture into text beside it. The picture stays, and you can change the text. A word that could not be read is marked **[?]**, and **Go to it** jumps there. An AI can still read something wrong, so compare it with the picture before a test.
+- Golem says where a picture goes before you press: to your AI provider, or nowhere because the model on this PC reads it. **Always** reads new pictures by itself. When you change to another provider, Golem asks again.
+- **The lock** makes a note private: no agent finds it, and its pictures never go to an AI on the internet.
+- The three dots hold earlier versions and **Delete this note**. Deleted notes, and pictures you took out, can come back for 30 days.
+- Ask High John, Apollo or Tutor bot: "What did I write down in Biology on Tuesday?"
+
+In offline mode the bigger model reads pictures, when there is memory for it. The quick one cannot see. Your notes are in every backup. Their pictures are only in one you save yourself with **Export**, up to 150 MB of files, the newest first.
+
 ## Agent team and projects
 
 Your agents are in two teams with a lead each:
@@ -265,7 +280,7 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 
 - Write in the box at the bottom. Pick an agent or type @ and a name. Without a name it goes to Chronos.
 - When a project is finished or cancelled, its chat is saved in the list. You can read, search and delete it. **Follow up** starts a new chat that links to it.
-- **Not part of a project** holds messages that belong to none, such as those with Hermes, update requests and the Classroom.
+- **Not part of a project** holds messages that belong to none, such as those with Hermes and update requests.
 - Private chats never appear, and neither does what High John asks Apollo or Titan for one. Versions before 9.3.2 did write such questions into **Not part of a project**. When old ones are there, **Look through them** shows each with its answer, and you choose which ones go.
 - Showing messages costs no AI requests.
 
@@ -320,7 +335,7 @@ Open **Agents, Productivity, Research notes**, and type a topic. The browser ope
 
 ### What High John remembers
 
-High John can use everything Golem keeps on your PC: saved memories, chats with every agent, projects, group chats, Classroom lessons, Knowledge, school, calls and texts. Ask him the way you would ask a person: "What did I say about the robotics fair?"
+High John can use everything Golem keeps on your PC: saved memories, chats with every agent, projects, group chats, your class notes, Knowledge, school, calls and texts. Ask him the way you would ask a person: "What did I say about the robotics fair?"
 
 - **Knowledge, High John's memory** has a switch for each kind, and a field to try what he finds. **On calls right now** shows what is still missing before he remembers there, in the order to fix it.
 - Items marked **Private** stay out until you switch on **Private items too**. Keys, passwords and codes never go in.
@@ -503,17 +518,6 @@ Golem and its agents come with 26 habits: how to plan, code, find bugs, test, ch
 - With Supermemory connected, a copy is kept there. Switch that off in **Knowledge**, **Supermemory**.
 - They are instructions, not training. The AI you picked stays the same AI, so hard jobs still depend on it.
 
-## Classroom
-
-Teach one of your agents something it should do better. Open **School**, **Classroom**, pick an agent and type a topic.
-
-- The Teacher explains, asks one question, and checks the answer. If it is wrong, the agent tries once more. Type at any time, and what you write counts in the next step. The square stops the lesson, and **Try again** carries on.
-- **Teacher** on the right shows which AI teaches. Claude is picked from the start, but it needs its own paid key; until then Golem's own AI teaches. Press **Set up** or **Change** to pick another one. Gemini, Groq and OpenRouter have free plans. ChatGPT, Grok and DeepSeek need prepaid credit.
-- The AI model itself does not change. Golem keeps the rule from each lesson and gives it to that agent in its chats and projects. Other agents do not get it.
-- On the right you can change a lesson, switch it off or delete it. Lessons that were not understood are kept for practice and never used.
-- When you paste text or a link, the lesson waits for your yes, because that text could hold hidden instructions.
-- **Prove it** asks ten new questions without the lesson and then with it. It uses about 22 AI requests, so a free AI plan can take several minutes. One point more or less means nothing.
-
 ## Creations
 
 Ask for something you want to keep: "make me a page that quizzes me on Spanish verbs", "write a packing list for Sandstorm", "write a Lua script for a stamina bar", "draw the field with our ride". It opens next to the chat.
@@ -575,7 +579,7 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 
 ## Usage
 
-**Systems, Usage** has a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
+**Systems, Usage** has a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Notes and so on) and the limit.
 
 - **Limits:** a bar for each model or kind of use. "About" means the number comes from other websites, because Google does not publish it. When Google or Groq names the real number, Golem uses that one. OpenRouter tells Golem how many free requests are left today. Claude, ChatGPT, Grok and DeepSeek have no free limit: you pay for what you use.
 - **Athena (Nana):** your screen assistant keeps its own count on this PC, and Golem reads it. Golem does not open Athena's settings or keys. Athena does not note which part of it made a request, so the card is split by AI.
@@ -655,9 +659,9 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 **Switch it on and off** on that page, or with the button at the top that says **Online** or **Offline**. One press switches. While it switches it says what it is doing, and another press stops it. If it cannot switch, it stays online and tells you why, with the step that fixes it. Under each answer you see which model wrote it, and whether it was on this PC or over the internet. When the internet drops, Golem offers to switch.
 
-**What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, the Classroom and work in the background. One model answers one thing at a time, and you go first. When you have both models, the quick one answers most things, and the bigger one takes algebra, languages, writing, projects, creations and pictures while there is memory for it. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
+**What changes:** everything that needs an AI asks the model on this PC: chats, your agents, projects, the Round Table, the Crew, reading pictures in Notes, and work in the background. One model answers one thing at a time, and you go first. When you have both models, the quick one answers most things, and the bigger one takes algebra, languages, writing, projects, creations and pictures while there is memory for it. Projects take much longer than online. A small model is good at your day, your tasks, notes and explaining things. It makes more mistakes than Gemini with long or tricky work, so check what matters.
 
-**Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
+**Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, Notes, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
 
 **Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 

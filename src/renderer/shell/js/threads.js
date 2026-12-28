@@ -38,7 +38,7 @@ export function openThreads(room) {
   draw(); sc.on('threads', r => { if (r === room) draw(); }); sc.on('threads-now', r => { if (r === room) draw(); }); put(room, '', el, () => sc.end());
 }
 
-const WHAT = { memory: 'Your memory', document: 'Your documents', web: 'The web', agent: 'Other agents', project: 'The project', lesson: 'Its lessons', plugin: 'How it works', creation: 'Creations', mail: 'Email', day: 'Your day', college: 'Recruiting' };
+const WHAT = { memory: 'Your memory', document: 'Your documents', web: 'The web', agent: 'Other agents', project: 'The project', lesson: 'Earlier fixes', plugin: 'How it works', creation: 'Creations', mail: 'Email', day: 'Your day', college: 'Recruiting' };
 const STATUS = { failed: 'Did not work', blocked: 'Not allowed', denied: 'You said no', expired: 'No answer in time', stopped: 'Stopped' };
 const TOOL = [[/browser|web|page|research|canvas/, 'research'], [/mail/, 'mail'], [/creation|3d/, 'creations'], [/event|calendar|day/, 'planner'], [/memor|knowledge|look_back/, 'memory'], [/hermes|ask_|loop_in|give_tasks|table/, 'team'], [/project|task/, 'projects'], [/code|update/, 'branch'], [/math|rubric|progress|assign|grade/, 'school']];
 export async function openThread(room, id) {

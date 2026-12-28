@@ -5,7 +5,7 @@ const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = requir
 const { LEAD, DEV } = require('../agents/team.cjs'), { Threads } = require('./threads.cjs');
 const KNOWS = 'chronos', BOOK = 'groupchat', SIDE = 'other', COLORS = 40, PART = 200, PART_SIZE = 300000, PAGE = 100, SHORT = 1200, LONGEST = 60000;
 // Everybody who can be named in a message and is not on the agent team.
-const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
+const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
 const part = (room, i) => `gc-${room}-${i}`, line = (t, n) => clip(String(t || '').replace(/\s+/g, ' ').trim(), n);
 
 class GroupChat {
@@ -189,11 +189,15 @@ class GroupChat {
     for (const q of out) { chats ||= this.chats.index().filter(c => !c.private); const c = chats.find(x => x.created <= q.t && x.updated >= q.t && this.store.get('chat-' + x.id)?.messages.some((m, i, all) => m.role === 'assistant' && m.steps?.some(s => s.action === 'ask_lead') && m.t <= q.t && !(all[i + 1]?.t < q.t))); q.from = c?.title || ''; }
     return out;
   }
+  // Empties the messages that fit, here and in the shared memory of Chronos. Their numbers stay, so everything else keeps its place.
+  takeOut(r, fits) {
+    const ns = []; r.parts.forEach((_, i) => { const list = this.store.get(part(r.id, i), []); if (!list.some(m => !m.gone && fits(m))) return; this.store.set(part(r.id, i), list.map(m => { if (m.gone || !fits(m)) return m; ns.push(m.n); return { id: m.id, n: m.n, t: m.t, from: m.from, to: m.to, kind: m.kind, text: '', gone: true }; })); });
+    if (ns.length) { this.onForget?.(r.id, ns); this.emit({ type: 'rooms' }); } return ns.length;
+  }
   // The owner takes some of them out for good: here, in the Activity log, and in the shared memory of Chronos. The rest is never asked about again.
   forget(ids) {
-    const r = this.side(), rows = this.consults().filter(q => ids.includes(q.id)), all = new Set(rows.flatMap(q => q.ids)), ns = [];
-    if (all.size) r.parts.forEach((_, i) => { const list = this.store.get(part(r.id, i), []); if (!list.some(m => all.has(m.id))) return; this.store.set(part(r.id, i), list.map(m => { if (!all.has(m.id)) return m; ns.push(m.n); return { id: m.id, n: m.n, t: m.t, from: m.from, to: m.to, kind: m.kind, text: '', gone: true }; })); });
-    if (rows.length) this.audit.blank(rows.map(q => ({ who: q.to, from: Date.parse(q.t) - 2000, to: Date.parse(q.end) + 2000 })), 'Ask a team lead'); if (ns.length) this.onForget?.(r.id, ns);
+    const r = this.side(), rows = this.consults().filter(q => ids.includes(q.id)), all = new Set(rows.flatMap(q => q.ids)); if (all.size) this.takeOut(r, m => all.has(m.id));
+    if (rows.length) this.audit.blank(rows.map(q => ({ who: q.to, from: Date.parse(q.t) - 2000, to: Date.parse(q.end) + 2000 })), 'Ask a team lead');
     this.change(b => { b.rooms.find(x => x.id === r.id).checked = true; }); if (rows.length) this.audit.add({ actor: 'owner', action: 'Questions to a lead removed', target: `${rows.length} from the Group Chat` }); this.emit({ type: 'rooms' }); return rows.length;
   }
   // Update requests: the lines of their history, with the whole prompt where one was handed over.
@@ -203,7 +207,5 @@ class GroupChat {
   }
   // An email from one of the owner's agent inboxes to another one. Email with other people is not agent talk.
   emailed(from, boxes, d) { const own = [...new Set([].concat(d.to || [], d.cc || []).map(a => (/<([^<>]+)>\s*$/.exec(a)?.[1] || a).trim().toLowerCase()))].map(a => boxes.find(b => b.email === a && b.id !== from.id)).filter(Boolean); for (const to of own) this.tell(this.side(), { from: this.inbox(from), to: this.inbox(to), kind: 'email', text: `${d.subject ? d.subject + '\n\n' : ''}${d.text || ''}` }); }
-  // A lesson in the Classroom.
-  taught(agent, m) { const [from, to] = { me: ['you', 'teacher'], teacher: ['teacher', agent], bot: [agent, 'teacher'] }[m.who] || []; if (from) this.tell(this.side(), { from, to, text: m.text, key: 'class-' + m.id, ref: { open: 'classroom/' + agent } }); }
 }
 module.exports = { GroupChat, COLORS, SIDE, PAGE, PART };

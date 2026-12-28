@@ -43,7 +43,7 @@ module.exports.yes = [
   ["Which AI are you using?", /No AI is chosen|AI provider/],
   ["What is the Round Table?", /Round Table/],
   ["How do I start a Round Table?", /Round Table/],
-  ["What is the Classroom for?", /Teacher|learn/i],
+  ["Where do I put my notes for class?", /Notes/],
   ["How do I make a 3D model or animation?", /Blender/],
   ["Which file talks to Blender?", /blender\/(run|studio|install|find)\.cjs/],
   ["How do I call you with my camera?", /video call/i],

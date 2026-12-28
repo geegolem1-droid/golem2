@@ -48,7 +48,7 @@ test('nonsense, a flood and somebody who says nothing are thrown out', async () 
   link.stop();
 });
 test('notes about projects are only used while Golem is open and unlocked', () => {
-  const g = new Golem(path.join(temp(), 'golem.json')); g.setGuide('- Browser: web pages in tabs inside the Golem window.\n- School: Planner, Grades and Classroom.\n  Input schema: {"x":1}');
+  const g = new Golem(path.join(temp(), 'golem.json')); g.setGuide('- Browser: web pages in tabs inside the Golem window.\n- School: Planner, Notes and Grades.\n  Input schema: {"x":1}');
   g.add({ id: 'p1', title: 'Faceoff timer', text: 'A small app that beeps. password: Tiger2027x' }); assert.ok(!g.data.notes[0].text.includes('Tiger'));
   assert.equal(g.closed, true, 'nothing heard from Golem yet'); assert.ok(!g.summary().includes('Faceoff')); assert.match(g.look('faceoff timer app'), /locked or closed/); assert.ok(!g.look('faceoff timer app').includes('beeps')); assert.match(g.look('where are my grades'), /School: Planner/);
   g.came(true); assert.equal(g.closed, true); g.state({ locked: false, pin: true, call: 'High John' }); assert.equal(g.closed, false); assert.match(g.look('faceoff timer app'), /beeps/); assert.match(g.summary(), /Faceoff timer/); assert.equal(g.call, 'High John');

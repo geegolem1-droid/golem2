@@ -39,12 +39,8 @@ const agentOptions = (a, e) => menu(e.currentTarget, [
   !a.builtIn && { label: 'Change', icon: 'edit', run: () => edit(a) },
   !a.builtIn && { label: 'Remove', icon: 'trash', danger: true, run: run(async () => { if (await removeAgent(a)) { state.team = await call('team:get'); emit('team', state.team); } }) }
 ]);
-// Lessons from the Classroom are not thrown away without asking.
 export async function removeAgent(a) {
-  const n = (await call('classroom:list')).agents.find(x => x.id === a.id)?.topics.length || 0, others = state.team.agents.filter(x => x.id !== a.id && !x.outside); let to = '';
-  const pick = n && select('', [['', 'Delete them'], ...others.map(x => [x.id, 'Give them to ' + x.name])], v => { to = v; }, 'Its lessons');
-  if (!await dialog({ title: `Remove ${a.name}?`, body: [h('p', 'Your chats with this agent stay. Its Classroom chat goes.'), n > 0 && h('label.field', `It learned ${plural(n, 'lesson')} in the Classroom. What should happen to them?`, pick)], actions: [{ label: 'Cancel', value: false }, { label: 'Remove', value: true, danger: true }] })) return false;
-  await call('team:remove-agent', { id: a.id, ...(n ? to ? { lessons: 'move', to } : { lessons: 'delete' } : {}) }); return true;
+  if (!await confirmBox(`Remove ${a.name}?`, 'Your chats with this agent stay.', 'Remove', true)) return false; await call('team:remove-agent', { id: a.id }); return true;
 }
 function teamView(root) {
   const sc = scope(), out = h('div'); root.append(page('Agent team', 'Two teams with a lead each, and the staff around them. Write to anyone, or give a lead a project to hand out.', h('div.row', h('button.btn.primary', { onclick: () => newProject() }, icon('plus', 15), 'New project'), h('button.btn', { onclick: edit() }, 'Add an agent')), out));

@@ -80,7 +80,7 @@ module.exports = async ({ google, state, panel, P, mouse, away, mode, text, spee
     need((await g.ask('ask', { text: 'open Chrome' })).error, 'it takes orders'); g.s.destroy();
   });
   await step('A note from Golem is used while Golem is unlocked, and hidden when it is locked or closed', async () => {
-    const g = await golem(), c = inner().computer(); await g.ask('guide', { text: '- School: Planner, Grades and Classroom.' }); await g.ask('golem', { locked: false, pin: true, call: '' }); await g.ask('note', { id: 'p1', title: 'Faceoff timer', text: 'Open Golem, then Creations.' });
+    const g = await golem(), c = inner().computer(); await g.ask('guide', { text: '- School: Planner, Notes and Grades.' }); await g.ask('golem', { locked: false, pin: true, call: '' }); await g.ask('note', { id: 'p1', title: 'Faceoff timer', text: 'Open Golem, then Creations.' });
     c.begin(); need(/Creations/.test((await c.run('golem_info', { question: 'faceoff timer' }, null)).result), 'not found'); await g.ask('golem', { locked: true, pin: true }); need(!/Creations/.test((await c.run('golem_info', { question: 'faceoff timer' }, null)).result), 'shown while locked'); need(/Planner/.test((await c.run('golem_info', { question: 'grades' }, null)).result), 'the guide');
     await g.ask('golem', { locked: false, pin: true }); g.s.destroy(); await sleep(200); need(!/Creations/.test((await c.run('golem_info', { question: 'faceoff timer' }, null)).result), 'shown while Golem is closed');
   });

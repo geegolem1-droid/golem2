@@ -28,7 +28,7 @@ async function everything() {
   for (const a of lockers || []) add('Locker', a.name + '\'s locker', 'group/agents/' + a.id, '', 'locker', { lift: -2 });
   for (const r of rooms?.rooms || []) add('Group chat', r.title, 'group/' + r.id, r.state === 'open' ? 'open' : 'saved', 'group chat room');
   for (const c of made || []) add('Creation', c.title, 'creations/' + c.id, c.kind, 'creation'); for (const f of flows?.flows || []) add('Automation', f.name, 'automations/' + f.id, '', 'automation');
-  for (const j of research?.jobs || []) add('Research', j.question, 'research/' + j.id, '', 'research'); for (const d of notes || []) if (d.status === 'active') add('Note', d.title, 'knowledge/library/' + d.id, 'in Knowledge', 'note document');
+  for (const j of research?.jobs || []) add('Research', j.question, 'research/' + j.id, '', 'research'); for (const d of notes || []) if (d.status === 'active') add('Note', d.title, d.type === 'classnote' ? 'notes/' + d.id : 'knowledge/library/' + d.id, d.type === 'classnote' ? 'in Notes' : 'in Knowledge', 'note document');
   for (const c of colleges?.schools || []) add('College', c.name, 'recruiting/' + c.id, 'in Recruiting', 'college school');
   for (const [id, label] of [...FOLDERS, ...MORE]) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email'); for (const [id, label] of DRIVE) add('Drive', label, 'drive/l/all/files/' + id, 'in Drive', 'google files');
   for (const m of mail?.items || []) add('Email', m.subject || 'No subject', `email/open/${m.account}/${m.threadId}`, 'from ' + clip(String(m.from).replace(/<.*/, '').replace(/"/g, ''), 40), 'mail email ' + m.from, { lift: -3 });

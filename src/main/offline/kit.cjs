@@ -8,6 +8,7 @@ const DAY = ['get_overview', 'add_task', 'change_task'];
 const KITS = [
   [ABOUT, ['look_at_golem_code']],
   [/\b(assignments?|homework|due|quiz|test|exam|canvas|class(es)?|school|teacher|essay|packet|portfolio)\b/i, ['add_assignment', 'finish_assignment', 'look_at_canvas', 'look_at_progress', 'set_progress']],
+  [/\b(class notes?|my notes|notes? (from|for|in|on|about)|wrote down|took notes)\b/i, ['look_at_class_notes', 'search_knowledge']],
   [/\b(rubrics?|grade|graded|instructions)\b/i, ['look_at_rubric', 'look_at_progress']],
   [/\b(algebra|equations?|solve|factor|simplify|polynomials?)\b|[xyz\d)]\s*[=<>+*/^-]\s*-?\d*\s*\(?[xyz]\b|\b\d*[xyz]\)?\s*[=<>+*/^-]\s*[\d(xyz-]/i, ['check_math']],
   [/\b(events?|calendar|meetings?|appointments?|schedule|busy|free (on|at|time))\b/i, ['list_events', 'add_event', 'change_event']],
@@ -40,6 +41,7 @@ const SAY = {
   log_training: 'Log training that is already done.',
   look_back: 'Search everything remembered about the owner: memories, earlier chats, notes, projects.',
   search_knowledge: 'Search the owner\'s saved notes and documents.',
+  look_at_class_notes: 'Find and read the notes the owner took for school, by words, class or day.',
   save_note: 'Save a note or draft for the owner.',
   check_math: 'Works algebra out exactly. Use it before you say an answer.',
   study_timer: 'Start, pause, resume or stop the study timer.',

@@ -70,6 +70,7 @@ function createWindow() {
   win.on('focus', () => core.mind?.breakpoint('You opened Golem')); win.on('closed', () => { win = null; core?.browser?.dispose(); core?.desks?.closeAll(); core?.canvasWeb?.stop('Golem closed.'); core?.canvasWeb?.closeAll(); });
   // When Golem's own page loads again, for example after the lock, the browser waits until its page is back.
   win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) core.browser?.hide(); });
+  win.webContents.once('did-finish-load', () => { core.opened = true; });
   win.webContents.on('render-process-gone', (_e, d) => { core.audit.add({ action: 'The window stopped working and was reopened', outcome: 'failed', detail: d.reason }); if (!quitting && d.reason !== 'clean-exit') setTimeout(() => win?.reload(), 500); });
   win.loadURL(HOME);
 }

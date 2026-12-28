@@ -24,7 +24,7 @@ import { installUpdates } from './updates.js';
 import { installBackground } from './background.js';
 import { installMind } from './mind.js';
 import { installCreations } from './creations.js';
-import { installClassroom } from './classroom.js';
+import { installNotes } from './notes.js';
 import { installRequests } from './requests.js';
 import { installGroupChat } from './groupchat.js';
 import { installTable } from './table.js';
@@ -46,6 +46,6 @@ import './john-memory.js';
 import './john-hands.js';
 export function installFeatures(addView) {
   installVoice(); installSlash(); installLibrary(); installAccounts(); installPeople(); installLogins(); installPhone(); installTexts(); installUpdates(); installKeys();
-  for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installDrive, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installClassroom, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio]) install(addView);
+  for (const install of [installHome, installInbox, installMail, installCalendar, installMessages, installDrive, installTeam, installSchool, installPlanner, installUsage, installResearch, installRecruiting, installComputer, installAutomations, installPlugins, installBackground, installMind, installCreations, installNotes, installRequests, installGroupChat, installTable, installCanvas, installProductivity, installCall, installBrowserPage, installAnansiPage, installStudio]) install(addView);
   loadAccounts(); installSong(); installSounds(); installCopilot(); installOffline(); installMenuUse();
 }

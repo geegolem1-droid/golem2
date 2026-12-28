@@ -32,6 +32,6 @@ function install({ core, on, ui, app }) {
   on('boost:key', s.obj({ provider: s.str({ max: 20 }), key: s.str({ min: 1, max: 400 }) }), keep);
   on('boost:project', s.obj({ id: id(), ...AI }), async v => { await keep(v); team.setAI(v.id, v.provider === 'all' ? null : { provider: v.provider, model: v.model || '' }); return core.boost.describe(); });
   on('boost:models', s.obj({ provider: s.str({ max: 20 }) }), async ({ provider }) => { if (core.ai.offline && provider !== 'ollama') throw new Error('Offline mode is on, so Golem cannot ask which models this one has.'); return core.ai.models(undefined, { provider }); });
-  on('team:save-agent', s.obj({ id: id({ optional: true }), name: s.str({ min: 1, max: 40 }), role: s.str({ min: 1, max: 120 }), instructions: s.str({ min: 1, max: 4000 }) }), v => team.saveAgent(v)); on('team:remove-agent', s.obj({ id: id(), lessons: s.str({ enum: ['delete', 'move'], optional: true }), to: id({ optional: true }) }), v => team.removeAgent(v.id, v));
+  on('team:save-agent', s.obj({ id: id({ optional: true }), name: s.str({ min: 1, max: 40 }), role: s.str({ min: 1, max: 120 }), instructions: s.str({ min: 1, max: 4000 }) }), v => team.saveAgent(v)); on('team:remove-agent', byId, v => team.removeAgent(v.id));
 }
 module.exports = { install };
