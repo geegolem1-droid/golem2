@@ -36,7 +36,7 @@ function messageEl(m, live = false) {
   const el = h('div.msg.golem', { data: { id: m.id } }), who = current.chat?.talk ? m.agent || current.chat.agent || 'orchestrator' : m.agent || current.chat?.agent || 'golem';
   if (current.chat?.talk || m.agent) { const a = agentBy(m.agent || current.chat.agent || 'orchestrator') || { name: m.agent && m.agent !== 'golem' ? 'An agent that was removed' : 'High John', icon: 'orb' }; el.append(h('div.byline', icon(a.icon, 15), a.name)); }
   if (m.steps?.length) el.append(h('div.steps', m.steps.map(s => stepRow(s, who))));
-  if (m.text) el.append(markdown(m.text));
+  if (m.text) el.append(markdown(m.text, live));
   if (m.creations?.length) el.append(h('div.madecards', m.creations.map(state.features.madeCard)));
   if (live && !m.text && !m.steps?.some(s => ['running', 'waiting'].includes(s.status))) el.append(h('div.thinking', loader(who, { size: 28, label: `${agentBy(who)?.name || 'High John'} is working` }), offline() && h('span.muted.small.slowly', 'Thinking on this PC. The first answer takes the longest.')));
   const habit = m.used?.find(u => u.title?.startsWith('Habit: ')); const place = m.by && (m.by.here ? ' · on this PC' : ' · over the internet'); if ((m.model || m.by) && !live) el.append(h('p.muted.small.madeby', (m.model ? `Written with ${m.model}` : m.by.model) + (place || '') + (habit && m.model ? ' · ' + habit.title : '')));

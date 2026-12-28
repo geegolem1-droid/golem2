@@ -73,8 +73,8 @@ function read(answer, count, asked = '') {
   }
   return { groups, loose };
 }
-const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, plain = name => tidy(name.replace(/[`*_~[\]\\]|:\/\//g, ' ')); // in an answer a name is only a name: no bold, no link
-const listed = groups => { const all = groups.map(g => `**${plain(g.name) || 'No name'}** (${g.count})`); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]; };
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, plain = name => tidy(name.replace(/[`*_~[\]\\]|:\/\//g, ' ')); // in an answer a name is only a name: no bold, which is for what the owner has to do, and no link
+const listed = groups => { const all = groups.map(g => `"${plain(g.name) || 'No name'}" (${g.count})`); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]; };
 
 // "Put the guitar tab in Music" and "Take this out of Sport" need no AI when one open tab, and no other, has those words in its name or website and the group is there.
 const PLACE = /(?:^|please,?\s+|you\s+)(?:(?:put|move|add|drag)\s+(.+?)\s+(?:in|to|into|under)|(?:take|remove|move|get|pull)\s+(.+?)\s+(?:out\s+of|from))\s+(?:the\s+|my\s+)?["“']?(.+?)["”']?(?:\s+(?:tab\s*)?group)?(?:,?\s+please)?[.!?]*$/i;
@@ -98,9 +98,9 @@ function tabJob(text, browser, audit) {
     const tabs = g.order(), byAccount = g.by, shown = byAccount ? [] : g.list, whole = WHOLE.test(text) && !shown.some(x => x.name && new RegExp(`(^|\\W)${escape(x.name)}(\\W|$)`, 'i').test(text)); if (tabs.length < 2) return say('You have only one tab open, so there is nothing to sort.');
     // A new name for a group is clear without an AI.
     const to = /\brename\s+(?:the\s+|my\s+)?["“']?(.+?)["”']?(?:\s+(?:tab\s*)?group)?\s+(?:to|as|into)\s+["“']?(.+?)["”']?(?:\s+please)?[.!]*$/i.exec(text), named = to && shown.find(x => x.name.toLowerCase() === to[1].toLowerCase());
-    if (named) { g.arrange({ groups: [{ name: to[2], tabs: tabs.filter(t => t.group === named.id).map(t => t.id) }] }); browser.emit(); return say(`That group is called **${plain(tidy(to[2]))}** now.`); }
+    if (named) { g.arrange({ groups: [{ name: to[2], tabs: tabs.filter(t => t.group === named.id).map(t => t.id) }] }); browser.emit(); return say(`That group is called "${plain(tidy(to[2]))}" now.`); }
     const sure = place(text, tabs, shown, browser.active);
-    if (sure) { const there = (sure.tab.group === sure.group.id) !== sure.out; if (!there) { g.arrange(sure.out ? { groups: [], loose: [sure.tab.id] } : { groups: [{ name: sure.group.name, tabs: [sure.tab.id] }] }); browser.emit(); } const name = plain(sure.group.name); return say(there ? `That tab is ${sure.out ? 'not in' : 'in'} **${name}** already.` : sure.out ? `That tab is out of **${name}** now. It is still open.` : `That tab is in **${name}** now.`); }
+    if (sure) { const there = (sure.tab.group === sure.group.id) !== sure.out; if (!there) { g.arrange(sure.out ? { groups: [], loose: [sure.tab.id] } : { groups: [{ name: sure.group.name, tabs: [sure.tab.id] }] }); browser.emit(); } const name = plain(sure.group.name); return say(there ? `That tab is ${sure.out ? 'not in' : 'in'} "${name}" already.` : sure.out ? `That tab is out of "${name}" now. It is still open.` : `That tab is in "${name}" now.`); }
     const row = { id: newId('s'), action: 'group_tabs', title: 'Sort the tabs', status: 'running', detail: `Looking at the names and websites of ${many(tabs.length, 'tab')}` }; reply.steps.push(row); push();
     const messages = request(text, tabs, shown, browser.active, whole, near); let plan = null;
     for (let i = 0; i < 2 && !plan; i++) { const r = await send(messages, shape(text, tabs, shown, whole)), got = read(r.text, tabs.length, text); if (got.groups.length || got.loose.length) plan = got; else messages.push({ role: 'assistant', content: clip(r.text || 'Nothing', 500) }, { role: 'user', content: near ? 'Answer with the JSON only.' : `Write only ${tabs.length} lines like "1: School", one for each tab: its number, a colon and the name of its group.` }); }

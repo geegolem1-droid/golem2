@@ -1,6 +1,6 @@
 'use strict';
 // Texting and video calls with High John: channels for Systems, Texting and calls, and the tool to text the owner.
-const { s } = require('../core/schema.cjs'), { clip } = require('../core/util.cjs'), { Texts, SHARES, VOICES, CALLED } = require('./texts.cjs'), { Calls } = require('../voice/calls.cjs'), { code } = require('../phone/install.cjs');
+const { s } = require('../core/schema.cjs'), { clip } = require('../core/util.cjs'), { plain } = require('../ai/style.cjs'), { Texts, SHARES, VOICES, CALLED } = require('./texts.cjs'), { Calls } = require('../voice/calls.cjs'), { code } = require('../phone/install.cjs');
 function install({ core, on, ui, app }) {
   const test = !app?.isPackaged && process.env.GOLEM_TEST_TEXTS ? JSON.parse(process.env.GOLEM_TEST_TEXTS) : null, real = core.fetcher || ((...a) => fetch(...a));
   // Automated tests answer for Cloudflare and the worker too.
@@ -17,7 +17,7 @@ function install({ core, on, ui, app }) {
   const think = async (told, q, on, signal, again = false) => {
     if (core.ai.offline) throw new Error('Offline mode is on there, so nothing may leave the computer.'); if (!core.ai.ready()) throw new Error('No AI is chosen there yet, in Systems, AI.'); const mem = core.streams?.settings() || {};
     const { chat, done } = core.chats.send({ text: `${told}\n\n${q}`, isPrivate: true, kept: true, title: 'By text', texted: { ...on, memory: !!mem.away, cloud: !!mem.cloud } }); const stop = () => core.chats.stop(chat.id); signal.addEventListener('abort', stop, { once: true });
-    try { const r = await done; if (r.stopped && !signal.aborted && !again) return await think(told, q, on, signal, true); if (r.error) throw new Error(r.error); if (!r.text || r.stopped) throw new Error(signal.aborted ? 'Stopped' : 'No answer came back.'); const plain = r.text.replace(/\*\*|__|^#+ /gm, '').trim(); return { outside: !!r.outside, text: r.outside ? plain.replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link]') : plain }; }
+    try { const r = await done; if (r.stopped && !signal.aborted && !again) return await think(told, q, on, signal, true); if (r.error) throw new Error(r.error); if (!r.text || r.stopped) throw new Error(signal.aborted ? 'Stopped' : 'No answer came back.'); return { outside: !!r.outside, text: r.outside ? r.text.replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link]') : r.text }; } // chats.cjs took the signs of Markdown out already
     finally { signal.removeEventListener('abort', stop); core.chats.remove(chat.id); }
   };
   texts.answer = (q, on, signal) => think(`${ASKED} Then answer in one to four short plain sentences, with no lists, no Markdown and no links. Say so when you could not see something, and why. You can only look: nothing can be changed, started, sent or approved by text, so never say that something was done.`, q, on, signal);
@@ -40,6 +40,6 @@ function install({ core, on, ui, app }) {
   on('texts:forget', s.obj({ id: s.str({ max: 20, pattern: /^[\w-]+$/ }) }), v => texts.forget(v.id));
   on('texts:unremind', s.obj({ id: s.str({ max: 60, pattern: /^[\w-]+$/ }) }), v => texts.unremind(v.id));
   on('texts:test', s.none(), async () => { await texts.text('This is High John. Text me back and I will answer, also when your computer is off.'); return texts.describe(); });
-  core.actions.add({ id: 'text_me', title: 'Text the owner', about: 'Send the owner one short text message to their own phone. Use it only when the owner asks to be texted something. It can never write to anybody else.', scope: 'mail', level: 1, use: ['chat'], input: s.obj({ text: s.str({ min: 1, max: 1000, description: 'Plain text, short' }) }), summary: i => i.text.slice(0, 120), run: async (i, ctx) => { await texts.text(i.text, { tainted: !!ctx.tainted }); return { note: 'Sent to the owner\'s phone.' }; } });
+  core.actions.add({ id: 'text_me', title: 'Text the owner', about: 'Send the owner one short text message to their own phone. Use it only when the owner asks to be texted something. It can never write to anybody else.', scope: 'mail', level: 1, use: ['chat'], input: s.obj({ text: s.str({ min: 1, max: 1000, description: 'Plain text, short' }) }), summary: i => i.text.slice(0, 120), run: async (i, ctx) => { await texts.text(plain(i.text) || i.text, { tainted: !!ctx.tainted }); return { note: 'Sent to the owner\'s phone.' }; } });
 }
 module.exports = { install };
