@@ -1,3 +1,13 @@
+## New in 9.11
+- **Text Golem and it really happens.** "Add tape to my list for Friday." "Titan: how far are you?" "Start a project: a page for my workouts." While Golem is open, your text runs in Golem itself, with the same agents and tools as in the app.
+- **It asks before it matters.** Reply YES for your lists, and a code for what reaches somebody else. Money, passwords, deleting and the computer itself never work by text.
+- **It tells you when Golem is closed.** High John then answers from his copy, says so, and offers to keep your text until Golem is back.
+- **See and stop everything.** Systems, Texting and calls lists what came from your phone. Text "texting off" to switch it off from anywhere.
+
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Leave **Let my texts do things in Golem** on.
+
+Installing by hand: run `Golem-Setup-9.11.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.10
 - **What your agents make is one press away.** When Titan's team finishes something, its link stands right there: in the chat, in the project, in the Group Chat and at the Round Table.
 - **One page for all of it.** Open **Agents, Creations**. Pages, games, documents, notes, research, email drafts and plans are there, newest first, also the ones from before. Search, or pick a kind, an agent or a project.
@@ -63,6 +73,8 @@ Once after this update: open **Systems, Texting and calls** and press **Set up a
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
+
+
 ## New in 9.6
 - **Google Drive has its own tab.** Press **Drive** on the left and pick **Docs**, **Sheets**, **Slides** or **All files**. Search also finds words inside your files.
 - **Edit right in Golem.** Open a file and press **Edit**. It saves to Google while you type.
@@ -125,6 +137,8 @@ If no **Look through them** shows, there is nothing old to remove. Backups on yo
 - **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
 
 It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 
 ## New in 9.2

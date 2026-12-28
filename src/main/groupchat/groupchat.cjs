@@ -165,7 +165,7 @@ class GroupChat {
   closed(row, detail = '') {
     const ask = this.book().asks[row.id]; if (!ask) return; this.change(b => { delete b.asks[row.id]; }); const said = row.status === 'expired' ? ['golem', 'Nobody answered in time, so this did not happen.'] : detail === 'Stopped' ? ['golem', 'Stopped before there was an answer, so this did not happen.'] : ['you', ['approved', 'used'].includes(row.status) ? 'Yes, do it once.' : 'No.'];
     // With Gid Bot in between, the answer goes to it, and it tells the agent.
-    const far = ask.via && ask.from !== 'gidbot', self = row.by === 'gidbot'; if (!self) this.tell(ask.room, { from: said[0], to: far ? 'gidbot' : ask.from, kind: 'approval', text: `${said[1]}${row.by === 'email' ? ' (by email)' : ''}\n${row.title}`, key: 'answer-' + row.id });
+    const far = ask.via && ask.from !== 'gidbot', self = row.by === 'gidbot'; if (!self) this.tell(ask.room, { from: said[0], to: far ? 'gidbot' : ask.from, kind: 'approval', text: `${said[1]}${row.by === 'email' ? ' (by email)' : row.by === 'text' ? ' (by text)' : ''}\n${row.title}`, key: 'answer-' + row.id });
     if (far) this.tell(ask.room, { from: 'gidbot', to: ask.from, kind: 'approval', text: `${self ? 'Yes, do it once. ' + row.said : said[0] === 'golem' ? said[1] : ['approved', 'used'].includes(row.status) ? 'The owner said yes. Do it once.' : 'The owner said no.'}\n${row.title}`, key: 'passed-' + row.id }); this.crew.closed?.(row);
   }
   // Questions whose time ran out while nobody waited for them, for example after a restart.

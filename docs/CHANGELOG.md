@@ -2,6 +2,23 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.11.0
+
+New
+- Texts do real things. While Golem is open, a text from the owner's phone runs in Golem itself, word for word, in a chat called "By text", with the same agents, tools and rules as in the app. No copy is asked.
+- See what is running, message any agent by name ("Titan: how far are you?"), add to lists and the calendar, start, stop and go on with projects and research, and run a check. A project texts when it is finished or stuck.
+- What asks in Golem asks by text: YES for lists, a code for what reaches further. A plain SMS needs a code before it does anything, because its number can be faked.
+- Systems, Texting and calls has the switch, what may be allowed by text, the most texts in one day with what they used, and a list of everything that came from the phone.
+- When Golem is closed, High John says so and offers to keep the text for up to twelve hours. He never passes off his copy as Golem.
+
+Changed
+- Locking Golem no longer stops work that came by text. Nothing of it shows on the locked screen.
+- The helper online is version 10. Press Set up again once.
+
+Safety
+- Never by text: spending money, security, permissions, keys and passwords, deleting for good, and steps on this computer. Six wrong codes in a day, or the text "texting off", switch it all off, and only the PC can switch it on again.
+- Every text is done once, also when it comes twice, late, or while Golem restarts.
+
 ## 9.10.0
 
 New
@@ -90,6 +107,8 @@ New
 Changed
 - When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
 - A small menu at the right edge of the window no longer reaches past it.
+
+
 
 ## 9.6.0
 

@@ -61,7 +61,7 @@ const CHANNELS = new Set([
   'voice:info', 'voice:mic', 'voice:start', 'voice:stop', 'voice:transcribe',
   'windows:open',
   'requests:approve', 'requests:back', 'requests:cancel', 'requests:drop', 'requests:get', 'requests:lesson-add', 'requests:lesson-remove', 'requests:look', 'requests:mail', 'requests:resend', 'requests:retry', 'requests:send-back', 'requests:setup', 'requests:start', 'requests:versions',
-  'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
+  'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:doing', 'texts:doing-kind', 'texts:doing-most', 'texts:doing-stop', 'texts:doing-clear', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
   'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',
   'song:add', 'song:drop', 'song:get', 'song:move', 'song:pick', 'song:remove', 'song:rename', 'song:set', 'song:step', 'song:unlocked',
   'studio:blend', 'studio:cancel', 'studio:connect', 'studio:frame', 'studio:get', 'studio:make', 'studio:pause', 'studio:pick', 'studio:resume', 'studio:settings', 'studio:site', 'studio:strip',
