@@ -2,7 +2,7 @@
 # run as code. It gets one file with plain numbers and names, made and checked by scene.cjs, builds that scene, and makes pictures, a film
 # or a model from it. It reads and writes only in the folder it is given. Works with Blender 4.2 and later.
 #   blender -b --factory-startup ... --python stage.py -- <what> <folder>
-import json, math, os, sys, threading, time
+import json, math, os, re, sys, threading, time
 import bpy, bmesh
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector, noise
@@ -13,7 +13,7 @@ warnings.simplefilter('ignore', DeprecationWarning)
 RAD = math.pi / 180
 
 
-FINE = 1.0  # how many corners round things get; models for games have fewer
+FINE = 1.0  # how many corners round things get; models for games have fewer, photos more
 
 
 def sides(n):
@@ -105,7 +105,7 @@ def finish(bm, name, smooth=True, angle=38):
 
 
 def rounded(bm, by, segments=4, angle=30):
-    segments = segments if FINE == 1 else 2
+    segments = segments if FINE >= 1 else 2
     if by <= 0:
         return
     edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > angle * RAD]
@@ -142,7 +142,7 @@ def shape_cylinder(p):
 
 def shape_capsule(p):
     r, r2, h = p['r'], p['r2'], p['h']
-    rows = [(r * math.sin(a), -h / 2 - r * math.cos(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE == 1 else 4)] + [(r2 * math.cos(a), h / 2 + r2 * math.sin(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE == 1 else 4)]
+    rows = [(r * math.sin(a), -h / 2 - r * math.cos(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE >= 1 else 4)] + [(r2 * math.cos(a), h / 2 + r2 * math.sin(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE >= 1 else 4)]
     return lathe(rows, sides(32), 'capsule', 60)
 
 
@@ -188,7 +188,7 @@ def smooth_line(points, per, closed=False):
 def shape_lathe(p):
     rows = [(max(0, r), z) for r, z in p['outline']]
     if p['soft'] and len(rows) > 2:
-        rows = [(max(0, v.x), v.y) for v in smooth_line([(r, z, 0) for r, z in rows], 6)]
+        rows = [(max(0, v.x), v.y) for v in smooth_line([(r, z, 0) for r, z in rows], 16 if FINE > 1 else 6)]
     me = lathe(rows, sides(64), 'lathe')
     if p.get('flat'):
         me.transform(Matrix.Diagonal((1, p['flat'], 1, 1)))
@@ -197,7 +197,7 @@ def shape_lathe(p):
 
 def shape_tube(p):
     pts = p['points']
-    line = smooth_line(pts, 8 if FINE == 1 else 4, p['closed']) if p['soft'] else [Vector(q) for q in pts]
+    line = smooth_line(pts, 18 if FINE > 1 else 8 if FINE == 1 else 4, p['closed']) if p['soft'] else [Vector(q) for q in pts]
     r, around, n = p['r'], sides(16), len(line)
     r2 = p.get('r2', r)
     bm = bmesh.new()
@@ -297,13 +297,13 @@ def shape_text(p):
     cu.extrude = max(0.0005, p['depth'] / 2 - r)
     cu.bevel_depth, cu.bevel_resolution = r, 2
     cu.space_line = 0.9
-    cu.resolution_u = 8
+    cu.resolution_u = 16 if FINE > 1 else 8
     return stand_up(curve_mesh(cu, 'text'))
 
 
 def shape_rock(p):
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2 if p['low'] else 5 if FINE == 1 else 3, radius=1)
+    bmesh.ops.create_icosphere(bm, subdivisions=2 if p['low'] else 5 if FINE >= 1 else 3, radius=1)
     s = p['seed'] * 7.13
     for v in bm.verts:
         c = v.co.copy()
@@ -326,7 +326,7 @@ def shape_cloud(p):
     me = finish(bm, 'cloud')
     o = put('cloud-tmp', me)
     mod = o.modifiers.new('r', 'REMESH')
-    mod.mode, mod.voxel_size = 'VOXEL', 0.06 if not p['low'] and FINE == 1 else 0.16
+    mod.mode, mod.voxel_size = 'VOXEL', 0.06 if not p['low'] and FINE >= 1 else 0.16
     sm = o.modifiers.new('s', 'SMOOTH')
     sm.factor, sm.iterations = 0.6, 3 if p['low'] else 10
     dg = bpy.context.evaluated_depsgraph_get()
@@ -371,7 +371,7 @@ def shape_net(p):
             if d.length < 1e-6:
                 continue
             m = Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-            bmesh.ops.create_cone(bm, cap_ends=False, segments=5 if FINE == 1 else 3, radius1=p['r'], radius2=p['r'], depth=d.length, matrix=m)
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=5 if FINE >= 1 else 3, radius1=p['r'], radius2=p['r'], depth=d.length, matrix=m)
     return finish(bm, 'net', angle=80)
 
 
@@ -696,11 +696,11 @@ def ground(kind, tint, spread, fast):
     return o
 
 
-def grass(kind, spread, tint, seed=3):
+def grass(kind, spread, tint, far=11, seed=3):
     """Real blades near the middle: a few tiles of them, laid next to each other in different directions."""
     rng = np.random.default_rng(seed)
     tall, wide, step, count = (0.075, 0.007, 1.0, 5200) if kind == 'grass' else (0.028, 0.006, 1.0, 5200)
-    reach = min(11, max(6, spread * 2.4))
+    reach = min(far, max(6 * far / 11, spread * 2.4))
     a, b = (GROUNDS[kind] if tint is None else (tint, tint))
     mats = [material('Blade', {'kind': 'leaf', 'color': a, 'color2': b, 'pattern': ''}, True), material('Blade 2', {'kind': 'leaf', 'color': '#8ab04c' if tint is None else tint, 'pattern': ''}, True)]
     tiles = []
@@ -740,7 +740,7 @@ def light(plan, box):
         horizon = min((c for c in L['sky'] if c[0] >= -0.05), key=lambda c: abs(c[0]))[1]
         far_away(floor.data.materials[0], horizon, *((near * L['air'][1], near * L['air'][2]) if L.get('air') else (near * 5 + 6, near * 22 + 60))).inputs['Strength'].default_value = L['power']
     if kind in ('grass', 'field') and not plan['fast']:
-        grass(kind, near, g['color'] or L.get('shade'))
+        grass(kind, near, g['color'] or L.get('shade'), 28 if plan.get('photo') else 11)
     if L.get('air') and not plan['fast']:  # water between you and everything
         colour, a, b = L['air']
         for m in bpy.data.materials:
@@ -947,7 +947,7 @@ class Stage:
         s.camera = cam
         cam.rotation_mode = 'QUATERNION'
         d.clip_start, d.clip_end = 0.03, 3000
-        d.sensor_width = 36
+        d.sensor_width = d.sensor_height = 36  # the long side of the picture, also when it stands upright
         d.sensor_fit = 'HORIZONTAL' if plan['size'][0] >= plan['size'][1] else 'VERTICAL'
         wide = plan['size'][0] / plan['size'][1]
         places, turns, lenses, sharp, cuts = [], [], [], [], []
@@ -1036,7 +1036,8 @@ class Stage:
         blur = [x['blur'] for x in plan['shots']]
         if any(blur):
             d.dof.use_dof = True
-            stops = [[x['f0'], 2.4 / x['blur'] if x['blur'] else 128] for x in plan['shots']]
+            wide_open = 1.1 if plan.get('photo') else 2.4  # a photo has time for a really soft background
+            stops = [[x['f0'], wide_open / x['blur'] if x['blur'] else 128] for x in plan['shots']]
             d.dof.aperture_fstop = stops[0][1]
             make = curve_maker(d)
             for path, rows in (('dof.focus_distance', sharp), ('dof.aperture_fstop', stops)):
@@ -1076,6 +1077,14 @@ class Stage:
                     setattr(c, k, v)
                 except (AttributeError, TypeError):
                     pass
+            if self.plan.get('photo'):  # one picture that is looked at for longer than a moment: more light, and nothing smoothed away
+                c.adaptive_threshold, c.sample_clamp_indirect, c.time_limit = 0.04, 8, self.plan['photo']
+                c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 12
+                for k, v in (('denoising_prefilter', 'ACCURATE'), ('denoising_quality', 'HIGH')):
+                    try:
+                        setattr(c, k, v)
+                    except (AttributeError, TypeError):
+                        pass
         r.use_motion_blur = self.plan['motion'] and name != 'eevee'
         r.motion_blur_shutter = 0.4
         r.use_persistent_data = True
@@ -1307,6 +1316,38 @@ def do_stills(plan):
     say('stills', rows=rows)
 
 
+# One finished picture. While it is drawn, Golem hears how far it is.
+def do_photo(plan):
+    global FINE
+    FINE = 2
+    t = time.time()
+    st = ready(plan)
+    say('built', seconds=round(time.time() - t, 2), things=len(st.things))
+    at, last = time.time(), [0]
+
+    def heard(*what):
+        text = ' '.join(x for x in what if isinstance(x, str))
+        m, part = re.search(r'Sample\D{0,3}(\d+)\s*/\s*(\d+)', text), re.search(r'(\d+)\s*/\s*(\d+) Tiles', text)
+        if m and time.time() - last[0] > 0.7:
+            last[0] = time.time()
+            done, of = (int(part[1]), int(part[2])) if part else (0, 1)  # a very large photo is drawn in a few parts, one after the other
+            say('sample', n=round(1000 * (done + int(m[1]) / max(1, int(m[2]))) / of), all=1000)
+    bpy.app.handlers.render_stats.append(heard)
+    path = os.path.join(FOLDER, 'photo.png')
+    shoot(st.scene, plan['frames'], path)
+    bpy.app.handlers.render_stats.clear()
+    say('drawn', seconds=round(time.time() - at, 2))
+    lay_words(plan, [path], [plan['frames']])
+    # A small copy for lists and cards.
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    k = min(1, 960 / max(w, h))
+    img.scale(max(1, round(w * k)), max(1, round(h * k)))
+    img.filepath_raw, img.file_format = os.path.join(FOLDER, 'small.png'), 'PNG'
+    img.save()
+    say('photo', bytes=os.path.getsize(path))
+
+
 def do_frames(plan):
     st = ready(plan)
     N = plan['frames']
@@ -1371,7 +1412,7 @@ def main():
         return
     with open(os.path.join(FOLDER, 'plan.json'), encoding='utf-8') as f:
         plan = json.load(f)
-    {'stills': do_stills, 'frames': do_frames, 'film': do_film, 'model': do_model, 'blend': do_blend, 'speed': do_speed}[what](plan)
+    {'stills': do_stills, 'photo': do_photo, 'frames': do_frames, 'film': do_film, 'model': do_model, 'blend': do_blend, 'speed': do_speed}[what](plan)
     say('done')
 
 

@@ -596,16 +596,20 @@ Good to know:
 - **Offline mode** switches it off.
 - **Disconnect** signs out, removes the program, and gives the agents back what they had.
 
-### The Studio: videos, 3D models and games
+### The Studio: photos, videos, 3D models and games
 
-Your **Animation Agent** in the Development team makes videos, 3D models and games. It works with Blender, a free program that runs on your PC. For videos it can also use Autodesk Maya, if you have it. Golem finds both by itself when they are installed.
+Your **Animation Agent** in the Development team makes photos, videos, 3D models and games. It works with Blender, a free program that runs on your PC. For videos it can also use Autodesk Maya, if you have it. Golem finds both by itself when they are installed.
 
 1. Open **Tools, Studio** and press **Connect Blender**. Golem tries out how fast your PC draws; that happens once. If it says there is no Blender, press **Get Blender, free**, install it and press **Look again**. It needs version 4.2 or newer.
 2. Say what should happen, choose **Video**, **3D model** or **Game**, and press **Make it**. You can also ask in a chat: press **Compose** and pick the Animation Agent, or give Titan a bigger job.
 3. The agent writes the scene, looks at test pictures and puts right what is wrong. Then your film is made in the background, picture by picture, and you see it fill a strip of film.
 4. When it is ready, it plays on the Studio page and you hear about it in the chat. **Save** gives you an MP4.
 
-**Blender or Maya.** When both can be used, Golem asks which one should make your video, in the chat or on the Studio page. Press one. Tick **Always use this one** and it stops asking; **Program for videos** under **How films are made** changes that again. Golem also does not ask when you name one yourself, for example "make it in Maya". Models and games are always made in Blender. The three dots on a video make it again in the other program.
+**Photos.** On the Studio page press **Photo**, pick a shape and a size, and say what should be in it. Your agent looks at one small test picture first. Then the photo comes out bit by bit, next to the chat; that takes minutes, and longer for 4K. Under the finished photo you can give it another shape or size, and save it as a **PNG** (exact) or a **JPG** (smaller, opens everywhere). Click it to look closer. Change it by saying so, for example "make the light warmer". Older versions stay, and the three dots delete it.
+
+A photo here is a 3D picture that Blender draws on your PC. It costs nothing and needs no internet, apart from the AI that writes the scene. It cannot show real people or known characters, and your agent says so when you ask for that. When a very large photo needs more memory than is free, Golem makes it one size smaller and tells you.
+
+**Blender or Maya.** When both can be used, Golem asks which one should make your video, in the chat or on the Studio page. Press one. Tick **Always use this one** and it stops asking; **Program for videos** under **How it is made** changes that again. Golem also does not ask when you name one yourself, for example "make it in Maya". Photos, models and games are always made in Blender. The three dots on a video make it again in the other program.
 
 **To use Maya** you need Autodesk Maya 2022 or newer on this PC and an Autodesk account of your own. Autodesk gives students free access, for school and learning only: nothing you sell or earn money with. Install Maya, open it once, sign in and close it. Then open **Tools, Studio**, go down to **Autodesk Maya** and press **Try Maya**. Golem starts Maya without its window and makes a short test clip. If something is wrong, you see what Maya itself said. Maya draws with your graphics card, and it takes longer to start than Blender.
 
@@ -715,7 +719,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 **Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
 
-**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
+**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's photos, videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 
 ## What Golem may do
 

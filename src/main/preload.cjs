@@ -64,7 +64,7 @@ const CHANNELS = new Set([
   'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:doing', 'texts:doing-kind', 'texts:doing-most', 'texts:doing-stop', 'texts:doing-clear', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
   'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',
   'song:add', 'song:drop', 'song:get', 'song:move', 'song:pick', 'song:remove', 'song:rename', 'song:set', 'song:step', 'song:unlocked',
-  'studio:answer', 'studio:blend', 'studio:cancel', 'studio:connect', 'studio:frame', 'studio:get', 'studio:make', 'studio:maya', 'studio:maya-file', 'studio:maya-look', 'studio:maya-pick', 'studio:maya-site', 'studio:pause', 'studio:pick', 'studio:resume', 'studio:settings', 'studio:site', 'studio:strip',
+  'studio:answer', 'studio:blend', 'studio:cancel', 'studio:connect', 'studio:frame', 'studio:get', 'studio:make', 'studio:maya', 'studio:maya-file', 'studio:maya-look', 'studio:maya-pick', 'studio:maya-site', 'studio:pause', 'studio:photo', 'studio:pick', 'studio:resume', 'studio:settings', 'studio:shape', 'studio:site', 'studio:strip',
   'phone:state', 'phone:set', 'phone:relay', 'phone:relay-remove', 'phone:offer', 'phone:cancel', 'phone:answer', 'phone:shares', 'phone:revoke'
 ]);
 contextBridge.exposeInMainWorld('golem', {

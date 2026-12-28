@@ -25,7 +25,7 @@ const KITS = [
   [/\b(creations?|change it|fix it|make it)\b/i, ['change_creation', 'read_creation', 'list_creations', 'make_creation']],
   [/\b(projects?|(?:your|agent|development|productivity) teams?|apollo|titan|agents?)\b/i, ['check_projects', 'start_project', 'ask_lead', 'search_group_chats']],
   [/\b(round table)\b/i, ['bring_to_round_table', 'look_at_browsers', 'check_projects']], [/\bbrowsing\b|\b(agents?|everybody|everyone|who)\b.*\bon the web\b/i, ['look_at_browsers']],
-  [/\b(blender|maya|3d|animation|render|video|film)\b/i, ['make_3d', 'make_creation']],
+  [/\b(blender|maya|3d|animation|render|video|film|photo)\b/i, ['make_3d', 'make_creation']],
   [/\b(watch|keep an eye|let me know when|tell me when)\b/i, ['start_watch', 'look_at_attention']],
   [/\b(plan|today|tomorrow|week|remind|reminder|task|to-?do|when|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tonight|morning|move|cancel|finish(ed)?|done)\b/i, DAY]
 ];

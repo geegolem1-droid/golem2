@@ -1,3 +1,12 @@
+## New in 9.14
+- **Photos.** Open **Tools, Studio**, press **Photo**, and say what should be in it. Pick a shape, from wide to tall for a phone, and a size up to 4K.
+- **Watch it come out.** A small test picture comes first. The photo gets clearer next to the chat while Blender draws it, which takes minutes.
+- **Change and save.** Say what should be different, or pick another shape or size under the photo. Save it as a PNG or a JPG.
+
+These are 3D pictures, made on your PC with Blender. They cost nothing. They cannot show real people or known characters.
+
+Installing by hand: run `Golem-Setup-9.14.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.13.1
 - **All your AI use in one number.** **Systems, Usage** now starts with one total: Golem, your texts and video calls, Crew and Anansi. You see who sent the requests and which AI answered them.
 - **Crew is in it.** Open **Usage**, press **Count Crew** on Crew's card, then close Crew and start it again. Crew writes down only numbers: no words, no files, no keys. It counts from then on, so what it did before is not in the total.
