@@ -75,7 +75,8 @@
 | Gmail and Google Calendar | Needs you | Your Google project and sign-in. Tested against a pretend Google. |
 | Search bar | Works | Finds settings, tools, plugins, tabs, chats and Windows Settings pages. It matches words, not meaning. A school can block some Windows pages. |
 | Plugins | Needs you | Your sign-in at each service. Installing, making, saving, libraries and signing in were tested end to end with pretend plugins, libraries and services. A live check used the real services without an account. Not tried: what each service does after you sign in, Golem with Claude's real libraries, a file saved by Golem in Claude itself, and the Zapier route. |
-| Google Drive, Docs, Sheets, Slides, Tasks | Needs you | Your Google account. Google's servers answer Golem, but no real account has been connected yet. |
+| Drive tab with Docs, Sheets and Slides | Needs you | Your Google sign-in. Tested against a pretend Google that keeps places and versions like the real one; no real file was opened or changed. Comments, suggestions, sharing, charts and pictures stay on Google's own page. A Doc with suggested changes can only be read. A Sheet shows its first 52 columns and 3000 lines. A school can block its account. |
+| Google Drive, Docs, Sheets, Slides, Tasks for agents | Needs you | Your Google account. Google's servers answer Golem, but no real account has been connected yet. |
 | Google Calendar by API key or secret link | Needs you | Your key or links. Read only. Tested against a pretend Google and with Google's own public holiday calendar. |
 | Canvas | Needs you | The agents' browsers, for all of Golem once you signed in there. The calendar link and the access token are kept and can be switched back on in Systems, Accounts. Canvas emails add announcements and scores. |
 | Turned-in check | Needs you | The agents in Canvas or an access token, or it asks you. Tested with a pretend Canvas, not with a real school yet. |

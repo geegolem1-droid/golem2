@@ -47,4 +47,4 @@
 .status.wake i{background:#ff5a45}
 @media(max-width:1000px){.call-float .tokens,.notch-note{display:none}}
 /* A low window: all nine sections still fit, down to the smallest size. */
-@media(max-height:750px){#rail{gap:5px;padding-bottom:8px}.glass #rail{padding-top:8px}#rail button{gap:1px;font-size:.7rem;line-height:1.15}#rail .pill{height:27px}#rail .pill svg{width:18px;height:18px}}
+@media(max-height:850px){#rail{gap:5px;padding-bottom:8px}.glass #rail{padding-top:8px}#rail button{gap:1px;font-size:.7rem;line-height:1.15}#rail .pill{height:27px}#rail .pill svg{width:18px;height:18px}}

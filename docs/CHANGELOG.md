@@ -9,12 +9,27 @@ New
 - He also knows how Golem is right now: the version, what is switched off, what is not connected, and what did not work in the last seven days.
 - This works in his chat, on a call from Home, by text, and on video calls. Texts and video calls use a copy without anything of yours in it, so they work while the PC is off, and he says from when the copy is. How Golem works in Systems, Texting and calls switches the copy off.
 - Chronos knows the same, in his chat and on video calls.
+- Texts in the owner's own words: text High John "at 7 PM text me: grab your stick" and he texts exactly those words then, once or every day, every weekday or every week. He texts back the words and the time first. The helper cuts them out of the owner's own text, so the AI rewords nothing.
 - A Video call button for Chronos: at the top of his chat, in his menu on Home, and under Agents. It asks whether to call on this computer or on your phone.
 - A new app icon, from the owner's own picture: a gold G on black with a gold and silver frame. It is on the window, the taskbar, the tray, the installer, notifications and the phone page.
 
 Changed
 - When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
 - A small menu at the right edge of the window no longer reaches past it.
+
+## 9.6.0
+
+New
+- A Drive tab: pick Docs, Sheets, Slides or all files. Lists with search inside files, Recent, My Drive, Shared with me, Starred and the Bin, as lines or as pictures, for every connected Google account. Without internet the last list stays.
+- Google Docs open in Golem and can be edited there: words, headings, lists, links, tables. It saves while you type, only the letters that changed, so what others write at the same time stays.
+- Google Sheets with typing, sums, paste, undo, ticks, looks, lines, columns and pages.
+- Google Slides with the words, the speaker notes, new slides, their order, and Present on the whole screen.
+- New files and folders, files from the PC into Drive, rename, star, move, copy, save as Word, Excel, PowerPoint or PDF, and the bin with Undo. Golem never deletes a file for good.
+- Permissions one at a time: looking first, editing at the first press on Edit, and the one for other files only when it is needed.
+- The whole look of the tab stands in one file, `drive.css`, so that it can be given another one.
+
+Fixed
+- A new version of a creation, or a 3D model in the Studio, could stay blank when the PC was busy. It now loads once more by itself.
 
 ## 9.5.0
 

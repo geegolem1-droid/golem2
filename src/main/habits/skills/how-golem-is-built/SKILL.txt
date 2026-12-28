@@ -18,14 +18,15 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
   - `ai`: providers and the chat loop. `agents`: the team and its projects. `classroom`: lessons. `groupchat`: every message between agents, written by the code. `lockers`: what the owner allows each agent. `crew`: Chronos, Eshu and Gid Bot. `home`: the galaxy of agents and the quick call
   - `knowledge`: memory, library, Supermemory. `plugins`: skills and connections. `habits`: these habits
   - `school`: also the agents' browsers for Canvas, which only read. `creations`, `integrations`, `automation`, `proactive`, `phone`, `updates`, `workshop` and more
-  - `offline`: offline mode, with a model on this PC in Ollama
-  - `viewer`: files from emails and Google Drive, Office files too, open in Golem and cut off from it
-- `src/renderer/shell`: the window. It has no internet and no file access. It asks the main part through named channels.
-- `src/main/know`: what High John knows, read from the code itself.
+  - `offline`: offline mode, a model on this PC in Ollama
+  - `drive`: the Drive tab, its look in `drive.css`
+  - `viewer`: files from emails and Google Drive, Office files too, open here, cut off from Golem
+- `src/renderer/shell`: the window, without internet or file access. It asks the main part through named channels.
+- `src/main/know`: what High John knows, read from the code.
 - `src/main/texts`: the helper that runs in the owner's Cloudflare account. It stays old until the owner presses Set up again, so raise its version when it changes and say in the app what is missing until then.
 - An agent knows only what its instructions say. A new tool or connection also needs a line about how it stands now: on, off and where to switch it on, or not answering. "Could not look" and "found nothing" are two answers.
 - `src/phone`: the phone app. `helper`: the small C# program for using the computer.
-- `tests/unit`, `tests/e2e` (the whole app), `tests/windows`. `docs`: notes, change log, status.
+- `tests/unit`, `tests/e2e` (the whole app), `tests/windows`. `docs`: notes.
 
 ## House rules
 1. A new part gets its own folder and plugs in with one line in `src/main/features.cjs` and one in `src/renderer/shell/js/features.js`.

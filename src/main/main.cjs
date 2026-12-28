@@ -55,7 +55,7 @@ function createWindow() {
     titleBarStyle: 'hidden', titleBarOverlay: titleBar,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, spellcheck: false, devTools: !app.isPackaged || core.prefs.get().developer } });
   if (saved.maximized) win.maximize();
-  guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid) });
+  guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid), again: urls => send('made-again', urls) });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   win.on('close', e => {
     if (!win.isMinimized()) core.store.set('window', { ...win.getNormalBounds(), maximized: win.isMaximized() });
@@ -80,7 +80,7 @@ const ui = {
   // The page of a video call opens in the PC's own browser. Golem's browser never gets the camera or the microphone.
   callPage: url => { if (/^https:\/\/golem-john-\w+\.[\w-]+\.workers\.dev\/live#[\w-]{43}\.(john|tutor|chronos)$/.test(url)) shell.openExternal(url); },
   // Links in calendar events: a page in Golem's browser, or in the PC's own one. Both only get http and https.
-  page: url => { if (/^https?:\/\//i.test(url)) core.browser.start(url, { reveal: true }); }, outside: url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); },
+  page: (url, { email = '' } = {}) => { if (/^https?:\/\//i.test(url)) core.browser.start(url, { reveal: true, email }); }, outside: url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); },
   openFolder: () => shell.openPath(core.dir),
   async chooseAnansi() { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Anansi application', extensions: ['exe'] }] }); return r.canceled ? '' : r.filePaths[0]; },
   launchAnansi: executable => shell.openPath(executable),

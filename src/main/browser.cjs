@@ -132,11 +132,11 @@ class GolemBrowser {
   emit() { this.keep(); this.send('browser-state', this.state()); }
   reveal() { if (!this.shown) this.show('browser'); }
   // Opens the browser, or a new tab in it. Links from other parts of Golem come here too.
-  start(url = '', { reveal = false } = {}) {
+  start(url = '', { reveal = false, email = '' } = {}) {
     const target = url && safeURL(url); if (target && this.isFrozen()) throw Object.assign(new Error('Golem is frozen.'), { code: 'frozen' }); // the tabs that are there can be read, and no other page opens
     this.begin();
     if (reveal) this.reveal(); // first, so that there is a window to put the tab in
-    if (target) this.addTab(target); else if (!this.tabs.length) this.addTab(); else this.select(this.active);
+    if (target) { const mine = email && this.book().list.find(a => a.email === email.toLowerCase()); this.addTab(target, mine ? { account: mine.id } : {}); } else if (!this.tabs.length) this.addTab(); else this.select(this.active);
     this.emit();
     return this.state();
   }

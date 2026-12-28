@@ -1,12 +1,27 @@
 ## New in 9.7
 - **Ask High John anything about Golem.** "Where do I turn off the menu sounds?" "Which file does the lock?" "What is switched off right now?" "Why did that check fail?" He looks it up in Golem itself, down to the code, and says so when he does not know. It works in his chat, on a call from Home, by text and on video calls.
 - **Also with the PC off.** By text and on video calls he uses a copy of how Golem works. Nothing of yours is in it, and he says from when it is.
+- **Texts in your own words.** Text High John "at 7 PM text me: grab your stick" and he texts you exactly those words then, once or every day, weekday or week.
 - **Video call Chronos.** The button is at the top of his chat, in his menu on Home, and under Agents. If something is missing, it says what and helps you fix it.
 - **A new icon.** The gold G on black, from your own picture. Windows may show the old one for a while on a pinned shortcut. If it stays, unpin Golem and pin it again.
 
-Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works.
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works, and High John cannot text your own words at a time.
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.6
+- **Google Drive has its own tab.** Press **Drive** on the left and pick **Docs**, **Sheets**, **Slides** or **All files**. Search also finds words inside your files.
+- **Edit right in Golem.** Open a file and press **Edit**. It saves to Google while you type.
+- **Present your Slides** on the whole screen, with your notes beside them while you write.
+- **New** makes a Doc, Sheet, Slides or folder. Drop a file on the page to put it in Drive.
+- **Star, rename, move, copy, save as Word or PDF, bin:** right-click a file. The bin asks first and can be undone.
+- **Fixed:** a 3D model or a creation no longer stays blank when your PC is busy.
+
+If Drive is not connected yet, press **Connect Google Drive** in the tab. The first time you press **Edit**, press **Open Google** once more and leave the boxes ticked. A school can block this for its accounts; then the globe opens Google's own page in Golem's Browser.
+
+Comments, suggestions, sharing and charts stay on Google's own page.
+
+Installing by hand: run `Golem-Setup-9.6.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.5
 - **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
