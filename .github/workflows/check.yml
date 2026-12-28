@@ -3,7 +3,7 @@ on: { push: { branches: ['claude/probe-**'] } }
 permissions: { contents: read }
 jobs:
   probe:
-    strategy: { fail-fast: false, matrix: { set: [covers, life] } }
+    strategy: { fail-fast: false, matrix: { set: [covers, max, life] } }
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
