@@ -40,13 +40,22 @@ const help = () => dialog({ title: 'How the Group Chat works', body: [h('p', 'Ea
 
 // ---- the list on the left ----
 export function groupList(route, link, heading) {
-  const open = data.rooms.filter(r => r.state === 'open' && r.kind !== 'side'), saved = data.rooms.filter(r => r.state !== 'open'), row = r => link('group/' + r.id, r.title, r.kind === 'project' ? 'projects' : 'chats', { n: 0 });
+  const open = data.rooms.filter(r => r.state === 'open' && r.kind !== 'side'), saved = data.rooms.filter(r => r.state !== 'open'), row = r => link('group/' + r.id, r.title, r.kind === 'project' ? 'projects' : 'chats', { key: 'room', many: 'A group chat' });
   return [h('div.makers', h('button.maker', { onclick: fresh }, icon('plus', 20), 'New chat')), heading('Open'), open.length ? open.map(row) : h('p.none', 'No chat is open.'), link('group/' + SIDE, 'Not part of a project', 'inbox'), heading('Agents'), state.team.agents.filter(a => a.dept === 'development').sort((a, b) => b.leads - a.leads).map(a => link('group/agent/' + a.id, a.name, a.icon)), heading('Saved'), link('group/saved', 'All saved chats', 'search'), saved.slice(0, 30).map(row)];
 }
 const fresh = run(async () => { const r = await call('groupchat:new'); await loadGroups(); nav.go('group/' + r.id); });
 const follow = r => run(async () => { const n = await call('groupchat:follow', { id: r.id }); await loadGroups(); nav.go('group/' + n.id); });
 const cancel = r => run(async () => { if (await confirmBox('Cancel this project?', 'Nobody works on it any more. What was done and said is kept, and this chat is saved.', 'Cancel project', true)) await call('team:cancel', { id: r.project }); });
 const remove = r => run(async () => { if (await confirmBox(r.kind === 'side' ? 'Empty this chat?' : 'Delete this chat?', `Everything in "${r.title}" will be gone for good. This does not change any project.`, 'Delete', true)) { await call('groupchat:delete', { id: r.id }); await loadGroups(); nav.go('group/saved'); } });
+
+// ---- old questions that may be from a private chat ----
+// Golem cannot tell for sure where the old ones came from. So the owner looks through them and presses, and nothing goes by itself.
+const oldQuestions = done => run(async () => {
+  const { rows, far } = await call('groupchat:consults'); if (!rows.length) { done(); return; } const picked = new Set(rows.filter(q => !q.from).map(q => q.id)), go = () => { const b = document.querySelector('dialog .modal-actions .danger'); if (b) b.textContent = picked.size ? `Remove ${picked.size}` : 'Keep them all'; };
+  const list = h('div.gc-oldlist', rows.map(q => h('label.check.tall', h('input', { type: 'checkbox', checked: picked.has(q.id), onchange: e => { if (e.target.checked) picked.add(q.id); else picked.delete(q.id); go(); } }), h('span', h('b', `To ${who(q.to).name}, ${stamp(q.t)}`), h('span.gc-oldtext', q.text), q.answer && h('span.gc-oldtext.muted', q.answer), h('span.muted.small', q.from ? `From your chat "${q.from}"` : 'Maybe from a private chat. It can also be from a call, a text or a chat you deleted.')))));
+  const yes = await dialog({ title: 'Questions High John passed on', wide: true, body: [h('p', 'When you asked High John something in a private chat and he passed it to Apollo or Titan, Golem wrote the question and the answer down here. That was a mistake, and it does not happen any more.'), h('p', 'Pick what goes. It is also taken out of the Activity log and out of what High John can look up. This cannot be undone. Backups on this PC keep it until newer ones take their place.'), far && h('p', far === 'here' ? 'A copy went to your Supermemory, for the shared memory of Chronos. Golem deletes what you pick there too.' : 'A copy went to your Supermemory, for the shared memory of Chronos. Supermemory is not connected now, so that copy stays there until you connect it again. You can also delete it on Supermemory\'s own page.'), list], actions: [{ label: 'Not now', value: null }, { label: picked.size ? `Remove ${picked.size}` : 'Keep them all', danger: true, value: () => true }] });
+  if (!yes) return; const n = await call('groupchat:forget', { ids: [...picked] }); toast(n ? `${n === 1 ? 'One question is' : n + ' questions are'} gone.` : 'They all stay.'); done(n);
+})();
 
 // ---- one chat ----
 function room(root, id, at) {
@@ -83,7 +92,8 @@ function room(root, id, at) {
     const send = run(async () => { const text = input.value.trim(), t = target(); if (!text) return; if (!['hermes', 'eshu', 'gidbot'].includes(t) && !state.ai.ready) { needAI(); return; } button.disabled = true; try { await call('groupchat:say', { id, text, to: t }); input.value = ''; input.style.height = 'auto'; if (ahead) await load(); toEnd(); } finally { look(); input.focus(); } });
     const el = h('div.composer', input, h('div.bar', pick, h('span.grow'), button)); emit('composer-group', { el, input, group: true }); look(); setTimeout(() => input.focus(), 30); return h('div.composer-wrap', el, h('div.under', h('span.muted.small', 'Private chats stay private and do not appear here.'), h('button.link.small', { onclick: help }, 'How this works')));
   };
-  root.append(scroller, now, foot); head(); if (!roomBy(id)) return () => sc.end(); load(at === undefined ? undefined : +at).catch(e => toast(e.message, { bad: true }));
+  const old = h('div.gc-old', { hidden: true }, icon('lock', 15), h('span', 'Some older questions here may be from your private chats.'), h('button.btn.sm', { onclick: () => oldQuestions(n => { old.hidden = true; if (n) load().catch(() => {}); }) }, 'Look through them')); if (id === SIDE) call('groupchat:consults').then(l => { old.hidden = !l.rows.length; }).catch(() => {});
+  root.append(scroller, now, old, foot); head(); if (!roomBy(id)) return () => sc.end(); load(at === undefined ? undefined : +at).catch(e => toast(e.message, { bad: true }));
   sc.on('groupchat', d => {
     if (!roomBy(id)) { head(); return; } head(); const rows = (d.added || []).filter(x => x.room === id).map(x => x.message).filter(m => !list.length || m.n > list.at(-1).n); if (!ready || !rows.length || ahead) return;
     if (rows[0].n !== (list.length ? list.at(-1).n + 1 : 0)) { load().catch(() => {}); return; } const stick = stay || atEnd() || rows.some(m => m.from === 'you'), first = !list.length, prev = list.at(-1); list.push(...rows);

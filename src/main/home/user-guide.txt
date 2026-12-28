@@ -47,7 +47,7 @@ The sections sit on the far left. What belongs to the open one is listed next to
 
 - **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
-- **Email** has one inbox with all your email and every message from Golem and your agents. Read, search, write, star and archive, for all accounts together or one at a time. **Approvals** is there too. Files in an email and files shared from Google Drive open right there: see [Files and links in emails](#files-and-links-in-emails).
+- **Email** has one inbox with all your email and every message from Golem and your agents, for all accounts together or one at a time. **Approvals** is there too. See [Email](#email) and [Files and links in emails](#files-and-links-in-emails).
 - **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
 - **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
@@ -65,9 +65,25 @@ Leave the mouse alone for half a minute on the first page of **Chats**, and only
 
 While nobody talks there is nothing at the top edge of the window. The notch comes out a little when you talk to Golem, while Golem works out an answer, and while Golem or an agent talks. Silver bars are your voice, gold bars are theirs, and the red dot means that the microphone is open. The tick is for when you are done, the cross stops it. In a call from **Calls** it also shows how long you have been talking and **End call**. Video calls open in your web browser, so the notch does not show for them.
 
+## Email
+
+What you press here changes the mailbox at Google or AgentMail itself, so your phone shows it too.
+
+- **The list:** tick emails, or point at one, to archive, delete, mark or snooze it. **Undo** shows at the bottom for some seconds; later use the three dots, **Undo the last change**. The rows above the list show only people, school, receipts and so on. **More** on the left has All mail, Spam, Trash and Gmail's tabs, and below it are your labels.
+- **Delete** puts an email in Trash. Gmail empties that after 30 days. Golem never deletes an email for good.
+- **Snooze** takes an email out of the inbox until the time you pick. Golem brings it back, so Golem has to be open then.
+- **Who wrote this?** Press the sender's name. You see the full address, whether Google could confirm that it is really theirs, and your last emails with them. There you can also block them, stop a newsletter, or make a rule.
+- **Pictures:** Golem holds back pictures from the internet, because they tell the sender that you opened the email. Press **Show pictures**, or always show them from that sender.
+- **Search** understands Gmail's words, such as `from:dana has:attachment older_than:1y`. The sliders in the search box fill them in for you.
+- **Write:** press **Compose**. A draft saves itself. After **Send** you have 5 seconds for **Undo**. The time is in **Email settings**. The three dots put the draft into Gmail, or send it later from an AgentMail inbox.
+- **Rules and away reply:** in **Email settings**. The first time, Google asks you to allow "Email rules and away reply" for that account.
+- **Keys:** switch on **Gmail's keyboard shortcuts** in **Email settings**, then press **?** on the list to see them all.
+
+**Only in Gmail itself:** mute a conversation, report phishing, send later from Gmail, and delete for good. Google does not let other apps do these.
+
 ## Files and links in emails
 
-- **Files:** press one under the email to open it. Pictures, PDFs, videos, sound and text show inside Golem. The arrows go to the next file, the arrow down saves it, Esc closes it. Click a picture for its full size. Golem never opens a program; it only saves one after a question.
+- **Files:** press one under the email to open it. Pictures, PDFs, videos, sound, text, and Word, Excel and PowerPoint files show inside Golem. Charts and drawings in an Office file may be left out, and Golem says so. The arrows go to the next file, the arrow down saves it, Esc closes it. Click a picture for its full size. Golem never opens a program; it only saves one after a question.
 - **Google Drive:** press the link or the Drive button. Videos play while they load, Google Docs, Sheets and Slides show as pages, and a folder shows what is in it. The globe opens Google's own page in Golem's Browser, the arrow beside it opens it in your usual browser.
 - **"Golem may not open Drive files yet":** press **Allow Drive files**, then **Open Google**, and leave the box for Drive ticked. Golem may then see all files in that Google Drive and what others shared with you, and it cannot change, delete or share any of them. Without it, email works as before.
 - **"Drive is still switched off in your Google project":** press **Open that page**, press **Enable** at Google, wait a minute, then **Try again**.
@@ -180,7 +196,8 @@ To bring another agent into a chat, press **Loop in** at the top or just say it 
 - Write in the box at the bottom. Pick an agent or type @ and a name. Without a name it goes to Chronos.
 - When a project is finished or cancelled, its chat is saved in the list. You can read, search and delete it. **Follow up** starts a new chat that links to it.
 - **Not part of a project** holds messages that belong to none, such as those with Hermes, update requests and the Classroom.
-- Private chats never appear. Showing messages costs no AI requests.
+- Private chats never appear, and neither does what High John asks Apollo or Titan for one. Versions before 9.3.2 did write such questions into **Not part of a project**. When old ones are there, **Look through them** shows each with its answer, and you choose which ones go.
+- Showing messages costs no AI requests.
 
 ### Round Table
 
@@ -524,6 +541,16 @@ Menus, buttons and switches click like machined metal. There are eight sounds: t
 - **With a song:** they play over it and do not stop it.
 - **When they are silent:** while you talk to Golem or Anansi, while Golem reads aloud, on calls, and while Golem is locked or frozen. After a video call in your web browser it can take a minute or two until they are back.
 
+### Menu use
+
+**Systems, Menu use** shows how many times you opened each tab and each entry of its menu, the most used first, and what you never opened. Use it to decide what should move up, down or away.
+
+- **By tab** shows every tab with its own entries. **All menus** puts every entry in one list.
+- **What counts:** a click, a key, or a result you pick in the search. Going back, Golem's start page and pages that an agent or High John opens do not count.
+- **"With the tab"** means a page came up because you opened its tab, not because you picked it.
+- **Anansi** counts when you click it to start it or to talk.
+- Counting began when you installed this version. It uses no AI, and the numbers stay on this PC.
+
 ## Choose an AI
 
 **Systems, AI provider.** Keys are locked with Windows and never shown again.
@@ -557,7 +584,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 **Systems, Permissions** has one level per area. Everything starts at "read" or lower.
 
 - Changes to your own lists can be undone from the message or the activity log.
-- Sending an email, removing an event and anything else that cannot be taken back always asks, and shows exactly what will happen. No setting turns that off.
+- An email that Golem or an agent wrote, removing an event and anything else that cannot be taken back always asks, and shows exactly what will happen. No setting turns that off. An email that you wrote yourself goes out when you press Send, after a few seconds in which you can take it back.
 - After Golem has read outside text, such as a web page or an email, it asks before any change.
 - **Pause Golem** stops all of it at once.
 - The **Activity log** shows what happened, when and why.
@@ -571,7 +598,7 @@ You do every sign-in yourself, on Google's own page. Never give Golem, or anyone
 3. Follow that page. It makes a free project, switches on what Golem needs and makes a "client" of the type **Desktop app**. Call it Golem.
 4. Copy the **Client ID** and the **Client secret** into the two boxes in Golem and press **Save**.
 5. Tick what Golem may see, press **Open Google**, and allow it in your browser.
-6. For the Email section, do this for each of your accounts in **Systems, Accounts, My own account**. Leave **Labels and read marks** ticked, or Golem cannot star, archive or mark email as read.
+6. For the Email section, do this for each of your accounts in **Systems, Accounts, My own account**. Leave **Labels and read marks** ticked, or Golem cannot star, archive, delete or move email.
 
 Good to know: the details work for the account that made them. For a second account, such as a mailbox of Golem's own, go to **Systems, Accounts**, press **Replace** and repeat the steps signed in to that account. The first one keeps working. A school account may not allow this; the school decides. If Google's one-page setup does not open for you, the longer way still works: make a project in the [Google Cloud console](https://console.cloud.google.com/), switch on the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and the [Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com), choose **External** in [Google Auth Platform](https://console.cloud.google.com/auth/overview) and add your address as a test user, then make a **Desktop app** client under [Clients](https://console.cloud.google.com/auth/clients). Made that way, Google ends each sign-in after 7 days.
 
@@ -638,17 +665,36 @@ A plugin is one package with **skills** (instructions Golem follows), **commands
 
 ## Connect Canvas
 
+- **Let the agents look (shows the most, and what Golem uses):** open **School, Canvas**. Type the address of your school's Canvas, such as yourschool.instructure.com, and press **Sign in to Canvas**. The school's own sign-in page opens in Golem's Browser. Sign in there as always. If you are signed in to Canvas in Golem's Browser already, that counts and no page opens. With a calendar link saved you can also just open Canvas in the **Browser** tab and sign in there. After that the agents start by themselves, and everything in Golem takes its due dates from there.
 - **Calendar link (works at most schools):** in Canvas open Calendar, press **Calendar Feed**, copy the link, and paste it in **Systems, Accounts, Canvas**. Golem then knows assignments and due dates.
 - **Canvas emails:** if your Canvas emails arrive in a mailbox that is connected, Golem reads new, changed and graded assignments from them.
-- **Access token:** only if your school allows it (Canvas, Account, Settings, New access token). Many schools have switched this off. It is the only way for Golem to see what you turned in. Canvas ends a student's token after about 30 days; Golem tells you a few days before. You can keep the calendar link next to it.
+- **Access token:** only if your school allows it (Canvas, Account, Settings, New access token). Many schools have switched this off. Canvas ends a student's token after about 30 days; Golem tells you a few days before. You can keep the calendar link next to it.
 
 Golem only reads. It cannot hand in work, post or message a teacher.
+
+**Which way counts:** once you signed in to Canvas in Golem, only the browser. School, the Calendar page, briefings, checks, High John and all agents read the same list, and the agents keep it up to date: every hour, right before work is due, and when somebody asks and the last look is more than half an hour ago. Your calendar link and token stay saved but are not used. Before that first sign-in they go on as before.
+
+**Go back:** open **Systems, Accounts**, and next to **Where due dates come from** press **Use my link instead**. The same button brings the browser back.
+
+**How old is a date?** The page of an assignment and an event in the calendar say when it was read. While Canvas is signed out, School says on top from when they are, and a date that is older than the others says so itself.
+
+### The agents in Canvas
+
+- **What they read:** classes, assignments, due times, what is turned in, marks, teacher comments, rubrics, files and announcements. They look every hour while Golem runs, and again right before something is due. This uses no AI.
+- **Watch them:** **School, Canvas** shows what each agent has open. Click one to see it large. **Read now** starts a round, **Stop** ends it. Switch a class off to leave it out.
+- **Ask them:** "Tutor bot, what is in this week's algebra module?" Any Apollo agent can open a class page or a file. What it reads then goes to your AI, like the rest of the chat.
+- **They change nothing:** Golem blocks everything a page tries to send while an agent has it open.
+- **Canvas sees it as you:** pages they open count as opened by you, also in what teachers can see. An announcement can show as read. Some schools have rules about programs in Canvas, so ask if you are not sure.
+- **Signing in again:** Canvas ends a sign-in after a while, and often when Golem was closed completely. Golem tells you, and one click opens the page. Until then no new due dates come in, because the calendar link is not used any more. Keep Golem running in the tray to be asked less.
+- **Google says no:** if your school signs in with Google, Google may refuse a sign-in inside another app. Golem does not go round that. It says so, and your calendar link gives the due dates again, right away. Or use another way your school offers.
+- **A class without marks:** your school can hide the Grades page of a class. The agents then open each assignment close to its due time.
+- **Leave:** in the menu at the top right, **Sign out of Canvas** or **Stop using this**.
 
 ## Is it turned in?
 
 - 90 minutes before your quiet hours Golem looks at everything due that night or before 10 AM. One hour before something is due it looks again. It only speaks when something is missing.
-- **With an access token** it reads Canvas right before it speaks. Work you ticked off is checked too.
-- **Without one** it asks you. Press **Turned in** or **Not yet**. After Not yet it asks once more.
+- **With the agents in Canvas, or an access token,** it reads Canvas right before it speaks. Work you ticked off is checked too.
+- **Without** it asks you. Press **Turned in** or **Not yet**. After Not yet it asks once more.
 - "I could not check" means that Canvas did not answer. Look in Canvas yourself then.
 - Work on paper is left out. Work that goes through another site is asked about, because Canvas may not know.
 - Golem has to be running. **School** offers to start it with Windows.
@@ -665,7 +711,7 @@ In the evening before and one hour before, Golem looks whether it is turned in. 
 
 ## Check your work against the rubric
 
-1. Open **School** and press **Rubric** next to an assignment. With a Canvas access token, RubricChaser has kept the rubric since your teacher posted it.
+1. Open **School** and press **Rubric** next to an assignment. When the agents can look in Canvas, RubricChaser has kept the rubric since your teacher posted it.
 2. No rubric there? Press **Paste the rubric** and copy it from the handout or document, one part on each line.
 3. Paste your work, or press **File or photo** for Word, PDF, text or up to four photos. From a Google Doc, select everything, copy it and paste it.
 4. Press **Check it**. GradeBot goes through the rubric line by line and says **Meets**, **Not yet** or **Cannot tell**, with a reason and a hint.
@@ -706,6 +752,7 @@ It needs iOS 16.4 or newer, or a current Chrome on Android. The PC has to be on 
 
 - Golem makes a locked backup every day and before big changes. These open only on this PC, in your Windows account.
 - **Systems, Backups, Export** makes a file with your own passphrase that opens anywhere. Do this now and then and keep it on a USB stick. If Windows is reinstalled, this file is the only way back. Nobody can recover a forgotten passphrase.
+- **A new computer:** export on the old one, install Golem on the new one, and press **Restore from a file** in **Systems, Backups** there. Then add your keys and sign in again.
 - Backups never hold account sign-ins, API keys or phone keys. You add those again.
 
 ## When something is wrong

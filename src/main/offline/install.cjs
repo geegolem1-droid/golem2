@@ -6,7 +6,7 @@ function install({ core, on, ui, app }) {
   if (test?.base) core.ai.here = test.base; if (test && 'program' in test) off.program = () => test.program;
   off.listeners.add(v => { if (!core.sentry.locked) ui.send('offline', v); }); core.chats.online = () => off.online(); core.away = () => !off.online();
   // What a small model need not read about: tools for something that is not connected, or that cannot be reached now.
-  core.chats.idle = name => /^(list|add|change)_events?$/.test(name) ? !core.calendar?.on() : /^(search|read|draft|send|change)_mail$/.test(name) ? !core.mail?.boxes().length || (name !== 'search_mail' && !off.online()) : /^(web_search|read_page|start_research)$/.test(name) ? !off.online() : false;
+  core.chats.idle = name => /^(list|add|change)_events?$/.test(name) ? !core.calendar?.on() : /^(search|read|draft|send|change)_mail$/.test(name) ? !core.mail?.boxes().length || (name !== 'search_mail' && !off.online()) : /^(web_search|read_page|start_research)$/.test(name) ? !off.online() : name === 'look_in_canvas' ? !off.online() || core.canvasWeb?.state().status !== 'in' : false;
   core.chats.open = () => [...core.records.list('plan').filter(t => !['done', 'cancelled'].includes(t.status)).map(t => ({ id: t.id, title: t.title, date: t.date, list: 'plan' })), ...core.records.list('assign').map(a => ({ id: a.id, title: a.title, list: 'assign' }))];
   // A live call and a sample voice run on the internet, so they end here. Texts are told by their own check.
   off.turned = v => { if (v) core.talk?.end('Offline mode is on.'); if (!core.sentry.locked) ui.send('ai', core.ai.describe()); if (!v && core.supermemory?.on) core.supermemory.sync().catch(() => {}); };

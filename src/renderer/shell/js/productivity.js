@@ -32,7 +32,7 @@ export function productivityList(link, heading) {
   const projects = [...state.team.projects].sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
   const chats = projects.map(p => ({ project: p, room: projectRoom(p.id) })).filter(x => x.room && ours(x.project));
   const rows = chats.slice(0, 30).map(({ project, room }) => link(`productivity/chat/${room.id}`, project.title, 'projects', {
-    on: nav.current() === `productivity/chat/${room.id}`
+    key: 'assignment', many: 'An assignment chat', on: nav.current() === `productivity/chat/${room.id}`
   }));
   return [
     link('productivity', 'Assignment chats', 'team', { on: nav.current() === 'productivity' }),

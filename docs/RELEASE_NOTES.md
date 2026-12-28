@@ -2,10 +2,46 @@
 - **Ask High John anything about Golem.** "Where do I turn off the menu sounds?" "Which file does the lock?" "What is switched off right now?" "Why did that check fail?" He looks it up in Golem itself, down to the code, and says so when he does not know. It works in his chat, on a call from Home, by text and on video calls.
 - **Also with the PC off.** By text and on video calls he uses a copy of how Golem works. Nothing of yours is in it, and he says from when it is.
 - **Video call Chronos.** The button is at the top of his chat, in his menu on Home, and under Agents. If something is missing, it says what and helps you fix it.
+- **A new icon.** The gold G on black, from your own picture. Windows may show the old one for a while on a pinned shortcut. If it stays, unpin Golem and pin it again.
 
 Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works.
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.5
+- **The new Email.** It works like Gmail, with your accounts together: tick many at once, archive, delete, move, label, snooze, report spam. Every press really changes your Gmail, and **Undo** takes it back.
+- **See who wrote.** Press the name of a sender for the real address, whether Google could confirm it, and **Block** or **Unsubscribe**.
+- **Emails look the way they were made,** with their pictures when you press **Show pictures**.
+- **A real writing window** with bold, colors, lists, links, files up to 25 MB and your signature. After **Send** you have 5 seconds to take it back.
+- **Word, Excel and PowerPoint files open in Golem.**
+- **Email settings** at the bottom of the menu on the left: labels, rules, away reply and shortcuts.
+
+If delete, archive or star are missing for a Gmail account, open **Systems, Accounts**, press the three dots beside that account, **Change permissions**, and tick **Labels and read marks**. The rules and the away reply ask for one more permission the first time you use them.
+
+Google does not let other apps mute a conversation, report phishing, schedule an email in Gmail or delete for good. Those stay in Gmail itself.
+
+Installing by hand: run `Golem-Setup-9.5.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.4
+- **Your agents read Canvas themselves.** Open **School, Canvas**, type your school's Canvas address and sign in once, on the school's own page. Each Apollo agent then opens your classes in a browser of its own. No access token needed, and Golem never sees your password.
+- **What they bring back.** Exact due times, what is turned in, marks, teacher comments, rubrics, files and announcements. It all goes into School, the calendar and the turned-in check, every hour and again right before something is due. It uses no AI.
+- **All of Golem uses it.** High John, your other agents, School, the calendar, briefings and checks take every due date from there now, and not from your calendar link. If you ask and the last look is a while ago, they look first. Your link stays saved: **Systems, Accounts, Where due dates come from** switches back.
+- **You see how fresh it is.** When Canvas wants a new sign-in, Golem tells you once and shows from when its dates are.
+- **Watch them work.** You see what each agent has open, live. You can also ask Tutor bot or any Apollo agent to look something up in a class, or to open a file.
+- **They only look.** Golem blocks everything a page tries to send: no turning in, no posting, no messages, no quizzes. When Canvas or your school says no, they stop and tell you.
+- **Good to know.** Pages they open count as opened by you, also for teachers. If your school signs in with Google, Google may refuse a sign-in inside Golem. Then it says so, and your calendar link goes on as before.
+- **See what you really use.** **Systems, Menu use** counts how often you open each tab and each entry of its menu, the most used first, and lists what you never open. It starts counting with this version, uses no AI, and stays on your PC.
+
+Installing by hand: run `Golem-Setup-9.4.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.3.3
+- **Easy questions are right in offline mode.** Ask "What is 2 + 2?" or "Who are you?" and you get a real answer. Golem works sums out exactly, and small questions are no longer mixed up with notes about dates and tools.
+
+## New in 9.3.2
+- **Private chats stay private.** When High John passed a question from a private chat to Apollo or Titan, Golem kept the question and the answer. That was a mistake, and it no longer happens.
+- **Take the old ones out.** Open **Agents, Development, Not part of a project** and press **Look through them**. Pick what goes and press **Remove**. Golem takes it out of the Group Chat, the Activity log and what High John can look up, and out of your Supermemory if a copy went there.
+
+If no **Look through them** shows, there is nothing old to remove. Backups on your PC keep the old questions until newer backups take their place.
 
 ## New in 9.3.1
 - **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
@@ -13,8 +49,6 @@ Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not
 - **Test the microphone.** Open **Systems, Voice** and press **Test the microphone**. You see which one Golem uses and whether it hears you. If it fails, **Copy the error** copies the exact words.
 - **Online or Offline, always in sight.** It has a button of its own beside **Active**, and one press switches. It says what it is doing while it switches. If it cannot, it stays online and tells you why right there, with the step that fixes it.
 - **See who answered.** Under every new answer it says which model wrote it, and whether that was on this PC or over the internet.
-
-Installing by hand: run `Golem-Setup-9.3.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.3
 - **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
@@ -24,7 +58,6 @@ Installing by hand: run `Golem-Setup-9.3.1.exe`. Windows warns because it is not
 
 It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
 
-Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.2
 - **Offline mode.** One switch, and Golem thinks with a model on your PC in place of Gemini or any other AI on the internet. It is free, works on a plane or when the internet is down, and nothing you ask leaves the PC. Your chats, agents, projects, Round Table, Crew and Classroom all use it.
@@ -39,7 +72,6 @@ For offline mode: open **Systems, Offline mode**, press **Open the Ollama page**
 
 For Copilot: switch it on for your GitHub account first (with the student plan, in your GitHub Education benefits), then press **Connect GitHub Copilot** and switch it on for CodeBot. Copilot rests while offline mode is on.
 
-Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.1.1
 - **Open files right in Email.** Pictures, PDFs, videos, sound and text open inside Golem. Use the arrows for the next one, and **Save** to keep it.
@@ -47,8 +79,6 @@ Installing by hand: run `Golem-Setup-9.2.0.exe`. Windows warns because it is not
 - **Links work.** Press one to open it in Golem's Browser. Right-click it to copy it or use your usual browser.
 
 The first time, Golem may say that it may not open Drive files yet. Press **Allow Drive files**, then **Open Google**, and leave **See and download all your Google Drive files** ticked. Golem may then see all files in that Google Drive and what others shared with you. It cannot change, delete or share any of them. If you do not press it, email works as before.
-
-Installing by hand: run `Golem-Setup-9.1.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.1
 - **The Studio.** Open **Tools, Studio**, say what should happen, and press **Make it**. Your Animation Agent writes the scene, looks at test pictures, fixes them, and Blender makes the film on your PC. You see it grow picture by picture and it plays right there when it is ready.
@@ -59,21 +89,15 @@ Installing by hand: run `Golem-Setup-9.1.1.exe`. Windows warns because it is not
 
 To start: you need Blender 4.2 or newer, which is free. Open **Tools, Studio** and press **Connect Blender**.
 
-Installing by hand: run `Golem-Setup-9.1.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
-
 ## New in 9.0.1
 - **Menu sounds.** Menus, buttons and switches now click like machined metal. There are eight sounds, from a light tick when the mouse moves over a menu to one for something that worked and one for a mistake.
 - **As loud as you like.** Open **Systems, Menu sounds** to change the volume or switch them off. They play over your song, and stay silent while you talk to Golem or Anansi, on calls, and while Golem is locked or frozen.
-
-Installing by hand: run `Golem-Setup-9.0.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.0
 - **Round Table.** For jobs that need both teams, like planning around your calendar and also research or code. Open **Agents, Round Table**, write the job, and press **Give it to Chronos**. He writes the plan, and Gid Bot checks it, starts it and watches it. You can also just ask Chronos in his chat.
 - **See everybody work.** Every agent at the table has its own browser, and you see all of them live. Click one for a closer look. The agents can look at each other's pages too, but each keeps its own workspace.
 - **Free and on your PC.** The browsers run hidden on your PC. They have none of your sign-ins, only read public pages, and are empty again after each job.
 - **You stay in charge.** One notch on the rim of the table is one AI request, and a job stops at 15, 30 or 60, as you choose. **Stop** ends everybody at once, **Continue** goes on with what is open. Sending, deleting and publishing still ask you first.
-
-Installing by hand: run `Golem-Setup-9.0.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 8.3
 - **Blender integration.** Connect Golem to an optional Blender installation from Systems, Connections, Blender.

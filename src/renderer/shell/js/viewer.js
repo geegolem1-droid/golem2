@@ -2,11 +2,11 @@
 import { h, fill, icon, iconBtn, call, run, toast, size, confirmBox, effects } from './lib.js';
 import { nav, state } from './state.js';
 import { connectGoogle } from './accounts.js';
-const ICONS = { picture: 'image', pdf: 'file', video: 'film', sound: 'speaker', text: 'file' }, ICON_OF = name => ICONS[{ png: 'picture', jpg: 'picture', jpeg: 'picture', gif: 'picture', webp: 'picture', mp4: 'video', mov: 'video', webm: 'video', m4v: 'video', mp3: 'sound', m4a: 'sound', wav: 'sound' }[String(name).split('.').pop().toLowerCase()]] || 'file';
+const ICONS = { picture: 'image', pdf: 'file', video: 'film', sound: 'speaker', text: 'file', word: 'file', sheet: 'grid', slides: 'film' }, ICON_OF = name => ICONS[{ png: 'picture', jpg: 'picture', jpeg: 'picture', gif: 'picture', webp: 'picture', mp4: 'video', mov: 'video', webm: 'video', m4v: 'video', mp3: 'sound', m4a: 'sound', wav: 'sound', docx: 'word', xlsx: 'sheet', csv: 'sheet', pptx: 'slides' }[String(name).split('.').pop().toLowerCase()]] || 'file';
 export const fileIcon = ICON_OF;
 // The addresses of a file or folder in Drive, as src/main/viewer/drive.cjs reads them. Only to know which links open here.
 export const isDrive = url => /^https:\/\/(drive\.google\.com\/(?:[\w./-]*file\/|(?:[\w./-]*\/)?(?:open|uc)\?|drive\/(?:[\w./-]*\/)?folders\/)|docs\.google\.com\/(?:a\/[^/]+\/)?(?:document|spreadsheets|presentation|drawings|file)\/(?:u\/\d+\/)?d\/(?!e\/))/i.test(url || '');
-const closeAll = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
+const closeAll = () => document.querySelectorAll('dialog[open]:not(.writer)').forEach(d => d.close());
 // Opens a link from an email: a Drive file right here, a page in Golem's browser, or outside when the owner wants that.
 export const visit = (url, { outside = false, account = '', ...more } = {}) => run(async () => { if (!outside && isDrive(url)) { openDrive(url, { account, ...more }); return; } closeAll(); const r = await call('mail:go', { url, outside }); if (r.outside) toast('Opened in your usual browser.'); else if (r.drive) openDrive(url, { account, ...more }); })();
 
@@ -34,7 +34,12 @@ function pdf(f, bad, close, account) {
   };
   addEventListener('message', hear); return { el: frame, tools, stop: () => removeEventListener('message', hear) };
 }
-const SHOW = { picture, video: film, sound: film, text: words, pdf };
+// Word, Excel and PowerPoint, as the page Golem made of the file. Its frame has no scripts; links are followed from here.
+function office(f, bad, close, account) {
+  const frame = h('iframe.vw-pdf', { title: f.name }); frame.setAttribute('sandbox', 'allow-same-origin'); frame.src = '/_letter/' + f.page; frame.addEventListener('load', () => { const doc = frame.contentDocument; if (!doc?.body?.childElementCount) { bad('This file cannot be shown.'); return; } doc.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a) { e.preventDefault(); visit(a.getAttribute('href'), { account }); } }); doc.addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); });
+  return { el: h('div.vw-office', f.missing?.length > 0 && h('p.vw-note', `Not shown here: ${f.missing.join(', ')}. Save the file to see everything.`), frame) };
+}
+const SHOW = { office, picture, video: film, sound: film, text: words, pdf };
 
 // ---- the window of the viewer ----
 // list: [{ name, size, get }]. get() brings the opened file, or what stands in the way of it ({ need }).
@@ -58,7 +63,7 @@ export function openFiles(list, start = 0, { account = '', from = '', ask = null
     const mine = ++turn, it = list[n]; clear(); name.textContent = it.name; about.textContent = ''; bar(); fill(stage, h('div.vw-say', h('span.spin'), h('p', it.size > 3e6 ? `Opening ${size(it.size)}` : 'Opening')));
     let f; try { f = await it.get(); } catch (e) { if (mine === turn && d.open) say('warning', 'It did not open', e.message, h('button.btn', { onclick: () => show() }, icon('retry', 16), 'Try again')); return; } if (mine !== turn || !d.open) { if (f?.token) call('view:close', { token: f.token }).catch(() => {}); return; }
     now = f; if (f.name) name.textContent = f.name.replace(/\.pdf$/i, x => f.what ? '' : x); about.textContent = [f.what || (f.size ? size(f.size) : ''), f.long ? minutes(f.long) : '', f.owner ? 'from ' + f.owner : from].filter(Boolean).join(' · ');
-    if (f.need) needs(f); else if (f.folder) folder(f); else if (f.risky) say('warning', 'Golem does not open this', 'This kind of file can start a program. If you do not know who sent it, leave it alone.', h('button.btn', { onclick: save(f) }, icon('download', 16), 'Save it anyway')); else if (!SHOW[f.show]) stuck(f, 'Golem cannot show this kind of file'); else { part = SHOW[f.show](f, text => { if (mine === turn) { part?.stop?.(); part = null; bar(f); stuck(f, text); } }, close, account); fill(stage, part.el); }
+    if (f.need) needs(f); else if (f.folder) folder(f); else if (f.risky) say('warning', 'Golem does not open this', 'This kind of file can start a program. If you do not know who sent it, leave it alone.', h('button.btn', { onclick: save(f) }, icon('download', 16), 'Save it anyway')); else if (!SHOW[f.show]) stuck(f, f.why || 'Golem cannot show this kind of file'); else { part = SHOW[f.show](f, text => { if (mine === turn) { part?.stop?.(); part = null; bar(f); stuck(f, text); } }, close, account); fill(stage, part.el); }
     bar(f);
   }
   const bar = f => fill(tools, part?.tools && [part.tools, h('i.vw-gap')], list.length > 1 && [iconBtn('back', 'File before', () => go(n - 1), n ? '' : 'dim'), h('span.muted.small', `${n + 1} of ${list.length}`), iconBtn('forward', 'Next file', () => go(n + 1), n < list.length - 1 ? '' : 'dim'), h('i.vw-gap')], f?.url && [iconBtn('research', 'Open Google\'s page in Golem\'s browser', () => here(f)), iconBtn('external', 'Open in my usual browser', () => run(() => call('mail:go', { url: f.url, outside: true }))())], f?.token && iconBtn('download', 'Save', save(f)), iconBtn('close', 'Close (Esc)', close));

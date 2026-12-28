@@ -16,7 +16,7 @@ function install({ core, on, ui, app }) {
   const ASKED = 'The owner asks this by text message, away from the computer. Look it up with your tools. When it is about school, grades, the calendar, projects or code and you do not have it in front of you, use ask_lead.';
   const think = async (told, q, on, signal, again = false) => {
     if (core.ai.offline) throw new Error('Offline mode is on there, so nothing may leave the computer.'); if (!core.ai.ready()) throw new Error('No AI is chosen there yet, in Systems, AI.'); const mem = core.streams?.settings() || {};
-    const { chat, done } = core.chats.send({ text: `${told}\n\n${q}`, isPrivate: true, title: 'By text', texted: { ...on, memory: !!mem.away, cloud: !!mem.cloud } }); const stop = () => core.chats.stop(chat.id); signal.addEventListener('abort', stop, { once: true });
+    const { chat, done } = core.chats.send({ text: `${told}\n\n${q}`, isPrivate: true, kept: true, title: 'By text', texted: { ...on, memory: !!mem.away, cloud: !!mem.cloud } }); const stop = () => core.chats.stop(chat.id); signal.addEventListener('abort', stop, { once: true });
     try { const r = await done; if (r.stopped && !signal.aborted && !again) return await think(told, q, on, signal, true); if (r.error) throw new Error(r.error); if (!r.text || r.stopped) throw new Error(signal.aborted ? 'Stopped' : 'No answer came back.'); const plain = r.text.replace(/\*\*|__|^#+ /gm, '').trim(); return { outside: !!r.outside, text: r.outside ? plain.replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link]') : plain }; }
     finally { signal.removeEventListener('abort', stop); core.chats.remove(chat.id); }
   };

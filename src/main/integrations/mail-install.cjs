@@ -1,0 +1,47 @@
+'use strict';
+// The Email page: its channels. Reading folders, opening a conversation, every press of its menus, and the settings of a mailbox.
+const { s, id } = require('../core/schema.cjs'), { MailDesk, DO, PLACE } = require('./mail-desk.cjs'), { Letters } = require('./letter.cjs'), { soft, asHtml, esc, wordsOf } = require('./mail-write.cjs'), { header, files, htmlOf, body, addressOf } = require('./mail.cjs'), { makeFetch } = require('../plugins/net.cjs');
+function install({ core, on, ui, agent, test }) {
+  const { store, audit, mail, google } = core, web = makeFetch(test ? new URL(test).origin : ''), desk = core.mailDesk = new MailDesk({ mail, google, agent, store, audit, notices: core.notices, now: () => core.now() }), letters = core.letters = new Letters({ fetcher: web }); core.addJob?.('Snoozed email', 1, () => desk.wake());
+  const text = (max, o = {}) => s.str({ max, optional: true, ...o }), flag = () => s.bool({ optional: true }), LABEL = { max: 225, pattern: /^[^\n\r]+$/ }, MID = s.str({ min: 1, max: 1000 }), ONE = { account: id(), message: MID }, ITEMS = s.arr(s.obj({ account: id(), threadId: id({ max: 200 }), ids: s.arr(MID, { max: 200, optional: true }), subject: text(1000) }), { min: 1, max: 500 });
+  on('mail:feed', s.obj({ account: id({ optional: true }), folder: s.str({ enum: [...Object.keys(PLACE), 'all', 'snoozed'], optional: true }), label: text(225), query: text(500), feed: text(60), quick: flag() }), async v => v.quick ? { feed: '', more: false, bad: [], rows: desk.quick(v) } : desk.feed(v));
+  on('mail:act', s.obj({ items: ITEMS, do: s.str({ enum: [...Object.keys(DO), 'trash', 'restore', 'label', 'unlabel', 'move'] }), label: s.str({ ...LABEL, optional: true }), from: s.str({ ...LABEL, optional: true }) }), v => { if (['label', 'unlabel', 'move'].includes(v.do) && !v.label) throw new Error('Choose a label.'); return desk.act(v); });
+  on('mail:undo', s.obj({ token: s.str({ min: 10, max: 60 }) }), v => desk.undo(v.token)); on('mail:snooze', s.obj({ items: ITEMS, until: s.str({ min: 10, max: 40 }) }), v => desk.snooze(v));
+  on('mail:labels', s.obj({ account: id() }), ({ account }) => { mail.guard(account); return desk.labels(account); }); on('mail:label-save', s.obj({ account: id(), label: text(225), name: s.str({ min: 1, ...LABEL }), color: text(7, { pattern: /^#[0-9a-f]{6}$/ }) }), ({ account, ...v }) => desk.labelSave(account, v)); on('mail:label-remove', s.obj({ account: id(), label: s.str({ min: 1, max: 225 }) }), v => desk.labelRemove(v.account, v.label));
+
+  // One conversation. Each message that has a design gets a letter, which the page shows in a frame of its own.
+  const letter = (account, m, html, pictures) => {
+    const inside = m.files.filter(f => f.cid && f.id && /^image\//.test(f.type)), l = letters.put({ html, cid: new Map(inside.map((f, i) => [f.cid, i])), pictures, file: async n => { const f = await mail.file({ account, message: m.id, file: inside[n].id }); return { type: /^image\/[\w.+-]+$/.test(f.type) ? f.type : 'image/png', csp: "default-src 'none'; style-src 'unsafe-inline'; sandbox", data: f.data }; } });
+    if (l) for (const f of m.files) if (f.cid && l.used.includes(f.cid)) f.inside = true; return l;
+  };
+  on('mail:open', s.obj({ account: id(), threadId: id({ max: 200 }) }), async ({ account, threadId }) => { const t = await mail.open(account, threadId, undefined, true); const own = desk.isAgent(account) ? [] : (await desk.labels(account, { counts: false }).catch(() => [])).filter(l => l.own && t.messages.some(m => m.labels.includes(l.id))).map(l => l.name); return { ...t, names: own, messages: t.messages.map(({ html, ...m }) => ({ ...m, letter: html ? letter(account, m, html, desk.pictures(addressOf(m.from))) : null })), link: mail.link(account, threadId), email: mail.account(account).email }; });
+  // The owner pressed "Show it" on a sign-in email. It is brought fresh, shown in a frame, and kept nowhere.
+  on('mail:reveal', s.obj({ ...ONE, threadId: id({ max: 200 }) }), async v => { const m = (await mail.open(v.account, v.threadId, undefined, { reveal: v.message })).messages.find(x => x.id === v.message); if (!m) throw new Error('That email is gone.'); audit.add({ actor: 'owner', action: 'A sign-in email was shown', target: addressOf(m.from) }); return letter(v.account, m, m.html || asHtml(m.text), false); });
+  on('mail:letter', s.obj({ token: s.str({ min: 10, max: 60 }), pictures: flag(), close: flag() }), v => { if (v.close) letters.close(v.token); else letters.show(v.token, !!v.pictures); });
+  on('mail:options', s.obj({ always: flag(), from: text(320), on: flag(), keys: flag(), hold: s.num({ int: true, min: 0, max: 30, optional: true }) }), v => desk.setOptions(v)); on('mail:options-get', s.none(), () => desk.options()); on('mail:people', s.none(), () => desk.people());
+  on('mail:sender', s.obj(ONE), v => { mail.guard(v.account); return desk.sender(v); }); on('mail:leave', s.obj({ ...ONE, go: flag() }), v => { mail.guard(v.account); return desk.leave(v, web); });
+  const fileName = (row, end) => `${row.subject.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 120).trim() || 'email'}.${end}`;
+  on('mail:original', s.obj({ ...ONE, save: flag() }), async v => { mail.guard(v.account); const { row, data } = await desk.raw(v.account, v.message); if (v.save) return ui.save(fileName(row, 'eml'), data); if (row.kind === 'security') throw new Error('This looks like a sign-in email. Press Show it, or save the file.'); return { text: data.toString('utf8').slice(0, 600000), size: data.length }; });
+  // Printing goes through a page of its own that holds only the email.
+  on('mail:print', s.obj({ account: id(), threadId: id({ max: 200 }), message: text(1000) }), async v => {
+    const t = await mail.open(v.account, v.threadId, undefined, true), list = t.messages.filter(m => (!v.message || m.id === v.message) && !m.labels.includes('DRAFT')); if (!list.length) throw new Error('There is nothing to print.'); if (list.some(m => m.secret)) throw new Error('Golem does not print sign-in emails.');
+    const all = { files: list.flatMap(m => m.files) }, one = m => `<table width="100%" style="border-bottom:1px solid #999;margin:18px 0 12px"><tr><td><b>${esc(m.from)}</b><br>To: ${esc(m.to)}${m.cc ? '<br>Cc: ' + esc(m.cc) : ''}</td><td align="right" valign="top">${esc(new Date(m.date).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }))}</td></tr></table>${m.html || asHtml(m.text)}${m.files.some(f => !f.inside) ? `<p><i>Files: ${esc(m.files.map(f => f.name).join(', '))}</i></p>` : ''}`, owner = list.find(m => m.html) || list[0];
+    const l = letter(v.account, { ...owner, files: list.length === 1 ? owner.files : all.files.slice(0, 0) }, `<style>body{background:#fff}</style><h2>${esc(list.at(-1).subject)}</h2>${list.map(one).join('')}`, list.every(m => desk.pictures(addressOf(m.from)))); if (!l) throw new Error('This email cannot be printed.'); try { return await ui.print('golem://app/_letter/' + l.token); } finally { letters.close(l.token); }
+  });
+
+  // ---- drafts in Gmail, and the signature ----
+  on('mail:drafts', s.none(), () => desk.drafts()); on('mail:draft-drop', s.obj({ account: id(), draftId: s.str({ min: 1, max: 200 }) }), async v => { await desk.draftDrop(v.account, v.draftId); audit.add({ actor: 'owner', action: 'Gmail draft deleted' }); });
+  on('mail:draft-open', s.obj({ account: id(), draftId: s.str({ min: 1, max: 200 }) }), async v => {
+    const d = await google.api(v.account, 'gmail', '/drafts/' + encodeURIComponent(v.draftId), { query: { format: 'full' } }), m = d.message || {}, list = n => header(m, n).split(',').map(addressOf).filter(a => a.includes('@')), html = soft(htmlOf(m.payload)), kept = [];
+    for (const f of files(m.payload).filter(x => x.id)) { const x = await mail.file({ account: v.account, message: m.id, file: f.id }); kept.push(core.files.add({ name: x.name || f.name, type: x.type, data: x.data })); }
+    return { to: list('to'), cc: list('cc'), bcc: list('bcc'), subject: header(m, 'subject'), text: html ? wordsOf(html) : body(m.payload), html, account: mail.account(v.account).email, threadId: header(m, 'in-reply-to') ? m.threadId : '', files: kept.map(f => f.id), attached: kept, remote: v };
+  });
+  on('mail:signature', s.obj({ account: s.str({ max: 254 }) }), async ({ account }) => { const a = mail.find('mail.draft', account); return a && a.kind !== 'agentmail' ? soft(await desk.signature(a.id)) : ''; });
+
+  // ---- the settings of a mailbox ----
+  on('mail:rules', s.obj({ account: id() }), async ({ account }) => { mail.guard(account); if (desk.isAgent(account)) return { rules: [], away: null, may: false }; return { rules: await desk.rules(account), away: await desk.away(account), may: mail.account(account).caps.includes('mail.rules') }; });
+  on('mail:rule-add', s.obj({ account: id(), from: text(300), to: text(300), subject: text(300), has: text(500), hasnt: text(500), file: flag(), skip: flag(), read: flag(), star: flag(), important: flag(), trash: flag(), safe: flag(), label: text(225), also: flag() }), ({ account, ...v }) => desk.ruleAdd(account, v)); on('mail:rule-remove', s.obj({ account: id(), rule: s.str({ min: 1, max: 200 }) }), v => desk.ruleRemove(v.account, v.rule));
+  on('mail:away', s.obj({ account: id(), on: s.bool(), subject: text(500), text: text(5000, { trim: false }), known: flag(), from: text(40), to: text(40) }), ({ account, ...v }) => desk.setAway(account, v));
+  return desk;
+}
+module.exports = { install };

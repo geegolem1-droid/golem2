@@ -10,6 +10,8 @@ class Audit {
     for (const fn of this.listeners) fn(row);
     return row;
   }
+  // The owner took something out: the words of what was looked up for it go here too. spans: when, and by whom.
+  blank(spans, action) { this.store.update('audit', [], rows => { for (const r of rows) { const t = Date.parse(r.t); if (r.level <= 1 && r.actor === 'chat' && spans.some(s => t >= s.from && t <= s.to && (r.who === s.who || r.action === action))) { r.target = 'Removed by you'; r.detail = ''; } } }); }
   list({ limit = 200, actor, query } = {}) {
     const q = (query || '').toLowerCase();
     return this.store.get('audit', []).filter(r => (!actor || r.actor === actor) && (!q || `${r.action} ${r.target} ${r.detail}`.toLowerCase().includes(q))).slice(0, limit);

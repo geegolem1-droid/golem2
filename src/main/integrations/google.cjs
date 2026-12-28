@@ -7,19 +7,20 @@ const S = 'https://www.googleapis.com/auth/';
 const CAPS = {
   'mail.read': { label: 'Read email', scope: S + 'gmail.readonly', about: 'Search and read messages. Golem cannot change anything with this.' },
   'mail.draft': { label: 'Save drafts', scope: S + 'gmail.compose', about: 'Put drafts in Gmail. Google has no draft-only permission, so this one also covers sending. Golem still asks every time before sending.' },
-  'mail.label': { label: 'Labels and read marks', scope: S + 'gmail.modify', about: 'Add or remove labels. Golem always asks first and cannot delete.' },
+  'mail.label': { label: 'Labels and read marks', scope: S + 'gmail.modify', about: 'Archive, delete to Trash, star, report spam and change labels when you press it. An agent always asks first and cannot delete. Nothing is deleted for good.' },
+  'mail.rules': { label: 'Email rules and away reply', scope: S + 'gmail.settings.basic', about: 'Make and remove filters, block a sender, and set the away reply of this mailbox. Only when you press it.' },
   'calendar.read': { label: 'Read calendars', scope: S + 'calendar.readonly', about: 'See events on calendars this account can see.' },
   'calendar.write': { label: 'Change events', scope: S + 'calendar.events', about: 'Add, move or remove events. Golem always asks first.' },
   'files.read': { label: 'Read files', scope: S + 'drive.readonly', about: 'See all files in this Google Drive and what others shared with it, also Docs, Sheets and Slides. Golem cannot change them with this.' },
   'files.write': { label: 'Change files', scope: [S + 'drive.file', S + 'documents', S + 'spreadsheets', S + 'presentations'], about: 'Make new files and change Docs, Sheets and Slides. Golem always asks first.' },
   'tasks': { label: 'Google Tasks', scope: S + 'tasks', about: 'See your to-do lists, and change them after asking.' }
 };
-const REAL = { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', revoke: 'https://oauth2.googleapis.com/revoke', gmail: 'https://gmail.googleapis.com/gmail/v1/users/me', calendar: 'https://www.googleapis.com/calendar/v3', drive: 'https://www.googleapis.com/drive/v3', who: 'https://openidconnect.googleapis.com/v1/userinfo' }, scopes = c => [].concat(CAPS[c].scope);
+const REAL = { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', revoke: 'https://oauth2.googleapis.com/revoke', gmail: 'https://gmail.googleapis.com/gmail/v1/users/me', gmailUp: 'https://gmail.googleapis.com/upload/gmail/v1/users/me', calendar: 'https://www.googleapis.com/calendar/v3', drive: 'https://www.googleapis.com/drive/v3', who: 'https://openidconnect.googleapis.com/v1/userinfo' }, scopes = c => [].concat(CAPS[c].scope);
 const b64 = b => Buffer.from(b).toString('base64url'), problem = (message, code) => Object.assign(new Error(message), { code });
 const PAGE = (title, text) => `<!doctype html><meta charset="utf-8"><title>Golem</title><body style="font:16px system-ui;background:#1f1e1c;color:#eee;display:grid;place-items:center;height:95vh"><main style="text-align:center"><h1 style="font-weight:500">${title}</h1><p>${text}</p></main>`;
 
 class Google {
-  constructor({ store, vault, audit, fetcher, openLink, base }) { Object.assign(this, { store, vault, audit, openLink }); this.fetch = fetcher || ((...a) => fetch(...a)); this.at = base ? { auth: base + '/auth', token: base + '/token', revoke: base + '/revoke', gmail: base + '/gmail', calendar: base + '/calendar', drive: base + '/drive', who: base + '/userinfo' } : REAL; this.tokens = new Map(); this.refreshing = new Map(); this.flow = null; this.listeners = new Set(); }
+  constructor({ store, vault, audit, fetcher, openLink, base }) { Object.assign(this, { store, vault, audit, openLink }); this.fetch = fetcher || ((...a) => fetch(...a)); this.at = base ? { auth: base + '/auth', token: base + '/token', revoke: base + '/revoke', gmail: base + '/gmail', gmailUp: base + '/upload/gmail', calendar: base + '/calendar', drive: base + '/drive', who: base + '/userinfo' } : REAL; this.tokens = new Map(); this.refreshing = new Map(); this.flow = null; this.listeners = new Set(); }
   emit() { for (const fn of this.listeners) fn(); }
   accounts() { return this.store.get('google', []); }
   account(id) { const a = this.accounts().find(x => x.id === id); if (!a) throw new Error('That account is not connected.'); return a; }
@@ -86,11 +87,11 @@ class Google {
   }
   // raw: the answer itself, for a file. Then only the wait for its start has a limit, because a long video takes as long as it plays.
   // service: gmail, calendar or drive. Tries again when Google is busy, but never repeats something that writes.
-  async api(id, service, path, { method = 'GET', query, body, signal, text = false, raw = false, headers = {} } = {}) {
+  async api(id, service, path, { method = 'GET', query, body, signal, text = false, raw = false, headers = {}, data } = {}) {
     const a = this.account(id); if (a.paused) throw new Error(a.email + ' is paused.'); const url = this.at[service] + path + (query ? '?' + new URLSearchParams(Object.entries(query).flatMap(([k, v]) => v === undefined || v === '' ? [] : Array.isArray(v) ? v.map(x => [k, x]) : [[k, String(v)]])) : ''); let fresh = false;
     for (let i = 0; ; i++) {
-      const token = await this.token(id), late = raw && new AbortController(), limit = late ? late.signal : AbortSignal.timeout(30000), clock = late && setTimeout(() => late.abort(new Error('Google took too long.')), 30000); let r;
-      try { r = await this.fetch(url, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined, signal: signal ? AbortSignal.any([signal, limit]) : limit }); }
+      const token = await this.token(id), late = raw && new AbortController(), limit = late ? late.signal : AbortSignal.timeout(data ? 300000 : 30000), clock = late && setTimeout(() => late.abort(new Error('Google took too long.')), 30000); let r;
+      try { r = await this.fetch(url, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body: data || (body ? JSON.stringify(body) : undefined), signal: signal ? AbortSignal.any([signal, limit]) : limit }); }
       catch (e) { if (signal?.aborted) throw e; if (method === 'GET' && i < 2) { await new Promise(k => setTimeout(k, 600 * 2 ** i)); continue; } throw problem(method === 'GET' ? 'Google could not be reached. Check your internet.' : 'The connection dropped, so check in Google whether it went through before trying again.', 'offline'); } finally { clearTimeout(clock); }
       if (r.ok && a.off?.includes(service)) this.patch(id, { off: (this.account(id).off || []).filter(x => x !== service) });
       if (r.ok) return raw ? r : r.status === 204 ? {} : text ? r.text() : r.json().catch(() => ({})); const j = await r.json().catch(() => ({})), why = j.error?.errors?.[0]?.reason || j.error?.status || '';

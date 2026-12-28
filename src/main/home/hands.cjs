@@ -23,10 +23,10 @@ const NAMES = new Set(TOOLS.map(t => t.name));
 // ---- what needs a yes ----
 // Free beside plain reading: moving around, stopping something, and small things that are seen at once and can be changed back.
 const FREE = new Set(['chats:search', 'mail:search', 'hub:search', 'groupchat:search', 'chats:pin', 'chats:rename', 'browser:back', 'browser:forward', 'browser:reload', 'browser:stop', 'browser:stay', 'browser:tab-select', 'browser:tab-close', 'command:layout', 'command:add-task', 'command:done',
-  'planner:save', 'calendar:look', 'calendar:refresh', 'school:tick', 'school:save', 'school:timer', 'studio:pause', 'studio:resume', 'notices:read', 'groupchat:follow', 'groupchat:new', 'briefing:mark', 'mail:check', 'mail:draft', 'view:close', 'view:drive', 'view:file', 'files:pdf-text', 'usage:refresh', 'updates:check', 'plugins:find', 'plugins:check', 'auto:sample',
+  'planner:save', 'calendar:look', 'calendar:refresh', 'school:tick', 'school:save', 'school:timer', 'studio:pause', 'studio:resume', 'notices:read', 'groupchat:follow', 'groupchat:new', 'briefing:mark', 'mail:check', 'mail:draft', 'mail:undo', 'view:close', 'view:drive', 'view:file', 'files:pdf-text', 'usage:refresh', 'updates:check', 'plugins:find', 'plugins:check', 'auto:sample',
   'voice:info', 'voice:stop', 'chats:stop', 'groupchat:stop', 'research:stop', 'team:stop', 'classroom:stop', 'auto:stop', 'work:stop', 'ai:ask-stop', 'recruit:stop', 'computer:stop', 'computer:pause', 'computer:end']);
 // The owner does these by hand: approval cards, what unlocks Golem, keys and passwords, and what reaches past Golem's own window.
-const NEVER = new Set(['approvals:answer', 'requests:approve', 'sentry:unlock', 'sentry:pin', 'supermemory:key', 'agentmail:key', 'ai:key', 'calendar:key', 'canvas:token', 'canvas:feed', 'usage:key', 'google:client', 'boost:key', 'crew:key', 'crew:password', 'research:key', 'recruit:key', 'updates:key', 'texts:setup', 'hermes:connect',
+const NEVER = new Set(['approvals:answer', 'mail:reveal', 'mail:original', 'requests:approve', 'sentry:unlock', 'sentry:pin', 'supermemory:key', 'agentmail:key', 'ai:key', 'calendar:key', 'canvas:token', 'canvas:feed', 'usage:key', 'google:client', 'boost:key', 'crew:key', 'crew:password', 'research:key', 'recruit:key', 'updates:key', 'texts:setup', 'hermes:connect',
   'phone:relay', 'phone:offer', 'phone:answer', 'backups:export', 'backups:import', 'windows:open', 'app:folder', 'anansi:choose', 'anansi:remove', 'computer:start', 'computer:go', 'computer:resume', 'computer:plan-answer', 'computer:replan', 'computer:tell', 'computer:config',
   // Messages of other people from the owner's iPhone. He can open the page for them, and the window does not tell him what stands on it.
   'messages:close-phone-link', 'messages:drop', 'messages:forget', 'messages:log', 'messages:name', 'messages:pair', 'messages:read', 'messages:retry', 'messages:send', 'messages:set', 'messages:switch']);
@@ -42,7 +42,7 @@ const said = (c, url) => {
 };
 function rule(c, channel, v, at = '') {
   if (NEVER.has(channel)) return 'never'; if (READ.has(channel) || FREE.has(channel)) return 'free';
-  if (channel === 'prefs:set') return Object.keys(v || {}).every(k => LOOKS.has(k)) ? 'free' : 'ask'; if (channel === 'mail:mark') return MARKS.has(v?.do) ? 'free' : 'ask'; if (channel === 'planner:do') return PLAN.has(v?.do) ? 'free' : 'ask';
+  if (channel === 'prefs:set') return Object.keys(v || {}).every(k => LOOKS.has(k)) ? 'free' : 'ask'; if (channel === 'mail:mark' || channel === 'mail:act') return MARKS.has(v?.do) && !(v?.items?.length > 1) ? 'free' : 'ask'; if (channel === 'planner:do') return PLAN.has(v?.do) ? 'free' : 'ask';
   if (channel === 'browser:navigate' || channel === 'browser:tab-new') return !v?.url || !c.tainted || said(c, v.url) ? 'free' : 'ask';
   if (channel === 'app:open') return LINKS.test(at) ? 'free' : 'ask'; return 'ask';
 }
