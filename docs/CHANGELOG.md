@@ -2,6 +2,20 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.3.1
+
+New
+- Online or Offline has a button of its own at the top, beside Active. One press switches, and another press while it switches stops that. A note under it says what is going on, and when it does not work, why, with the step that fixes it.
+- Under each new answer: the model, and whether it ran on this PC or over the internet.
+- Systems, Voice: "Test the microphone" shows the microphone in use, how loud it is, and the exact error when it does not open.
+
+Fixed
+- Every microphone problem used to show the same sentence about Windows' settings. Golem now reads the error and Windows' own switches, and only names a cause it can see.
+- When the microphone does not start, Golem tries again, then without the clean-up of the sound, then another microphone. A no from Windows or from Golem's own lock is not asked again.
+- With Windows' speech (the way offline mode listens), a microphone that GolemControl.exe cannot open is opened by Golem's window, and Windows works out the words from that recording. It stays in memory and on this PC.
+- Offline mode uses a model that is on this PC even when none was chosen. Starting Ollama is measured by the clock, and ends early when Ollama closes itself.
+- A failed switch used to jump to another page with a message that went away. The welcome page went on asking for a provider while offline mode was on.
+
 ## 9.3.0
 
 New

@@ -26,5 +26,10 @@ test('GolemControl on Windows', { timeout: 120000 }, async t => {
     for (const url of ['http://example.com', 'file:///c:/windows/system32/cmd.exe', 'ms-settings:', 'https://a:b@example.com']) await assert.rejects(h.call('open_url', { url }), /https/); await assert.rejects(h.call('open_app', { name: 'C:\\Windows\\System32\\cmd.exe' }), /no app/); await assert.rejects(h.call('run', { command: 'cmd' }), /Unknown/);
     const n = (await h.call('windows')).find(x => /^notepad$/i.test(x.app)); await h.call('focus', { window: n.id }); await assert.rejects(h.call('keys', { keys: 'win+r' }), /cannot press/); await h.call('block', { apps: ['notepad', 'Notepad'] }); await assert.rejects(h.call('type', { text: 'x' }), /does not control/); await h.call('block', { apps: [] });
   });
+  await t.test('speech: the exact error when no microphone opens, and the words in a recording', async () => {
+    try { await h.call('listen', { mode: 'talk' }); console.log('this machine has a microphone'); await h.call('listen_stop'); } catch (e) { console.log(e.message); assert.match(e.message, /^MIC \w+: .+ \(0x[0-9A-F]{8}\)$/); }
+    const wav = path.join(require('node:os').tmpdir(), 'golem-said.wav'); execFileSync('powershell', ['-NoProfile', '-C', `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono'); $s.SetOutputToWaveFile('${wav}', $f); $s.Speak('Please open the calendar and show me the homework for tomorrow.'); $s.Dispose()`], { timeout: 60000 });
+    const at = Date.now(), text = await h.call('hear', { sound: require('node:fs').readFileSync(wav).toString('base64') }, 60000); console.log('heard:', text, Date.now() - at, 'ms'); assert.match(text, /calendar|homework|tomorrow/i); await assert.rejects(h.call('hear', { sound: Buffer.from('no sound').toString('base64') }));
+  });
   await t.test('leaves when Golem closes', async () => { const p = h.proc, gone = new Promise(r => p.once('exit', r)); h.stop(); await gone; try { execFileSync('taskkill', ['/im', 'notepad.exe', '/f']); } catch { /* fine */ } });
 });

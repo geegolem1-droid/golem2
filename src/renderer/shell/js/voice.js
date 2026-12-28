@@ -4,6 +4,7 @@ import { state, on, emit, nav } from './state.js';
 import { addSection, setPref, shortcut } from './settings.js';
 import * as chat from './chat.js';
 import { showNotch, hideNotch, setLevel } from './notch.js';
+import { openMic, micTest, endTest, explain, showMic } from './mic.js';
 const v = { on: false, phase: '', talk: false, engine: '', text: '', level: 0, wake: false }; let mic = null, quiet = 0, ending = false;
 export const voiceState = v;
 const show = () => { drawPill(); emit('voice-state', v); };
@@ -25,22 +26,19 @@ let calmer = 0; const beat = () => { if (v.phase !== 'speaking') return; setLeve
 
 // ---- listening ----
 function wav(chunks) { const n = chunks.reduce((a, c) => a + c.length, 0), b = new ArrayBuffer(44 + n * 2), d = new DataView(b), s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n * 2, true); let o = 44; for (const c of chunks) for (const x of c) { d.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; } return b; }
-async function openMic(onframe) {
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { throw new Error('Golem cannot reach a microphone. Check Windows Settings, Privacy, Microphone.'); }
-  const ctx = new AudioContext(); await ctx.audioWorklet.addModule('js/recorder.js'); const node = new AudioWorkletNode(ctx, 'golem-recorder'); node.port.onmessage = e => onframe(e.data); ctx.createMediaStreamSource(stream).connect(node);
-  return { close() { node.port.onmessage = null; stream.getTracks().forEach(t => t.stop()); ctx.close(); } };
-}
+// Windows' speech opens the microphone with a program of its own. Where that does not work, Golem records and Windows only works out the words.
+let ownWay = false;
 const closeMic = () => { mic?.close(); mic = null; };
 // hands: stop by itself when you go quiet
 export async function listen({ hands = false } = {}) {
-  if (v.on) return; hush(); const info = await call('voice:info'); if (!info.engine) { toast(info.why, { bad: true, action: 'Voice settings', onaction: () => nav.go('settings/voice') }); v.talk = false; show(); return; }
+  if (v.on) return; endTest(); hush(); const info = await call('voice:info'); if (!info.engine) { toast(info.why, { bad: true, action: 'Voice settings', onaction: () => nav.go('settings/voice') }); v.talk = false; show(); return; }
   Object.assign(v, { on: true, phase: 'listening', engine: info.engine, provider: info.provider, text: '', partial: '', level: 0, hands }); ending = false; show();
   try {
-    if (info.engine === 'windows') { await wakeOff(); await call('voice:start', { mode: 'talk' }); if (!v.on) await call('voice:stop'); return; }
+    if (info.engine === 'windows') { await wakeOff(); if (!ownWay) try { await call('voice:start', { mode: 'talk' }); if (!v.on) await call('voice:stop'); return; } catch (e) { if (e.code !== 'mic') throw e; ownWay = true; } if (!v.on) return; v.engine = 'here'; }
     const chunks = []; let heard = 0, silent = 0, floor = 0.01, total = 0;
     mic = await openMic(({ out, level }) => { chunks.push(out); total += out.length; v.level = Math.min(1, level * 8); floor = Math.min(floor * 1.02, Math.max(level, 0.002)); const loud = level > Math.max(0.012, floor * 3); if (loud) { heard++; silent = 0; } else silent++; if (!heard && chunks.length > 12 && hands) total -= chunks.shift().length; pillLevel(); if (total > 16000 * 90 || (hands && heard > 3 && silent > 20) || (hands && !heard && silent > 200)) finish(); });
     v.chunks = chunks; v.heard = () => heard; if (!v.on) closeMic();
-  } catch (e) { closeMic(); Object.assign(v, { on: false, phase: '', talk: false }); show(); toast(e.message, { bad: true }); }
+  } catch (e) { closeMic(); Object.assign(v, { on: false, phase: '', talk: false }); show(); if (e.mic) showMic(e); else toast(e.message, { bad: true }); }
 }
 // Turn over: work out the words and use them.
 export async function finish() {
@@ -72,11 +70,11 @@ export const wakeOffForGood = () => { wakeOff(); setPref({ wakeWord: false }); }
 export function converse() { if (v.talk) { cancel(); return; } v.talk = true; show(); listen({ hands: true }); }
 on('chat', e => { if (v.talk && e.type === 'done' && e.chatId === chat.current.id) { const go = () => { if (v.talk) listen({ hands: true }); }; if (e.message.text) { if (!state.prefs.speakReplies) speak(e.message.text, go); else setTimeout(() => speak(e.message.text, go), 0); barge(); } else go(); } });
 // Speaking over Golem stops it. Needs the echo removal of the browser microphone, so only with the AI engine.
-async function barge() { if (v.engine !== 'ai') return; let loud = 0; try { const m = await openMic(({ level }) => { if (!v.talk || v.phase !== 'speaking') { m.close(); return; } loud = level > 0.05 ? loud + 1 : 0; if (loud > 4) { m.close(); hush(); listen({ hands: true }); } }); } catch { /* the button still works */ } }
+async function barge() { if (v.engine !== 'ai') return; let loud = 0; try { const m = await openMic(({ level }) => { if (!v.talk || v.phase !== 'speaking') { m.close(); return; } loud = level > 0.05 ? loud + 1 : 0; if (loud > 4) { m.close(); hush(); listen({ hands: true }); } }, { quietly: true }); } catch { /* the button still works */ } }
 // Things that need a yes are read out, but only a click can allow them.
 let told = ''; on('approvals', list => { const a = list[0]; if (a && a.id !== told && (v.talk || state.prefs.speakReplies)) { told = a.id; speak(`I need your OK. ${a.summary}. Press Allow if that is right.`, null, 'Golem'); } });
 on('frozen', cold => { if (!cold) { wakeOn(); return; } v.wake = false; if (v.on || v.talk || v.phase) cancel(); else show(); });
-async function wakeOn() { if (state.sentry?.frozen || !state.prefs.wakeWord || v.wake || v.on || v.talk) return; try { await call('voice:start', { mode: 'wake' }); v.wake = true; } catch (e) { toast(e.message, { bad: true }); setPref({ wakeWord: false }); } show(); }
+async function wakeOn() { if (state.sentry?.frozen || !state.prefs.wakeWord || v.wake || v.on || v.talk) return; try { await call('voice:start', { mode: 'wake' }); v.wake = true; } catch (e) { if (e.code === 'mic') showMic(await explain(Object.assign(e, { helper: true }))); else toast(e.message, { bad: true }); setPref({ wakeWord: false }); } show(); }
 async function wakeOff() { if (!v.wake) return; v.wake = false; await call('voice:stop'); show(); }
 
 // ---- what you see ----
@@ -103,7 +101,7 @@ export function installVoice() {
   addEventListener('keydown', e => { if (e.key === 'Escape' && (v.on || v.phase === 'speaking')) cancel(); });
   addSection('voice', 'Voice', 'mic', root => {
     const p = state.prefs, about = h('p.muted.small'), all = voices(); call('voice:info').then(i => { about.textContent = i.engine === 'ai' ? `Right now your recordings go to ${i.provider} to be turned into text. They are not saved by Golem.` : i.engine === 'windows' ? 'Right now Windows turns your speech into text on this PC. Nothing is sent anywhere.' : i.why; });
-    root.append(h('section.group', h('h2', 'Talking'), about, row('What turns speech into text', 'Windows stays on this PC but makes more mistakes. An AI provider is more accurate.', select(p.voiceEngine, [['auto', 'Best available'], ['windows', 'Windows, on this PC'], ['ai', 'My AI provider']], x => setPref({ voiceEngine: x }).then(() => nav.go('settings/voice')), 'Speech to text')), row('Microphone button', '', select(p.voiceMode, [['hold', 'Hold to talk'], ['toggle', 'Press once, stops when you go quiet']], x => setPref({ voiceMode: x }), 'Microphone button')), row('Talk shortcut', 'Works from any app. Press, speak, and stop when you are done.', shortcut('pushToTalk')), row('Send what I say straight away', 'Off puts the words in the message box so you can check them', toggle(p.voiceSend, x => setPref({ voiceSend: x }), 'Send straight away'))),
+    root.append(h('section.group', h('h2', 'Talking'), about, micTest({ busy: () => v.on || v.talk || state.onCall, rest: wakeOff, back: wakeOn }), row('What turns speech into text', 'Windows stays on this PC but makes more mistakes. An AI provider is more accurate.', select(p.voiceEngine, [['auto', 'Best available'], ['windows', 'Windows, on this PC'], ['ai', 'My AI provider']], x => setPref({ voiceEngine: x }).then(() => nav.go('settings/voice')), 'Speech to text')), row('Microphone button', '', select(p.voiceMode, [['hold', 'Hold to talk'], ['toggle', 'Press once, stops when you go quiet']], x => setPref({ voiceMode: x }), 'Microphone button')), row('Talk shortcut', 'Works from any app. Press, speak, and stop when you are done.', shortcut('pushToTalk')), row('Send what I say straight away', 'Off puts the words in the message box so you can check them', toggle(p.voiceSend, x => setPref({ voiceSend: x }), 'Send straight away'))),
       h('section.group', h('h2', 'Golem\'s voice'), row('Read replies aloud', '', toggle(p.speakReplies, x => { setPref({ speakReplies: x }); if (!x) hush(); }, 'Read replies aloud')), row('Voice', all.length ? '' : 'Windows has no voices installed', h('div.row', select(p.voice || all[0]?.voiceURI || '', all.map(x => [x.voiceURI, `${x.name} (${x.lang})`]), x => setPref({ voice: x }), 'Voice'), h('button.btn.sm', { onclick: () => speak(`Right then, ${state.prefs.nick}. This is how I sound.`, null, 'Golem') }, 'Try it'))), row('Speed', '', select(String(p.voiceRate), [['0.8', 'Slower'], ['1', 'Normal'], ['1.2', 'Faster'], ['1.4', 'Much faster']], x => setPref({ voiceRate: +x }), 'Speed'))),
       h('section.group', h('h2', 'Hey Golem (experimental)'), row('Listen for "Hey Golem"', 'Keeps the microphone open while Golem runs, and shows that at the top of the window. Windows listens for those words on this PC and nothing is recorded. It has not been proven on many PCs, so it may miss you or wake by mistake.', toggle(p.wakeWord, async x => { await setPref({ wakeWord: x }); if (x) wakeOn(); else wakeOff(); }, 'Wake word'))));
   }, 'permissions');
