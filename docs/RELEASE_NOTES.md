@@ -1,3 +1,12 @@
+## New in 9.10
+- **What your agents make is one press away.** When Titan's team finishes something, its link stands right there: in the chat, in the project, in the Group Chat and at the Round Table.
+- **One page for all of it.** Open **Agents, Creations**. Pages, games, documents, notes, research, email drafts and plans are there, newest first, also the ones from before. Search, or pick a kind, an agent or a project.
+- **The way back.** Each line shows the chat or project it came from. Press it to go there.
+
+Creations is no longer in the Chats menu. It is under **Agents** now.
+
+Installing by hand: run `Golem-Setup-9.10.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.9.2
 - **Your agents repair code for real.** When a change does not save, Golem asks again with the reason, and then for the whole page. The real error always goes along, with the right line.
 - **No made-up "it is fixed".** Golem tests the page itself. When a test fails, the result starts with "NOT WORKING YET".

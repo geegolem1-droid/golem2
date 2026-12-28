@@ -115,10 +115,10 @@ class Threads {
   sync(run, reply) {
     const { th } = run; if (reply.used?.length && (!run.read || run.read.used.length !== reply.used.length)) { const used = reply.used.map(u => ({ kind: u.kind, title: clean(u.title, 200) })).slice(0, 40); if (run.read) { run.read.used = used; this.touch(th, run.read); } else { run.read = this.add(th, 'read', { used }); const i = th.steps.indexOf(run.read), first = th.steps.findIndex((s, n) => n >= run.base && s.kind === 'think'); if (first >= 0 && first < i) { th.steps.splice(i, 1); th.steps.splice(first, 0, run.read); } } }
     for (const r of reply.steps || []) {
-      let s = run.rows.get(r.id); if (!s) { s = this.add(th, 'tool', { action: r.action, title: clip(r.title, 120), status: r.status }); run.rows.set(r.id, s); } const before = JSON.stringify([s.status, s.detail, s.approvalId, s.creation, s.checks, s.warning]), detail = clean(r.detail || '', 300);
+      let s = run.rows.get(r.id); if (!s) { s = this.add(th, 'tool', { action: r.action, title: clip(r.title, 120), status: r.status }); run.rows.set(r.id, s); } const before = JSON.stringify([s.status, s.detail, s.approvalId, s.creation, s.made, s.checks, s.warning]), detail = clean(r.detail || '', 300);
       // The steps on the way of something that takes long, such as Hermes at work.
       if (detail && s.detail && detail !== s.detail && s.status === 'running') s.trail = [...(s.trail || []), s.detail].slice(-TRAIL);
-      Object.assign(s, { status: r.status, detail, title: clip(r.title, 120) }); if (r.approvalId) s.approvalId = r.approvalId; else delete s.approvalId; for (const k of ['sources', 'warning', 'creation', 'checks', 'open', 'undo']) if (r[k] !== undefined) s[k] = r[k]; if (!['running', 'waiting'].includes(r.status) && !s.ms) s.ms = Math.max(0, this.now() - Date.parse(s.t)); if (before !== JSON.stringify([s.status, s.detail, s.approvalId, s.creation, s.checks, s.warning])) this.touch(th, s);
+      Object.assign(s, { status: r.status, detail, title: clip(r.title, 120) }); if (r.approvalId) s.approvalId = r.approvalId; else delete s.approvalId; for (const k of ['sources', 'warning', 'creation', 'made', 'checks', 'open', 'undo']) if (r[k] !== undefined) s[k] = r[k]; if (!['running', 'waiting'].includes(r.status) && !s.ms) s.ms = Math.max(0, this.now() - Date.parse(s.t)); if (before !== JSON.stringify([s.status, s.detail, s.approvalId, s.creation, s.made, s.checks, s.warning])) this.touch(th, s);
     }
     if (run.think && !run.think.writing && reply.text && reply.text.length > (run.wrote || 0)) { run.think.writing = true; this.touch(th, run.think); } if (!run.think) run.wrote = (reply.text || '').length;
   }
@@ -127,7 +127,7 @@ class Threads {
     if (e.type === 'done') {
       const m = e.message, { th } = run; this.sync(run, m); if (run.think) this.asked(run, null); run.over = true;
       let { text } = m; for (const t of run.said || []) if (text.startsWith(t)) text = text.slice(t.length).trim(); // what it said on the way is in the thread already
-      if (text || m.text) this.add(th, 'answer', { text: clean(text || m.text, SAID), ...(m.creations?.length ? { made: m.creations } : {}), ...(m.outside ? { outside: true } : {}) }); if (m.note) this.add(th, 'note', { text: clean(m.note, 400) }); if (m.error || m.stopped) this.add(th, 'note', { bad: !!m.error, text: m.error ? clean(m.error, 600) : 'It was stopped here.' }); run.state = m.error ? 'failed' : m.stopped ? 'stopped' : 'done';
+      if (text || m.text) this.add(th, 'answer', { text: clean(text || m.text, SAID), ...(m.creations?.length || m.made?.length ? { made: [...(m.creations || []), ...(m.made || [])] } : {}), ...(m.outside ? { outside: true } : {}) }); if (m.note) this.add(th, 'note', { text: clean(m.note, 400) }); if (m.error || m.stopped) this.add(th, 'note', { bad: !!m.error, text: m.error ? clean(m.error, 600) : 'It was stopped here.' }); run.state = m.error ? 'failed' : m.stopped ? 'stopped' : 'done';
     }
     if (e.type === 'end') {
       this.runs.delete(e.chatId); const { th } = run, late = run.state === 'done' ? th.steps.filter(s => s.wait) : []; this.end(th, run.state || 'stopped'); if (th.project && this.team.settings(th.project).table && !this.team.table?.steps.has(th.task)) this.team.table?.desks.close(th.who);

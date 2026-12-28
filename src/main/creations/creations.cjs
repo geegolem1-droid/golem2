@@ -24,7 +24,7 @@ function blocks(text) {
 const alike = (a, b) => { const x = new Set(a.split('\n').map(l => l.trim()).filter(Boolean)), y = b.split('\n').map(l => l.trim()).filter(Boolean); return y.length ? y.filter(l => x.has(l)).length / Math.max(y.length, x.size) : 0; };
 
 class Creations {
-  constructor({ store, audit, now = () => new Date() }) { Object.assign(this, { store, audit, now }); this.secret = new Map(); this.listeners = new Set(); this.studio = null; }
+  constructor({ store, audit, now = () => new Date() }) { Object.assign(this, { store, audit, now }); this.secret = new Map(); this.listeners = new Set(); this.studio = null; this.kept = null; }
   emit() { for (const fn of this.listeners) fn(); }
   row({ versions, ...c }) { return { ...c, count: versions.length, version: versions.at(-1).n, size: versions.at(-1).text.length }; }
   list({ hidden = false } = {}) { return [...(hidden ? [...this.secret.values()].map(c => this.row(c)) : []), ...this.store.get('creations', [])].sort((a, b) => b.updated.localeCompare(a.updated)); }
@@ -33,7 +33,7 @@ class Creations {
   at(id, n = 0) { const c = this.get(id), v = n ? c.versions.find(x => x.n === n) : c.versions.at(-1); if (!v) throw new Error('That version is not kept any more.'); return { ...this.row(c), version: v.n, text: v.text, ...(c.files?.[v.n] ? { file: c.files[v.n] } : {}) }; }
   put(c) {
     if (this.secret.has(c.id) || c.hidden) { this.secret.set(c.id, c); this.emit(); return c; }
-    this.store.set('creation-' + c.id, c); this.store.update('creations', [], rows => { const i = rows.findIndex(x => x.id === c.id), row = this.row(c); if (i < 0) rows.push(row); else rows[i] = row; }); this.emit(); return c;
+    this.store.set('creation-' + c.id, c); this.store.update('creations', [], rows => { const i = rows.findIndex(x => x.id === c.id), row = this.row(c); if (i < 0) rows.push(row); else rows[i] = row; }); this.kept?.(c); this.emit(); return c;
   }
   // Gives the text back as it is kept: a scene is checked and set out line by line.
   check(kind, text) {

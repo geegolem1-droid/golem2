@@ -42,6 +42,7 @@
 | Classroom | Works, needs an AI key | Tested with a pretend AI and a pretend Supermemory. Not tried with a real AI yet. A lesson uses 3 to 6 AI requests, "Prove it" about 22. |
 | Other AIs as the Teacher | Works, each needs its own key | Tested with pretend services. No real key of Claude, ChatGPT, Grok, DeepSeek, Groq or OpenRouter was tried. |
 | Creations | Works, needs an AI key | Documents, code, web pages and SVG pictures with versions, like Claude's artifacts. Tested with a pretend AI. React components and Mermaid diagrams have no preview, and a page has no internet. |
+| Links to everything the agents made | Works | One list, shown as links in chats, projects, the Group Chat and the Round Table, and as the page Agents, Creations. Tested with a pretend AI team. Things made in a connected app show only when the app gives back a web address. |
 | Creation boost and AI per project | Works, needs an AI key | Tested with pretend services, among them Google's answers at a used up limit. No real key was tried. The names of the free models change; when one is gone, Golem uses the next. |
 | Testing what it made | Works, needs an AI key | Runs up to ten checks written by the AI from your request, and finds errors, empty pages, endless loops, wrong widths, UTC dates and missing labels. A check can be wrong or miss something. Tested with a pretend AI and a real answer of CodeBot. |
 | Fix with Claude | Works | You copy and paste; Golem does not talk to Claude itself. Tested with a pretend answer. The notes help the AI, they do not retrain it. |

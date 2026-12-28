@@ -2,6 +2,15 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.10.0
+
+New
+- Everything an agent makes is linked where it was asked for: in the chat, in the project, under each finished task, in the Group Chat and its threads, and at the Round Table. Creations, notes, research, email drafts, planner tasks, events, tools, update requests, and what a connected app gives a web address for.
+- Creations moved from the Chats menu to the Agents menu and holds all of it, newest first, with search, filters by kind, agent and project, and the way back to the chat. What was made before this version is in it too, as far as Golem had written down where it is.
+- "Paste a fix from Claude" and "Notes for later projects" moved into the three dots of that page.
+
+Safety
+- The list holds pointers, not copies. What was made in a private chat is never written into it, and a deleted thing is marked as deleted everywhere.
 ## 9.9.2
 
 Fixed

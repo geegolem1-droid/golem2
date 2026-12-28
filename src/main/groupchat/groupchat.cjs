@@ -2,7 +2,7 @@
 // The Group Chat: every message between agents, and between them and the owner, written down by the code at the moment it happens.
 // No AI writes here, and showing a message costs nothing. Messages are kept in small encrypted parts, so adding one stays fast.
 const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = require('../core/redact.cjs'), { tokens } = require('../knowledge/search.cjs');
-const { LEAD, DEV } = require('../agents/team.cjs'), { Threads } = require('./threads.cjs');
+const { LEAD, DEV } = require('../agents/team.cjs'), { Threads } = require('./threads.cjs'), { cardsOf } = require('../made/made.cjs');
 const KNOWS = 'chronos', BOOK = 'groupchat', SIDE = 'other', COLORS = 40, PART = 200, PART_SIZE = 300000, PAGE = 100, SHORT = 1200, LONGEST = 60000;
 // Everybody who can be named in a message and is not on the agent team.
 const FIXED = { you: { name: 'You', icon: 'user' }, golem: { name: 'High John', icon: 'orb' }, chatgpt: { name: 'ChatGPT', icon: 'external', outside: true }, teacher: { name: 'Teacher', icon: 'classroom' }, anansi: { name: 'Anansi', icon: 'eye', outside: true }, mailer: { name: 'An email', icon: 'mail', outside: true }, table: { name: 'Round Table', icon: 'table' } };
@@ -58,12 +58,12 @@ class GroupChat {
   }
 
   // ---- writing a message down ----
-  // key: the same event is written once, whatever happens. ref: what the message is about, such as an approval or a chat.
-  tell(room, { from, to, kind = 'say', text, ref, key, t, outside = false }) {
+  // key: the same event is written once, whatever happens. ref: what the message is about, such as an approval or a chat. made: the things in it that the owner can open.
+  tell(room, { from, to, kind = 'say', text, ref, key, t, outside = false, made }) {
     const r = room && this.rooms().find(x => x.id === (room.id || room)); if (!r) return null; let i = Math.max(0, r.parts.length - 1), rows = this.store.get(part(r.id, i), []);
     if (key && [...rows, ...(i ? this.store.get(part(r.id, i - 1), []) : [])].some(m => m.key === key)) return null;
     if (rows.length >= PART || (rows.length && r.size > PART_SIZE)) { i++; rows = []; r.size = 0; }
-    const m = { id: newId('m'), n: this.count(r), t: t || nowIso(), from, to, kind, text: clip(redact(text).trim(), LONGEST) || '(no text)', ...(ref ? { ref } : {}), ...(outside ? { outside } : {}), ...(key ? { key } : {}) };
+    const m = { id: newId('m'), n: this.count(r), t: t || nowIso(), from, to, kind, text: clip(redact(text).trim(), LONGEST) || '(no text)', ...(ref ? { ref } : {}), ...(made?.length ? { made: made.slice(0, 40) } : {}), ...(outside ? { outside } : {}), ...(key ? { key } : {}) };
     this.store.set(part(r.id, i), [...rows, m]); this.change(b => { const x = b.rooms.find(y => y.id === r.id); x.parts[i] = rows.length + 1; x.size = (r.size || 0) + m.text.length; x.updated = nowIso(); if (!x.title && from === 'you') x.title = line(m.text, 60); });
     this.emit({ type: 'add', room: r.id, message: this.brief(m) }); return m;
   }
@@ -131,9 +131,9 @@ class GroupChat {
   end(id, state, result = '') { const r = this.ofProject(id); if (r) this.patch(r.id, { state, ended: nowIso(), result: clip(redact(result), 3000) }); this.emit({ type: 'ended', room: r?.id }); }
   // One line of a conversation with the owner.
   said(room, chat, m, t) {
-    const who = m.role === 'user' ? m.to || chat.agent || 'golem' : m.agent || chat.agent || 'golem', made = [...(m.steps || []).filter(s => s.creation && s.status === 'done').map(s => s.creation), ...(m.creations || [])].map(c => c.title);
+    const who = m.role === 'user' ? m.to || chat.agent || 'golem' : m.agent || chat.agent || 'golem', made = cardsOf(m);
     if (m.role === 'user') return this.tell(room, { from: m.via || 'you', to: who, kind: m.via ? 'question' : m.mail ? 'email' : 'say', text: [m.text, m.images?.length && '[A picture]'].filter(Boolean).join('\n'), key: 'chat-' + m.id, t });
-    const text = [m.text, made.length && 'Made: ' + [...new Set(made)].join(', '), m.stopped ? 'You stopped this answer.' : m.error && 'No answer: ' + m.error].filter(Boolean).join('\n\n'); return this.tell(room, { from: who, to: m.via || 'you', kind: m.error || m.stopped ? 'status' : m.via ? 'result' : m.mail ? 'email' : m.kind || 'say', text: text || 'Done.', outside: !!m.outside, key: 'chat-' + m.id, t });
+    const text = [m.text, made.length && 'Made: ' + [...new Set(made.map(c => c.title.replace(/\s+/g, ' ')))].join(', '), m.stopped ? 'You stopped this answer.' : m.error && 'No answer: ' + m.error].filter(Boolean).join('\n\n'); return this.tell(room, { from: who, to: m.via || 'you', kind: m.error || m.stopped ? 'status' : m.via ? 'result' : m.mail ? 'email' : m.kind || 'say', text: text || 'Done.', made, outside: !!m.outside, key: 'chat-' + m.id, t });
   }
   // Events of the chats: only conversations with the owner in a project or in an open group chat count. Work inside a task stays there.
   heard(e) {

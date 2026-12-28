@@ -2,7 +2,7 @@
 // Code from outside: CodeBot writes the prompt, the owner takes it to ChatGPT and pastes the answer back. Nothing of it is used right away.
 // Golem takes the code out of the answer, Reviewer opens it in the test window, and only then Gid Bot asks for the owner's yes.
 // Code that does not work goes back with what is wrong, ready to copy. What was pasted is text from outside in every step.
-const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = require('../core/redact.cjs'), { takeCode } = require('../creations/fixes.cjs'), { lint } = require('../creations/checks.cjs');
+const { newId, nowIso, clip } = require('../core/util.cjs'), { redact } = require('../core/redact.cjs'), { takeCode } = require('../creations/fixes.cjs'), { ofCreation, once } = require('../made/made.cjs'), { lint } = require('../creations/checks.cjs');
 const BOOK = 'code-orders', KEEP = 100, ACTION = 'use_pasted_code';
 const lined = t => { const n = t.trim().split('\n').length; return n === 1 ? '1 line' : n + ' lines'; };
 const FORM = {
@@ -45,8 +45,8 @@ class Orders {
   // After the owner's yes: the code becomes a creation of the project, and the team goes on with it.
   use(id) {
     const o = this.get(id); if (!o.answer) throw new Error('There is no code to use.'); const p = this.team.project(o.project), old = o.creation && this.creations.list().some(c => c.id === o.creation), made = old ? this.creations.save(o.creation, o.answer, { by: 'chatgpt', outside: true }) : this.creations.add({ title: o.title, kind: o.kind, language: o.language, text: o.answer, by: 'chatgpt', agent: 'codebot', project: o.project, chatId: p.talkId, outside: true });
-    this.put(id, { state: 'used', creation: made.id, answer: '', problem: '' }); this.chat.tell(this.room(o), { from: 'codebot', to: this.team.lead(o.project), kind: 'result', text: `The code of "${o.title}" is in the project now.`, ref: { open: 'creations/' + made.id }, outside: true });
-    this.team.change(o.project, x => { x.outside = true; const t = x.tasks.find(y => y.id === o.task); if (t) t.result = clip(`${t.result}\n\nThe code came back from ChatGPT, passed the first test and is the creation "${o.title}" (${made.id}). ${o.how || ''} Read it with read_creation.`, 8000); }); if (!this.team.running.has(o.project)) this.team.resume(o.project); return { note: `"${o.title}" is in the project`, creation: made.id };
+    const card = ofCreation(this.creations.row(made)); this.put(id, { state: 'used', creation: made.id, answer: '', problem: '' }); this.chat.tell(this.room(o), { from: 'codebot', to: this.team.lead(o.project), kind: 'result', text: `The code of "${o.title}" is in the project now.`, made: [card], outside: true });
+    this.team.change(o.project, x => { x.outside = true; const t = x.tasks.find(y => y.id === o.task); if (t) t.made = once([...(t.made || []), card]); if (t) t.result = clip(`${t.result}\n\nThe code came back from ChatGPT, passed the first test and is the creation "${o.title}" (${made.id}). ${o.how || ''} Read it with read_creation.`, 8000); }); if (!this.team.running.has(o.project)) this.team.resume(o.project); return { note: `"${o.title}" is in the project`, creation: made.id };
   }
   close(project) { for (const o of Object.values(this.all())) if (o.project === project && !['used', 'closed'].includes(o.state)) { const a = this.asked(o.id); if (a) this.permissions.close(a.id, 'denied', 'The project is over'); this.put(o.id, { state: 'closed', answer: '' }); } }
 }

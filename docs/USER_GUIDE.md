@@ -45,12 +45,12 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
-- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
+- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, and **Projects**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents, for all accounts together or one at a time. **Approvals** is there too. See [Email](#email) and [Files and links in emails](#files-and-links-in-emails).
 - **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
-- **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
+- **Agents** has everyone, the Round Table, **Creations** with everything your agents made, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
 - **Tools** holds Knowledge, Automations, Research, Computer and the updates you ask for.
 - **Calls** has your calls with High John and the agents, on Golem and on video, and the list of past ones.
@@ -527,17 +527,28 @@ Ask for something you want to keep: "make me a page that quizzes me on Spanish v
 - **Preview** shows it working, **Code** shows what it is made of.
 - **Ask for a change** puts you in the message box. To change the text yourself: the three dots, **Change it myself**.
 - The arrows at the bottom go through the versions. **Use this version** brings an older one back.
-- **Creations** in the Chats menu holds all of them, from every chat and project.
 
 Golem tests a new page: it opens it out of sight, runs up to ten checks made from your request, tries a phone width, and fixes what fails. Open **What Golem checked** in the chat to see each one. Trust that list more than what the agent says about its own tests. The checks are written by the AI too, so a wrong check can happen.
 
 Is it still not right? Let Claude fix it:
 
 1. Press **Fix with Claude** under its card in the chat, or at the bottom when it is open. Say what is wrong, press **Copy for Claude** and paste it into a chat with Claude.
-2. Copy Claude's whole answer, the code and the explanation, and paste it into the same window. Press **Save the fix**. From the Creations page, **Paste a fix** does the same and finds the creation by itself.
-3. Golem saves it as a new version and writes notes on what was wrong. Notes that fit go along with later projects and creations. **Notes** on the Creations page shows them, and you can delete each one. The AI model itself does not change.
+2. Copy Claude's whole answer, the code and the explanation, and paste it into the same window. Press **Save the fix**. On the Creations page, the three dots, **Paste a fix from Claude** does the same and finds the creation by itself.
+3. Golem saves it as a new version and writes notes on what was wrong. Notes that fit go along with later projects and creations. The three dots on the Creations page, **Notes for later projects** shows them, and you can delete each one. The AI model itself does not change.
 
 A page made here has no internet, so it cannot load outside pictures, maps or scripts. Golem keeps what you type into it, up to 200 KB for each page, if the page saves it. To start fresh: the three dots, **Clear what is saved in it**. A downloaded copy in your browser has its own memory. React components and Mermaid diagrams, which Claude can show, are kept as code but not shown as a preview.
+
+### Everything your agents made
+
+Whatever Titan's team makes is linked right where you asked for it: in the chat, in the project, under each finished task, in the Group Chat and its threads, and at the Round Table. That goes for creations, notes, research, email drafts, planner tasks, calendar events, new tools, update requests, and pages made in a connected app. Press a link to open it.
+
+**Agents, Creations** has all of it on one page, newest first, with what was made before this page existed.
+
+- Search by name, or pick a kind, an agent or a project.
+- The name on the right leads back to the chat or project it came from.
+- What was deleted since stands at the bottom. **Take them off the list** clears it.
+
+What was made in a private chat is never on this page. Golem marks a link **Deleted** when the thing is gone.
 
 ### GitHub Copilot, for code
 

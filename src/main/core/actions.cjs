@@ -8,6 +8,7 @@ const PRIVATE = 'In a private chat';
 class Actions {
   constructor({ permissions, audit }) { this.permissions = permissions; this.audit = audit; this.map = new Map(); }
   // spec: { id, title, about, scope, level, input (schema), run(input, ctx), summary(input), untrusted }
+  // run() names a thing it made in its result as made: [kind, id], see src/main/made.
   add(spec) {
     if (this.map.has(spec.id)) throw new Error('Duplicate action ' + spec.id);
     if (!/^[a-z][a-z0-9_]{2,60}$/.test(spec.id)) throw new Error('Bad action id ' + spec.id);
@@ -57,7 +58,7 @@ class Actions {
   async run(action, input, ctx, summary, why) {
     ctx.signal?.throwIfAborted?.();
     try {
-      const result = await this.audit.store.saving(() => action.run(input, ctx));
+      const result = await this.audit.store.saving(() => action.run(input, ctx)); try { this.made?.(result, ctx); } catch { /* the list of what was made must not change what happened */ }
       this.audit.add({ actor: ctx.actor, action: action.title, target: summary, level: action.level, outcome: 'done', detail: summary === PRIVATE ? '' : clip(result?.note || '', 300), why, who: ctx.agent, undo: result?.undo });
       return { status: 'done', result: result === undefined ? {} : result, untrusted: !!action.untrusted };
     } catch (e) {
