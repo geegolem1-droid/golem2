@@ -3,7 +3,7 @@ on: { push: { branches: ['claude/probe-**'] } }
 permissions: { contents: read }
 jobs:
   probe:
-    strategy: { fail-fast: false, matrix: { set: [covers, max, life] } }
+    strategy: { fail-fast: false, matrix: { set: [anansi, starved] } }
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
@@ -12,5 +12,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci --ignore-scripts
       - run: node node_modules/electron/install.js
+      - if: ${{ matrix.set == 'anansi' }}
+        run: npm --prefix anansi ci --no-audit --no-fund --ignore-scripts
       - run: node tests/probe/probe.cjs ${{ matrix.set }}
         timeout-minutes: 6

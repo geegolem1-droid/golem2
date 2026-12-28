@@ -35,5 +35,18 @@ const start = (what, port, dir) => { const p = spawn(ELECTRON, [...(WIN ? [] : [
     await go('browser'); await wait(2000); await over(solid); await wait(2000); await go('planner'); await wait(2500); await off(); await wait(1500); await test('left the Browser page while covered');
     await w(`const m = electron.app.getAppMetrics().find(x => x.type === 'GPU'); if (m) process.kill(m.pid)`); await wait(3000); await test('graphics process ended');
   }
+  // How long until the page hears of a change made by a button, until it is drawn, and whether any is missed.
+  const speed = async name => console.log(name.padEnd(48), 'raf ' + JSON.stringify(await g.js(`(async () => { const s = await import('/shell/js/state.js'), out = { heard: [], drawn: [], missed: 0, answered: [] }; for (let i = 0; i < 8; i++) { const t = performance.now(); let done; const got = new Promise(r => { done = r; }), off = s.on('records', () => done(true)); await window.golem.call('command:add-task', { title: 'x' + i + Math.random(), date: '2030-01-06' }); out.answered.push(Math.round(performance.now() - t)); if (await Promise.race([got, new Promise(r => { setTimeout(r, 1500, false); })])) out.heard.push(Math.round(performance.now() - t)); else out.missed++; off(); await new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 1000); }); out.drawn.push(Math.round(performance.now() - t)); } return out; })()`)));
+  if (set === 'anansi') {
+    const a = spawn(ELECTRON, [path.join(ROOT, 'anansi'), `--user-data-dir=${dir}-a`], { stdio: 'inherit' }); await wait(9000); console.log('raf Anansi runs:', a.exitCode === null); await test('Anansi beside it'); await g.main('win().maximize(); return true'); await wait(1500); await test('Anansi beside it, Golem maximized'); await wait(4000); await test('and some seconds later');
+    await g.main('win().unmaximize(); win().setBounds({ x: 0, y: 0, width: 1024, height: 768 }); return true'); await wait(2500); await test('Golem as big as the screen'); await g.main('win().hide(); return true'); await wait(1500); await g.main(`electron.app.emit('second-instance'); return true`); await wait(1500); await test('closed and opened with Anansi there'); a.kill(); await wait(2500); await test('Anansi ended');
+  }
+  if (set === 'starved') {
+    await speed('speed, normal'); const hogs = [];
+    for (let i = 0; i < os.cpus().length; i++) hogs.push(spawn(process.execPath, ['-e', 'for (;;) Math.sqrt(Math.random())'], { stdio: 'ignore' })); await wait(1500); await speed('speed, processor full'); await test('processor full');
+    const free = () => Math.round(os.freemem() / 1048576); console.log('raf free memory', free(), 'of', Math.round(os.totalmem() / 1048576));
+    for (let n = 0; free() > 600 && n < 40; n++) { hogs.push(spawn(process.execPath, ['-e', 'const k = []; for (let i = 0; i < 8; i++) k.push(Buffer.alloc(64 * 1048576, i + 1)); let j = 0; setInterval(() => { for (const b of k) for (let x = 0; x < b.length; x += 4096) b[x] = j & 255; j++; }, 700)'], { stdio: 'ignore' })); await wait(400); }
+    console.log('raf free memory now', free()); await speed('speed, processor and memory full'); await test('processor and memory full'); await go('home'); await wait(1500); await test('Home and back, full'); console.log('raf free memory at the end', free()); for (const h of hogs) h.kill(); await wait(3000); await speed('speed, normal again'); await test('normal again');
+  }
   process.exit(0);
 })().catch(e => { console.error('ERROR', e); process.exit(1); });
