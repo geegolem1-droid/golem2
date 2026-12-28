@@ -17,12 +17,12 @@ const normal = (p, f) => { const n = [0, 0, 0]; for (let i = 0; i < f.length; i+
 function join(list, angle) { const out = { p: [], f: [], angle }; for (const m of list) { const at = out.p.length; for (const v of m.p) out.p.push(v); for (const f of m.f) out.f.push(f.map(i => i + at)); } return out; }
 
 // ---- noise that is the same every time ----
-const P = (() => { const r = dice(20261227), t = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return [...t, ...t]; })();
+const P = (() => { const r = dice(20261227), t = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return Uint16Array.from([...t, ...t]); })();
 const wrap = (i, n) => n ? ((i % n) + n) % n & 255 : i & 255, fade = t => t * t * t * (t * (t * 6 - 15) + 10), slope = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : h === 12 || h === 14 ? x : z; return (h & 1 ? -u : u) + (h & 2 ? -v : v); };
 // per: after how many steps it begins again, for pictures that go on without an edge.
 function noise(x, y = 0, z = 0, per = 0) {
-  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), a = x - X, b = y - Y, c = z - Z, u = fade(a), v = fade(b), w = fade(c), g = (i, j, k) => slope(P[P[P[wrap(X + i, per)] + wrap(Y + j, per)] + wrap(Z + k, 0)], a - i, b - j, c - k), l = (p, q, k) => p + (q - p) * k;
-  return l(l(l(g(0, 0, 0), g(1, 0, 0), u), l(g(0, 1, 0), g(1, 1, 0), u), v), l(l(g(0, 0, 1), g(1, 0, 1), u), l(g(0, 1, 1), g(1, 1, 1), u), v), w);
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), a = x - X, b = y - Y, c = z - Z, u = fade(a), v = fade(b), w = fade(c), y0 = wrap(Y, per), y1 = wrap(Y + 1, per), z0 = wrap(Z, 0), z1 = wrap(Z + 1, 0), A = P[wrap(X, per)], B = P[wrap(X + 1, per)], A0 = P[A + y0], A1 = P[A + y1], B0 = P[B + y0], B1 = P[B + y1], l = (p, q, k) => p + (q - p) * k;
+  return l(l(l(slope(P[A0 + z0], a, b, c), slope(P[B0 + z0], a - 1, b, c), u), l(slope(P[A1 + z0], a, b - 1, c), slope(P[B1 + z0], a - 1, b - 1, c), u), v), l(l(slope(P[A0 + z1], a, b, c - 1), slope(P[B0 + z1], a - 1, b, c - 1), u), l(slope(P[A1 + z1], a, b - 1, c - 1), slope(P[B1 + z1], a - 1, b - 1, c - 1), u), v), w);
 }
 const layers = (x, y, z, n, rough = 0.5, per = 0) => { let s = 0, a = 1, all = 0, k = 1; for (let i = 0; i < n; i++) { s += a * noise(x * k, y * k, z + i * 7.3, per * k); all += a; a *= rough; k *= 2; } return s / all; };
 const cellAt = (i, j, k, n) => P[P[P[wrap(i, n)] + wrap(j, n)] + wrap(k, 0)] / 255;
