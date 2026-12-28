@@ -1,10 +1,10 @@
 'use strict';
 // The browser inside Golem's own window: tabs, and a separate sign-in for each account. A web page is drawn by a view of its own on top of
-// the window. It has no bridge to Golem, no permissions, and only opens http and https.
+// the window. It has no bridge to Golem, may ask for nothing but the whole screen, and only opens http and https.
 const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs'), { TabGroups } = require('./tab-groups.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
-const CODE_WAIT = 10 * 60e3, STUCK = 3000; // how long a sign-in may wait for its code, and how long a page may take to close
+const CODE_WAIT = 10 * 60e3, STUCK = 3000, TOLD = 4000; // how long a sign-in may wait for its code, how long a page may take to close, and how long the words about full screen stay
 const safeURL = value => {
   let url;
   try { url = new URL(String(value || '').trim()); } catch { throw new Error('Enter a complete website address.'); }
@@ -52,6 +52,7 @@ class GolemBrowser {
     this.shown = false; // only while the Browser page of the window is open and nothing of Golem lies over it
     this.bounds = { x: 0, y: 0, width: 0, height: 0 };
     this.here = false; // the Browser page is the one that is open, also while a menu lies over it
+    this.full = null; // the tab whose page fills the whole screen, such as a video, and how the window was before
     this.heldAt = 0;
     this.spoken = new Map(); // the languages each account asks websites for
     this.own = this.logins = this.gone_ = null; // bookmarks and settings of each account, and what fits a page; joined in logins/install.cjs
@@ -73,7 +74,7 @@ class GolemBrowser {
   account(id) { const a = this.book().list.find(x => x.id === id); if (!a) throw new Error('That browser account is not in the list any more.'); return a; }
   ses(id) {
     const ses = this.session.fromPartition(partition(id));
-    ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+    ses.setPermissionRequestHandler((contents, permission, callback) => callback(permission === 'fullscreen' && this.mayFill(contents)));
     ses.setPermissionCheckHandler(() => false);
     const langs = this.own?.get(id).langs || []; if (langs.length && this.spoken.get(id) !== langs.join()) { this.spoken.set(id, langs.join()); ses.setUserAgent(ses.getUserAgent(), langs.join(',')); }
     return ses;
@@ -164,7 +165,7 @@ class GolemBrowser {
   // Opens the page of a tab. A tab that was only remembered gets back the pages it had been on, where each was scrolled to, and what was typed.
   wake(tab) {
     if (tab.view || !this.sessionRow) return;
-    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true, ...(this.own?.get(account).font ? { defaultFontSize: this.own.get(account).font } : {}) } }), page = view.webContents;
+    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true, disableHtmlFullscreenWindowResize: true, ...(this.own?.get(account).font ? { defaultFontSize: this.own.get(account).font } : {}) } }), page = view.webContents;
     Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
@@ -181,6 +182,7 @@ class GolemBrowser {
     page.on('page-favicon-updated', (_event, list) => { void this.icon(tab, list?.[0]).then(icon => change({ icon })); });
     page.on('did-fail-load', (_event, code, _why, target, main) => { if (main && code !== -3) change({ url: target || tab.url, title: hostOf(target || tab.url), loading: false, error: code === -106 ? 'There is no internet connection.' : code === -105 ? 'No website was found at this address.' : 'This page could not be opened.' }); });
     page.on('render-process-gone', (_event, d) => { if (d.reason !== 'clean-exit') change({ loading: false, error: 'This page stopped working.' }); });
+    page.on('enter-html-full-screen', () => { if (tab.view === view) this.fill(tab); }); page.on('leave-html-full-screen', () => { if (this.full?.tab === tab) this.leaveFull(); });
     page.on('will-prevent-unload', () => { tab.stays = true; tab.leaving = false; });
     page.once('destroyed', () => this.gone(tab, view));
     page.on('before-input-event', (event, input) => { if (this.key(input)) event.preventDefault(); });
@@ -217,7 +219,7 @@ class GolemBrowser {
     this.shut(row);
   }
   // Ends the page of a tab at once.
-  shut(row) { const { view } = row; row.view = null; if (view) try { this.getWindow()?.contentView.removeChildView(view); view.webContents.close(); } catch { /* The window may already be closing. */ } }
+  shut(row) { if (this.full?.tab === row) this.unfill(); const { view } = row; row.view = null; if (view) try { this.getWindow()?.contentView.removeChildView(view); view.webContents.close(); } catch { /* The window may already be closing. */ } }
   // A page ended. One that closed itself, as a sign-in in a tab of its own does, takes its tab along. One that Golem closed on leaving is only
   // remembered, and when the owner is back already, the tab in front opens again.
   gone(row, view) {
@@ -239,7 +241,7 @@ class GolemBrowser {
   outside() { const t = this.tab(), url = safeURL(t.refused && t.from ? t.from : t.url); this.openOutside(url); }
   // The keys people know from Chrome, while a web page has the keyboard. Everything else belongs to the page.
   key(input) {
-    if (input.type !== 'keyDown') return false; const k = input.key.toLowerCase(), c = input.control || input.meta, ask = what => { this.getWindow()?.webContents.focus(); this.send('browser-key', what); };
+    if (input.type !== 'keyDown') return false; const k = input.key.toLowerCase(), c = input.control || input.meta, ask = what => { this.leaveFull(); this.getWindow()?.webContents.focus(); this.send('browser-key', what); };
     if (c && !input.alt && k === 'l') { ask(input.shift ? 'freeze' : 'lock'); return true; } if (this.isFrozen()) return !scrolls(input); if (input.alt && !c && k === 'd') { ask('address'); return true; }
     if (c && !input.alt && k === 'tab') { this.next(input.shift ? -1 : 1); return true; }
     if (c && !input.shift && !input.alt && ['t', 'w', 'r'].includes(k)) { if (k === 'w') this.closeTab(); else if (k === 'r') this.reload(); else ask('new'); return true; }
@@ -261,13 +263,43 @@ class GolemBrowser {
     this.shown = visible; this.layout();
   }
   hide() { this.setHere(false); this.shown = false; this.layout(); }
+  drawn(t) { return this.shown && !this.isLocked() && t.id === this.active && !t.error && this.bounds.width > 0 && this.bounds.height > 0; }
   layout() {
-    const locked = this.isLocked();
+    const locked = this.isLocked(); if (this.full && (!this.drawn(this.full.tab) || this.isFrozen())) this.unfill();
     for (const t of this.tabs) try {
-      const on = this.shown && !locked && t.id === this.active && !t.error && this.bounds.width > 0 && this.bounds.height > 0;
-      if (!t.view) continue; if (on) t.view.setBounds(this.bounds);
+      const on = this.drawn(t);
+      if (!t.view) continue; if (on) t.view.setBounds(this.full?.tab === t ? this.whole() : this.bounds);
       t.view.setVisible(on); t.view.webContents.setAudioMuted(locked || !this.sessionRow);
     } catch { /* The window may already be closing. */ }
+  }
+
+  // ---- a video on the whole screen ----
+  // The one thing a page may ask for, and only the page in front, after a press or a key in it (Chromium sees to that). Golem moves the window
+  // itself, so that it always comes back: when the page is done, when Escape is pressed, and as soon as the page is not the one in front any more,
+  // because Golem was locked or frozen, another tab or menu was opened, or a question of Golem has to be seen.
+  mayFill(contents) { const t = this.tabs.find(x => x.view && x.view.webContents === contents), win = this.getWindow(); return !!t && !!win && !win.isDestroyed() && this.drawn(t) && !this.isFrozen(); }
+  whole() { const { width, height } = this.getWindow().getContentBounds(); return { x: 0, y: 0, width, height }; }
+  fill(tab) {
+    if (this.full?.tab === tab) return; if (!this.mayFill(tab.view.webContents)) { this.letOut(tab); return; }
+    const win = this.getWindow(), had = win.isFullScreen(), again = () => { if (this.full?.tab === tab) this.layout(); }, left = () => { if (this.full?.tab === tab && !win.isFullScreen()) this.leaveFull(); };
+    this.full = { tab, had, box: this.bounds, off: () => { win.off('resize', again); win.off('leave-full-screen', left); } };
+    tab.view.setBorderRadius?.(0); if (!had) win.setFullScreen(true); win.on('resize', again); win.on('leave-full-screen', left); this.layout(); tab.view.webContents.focus(); this.tell(tab);
+  }
+  // Puts the window back. The view goes back to its place in layout(), which whoever calls this comes to next.
+  unfill() {
+    const { tab, had, box, off, told } = this.full, win = this.getWindow(); this.full = null; told?.(); this.bounds = box; this.letOut(tab);
+    try { tab.view?.setBorderRadius?.(10); if (win && !win.isDestroyed()) { off(); if (!had) win.setFullScreen(false); } } catch { /* The window may already be closing. */ }
+  }
+  leaveFull() { if (!this.full) return; this.unfill(); this.layout(); }
+  // Tells the page that it does not fill the screen any more, so that its own button fits again.
+  letOut(tab) { try { tab.view?.webContents.executeJavaScriptInIsolatedWorld(WORLD, [{ code: 'if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); 0' }])?.catch(() => {}); } catch { /* the page is gone */ } }
+  // Whose page fills the screen, and the way back, for some seconds, as in Chrome. Without it a website could draw a Golem of its own there and
+  // ask for the PIN. It is a view above the page, so the page cannot cover it.
+  tell(tab) {
+    const win = this.getWindow(), { width } = this.whole(), wide = Math.min(560, width), name = hostOf(tab.url).replace(/[^\w.:[\]-]/g, ''), host = name.length > 40 ? '…' + name.slice(-40) : name, say = new this.WebContentsView({ webPreferences: { partition: 'golem-full-screen', sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false, focusOnNavigation: false } });
+    const gone = () => { clearTimeout(timer); if (this.full) this.full.told = null; try { win.contentView.removeChildView(say); say.webContents.close(); } catch { /* The window may already be closing. */ } }, timer = setTimeout(gone, TOLD); timer.unref?.(); this.full.told = gone;
+    say.setBackgroundColor?.('#00000000'); say.setBounds({ x: Math.round((width - wide) / 2), y: 20, width: wide, height: 60 }); win.contentView.addChildView(say);
+    say.webContents.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(`<!doctype html><title>Full screen</title><style>body{margin:0;height:60px;display:grid;place-items:center;font:15px "Segoe UI",sans-serif;color:#f1eee6}p{margin:0;max-width:92%;box-sizing:border-box;padding:11px 20px;border-radius:12px;background:#141312ee;border:1px solid #ffffff2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><p><b>${host}</b> fills the screen. Press <b>Esc</b> to go back.</p>`)).catch(() => {});
   }
   // A still picture of the page, shown while a menu or question of Golem lies over it.
   async picture() { const t = this.tabs.find(x => x.id === this.active); if (!t?.view || !this.shown || t.error) return ''; const img = await t.view.webContents.capturePage(); return img.isEmpty() ? '' : 'data:image/jpeg;base64,' + img.toJPEG(80).toString('base64'); }
@@ -318,7 +350,7 @@ class GolemBrowser {
   // the scenes, without sound, because closing them would lose something: one that says it has unsaved work, and for ten minutes a sign-in,
   // because its code may be in Golem's own Email. `now`: Golem itself is closing.
   leave({ now = false } = {}) {
-    if (!this.sessionRow) { if (now) for (const t of this.tabs) this.shut(t); return; }
+    this.leaveFull(); if (!this.sessionRow) { if (now) for (const t of this.tabs) this.shut(t); return; }
     this.lastChat = this.sessionRow.chatId; this.log();
     for (const t of this.tabs) { t.kept = this.past(t); if (now) this.shut(t); else if (t.view) void this.letGo(t, t.view); }
     this.layout(); this.emit();

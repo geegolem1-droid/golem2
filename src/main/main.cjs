@@ -24,7 +24,7 @@ const signal = type => { if (type === 'locked') core?.browser?.hide(); if (win &
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
 // Frozen: the window stays and can be read, but only the PIN makes it do things again. Work that runs already goes on; a call and the microphone end.
 function freezeNow() { const s = core.sentry.describe(); if (!s.set || s.frozen) { show(); send('browser-key', 'freeze'); return; } freeze(); }
-function freeze() { core.sentry.freeze(); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
+function freeze() { core.sentry.freeze(); core.browser?.leaveFull(); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
 function lockNow() { if (core.sentry.describe().set) core.lockNow(); else { show(); send('browser-key', 'lock'); } }
 function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); else if (closed) send('opened'); closed = false; } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
 let touched = 0;
@@ -64,6 +64,7 @@ function createWindow() {
   guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid), again: urls => send('made-again', urls) });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   win.on('close', e => {
+    core.browser?.leaveFull(); // first, so that the window is remembered the way it was before the video
     if (!win.isMinimized()) core.store.set('window', { ...win.getNormalBounds(), maximized: win.isMaximized() });
     if (!quitting && core.prefs.get().keepInTray && tray) { e.preventDefault(); win.hide(); closed = true; }
   });

@@ -181,6 +181,8 @@ Without internet you see what Golem saw last. An agent that wants to change your
 
 **When you go to another menu,** the browser session ends: every page closes, and so does its sound. Open **Browser** again and your tabs are back, in the same order, with the one you were on in front. The others load when you click them. Back still works, and what you typed into an ordinary form is still there. A page can come back the way it was when you left, so press **Reload** when you want the newest. After Golem itself was closed the tabs come back too, but without Back and without what you typed. A menu, a question, the lock screen or a minimized window does not end the session by itself. After unlocking, Golem opens on its start page, so the session ends then.
 
+**Full screen:** press the full screen button of a video, or F on YouTube. **Esc** brings Golem back the way it was. It also ends by itself when Golem locks, when you open another tab, and when Golem has to ask you something. To keep Golem from locking during a long video, click the small lock left of the tabs first.
+
 Two kinds of page wait without sound instead of closing: one that says it has unsaved work, and for ten minutes a sign-in, so you can get its code from **Email**. **End session and close all tabs**, under the three dots, forgets the tabs.
 
 | Keys | What happens |

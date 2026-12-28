@@ -11,14 +11,14 @@ function world({ locked = false, pin = false } = {}) {
   class WebContentsView {
     constructor({ webPreferences }) {
       this.prefs = webPreferences; this.seen = true; const page = this.webContents = new EventEmitter();
-      Object.assign(page, { loads: [], closed: false, muted: false, focus() {}, reload() { page.loads.push('reload'); }, stop() {}, close(o) { if (page.closed) return; if (o?.waitForBeforeUnload && (page.stuck || page.guards)) { if (page.guards) page.emit('will-prevent-unload', {}); return; } page.closed = true; page.emit('destroyed'); }, async executeJavaScriptInIsolatedWorld() { return !!page.signing; }, setAudioMuted(v) { page.muted = v; }, setWindowOpenHandler(f) { page.open = f; }, async loadURL(u) { page.loads.push(u); }, navigationHistory: { canGoBack: () => false, canGoForward: () => false, async restore(o) { page.restored = o; } } });
+      Object.assign(page, { loads: [], closed: false, muted: false, focus() {}, reload() { page.loads.push('reload'); }, stop() {}, close(o) { if (page.closed) return; if (o?.waitForBeforeUnload && (page.stuck || page.guards)) { if (page.guards) page.emit('will-prevent-unload', {}); return; } page.closed = true; page.emit('destroyed'); }, async executeJavaScriptInIsolatedWorld(_w, [{ code }]) { if (/exitFullscreen/.test(code)) page.out = (page.out || 0) + 1; return !!page.signing; }, setAudioMuted(v) { page.muted = v; }, setWindowOpenHandler(f) { page.open = f; }, async loadURL(u) { page.loads.push(u); }, navigationHistory: { canGoBack: () => false, canGoForward: () => false, async restore(o) { page.restored = o; } } });
     }
     setBounds(b) { this.bounds = b; } setVisible(v) { this.seen = v; }
   }
-  const win = { isDestroyed: () => false, isVisible: () => at.away !== 'tray', isMinimized: () => at.away === 'small', getContentBounds: () => ({ width: 1000, height: 700 }), webContents: { focus() {}, getZoomFactor: () => at.zoom || 1 }, contentView: { addChildView: v => kids.push(v), removeChildView: v => kids.splice(kids.indexOf(v), 1) } };
+  const win = Object.assign(new EventEmitter(), { full: false, isFullScreen: () => win.full, setFullScreen(v) { win.full = v; win.emit('resize'); if (!v) win.emit('leave-full-screen'); }, isDestroyed: () => false, isVisible: () => at.away !== 'tray', isMinimized: () => at.away === 'small', getContentBounds: () => win.full ? { width: 1920, height: 1080 } : { width: 1000, height: 700 }, webContents: { focus() {}, getZoomFactor: () => at.zoom || 1 }, contentView: { addChildView: v => kids.push(v), removeChildView: v => kids.splice(kids.indexOf(v), 1) } });
   const store = { get: (k, d) => structuredClone(saved.has(k) ? saved.get(k) : d), set: (k, v) => saved.set(k, structuredClone(v)), update(k, d, f) { const v = this.get(k, d); this.set(k, f(v) ?? v); } };
-  const again = () => new GolemBrowser({ WebContentsView, session, store, getWindow: () => win, send: (t, d) => sent.push([t, d]), show: v => shows.push(v), openOutside: u => outside.push(u), isLocked: () => at.locked, hasPin: () => at.pin }), b = again();
-  return { b, again, jars, kids, sent, shows, outside, at, store };
+  const again = () => new GolemBrowser({ WebContentsView, session, store, getWindow: () => win, send: (t, d) => sent.push([t, d]), show: v => shows.push(v), openOutside: u => outside.push(u), isLocked: () => at.locked, isFrozen: () => !!at.frozen, hasPin: () => at.pin }), b = again();
+  return { b, again, win, jars, kids, sent, shows, outside, at, store };
 }
 const BOX = { x: 80, y: 100, width: 800, height: 500 };
 
@@ -53,6 +53,29 @@ test('web pages get no permissions, no bridge, and new windows become tabs', () 
   const jar = jars.get('persist:golem-browser'); let answer = null; jar.asks(null, 'media', v => { answer = v; }); assert.equal(answer, false); assert.equal(jar.check(), false);
   assert.deepEqual(page.open({ url: 'https://b.example/', disposition: 'background-tab' }), { action: 'deny' }); assert.equal(b.state().tabs.length, 2); assert.equal(b.active, b.tabs[0].id, 'a tab opened behind stays behind'); page.open({ url: 'file:///etc/passwd' }); assert.equal(b.state().tabs.length, 2);
   let stopped = false; page.emit('will-navigate', { preventDefault: () => { stopped = true; } }, 'file:///etc/passwd'); assert.ok(stopped); for (let i = 0; i < 60; i++) page.open({ url: 'https://b.example/' }); assert.equal(b.state().tabs.length, 40, 'a page cannot open tabs without end');
+});
+// A website that is open and drawn, with a video on it. `enter` is what Chromium does when the owner presses the button of the player.
+function cinema() {
+  const w = world(), { b, kids, jars } = w; b.start('https://video.example/watch'); b.setHere(true); b.place(BOX); const view = kids[0], page = view.webContents, jar = jars.get('persist:golem-browser');
+  const may = (contents = page, what = 'fullscreen') => { let a = null; jar.asks(contents, what, v => { a = v; }); return a; }, enter = () => { assert.equal(may(), true); page.emit('enter-html-full-screen'); };
+  const back = why => { assert.equal(w.win.full, false, why); assert.equal(b.full, null, why); assert.ok(!kids.some(k => k !== view && k.webContents.loads[0]?.startsWith('data:')), why + ': the words are gone'); };
+  return { ...w, view, page, may, enter, back };
+}
+test('a video fills the whole screen and comes back, and nothing else is allowed', () => {
+  const { b, win, view, page, may, enter, back, kids } = cinema(); for (const what of ['media', 'notifications', 'geolocation', 'pointerLock', 'keyboardLock', 'clipboard-read', 'midi', 'openExternal']) assert.equal(may(page, what), false, what);
+  enter(); assert.equal(win.full, true); assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1920, height: 1080 }); const words = decodeURIComponent(kids.at(-1).webContents.loads[0]); assert.match(words, /<b>video\.example<\/b> fills the screen\. Press <b>Esc<\/b>/); assert.equal(kids.at(-1).prefs.javascript, false);
+  b.place({ x: 80, y: 100, width: 1800, height: 900 }); assert.deepEqual(view.bounds, { x: 0, y: 0, width: 1920, height: 1080 }, 'the page of Golem behind it changes nothing'); page.emit('leave-html-full-screen'); back('the button of the player, or Escape'); assert.deepEqual(view.bounds, BOX); assert.equal(view.seen, true);
+  enter(); win.setFullScreen(false); back('the window was put back by Windows'); assert.equal(page.out > 0, true, 'the page is told'); assert.deepEqual(view.bounds, BOX);
+  win.full = true; enter(); page.emit('leave-html-full-screen'); assert.equal(win.full, true, 'a window that filled the screen before stays so'); assert.equal(b.full, null); assert.equal(win.listenerCount('resize') + win.listenerCount('leave-full-screen'), 0, 'nothing is left behind');
+});
+test('a video never stays on the screen when something else has to be seen', () => {
+  const ways = { locked: w => { w.at.locked = true; w.b.hide(); }, frozen: w => { w.at.frozen = true; w.b.leaveFull(); }, 'another menu': w => { w.b.setHere(false); w.b.place({ x: 0, y: 0, width: 0, height: 0, visible: false }); }, 'a question of Golem': w => w.b.place({ ...BOX, visible: false }), 'another tab': w => w.b.addTab('https://b.example/'), 'its tab closed': w => w.b.closeTab(), 'the session ended': w => w.b.end(), 'the browser was left': w => w.b.leave(), 'the page crashed': w => w.page.emit('render-process-gone', {}, { reason: 'crashed' }), 'the page closed itself': w => w.page.close(),
+    'Alt and D': w => w.b.key({ type: 'keyDown', key: 'd', alt: true }), 'Ctrl and L': w => w.b.key({ type: 'keyDown', key: 'l', control: true }), 'Ctrl and W': w => w.b.key({ type: 'keyDown', key: 'w', control: true }) };
+  for (const [why, go] of Object.entries(ways)) { const w = cinema(); w.enter(); assert.equal(w.win.full, true); go(w); w.back(why); if (why === 'locked') assert.equal(w.view.seen, false, 'the lock is never covered'); w.b.end(); }
+});
+test('only the page in front may fill the screen, and not while Golem is locked or frozen', () => {
+  const { b, win, at, page, may, kids } = cinema(); assert.equal(may({}), false, 'a hidden browser of an agent'); assert.equal(may(null), false); at.frozen = true; assert.equal(may(), false); at.frozen = false; at.locked = true; assert.equal(may(), false); at.locked = false; assert.equal(may(), true);
+  b.addTab('https://b.example/', { behind: true }); assert.equal(may(kids[1].webContents), false, 'a tab behind'); b.place({ ...BOX, visible: false }); assert.equal(may(), false, 'under a menu'); page.emit('enter-html-full-screen'); assert.equal(win.full, false, 'asked before, and too late now'); assert.equal(page.out, 1);
 });
 test('each account has its own sign-ins, and the first one keeps those of earlier versions', async () => {
   const { b, kids, jars, shows } = world(); assert.equal(partition('main'), 'persist:golem-browser'); assert.deepEqual((await b.accounts()).list, [{ id: 'main', name: 'Main account', email: '', signedIn: false }]); b.start(); jars.get('persist:golem-browser').cookies.list.push({ name: 'SID', value: 'secret' });

@@ -2,6 +2,15 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.14.1
+
+Fixed
+- A video in Golem's Browser can fill the whole screen, with the button of the player and with F. Golem refused every request of a website, this one too. Escape, F or the button bring the window back the way it was, also a maximized one.
+- Locking, freezing, another tab or menu, a closed tab and a question of Golem end full screen by themselves, so nothing of Golem stays hidden behind a video.
+
+New
+- For four seconds Golem says which website fills the screen and that Esc brings you back, as Chrome does. Websites still get no camera, microphone, place or notices.
+
 ## 9.14.0
 
 New

@@ -1,3 +1,9 @@
+## New in 9.14.1
+- **Full screen for videos.** In **Browser**, press the full screen button of a video, or F on YouTube. **Esc** brings Golem back the way it was.
+- **The lock comes first.** When Golem locks, or has to ask you something, the video leaves full screen by itself.
+
+Installing by hand: run `Golem-Setup-9.14.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.14
 - **Photos.** Open **Tools, Studio**, press **Photo**, and say what should be in it. Pick a shape, from wide to tall for a phone, and a size up to 4K.
 - **Watch it come out.** A small test picture comes first. The photo gets clearer next to the chat while Blender draws it, which takes minutes.
