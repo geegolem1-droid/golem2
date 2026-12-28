@@ -3,9 +3,9 @@
 // puts together itself and that really plays, what is kept for always, and what the owner sees when Maya does not work.
 const assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs'), H = require('./harness.cjs');
 const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } }, at = p => path.join(__dirname, '..', p, 'pretend.cjs');
-const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], said = b => { const t = String(b.messages.at(-1).content); return /took test pictures/.test(t) ? t : t.split('</app_notes>').at(-1); };
+const said = b => { const t = String(b.messages.at(-1).content); return /took test pictures/.test(t) ? t : t.split('</app_notes>').at(-1); };
 const scene = JSON.stringify({ seconds: 2, look: 'day', things: [{ id: 'ball', make: 'ball', at: [0, 0, 1] }], words: { text: 'Here it comes' } }), reply = b => { const t = said(b); if (/took test pictures/.test(t)) return { text: 'OK' }; if (b.messages.at(-1).role === 'tool') return { text: 'A ball rolls past. The film is being made.' }; return { tools: [{ name: 'make_3d', args: { title: 'Rolling ball', kind: 'video', scene } }] }; };
-const start = async (more = {}) => { const ai = await H.fakeAI(reply), g = await H.launch({ env: { GOLEM_BLENDER: at('blender'), GOLEM_MAYA: at('maya'), ...more }, args: GL }), { page } = g; await H.ready(g, ai); await g.call('packs:turn', { id: 'golem-habits', on: false }); return { g, page, end: async () => { assert.deepEqual(g.errors, []); await g.close(); ai.close(); } }; };
+const start = async (more = {}) => { const ai = await H.fakeAI(reply), g = await H.launch({ env: { GOLEM_BLENDER: at('blender'), GOLEM_MAYA: at('maya'), ...more } }), { page } = g; await H.ready(g, ai); await g.call('packs:turn', { id: 'golem-habits', on: false }); return { g, page, end: async () => { assert.deepEqual(g.errors, []); await g.close(); ai.close(); } }; };
 const film = async (g, page) => { for (let i = 0; i < 600; i++) { const c = (await g.call('creations:list')).find(x => x.title === 'Rolling ball'); if (c?.files?.[c.version]?.film) return { id: c.id, ...c.files[c.version] }; await page.waitForTimeout(100); } throw new Error('No film'); };
 
 module.exports = {
