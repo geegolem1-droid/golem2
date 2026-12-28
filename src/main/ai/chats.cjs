@@ -56,7 +56,7 @@ class Chats {
   // via: who passed the owner's words on. mail: the answer leaves this PC by email, so nothing private goes into it.
   // kept: a chat for a text or a call. It is not saved, but its words are, with the texts and calls. So it is no private chat of the owner.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
-  // job: does this one thing in place of a normal answer, and gets nothing but a way to ask the AI. Used for sorting the Browser's tabs.
+  // job: does this one thing in place of a normal answer, and gets nothing but a way to ask the AI. most: how long the answer of the model on this PC may be, because a small one can go on and on. Used for sorting the Browser's tabs.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
   send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false, job = null }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
@@ -150,7 +150,7 @@ class Chats {
     try {
       verifyPolicy(); if (job) {
         const own = this.lockers?.get(who || 'golem').ai, options = { signal, from: this.sourceOf(chat, who), front: true };
-        await job({ reply, push, signal, who, ask: async messages => { const r = own && this.boost ? await this.boost.chat(messages, options, own) : await this.ai.chat(messages, options); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; } });
+        await job({ reply, push, signal, who, ask: async (messages, { most = 0 } = {}) => { const how = { ...options, ...(most && this.ai.offline ? { maxTokens: most } : {}) }, r = own && this.boost ? await this.boost.chat(messages, how, own) : await this.ai.chat(messages, how); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; } });
       } else if (who === 'hermes' && this.team?.hermes?.on()) await this.viaHermes(chat, question, reply, push, signal); else {
       const locker = this.lockers?.get(who || 'golem'), open = locker?.memory !== false && !question.mail && (!question.texted || !!question.texted.memory), notes = open ? this.memory.recall(question.text, 8) : [];
       for (const m of notes) used.push({ kind: 'memory', title: m.text, ref: m.id });
