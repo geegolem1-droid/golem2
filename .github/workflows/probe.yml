@@ -1,7 +1,7 @@
 name: Why a 3D model does not open
 on:
   push:
-    branches: ['claude/model-probe']
+    branches: ['claude/model-probe-fixed']
 permissions:
   contents: read
 jobs:

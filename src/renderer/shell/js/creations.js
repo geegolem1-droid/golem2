@@ -62,8 +62,10 @@ export function viewer(root, id, { version = 0, beside = false, onclose } = {}) 
     const box = h('textarea.input.made-edit', { value: c.text, spellcheck: c.kind === 'document', 'aria-label': 'Text of ' + c.title }); full = null; fill(body, box); box.focus(); box.setSelectionRange(0, 0); box.scrollTop = 0;
     fill(foot, h('span.muted.small.grow', 'Saving makes a new version. The old one is kept.'), h('button.btn.sm', { onclick: draw }, 'Cancel'), h('button.btn.sm.primary', { onclick: run(async () => { await call('creations:save', { id, text: box.value }); toast('Saved as a new version.'); load(0); }) }, 'Save'));
   }
+  // A model that already turns stays as it is when only its picture is added.
+  const seenOf = f => c.kind === 'model' && f?.model || JSON.stringify(f);
   // Something newer arrives while it is open: show it, unless the owner is typing in it or looking at an old one.
-  sc.on('creations', rows => { const r = rows.find(x => x.id === id); if (!r) { if (c) fail(new Error('That creation is gone.')); return; } if (c && !n && (r.version !== c.version || r.title !== c.title || JSON.stringify(r.files?.[c.version]) !== JSON.stringify(c.file)) && !body.querySelector('.made-edit')) load(0); });
+  sc.on('creations', rows => { const r = rows.find(x => x.id === id); if (!r) { if (c) fail(new Error('That creation is gone.')); return; } if (c && !n && (r.version !== c.version || r.title !== c.title || seenOf(r.files?.[c.version]) !== seenOf(c.file)) && !body.querySelector('.made-edit')) load(0); });
   load(); return { end() { keepNow(); scene?.end(); gone = true; sc.end(); removeEventListener('message', heard); }, to: v => load(v) };
 }
 
@@ -94,4 +96,6 @@ export function installCreations(addView) {
   on('chat', e => { if (e.chatId !== current.id || !['delta', 'done'].includes(e.type)) return; for (const m of madeIn(e.message)) if (!seen.has(key(m))) { seen.add(key(m)); if (roomy()) openBeside(m.id); } });
   on('chat-open', c => { if (side && !(c && [...(c.messages || []), c.partial || {}].some(m => madeIn(m).some(x => x.id === side.id)))) panel.toggle(false); setTimeout(tryOpen, 0); });
   on('chat-closed', () => { if (side) panel.toggle(false); });
+  // The process of these pages ended before they were there, so they load once more.
+  on('made-again', urls => { for (const f of document.querySelectorAll('iframe.live')) if (urls.includes(f.src)) f.src = f.src; });
 }
