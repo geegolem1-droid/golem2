@@ -61,7 +61,7 @@ function register(ipc, core, ui) {
     const seen = page ? await ui.browser.read() : null, sessionId = ui.browser.sessionRow?.id; if (!sessionId) throw new Error('Start a browser session first.');
     const name = seen && `The page open in the browser, ${seen.title} (${seen.url.slice(0, 300)})${seen.picked ? ', the part the owner selected' : seen.part ? ', the part around what the owner sees' : ''}`, material = seen ? [{ kind: 'web', title: name, text: seen.private ? 'This is a sign-in page, so Golem does not read it.' : seen.text || (seen.picture ? 'The page has no text that can be read. The picture shows what the owner sees of it.' : 'Nothing on this page could be read.') }] : [];
     const result = chats.send({ chatId: chatId || ui.browser.sessionRow.chatId || undefined, text, agent, to: agent, source: 'browser', browserSessionId: sessionId, material, glance: seen?.picture ? [seen.picture] : [], beside: seen?.host || '' });
-    ui.browser.linkChat(result.chat.id); result.done.catch(() => {});
+    ui.browser.linkChat(result.chat.id); result.done.catch(() => {}); if (seen && !seen.private) core.screens?.beside(agent, seen, result.chat.id, result.done);
     return { chatId: result.chat.id, saw: seen && !seen.private && (seen.text || seen.picture) ? seen.title : '' };
   });
   on('browser:deploy', s.obj({ text: s.str({ min: 3, max: 5000 }), agent: s.str({ enum: ['assignment-bot', 'calendar-bot', 'gradebot', 'rubric-chaser', 'progress-report-bot'] }) }), ({ text, agent }) => {

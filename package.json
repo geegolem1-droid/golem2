@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.9.2",
+  "version": "9.15.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/geegolem1-droid/golem2",
@@ -32,6 +32,8 @@
     "@microsoft/copilot-sdk": "2.0.16",
     "@modelcontextprotocol/client": "^2.6.0",
     "@mozilla/readability": "^0.6.0",
+    "cannon-es": "0.20.0",
+    "earcut": "2.2.4",
     "fflate": "^0.8.4",
     "ical.js": "^2.2.1",
     "linkedom": "^0.18.15",

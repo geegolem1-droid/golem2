@@ -2,6 +2,108 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.15.0
+
+New
+- Investments, under Tools: write down the stocks and funds you own, with the number of shares and what you paid if you like. Each has a page of its own with its numbers, the top stories, what it told the SEC, and research by the Investment bot: what is good, what is risky, what to watch.
+- The Investment bot, a new agent on Apollo's team, with a planet on Home. Ask it about your stocks or any other company that is traded in the US.
+- Ideas: other companies to look into. A script goes through the yearly reports of all companies on the New York Stock Exchange and Nasdaq with the same rules for each, and the bot explains the few that are left, with why, the main risks and what it rests on. "Not for me" keeps one away for good.
+- Every number has its source and its day, every story its outlet, day and link. What was not found says so. A line of the AI with a number that no source has, a promise or an order to buy or sell is left out.
+- Company reports from the SEC and news through the GDELT Project need no key. Closing prices need a free key of Alpha Vantage.
+- News on your stocks, a check that looks by itself on weekdays without AI. It is off until you switch it on.
+
+Private
+- Your list stays on this PC. Only the Investment bot knows it, in its own chat, until you share it with the other agents. How many shares you have is a switch of its own. Texts, calls and emails never use it.
+- Golem cannot buy or sell, and does not sign in to a broker or a bank.
+
+## 9.14.1
+
+Fixed
+- A video in Golem's Browser can fill the whole screen, with the button of the player and with F. Golem refused every request of a website, this one too. Escape, F or the button bring the window back the way it was, also a maximized one.
+- Locking, freezing, another tab or menu, a closed tab and a question of Golem end full screen by themselves, so nothing of Golem stays hidden behind a video.
+
+New
+- For four seconds Golem says which website fills the screen and that Esc brings you back, as Chrome does. Websites still get no camera, microphone, place or notices.
+
+## 9.14.0
+
+New
+- Photos in the Studio, next to video, 3D model and game: one large, sharp picture from Blender, in six shapes and three sizes up to 4K. The agent sees a small test picture first and puts right what is wrong.
+- Another shape or size with two presses, without asking an AI. Save as PNG or JPG. Photos are in the chat and in Creations, with their older versions.
+- A photo goes before a film that is being made. The film steps aside and carries on afterwards.
+- A photo that needs more memory than is free is made one size smaller, and Golem says so.
+
+Changed
+- Upright and square films and pictures are framed as wide ones are. Before, the camera stood too close.
+- The stripe on a helmet lies on the helmet.
+
+## 9.13.1
+
+New
+- Usage starts with one total of all AI use: Golem, texts and video calls, Crew and Anansi, for today, 7 days and 30 days, with who sent the requests and which AI answered.
+- Crew (the app that calls itself Poseidon) can be counted. "Count Crew" puts one small file and one line into Crew's own folder, on the owner's press only, and "Stop counting" takes them out again. Crew then writes numbers into `usage.json` beside its settings: requests, tokens, AI and model for each day.
+- A part that keeps no count is named in the total. No number is estimated.
+
+Fixed
+- What the online helper asks Gemini for texts, video calls, marks in the picture and look-ups was in no count. The helper (version 11) counts it now, and it stands under Gemini for Golem, also for the limits. It needs "Set up again" once.
+- The spoken samples of Tutor bot's voices were not counted.
+- Golem still read Anansi's count from the old Athena folder, so it stood still since Anansi moved. It reads the new one, and names the models Anansi uses now.
+
+## 9.13.0
+
+New
+- The Round Table shows every agent that is active: in chats, projects and jobs, on a voice call in Golem, in a lesson, or reading Canvas, each with what it is doing and for how long. Everybody, below, has the page each one had open last.
+- Press an active agent and its browser opens on the page it reads. While you watch, it reads on in there. When you close it, the agent goes on without it.
+- Agents can look in on each other with `look_at_browsers`, also when asked by text.
+
+Changed
+- The Canvas screens moved from School, Canvas to the Round Table.
+- Up to five browsers of agents are open at once, and one closes when its answer is there or nothing happened in it for three minutes. A browser opened by a press closes when you look away.
+- A voice call that is still running when Golem locks or its window loads again is ended and kept in the list of calls.
+- Pictures are only made while somebody watches.
+- Working out a scene for Maya takes half the time.
+
+Safety
+- What an agent opens for a private chat shows to the owner only, and is forgotten when it closes. Canvas pages show only to agents who may open Canvas themselves. While Golem is locked nothing of this leaves the main part, and nothing is kept on disk.
+
+## 9.12.0
+
+New
+- Autodesk Maya as a second program for videos, on the same Studio page. The Animation Agent writes the same scene for both.
+- Golem asks which program makes a video, in the chat and on the Studio page: once per video, only when both can be used, and not when the owner named one or keeps one for always. When nobody can press a button, as in an email, it takes the one from the last time.
+- Try Maya: finds Maya 2022 or newer, starts it without its window, draws a test and makes a two second clip. What Maya says when it fails is shown as it is.
+- A finished video can be made again in the other program, and saved as a Maya project (.zip).
+- Films from Maya's pictures are put together by Golem itself: words, glow and H.264, in a window nobody sees and without internet.
+
+Not in Maya
+- 3D models and games stay with Blender. Arnold is not used, because it puts a watermark on what it draws this way without a licence of its own.
+
+## 9.11.0
+
+New
+- Texts do real things. While Golem is open, a text from the owner's phone runs in Golem itself, word for word, in a chat called "By text", with the same agents, tools and rules as in the app. No copy is asked.
+- See what is running, message any agent by name ("Titan: how far are you?"), add to lists and the calendar, start, stop and go on with projects and research, and run a check. A project texts when it is finished or stuck.
+- What asks in Golem asks by text: YES for lists, a code for what reaches further. A plain SMS needs a code before it does anything, because its number can be faked.
+- Systems, Texting and calls has the switch, what may be allowed by text, the most texts in one day with what they used, and a list of everything that came from the phone.
+- When Golem is closed, High John says so and offers to keep the text for up to twelve hours. He never passes off his copy as Golem.
+
+Changed
+- Locking Golem no longer stops work that came by text. Nothing of it shows on the locked screen.
+- The helper online is version 10. Press Set up again once.
+
+Safety
+- Never by text: spending money, security, permissions, keys and passwords, deleting for good, and steps on this computer. Six wrong codes in a day, or the text "texting off", switch it all off, and only the PC can switch it on again.
+- Every text is done once, also when it comes twice, late, or while Golem restarts.
+
+## 9.10.0
+
+New
+- Everything an agent makes is linked where it was asked for: in the chat, in the project, under each finished task, in the Group Chat and its threads, and at the Round Table. Creations, notes, research, email drafts, planner tasks, events, tools, update requests, and what a connected app gives a web address for.
+- Creations moved from the Chats menu to the Agents menu and holds all of it, newest first, with search, filters by kind, agent and project, and the way back to the chat. What was made before this version is in it too, as far as Golem had written down where it is.
+- "Paste a fix from Claude" and "Notes for later projects" moved into the three dots of that page.
+
+Safety
+- The list holds pointers, not copies. What was made in a private chat is never written into it, and a deleted thing is marked as deleted everywhere.
 ## 9.9.2
 
 Fixed
@@ -81,6 +183,8 @@ New
 Changed
 - When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
 - A small menu at the right edge of the window no longer reaches past it.
+
+
 
 ## 9.6.0
 

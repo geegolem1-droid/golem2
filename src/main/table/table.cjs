@@ -4,7 +4,7 @@
 // and carrying on are the ones every project has. What is different here: several work at once, each gets only the results it needs, everybody can
 // see what the others have open, and the whole job has a fixed number of AI requests.
 const { nowIso, clip, newId, sleep } = require('../core/util.cjs'), { hostOf } = require('./desks.cjs');
-const BOOK = 'round-table', LIMITS = [15, 30, 60], AT_ONCE = 3, MOST_SEATS = 8, EXTRA = 10, STILL = 8 * 60e3, SLOW = 45, WAITS = 4, MOVES = 40;
+const BOOK = 'round-table', LIMITS = [15, 30, 60], AT_ONCE = 3, MOST_SEATS = 8, EXTRA = 10, STILL = 8 * 60e3, SLOW = 45, WAITS = 4, MOVES = 40, SHOWN = 10 * 60e3; // so long a job that is over stays on the table, unless somebody opens it again
 // The areas whose content belongs to the owner alone. What came from there is only handed to an agent whose locker is open for that area.
 const OWN = { mail: 'Email', calendar: 'Calendar', canvas: 'Canvas', files: 'Documents', computer: 'This computer', plugins: 'Plugins', hermes: 'Hermes' };
 const MEMORY = new Set(['search_memory', 'search_knowledge', 'look_back']);
@@ -13,7 +13,7 @@ const paused = m => Object.assign(new Error(m), { name: 'Pause' }), list = a => 
 class RoundTable {
   constructor({ core, desks, now = () => Date.now(), pause = sleep }) {
     Object.assign(this, { core, desks, now, pause, store: core.store, team: core.team }); this.listeners = new Set(); this.steps = new Map(); this.nudges = new Map(); this.slow = new Map(); this.shown = '';
-    this.team.table = this; core.chats.listeners.add(e => this.heard(e)); desks.listeners.add((who, what) => { if (what !== 'shot') this.emit(); });
+    this.team.table = this; core.chats.listeners.add(e => this.heard(e));
   }
   emit() { for (const fn of this.listeners) fn(); }
   get gid() { return this.core.gidbot; }
@@ -139,26 +139,23 @@ class RoundTable {
   at(chatId) { for (const p of this.store.get('projects', [])) if (p.table) { const t = p.tasks.find(x => x.chatId === chatId); if (t) return { ...t, project: p.id }; } return null; }
 
   // ---- what the agents see of each other ----
-  // Of a browser that stays signed in somewhere, the others only learn that it is private: no address, no title, no words, no picture.
-  // The Canvas browser of an Apollo agent is such a one. What counts is the browser it used last.
-  desk(who) { const d = this.desks.get(who), c = this.core.canvasWeb?.hands.get(who); return c?.url && (!d?.url || c.used > d.used) ? c : d; }
-  peek(who) { const d = this.desk(who); if (!d?.url) return null; return d.private ? { private: true } : { open: d.open, title: d.title, site: hostOf(d.url), url: d.url, text: d.text }; }
+  // Only what belongs to this job. Who may see what of a page is decided in screens.cjs.
+  peek(me, t) { return this.core.screens.peek(me, t.agent, t.chatId || '-'); }
+  // What an agent at the table learns by looking counts for its own result too, so a locker that is closed for it holds further on.
+  learned(chatId, areas) { const me = areas.length && this.at(chatId); if (me) this.team.change(me.project, p => { const t = p.tasks.find(x => x.id === me.id); t.seen = [...new Set([...t.seen || [], ...areas])]; }); }
   look(chatId, name = '') {
     const me = this.at(chatId); if (!me) throw new Error('This works only at the Round Table.'); const p = this.team.project(me.project), seats = p.tasks.filter(t => t.id !== me.id);
-    const seen = t => { const b = this.peek(t.agent); return !b ? 'nothing open' : b.private ? 'a private page' : `${b.title} (${b.site})`; };
+    const seen = t => { const b = this.peek(me.agent, t); return !b ? 'nothing open' : b.shut || `${b.title} (${b.site})`; };
     if (!name) return { note: `${seats.length} others at the table`, table: seats.map(t => ({ agent: t.agent, name: t.agentName, task: t.title, status: t.status === 'todo' ? 'comes later' : t.status === 'done' ? 'done' : t.status === 'waiting' ? 'waits for the owner' : 'at work', now: this.steps.get(t.id)?.what || '', browser: seen(t) })) };
     const w = name.trim().toLowerCase(), t = seats.find(x => [x.agent, x.agentName.toLowerCase()].includes(w)); if (!t) throw new Error(`Nobody called "${clip(name, 60)}" sits here. At the table: ${seats.map(x => x.agent).join(', ')}.`);
-    const b = this.peek(t.agent), no = this.closed(me.agent, t.areas); if (t.result && !no.length && t.areas?.length) this.team.change(p.id, x => { const y = x.tasks.find(z => z.id === me.id); y.seen = [...new Set([...y.seen || [], ...t.areas])]; }); /* what it learns this way counts for its own result too */ this.move(p.id, 'look', me.agent, t.agent, b?.private ? 'Saw only that the page is private' : b ? `Looked at ${b.site}` : 'Looked over');
-    return { note: `Looked at ${t.agentName}`, name: t.agentName, task: t.title, status: t.status, browser: !b ? 'Nothing is open.' : b.private ? 'A private page. Only the owner and this agent can see it.' : { title: b.title, url: b.url, text: clip(b.text, 6000) }, ...(t.result ? { result: no.length ? 'The owner\'s settings keep this result from you.' : clip(t.result, 2000) } : {}) };
+    const b = this.peek(me.agent, t), no = this.closed(me.agent, t.areas); this.learned(chatId, [...(t.result && !no.length && t.areas || []), ...(b?.kind === 'canvas' && !b.shut ? ['canvas'] : [])]); this.move(p.id, 'look', me.agent, t.agent, b?.shut ? 'Saw only that the page is private' : b ? `Looked at ${b.site}` : 'Looked over');
+    return { note: `Looked at ${t.agentName}`, name: t.agentName, task: t.title, status: t.status, browser: !b ? 'Nothing is open.' : b.shut ? `This shows ${b.shut}. What is on it is only for the owner and the agents who may open it.` : { title: b.title, url: b.url, text: b.text }, ...(t.result ? { result: no.length ? 'The owner\'s settings keep this result from you.' : clip(t.result, 2000) } : {}) };
   }
 
   // ---- what the window shows ----
-  who() { return [...new Set([...this.desks.map.keys(), ...(this.core.canvasWeb?.hands.keys() || [])])]; }
-  shots() { return Object.fromEntries(this.who().map(w => [w, this.desk(w)?.shot]).filter(([, x]) => x)); }
   view() {
-    const jobs = this.jobs(), row = p => ({ id: p.id, title: p.title, status: p.status, note: p.note, queued: !!p.queued, created: p.created, updated: p.updated, used: p.used || 0, limit: p.limit, seats: p.tasks.length }), now = jobs.find(p => p.active) || jobs[0];
-    const desk = who => { const d = this.desk(who); return d?.url || d?.loading ? { open: d.open, loading: d.loading, url: d.url, site: hostOf(d.url), title: d.title, private: d.private } : null; };
-    return { limits: LIMITS, extra: EXTRA, ...this.settings(), now: now?.id || '', jobs: jobs.slice(0, 20).map(row), desks: Object.fromEntries(this.who().map(who => [who, desk(who)])), steps: Object.fromEntries([...this.steps].map(([id, s]) => [id, s.what])), slow: Object.fromEntries(this.slow) };
+    const jobs = this.jobs(), row = p => ({ id: p.id, title: p.title, status: p.status, note: p.note, queued: !!p.queued, created: p.created, updated: p.updated, used: p.used || 0, limit: p.limit, seats: p.tasks.length }), now = jobs.find(p => p.active) || jobs.find((p, i) => p.status === 'open' || (!i && Date.now() - Date.parse(p.updated) < SHOWN));
+    return { limits: LIMITS, extra: EXTRA, ...this.settings(), now: now?.id || '', jobs: jobs.slice(0, 20).map(row), people: this.core.screens.view(), looks: this.core.screens.looks, steps: Object.fromEntries([...this.steps].map(([id, s]) => [id, s.what])), slow: Object.fromEntries(this.slow) };
   }
 }
 module.exports = { RoundTable, LIMITS, EXTRA, AT_ONCE, MOST_SEATS, OWN };

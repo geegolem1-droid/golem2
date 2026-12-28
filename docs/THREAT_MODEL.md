@@ -23,12 +23,12 @@ Personal data (memories, chats, school, training, recruiting), account sign-ins 
 | A stolen phone | Phone lock, a key that cannot be copied out of the browser, disconnect from the PC at once | What was already on the screen or in the copy until the phone calls again |
 | A stranger on the relay or the Wi-Fi | Everything is sealed end to end. Pairing needs the code, a matching number and Allow. Copied messages are refused. The relay takes only the PC with its token. | They can see that messages pass, when and how large, and can block them |
 | Someone guesses a pairing code | 12 characters out of 30, 5 minutes, 5 tries, one phone | |
-| A web page in the browser reaches into Golem or another account | Each tab is a sandboxed view without a bridge to Golem and without permissions. Only http and https open. Each account has its own storage. The lock hides the pages | A flaw in Chromium itself. Keep Electron current. Whoever uses this Windows account can use the sign-ins, as in any browser. |
-| A web page that an agent opens at the Round Table | The agent's browser is hidden and sandboxed, has no bridge to Golem and no permissions, and starts empty: none of the owner's cookies. It only reads. Forms, downloads and addresses on the home network are blocked, also after a redirect. After an agent has read something from outside, it opens only addresses that a search or a page gave it. What pages say counts as outside text for everybody who gets it, so steps that change something ask | A page can still lie, and an agent can believe it. Read results before you act on them |
+| A web page in the browser reaches into Golem or another account | Each tab is a sandboxed view without a bridge to Golem. The only thing it may ask for is the whole screen, after a press or a key, for the tab in front. Only http and https open. Each account has its own storage. The lock hides the pages | A flaw in Chromium itself. Keep Electron current. Whoever uses this Windows account can use the sign-ins, as in any browser. |
+| A web page that an agent opens at the Round Table, or in a chat while the owner watches | The agent's browser is hidden and sandboxed, has no bridge to Golem and no permissions, and starts empty: none of the owner's cookies. It only reads. Forms, downloads and addresses on the home network are blocked, also after a redirect. After an agent has read something from outside, it opens only addresses that a search or a page gave it. What pages say counts as outside text for everybody who gets it, so steps that change something ask | A page can still lie, and an agent can believe it. Read results before you act on them |
 | Words of other people in the iPhone's messages | They are only ever shown as text. No AI gets them: no action, memory, search, notice or backup reads them, and High John sees the page as private. Sending needs the owner's press, goes to one address that was checked twice, and a doubtful one is never sent again by itself. The log and the record of what Golem did have no names, numbers or words | A link in a text opens in Golem's browser when the owner clicks it. During a computer task or for Anansi, a program that takes pictures of the whole screen sees what is on it. |
 | Another device near the PC pretends to be the iPhone | Golem connects only to the paired phone the owner chose, over an encrypted and authenticated line | Whoever holds the unlocked PC or phone |
 | An agent changes something in the owner's Canvas, or somebody gets at the sign-in | The owner signs in by hand on the school's own page, in an account of Golem's Browser. Golem never reads the password or the cookies. The agents' browsers share only that account's storage on this PC. They open a fixed list of kinds of page of that one school with GET, and nothing else: no quizzes, submissions, messages or settings. Every request that would send something is cancelled, also from Canvas's own scripts; only GraphQL questions that hold no change pass. Frames of other websites stay out. They stop at a sign-in, a check for humans, a refusal or another address | Reading leaves traces: a page counts as opened by the owner, and an announcement can show as read. What an agent reads in a chat goes to the AI |
-| One agent sees what another one should not | At the table a page marked private shows others only that it is private. A result with something from mail, calendar, Canvas, files, memory or plugins goes only to agents whose locker is open for that area. Keys never reach any agent | An agent can repeat something private in its own words in a result. Then the area still holds, because it is counted for the whole result |
+| One agent sees what another one should not | An agent can look at the page another one has open. A page in Canvas shows only to agents whose permissions and locker let them open Canvas themselves; the others hear that it is Canvas, without a title or an address. A page opened for a private chat shows to no agent and is forgotten with the answer. Search words are not passed on, and addresses go without what stands behind the question mark. What an agent learns from Canvas this way counts as Canvas for its result at the table. A result with something from mail, calendar, Canvas, files, memory or plugins goes only to agents whose locker is open for that area. Keys never reach any agent | An agent can repeat something private in its own words in a result. Then the area still holds, because it is counted for the whole result |
 | A page sends Golem to the home network | Private addresses are refused at the moment of connecting, on every redirect | |
 | A malicious update or package | Versions pinned with checksums, `npm audit` on every push for what ships, app file integrity check. Updates come only from this repository's releases over HTTPS, must match the SHA-256 GitHub lists, are checked again before they start, and start only when the owner presses Restart | The installer is unsigned, so whoever controls the GitHub account controls the updates. Use 2-step verification there. The GitHub key in Golem can read the code and its copy and start jobs; it cannot change code. Classic keys are refused. |
 | Something on the PC uses the line between Golem and Anansi | A named pipe of this PC with a random name. Both sides prove a key that is new at every start and is kept in Anansi's own folder, and it is never sent. A web page cannot open a pipe, and another Windows account cannot read the key. Only a fixed list can be asked: how it is, talk, sleep, settings, guide, note, locked or not, close. Nothing on it clicks, types, sends or allows | A program that already runs in your account can read the key. It could then open the microphone conversation, which shows on the screen, read whether Anansi is busy, or give it a false note. Notes are marked as text from outside |
@@ -47,7 +47,7 @@ Personal data (memories, chats, school, training, recruiting), account sign-ins 
 | --- | --- | --- | --- | --- |
 | Own lists | Hand a job to the Round Table, Suggest a memory, Look at your day, Search memory, Search your Knowledge, Show me a notification, List open tasks, List school deadlines, Make a briefing, Look at your colleges, Look at one college | - | Add a task, Update a task, Add an assignment, Tick off an assignment, Log training, Add a tournament, Add food you made, Study timer, Set the day type, Save a note, Save a web page, Track a college, Update a college | - |
 | Computer | Prepare a computer task | - | Click on this PC, Drag on this PC, Type on this PC, Press keys on this PC, Scroll, Open an app, Open a web page, Switch window | Click on this PC, Drag on this PC, Type on this PC, Press keys on this PC |
-| Web | Search the web, Read a web page, Look around the table, Use its own browser, Research a topic, Search the College Scorecard, Research a college program | - | - | - |
+| Web | Search the web, Read a web page, Look around the table, Look in on the others, Use its own browser, Research a topic, Search the College Scorecard, Research a college program | - | - | - |
 | Email | Search email, Read an email conversation | Prepare an email draft, Draft an email to a coach | Change email labels | Send an email |
 | Calendar | Look at the calendar | - | Add a calendar event, Move or rename an event | Remove an event |
 | Canvas | Look at Canvas, Look in Canvas itself | - | - | - |
@@ -68,6 +68,7 @@ Windows permissions: microphone only while the microphone light is on. Camera, l
 | Google Drive, Docs, Sheets and Slides | Your search words, and what you type or press in the Drive tab. The names of the files in the last lists are kept sealed on this PC | When the Drive tab is open |
 | Google, Canvas, College Scorecard | What the feature needs | After you connect or use it |
 | Sendblue, your own Cloudflare account and Google Gemini | Your texts with High John. Cloudflare also holds the Sendblue and Gemini keys as secrets, and a copy of your schoolwork, calendar and tasks | After you set up Systems, Texting and calls. Each part of the copy has a switch |
+| Sendblue and your own Cloudflare account | What you text Golem to do, its answers, and its questions with their codes | While Let my texts do things is on |
 | Your AI provider | In the browser's side chat: the text of the open tab, or a picture of it when it has no text | Only when you press Send there with Use this page on. Never a Google sign-in page, and never a picture of a page with a password or card field |
 | Your AI provider | The names and websites of all open tabs and the names of their groups, without email addresses. No full address and no text of a page | Only when you ask there to sort or group your tabs. In offline mode it stays on this PC |
 | ChatGPT, by your own hand | The prompt that CodeBot wrote, or the code and what is wrong with it | Only when you copy and paste it yourself |
@@ -97,6 +98,8 @@ There is no telemetry and no crash report upload.
 ## The browser's tabs
 
 On leaving the Browser its pages are closed, so no website goes on running behind Golem. Two kinds stay for a while, hidden and without sound: a page that says it has unsaved work, and for ten minutes a page with a field for a password or a code. The addresses and names of the open tabs are kept in Golem's encrypted data for the next start. Where a tab had been before and what was typed into it stay in memory only, and end with Golem. The groups of the tabs are kept with them. **End session and close all tabs** deletes all of it. Frozen, Golem shows the tabs that were open, and no other page opens.
+
+A page that fills the whole screen could draw a Golem of its own there and ask for the PIN. So Golem puts the name of the website and the way back above it for four seconds, in a view that the page cannot cover. Locking, freezing, another tab or menu, and a question of Golem end full screen at once, and a hidden browser of an agent never gets it. `tests/unit/browser.test.cjs`, `tests/e2e/phase9141.cjs`.
 
 ## Passwords, people and what comes from Chrome
 
@@ -129,11 +132,26 @@ One question looks at more than the open tab: when the owner asks to sort or gro
 
 ## Texting with High John
 
-The number can be written to by anybody. The helper takes a call only with Sendblue's signature over the exact text and a time within five minutes, answers each message once, and answers only the owner's number, never a group. A sender number can be faked by text, but the answer still goes to the owner's phone and to nobody else. The helper can change nothing in Golem: what should be saved is only offered there, and a yes by text approves nothing. Titles from Canvas and calendars reach Gemini as marked information.
+The number can be written to by anybody. The helper takes a call only with Sendblue's signature over the exact text and a time within five minutes, answers each message once, and answers only the owner's number, never a group. A sender number can be faked by text, but the answer still goes to the owner's phone and to nobody else. The helper itself can change nothing in Golem: what should be saved is only offered there. With "Let my texts do things" on, Golem on the PC does what a text asks, see below. Titles from Canvas and calendars reach Gemini as marked information.
 
-A question that needs Golem waits in the helper until Golem on the PC fetches it, with the key only this PC has. Nothing online can open a connection to the PC. Golem keeps one line open to the helper, and the only word that counts on it is "ask", which means: come and look. The answer is made in a chat that is not kept, with a fixed list of tools that only read (`TEXTED` in `chats.cjs`), also for the agent that High John asks. Anything that would need a yes is refused, because nobody can press Allow by text. Memories, email, research notes and each kind of plan follow their own switches. Keys and codes are taken out of the answer, and links too when it holds text from outside. Somebody who controls the owner's Cloudflare account could put questions there and read the answers; they could change nothing. Whoever holds the owner's phone can ask as well. The lock and the freeze do not stop these answers: both are for whoever stands at the PC, and the answer goes only to the owner's number.
+With that switch off, a question that needs Golem waits in the helper until Golem on the PC fetches it, with the key only this PC has. Nothing online can open a connection to the PC. Golem keeps one line open to the helper, and the only word that counts on it is "ask", which means: come and look. The answer is made in a chat that is not kept, with a fixed list of tools that only read (`TEXTED` in `chats.cjs`), also for the agent that High John asks. Anything that would need a yes is refused, because nobody can press Allow by text. Memories, email, research notes and each kind of plan follow their own switches. Keys and codes are taken out of the answer, and links too when it holds text from outside. Somebody who controls the owner's Cloudflare account could put questions there and read the answers; they could change nothing. Whoever holds the owner's phone can ask as well. The lock and the freeze do not stop these answers: both are for whoever stands at the PC, and the answer goes only to the owner's number.
 
 Two things do go out on a text, and both only to the owner. Reminders lie in the helper with their words and times, and are texted to the owner's number; the line that says one is set is written by the helper's own code and not by the AI. An email that is asked for by text is written by an AI that can only read, and Golem's own code hands it to Eshu, whose emails go to the one saved address. Neither the text nor the AI can name another one. Links are taken out when the words came from outside, keys and codes always. A text in the owner's own words is cut by the helper's code out of what they texted themselves, so neither the AI nor anything it read can word one. Somebody who fakes the owner's number could at most set or cancel reminders and make up to ten such emails a day, all of which reach the owner.
+
+### Texts that do things in Golem
+
+With "Let my texts do things" on, the helper passes the owner's text on as it is, and Golem runs it in a chat that is kept, with the tools and the permissions of the app. What could go wrong, and what stands against it:
+
+- **A faked number.** Sendblue says whether a text came as iMessage, where Apple checks the sender, or as SMS, where the number can be faked. An SMS may ask and look, and the answer goes to the owner's phone. Before it changes, starts or sends anything, Golem texts a code of five digits to the owner's number, and only that code goes on. It counts once, for one question, for 30 minutes, and is kept in memory only. Three wrong codes close the question, six in a day switch it all off.
+- **A step that asks.** Golem's own permissions decide first, and a text can only make them stricter. A YES is enough for lists and for a project that got stuck, and only by iMessage. The calendar, anything that reaches outside, and anything after the AI read words from outside take a code, with the whole content in the question. A kind that the owner has not switched on for texts waits in Golem.
+- **Never by text:** money, security, permissions, keys, deleting for good, steps on this computer, and every kind Golem does not know.
+- **Words from others.** An email, a page or a text that somebody else wrote stays marked information. Only a signed text from the owner's number is an order. Groups and email addresses never are.
+- **The same text twice, late, or in the middle of a restart.** Each text is done once, by its number. The same words within three minutes count once. A text that is more than 15 minutes old asks first. After a restart, work that was under way is reported and never done again by itself.
+- **A lost phone.** Whoever holds it unlocked can do what the owner can do by text. The switch on the PC ends that, and it can be switched on again only there. "texting off" by text works from any phone with the number.
+- **The Cloudflare account.** Somebody who controls it can write orders as the owner and read the codes. They could do what the owner has switched on for texts, never what stands under "Never by text". Two-step sign-in at Cloudflare is worth having.
+- **Cost.** There is a most for texts in one day, at first 100, and the page shows what they used.
+
+Every order, its proof, what was done and how it ended stand in Systems, Texting and calls, and each step in the activity log like any other. The lock stays shut: a text shows nothing on the screen. Keys, passwords and codes are taken out of what goes back.
 
 Unlike the phone relay, this helper can read what passes, because it has to answer while the PC is off. Whoever can sign in to the owner's Cloudflare account can change it. To end it: Systems, Texting and calls, Stop. That deletes the helper with its copy and its secrets. Then make new keys at Sendblue if one got out.
 
@@ -191,6 +209,16 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 - Golem's own browser still never gets the camera. The call page opens in the PC's normal web browser.
 - They can be wrong about what they see. They are told never to say that a road, food or medicine is safe, and not to name strangers. That is a rule for an AI and not a guarantee.
 
+## Investments
+
+- What the owner owns is encrypted on this PC like everything else. Only the Investment bot gets it, only in a chat of its own, and not in a project, a group chat, a text, a call or an email. The tools check that themselves, not only the list of who has them.
+- Its chats stay out of High John's memory, the search the agents use, Supermemory and the phone until the owner shares them, and out of the copy for texts and calls always. High John's hands do not see the pages while they are not shared. The log names no stock.
+- The numbers of shares and the prices paid go to nobody. A switch lets the bot see them, and then its AI does too.
+- The SEC, GDELT and Alpha Vantage learn which company is looked up, and so could guess what is owned. The page says so. Golem sends no name and no address; the owner can add a contact address for the SEC.
+- The price key lies in the vault, goes to Alpha Vantage only, and never into an error message, because it is part of the address there.
+- News are the words of others. They stand in a fence, the AI that reads them has no tools, and what it writes is held against the numbers by code. A clever text could still lead to a wrong sentence without a number in it. That is why each line shows its source.
+- No tool, page or channel can trade, and a test looks for that.
+
 ## Approving by email
 
 A yes counts only when all of this holds: AgentMail says DMARC passed for the domain of the owner's address, there is one sender and no forwarding, it answers the newest email about a question that is still open and has not changed, the newly typed text is only "yes" and the password, and that kind of step is allowed by email. The password is kept as a scrypt hash in the vault, which no backup contains. The answer never leaves the one function that reads it, and is deleted at AgentMail.
@@ -235,6 +263,15 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - A plugin that asks a question back is shown as an approval. Golem never answers "always", and never fills in a form.
 - Left over: a service can lie about which of its tools only read. Golem believes this only for the checked services in its store. A service also sees what it is asked.
 
+## Counting Crew and Anansi
+
+- Golem reads only `usage.json` of the two apps. Their settings, keys, chats and logs lie beside it and are never opened.
+- **Count Crew** changes another program of the owner: one new file and one line in its `main.js`. It happens only by the owner's own press after a question that says so. High John cannot press it, no agent has a tool for it, and it needs an unlocked Golem.
+- Golem writes only into a folder that looks like Crew, never over a file it did not make, and not when `main.js` begins in another way than the one it knows. The old `main.js` stays beside it.
+- The file runs inside Crew and sees Crew's requests to Google, Anthropic, OpenAI and xAI. It takes from them the model and the token numbers and writes only those, by day. It sends nothing. A failure in it never stops a request.
+- Whoever can change files in Crew's folder could already change Crew itself, so this opens no new way in. A made-up `usage.json` could show wrong numbers; it is checked for size and form, and every name in it is turned into one of a fixed list.
+- The helper online keeps, for each day, how many requests and tokens each kind took. No words and no phone number.
+
 ## Creations, tests and pasted fixes
 
 - A creation is tested in a hidden window with an empty session of its own. It can load itself and nothing else: no internet, no Golem page, no file, no pop-up, no permission. It is ended after 15 seconds, or a minute with checks. Checks written by the AI run in that same window and can reach no more than the page itself. What it writes in its console goes to the AI as outside text.
@@ -259,6 +296,19 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - While a film is made, its pictures lie in Golem's data folder and are not encrypted. They are deleted when the film is ready or cancelled. That also holds for a film from a private chat; its finished file stays in memory only. Finished films, models and scenes are encrypted like other files.
 - A model is opened by three.js inside the same closed frame as every creation, without internet.
 - Something from outside in the chat marks the scene as from outside, and this goes on to who reads it later.
+
+## Photos in the Studio
+
+- They are 3D pictures of a checked scene, so there is no way in to put in somebody's face or another picture. The agent is told to refuse real people shown doing what they did not do or being mocked, anything sexual, and known characters.
+- Photos are kept encrypted with their creation, stay on this PC, and are left out of backups. Those of a private chat are only in memory. Nothing is sent to a picture service.
+
+## Autodesk Maya
+
+- The rules for Blender hold for Maya: no agent writes code for it, it gets a file of plain data and Golem's own `stage.py`, none of Golem's keys, a folder of its own, time limits, and it ends when Golem ends.
+- Maya gets settings of its own in that folder, so the owner's settings, scripts and plug-ins are not loaded.
+- Maya keeps its internet, unlike Blender, because Autodesk's license check needs it. Golem has no wall around that.
+- Golem never downloads or installs Maya, never signs in to Autodesk, accepts nothing for the owner, and does not read or change license files. It starts `mayapy`, which Autodesk ships for this, and passes on what it says.
+- The film is put together in a hidden window with a session of its own. It can load the pictures of this one film and Golem's fonts, and nothing else.
 
 ## Removing access
 

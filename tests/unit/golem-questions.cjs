@@ -151,7 +151,7 @@ module.exports.no = [
   "where do I link my PlayStation",
   "why is the VR mode laggy",
   "how do I print a shipping label",
-  "which agent trades stocks",
+  "which agent mows the lawn",
   "where is the horoscope page",
   "how do I set the thermostat",
   "where do I connect Netflix",

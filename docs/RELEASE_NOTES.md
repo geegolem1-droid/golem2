@@ -1,3 +1,77 @@
+## New in 9.15
+- **Investments.** Open **Tools, Investments** and add the stocks you own. Each gets a page with its numbers, the top stories with source and day, and what it told the SEC.
+- **The Investment bot.** It is on Apollo's team. Press **Research it** on a stock, and it says in plain words what is good, what is risky and what to watch. Or ask it in a chat.
+- **Ideas.** Press **Find ideas** for other companies to look into, each with why, the main risks and what it rests on.
+- **Prices need a free key.** Under **Sources and privacy** is the link to Alpha Vantage. Everything else works without one.
+- **Private.** Your list stays on this PC, and only the Investment bot knows it until you share it. That page also says what goes to whom.
+
+It is AI research and can be wrong, and prices are closing prices. Golem never buys or sells anything.
+
+Installing by hand: run `Golem-Setup-9.15.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.14.1
+- **Full screen for videos.** In **Browser**, press the full screen button of a video, or F on YouTube. **Esc** brings Golem back the way it was.
+- **The lock comes first.** When Golem locks, or has to ask you something, the video leaves full screen by itself.
+
+Installing by hand: run `Golem-Setup-9.14.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.14
+- **Photos.** Open **Tools, Studio**, press **Photo**, and say what should be in it. Pick a shape, from wide to tall for a phone, and a size up to 4K.
+- **Watch it come out.** A small test picture comes first. The photo gets clearer next to the chat while Blender draws it, which takes minutes.
+- **Change and save.** Say what should be different, or pick another shape or size under the photo. Save it as a PNG or a JPG.
+
+These are 3D pictures, made on your PC with Blender. They cost nothing. They cannot show real people or known characters.
+
+Installing by hand: run `Golem-Setup-9.14.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.13.1
+- **All your AI use in one number.** **Systems, Usage** now starts with one total: Golem, your texts and video calls, Crew and Anansi. You see who sent the requests and which AI answered them.
+- **Crew is in it.** Open **Usage**, press **Count Crew** on Crew's card, then close Crew and start it again. Crew writes down only numbers: no words, no files, no keys. It counts from then on, so what it did before is not in the total.
+- **Texts, calls and Anansi count too.** They were missing before. For texts and calls, press **Set up again** once in **Systems, Texting and calls**, with a Cloudflare token ready.
+- **No guessing.** If a part does not keep a count yet, the page says so and tells you what to press.
+
+Installing by hand: run `Golem-Setup-9.13.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.13
+- **See who is active.** Open **Agents, Round Table**. Every agent that is working shows up there, with what it is doing: for a chat, a job, a voice call with you, a lesson or your Canvas.
+- **Open its browser.** Press an active agent and watch it read, live. Close it, and it goes on with its work.
+- **They see each other.** Ask any agent "What is everybody doing on the web?" Your Canvas stays with the agents who may open it, and private chats stay private.
+
+The Canvas screens moved here from School, Canvas. Video calls run online, outside Golem, so they do not show at the table.
+
+Installing by hand: run `Golem-Setup-9.13.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.12
+- **Blender or Maya.** Ask for a video, and Golem asks which program should make it: Blender or Autodesk Maya. Press one, and it goes to work there. It asks in the chat and on the Studio page.
+- **It learns your pick.** Tick **Always use this one** and it stops asking. Name one yourself, like "make it in Maya", and it does not ask either.
+- **Try Maya.** Open **Tools, Studio** and go down to **Autodesk Maya**. Golem finds Maya, starts it and makes a short test clip. If it does not work, you see what Maya itself said.
+- **Move a video over.** The three dots on a video make it again in the other program, or save it as a Maya file to work on by hand.
+
+Models and games stay with Blender. Without Maya nothing changes for you, and Golem does not ask.
+
+For Maya you need Autodesk Maya 2022 or newer and your own Autodesk account. Install it, open it once, sign in and close it. Golem never signs in for you and never touches your license. Autodesk gives students free access, but only for school and learning, not for anything that earns money.
+
+Installing by hand: run `Golem-Setup-9.12.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.11
+- **Text Golem and it really happens.** "Add tape to my list for Friday." "Titan: how far are you?" "Start a project: a page for my workouts." While Golem is open, your text runs in Golem itself, with the same agents and tools as in the app.
+- **It asks before it matters.** Reply YES for your lists, and a code for what reaches somebody else. Money, passwords, deleting and the computer itself never work by text.
+- **It tells you when Golem is closed.** High John then answers from his copy, says so, and offers to keep your text until Golem is back.
+- **See and stop everything.** Systems, Texting and calls lists what came from your phone. Text "texting off" to switch it off from anywhere.
+
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Leave **Let my texts do things in Golem** on.
+
+Installing by hand: run `Golem-Setup-9.11.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.10
+- **What your agents make is one press away.** When Titan's team finishes something, its link stands right there: in the chat, in the project, in the Group Chat and at the Round Table.
+- **One page for all of it.** Open **Agents, Creations**. Pages, games, documents, notes, research, email drafts and plans are there, newest first, also the ones from before. Search, or pick a kind, an agent or a project.
+- **The way back.** Each line shows the chat or project it came from. Press it to go there.
+
+Creations is no longer in the Chats menu. It is under **Agents** now.
+
+Installing by hand: run `Golem-Setup-9.10.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.9.2
 - **Your agents repair code for real.** When a change does not save, Golem asks again with the reason, and then for the whole page. The real error always goes along, with the right line.
 - **No made-up "it is fixed".** Golem tests the page itself. When a test fails, the result starts with "NOT WORKING YET".
@@ -53,6 +127,8 @@ Installing by hand: run `Golem-Setup-9.8.0.exe`. Windows warns because it is not
 Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works, and High John cannot text your own words at a time.
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+
 
 ## New in 9.6
 - **Google Drive has its own tab.** Press **Drive** on the left and pick **Docs**, **Sheets**, **Slides** or **All files**. Search also finds words inside your files.
@@ -116,6 +192,8 @@ If no **Look through them** shows, there is nothing old to remove. Backups on yo
 - **Only for you.** The messages stay on your PC, encrypted. High John and the other agents never see them, and only your own press sends one.
 
 It works in offline mode too. Your iPhone gives about its last day of messages, and Golem keeps every new one from then on. Photos, and what you send from the iPhone itself, stay on the iPhone. Phone Link has to stay closed, because only one app at a time gets the messages.
+
+Installing by hand: run `Golem-Setup-9.3.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 
 ## New in 9.2

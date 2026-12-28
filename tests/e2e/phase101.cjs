@@ -5,7 +5,7 @@ const shot = async (g, name) => { if (process.env.SHOTS) await g.page.screenshot
 module.exports = {
   async 'bridge: bid and play a deal against the bots, leave in the middle and go on'() {
     const g = await H.launch(), { page } = g; await H.ready(g); await page.evaluate(() => { localStorage.removeItem('bridge-game'); document.documentElement.classList.add('still'); });
-    await H.step('open'); await page.click('#rail >> text=Tools'); await page.click('#sidebar >> text=Bridge'); await page.waitForSelector('.b-hand .bc'); assert.equal(await page.locator('.b-hand .bc').count(), 13, 'only the own cards are open');
+    await H.step('open'); await page.click('#rail >> text=Tools'); await page.click('#sidebar >> text=Investments'); await page.click('.seg >> text="Bridge"'); await page.waitForSelector('.b-hand .bc'); assert.equal(await page.locator('.b-hand .bc').count(), 13, 'only the own cards are open');
     await H.step('bid'); const over = () => page.evaluate(() => JSON.parse(localStorage.getItem('bridge-game') || '{}'));
     let left = false, seen = false, asked = false;
     for (let i = 0; i < 400; i++) {
@@ -15,7 +15,7 @@ module.exports = {
         await page.click('.b-side >> text="Hint"'); await page.click('.b-box button.tip'); continue;
       }
       if (await page.locator('.b-hand button.bc').count()) {
-        if (!left && s.tricks.length === 2) { left = true; await H.step('leave and come back'); await page.click('#rail >> text=School'); await page.waitForTimeout(900); const now = await over(); assert.equal(now.trick.length, s.trick.length, 'the bots wait'); await page.click('#rail >> text=Tools'); await page.waitForSelector('.b-hand button.bc'); assert.equal((await over()).tricks.length, 2); }
+        if (!left && s.tricks.length === 2) { left = true; await H.step('leave and come back'); await page.click('#rail >> text=School'); await page.waitForTimeout(900); const now = await over(); assert.equal(now.trick.length, s.trick.length, 'the bots wait'); await H.open(g, 'invest/bridge'); await page.waitForSelector('.b-hand button.bc'); assert.equal((await over()).tricks.length, 2); }
         if (!seen && s.tricks.length === 3 && s.trick.length) { seen = true; await shot(g, 'bridge-play'); }
         await page.locator('.b-hand button.bc').first().click(); continue;
       }

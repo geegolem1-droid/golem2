@@ -87,7 +87,7 @@ class Classroom {
   }
 
   // ---- one lesson ----
-  start(agent) { const run = { kind: 'lesson', ctl: new AbortController(), who: 'teacher', text: '', note: '', topic: '', why: '', used: 0, seen: '' }; this.live.set(agent, run); this.emit({ type: 'change' }); run.done = this.go(agent, run); }
+  start(agent) { const run = { kind: 'lesson', t: Date.now(), ctl: new AbortController(), who: 'teacher', text: '', note: '', topic: '', why: '', used: 0, seen: '' }; this.live.set(agent, run); this.emit({ type: 'change' }); run.done = this.go(agent, run); }
   mine(agent, run) { run.ctl.signal.throwIfAborted(); if (this.live.get(agent) !== run) throw abort('Stopped.'); }
   async go(agent, run) {
     try {
@@ -135,7 +135,7 @@ class Classroom {
   // ---- the test ----
   async prove(id) {
     const l = this.lessons.get(id), agent = l.agent, a = this.student(agent); if (l.waiting) throw new Error('Accept this lesson first.'); if (this.live.has(agent)) throw new Error(`${a.name} is still busy. Wait or press stop.`); this.team.ready();
-    const run = { kind: 'proof', ctl: new AbortController(), who: '', text: '', note: 'Writing the questions', topic: l.topic, lesson: id, why: '', used: 0 }; this.live.set(agent, run); this.emit({ type: 'change' });
+    const run = { kind: 'proof', t: Date.now(), ctl: new AbortController(), who: '', text: '', note: 'Writing the questions', topic: l.topic, lesson: id, why: '', used: 0 }; this.live.set(agent, run); this.emit({ type: 'change' });
     try {
       const proof = await prove({ ai: this.ai, use: this.teacherNow().use, signal: run.ctl.signal, wait: this.wait, lesson: l, agent: a, base: this.chats.system(''), system: (question, on) => this.chats.system(agent, question, on ? { also: id } : { without: id }), onNote: t => { run.note = t; this.emit({ type: 'live', agent }); } });
       this.mine(agent, run); if (this.lessons.get(id).rule !== l.rule) throw new Error('The lesson was changed during the test, so the scores do not count.'); this.lessons.setProof(id, proof); this.audit.add({ actor: 'agent', action: 'Lesson tested', target: l.topic, detail: `Without ${proof.off} of ${proof.of}, with ${proof.on} of ${proof.of}` }); return this.proof(id);

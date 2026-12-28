@@ -2,12 +2,12 @@
 // Things Golem and his agents make: documents, code, web pages and pictures. Each one keeps its versions, encrypted like everything else.
 // What is made in a private chat lives only in memory and goes with that chat.
 const { newId, clip } = require('../core/util.cjs'), { twin } = require('./repair.cjs');
-const KINDS = ['document', 'code', 'page', 'picture'], SCENES = ['video', 'model'], // the text of a video or a model is its scene, see src/main/blender
+const KINDS = ['document', 'code', 'page', 'picture'], SCENES = ['photo', 'video', 'model'], // the text of these is their scene, see src/main/blender
   KEEP = 30, MAX = 1000, LIMIT = 400000, LEAST = 10, DATA = 200000;
 const EXT = { javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', jsx: 'jsx', tsx: 'tsx', python: 'py', py: 'py', lua: 'lua', luau: 'luau', html: 'html', css: 'css', json: 'json', java: 'java', c: 'c', cpp: 'cpp', 'c++': 'cpp', csharp: 'cs', cs: 'cs', go: 'go', rust: 'rs', ruby: 'rb', php: 'php', swift: 'swift', kotlin: 'kt', sql: 'sql', bash: 'sh', sh: 'sh', shell: 'sh', powershell: 'ps1', ps1: 'ps1', yaml: 'yml', yml: 'yml', xml: 'xml', svg: 'svg', markdown: 'md', md: 'md', r: 'r', dart: 'dart', toml: 'toml', ini: 'ini', csv: 'csv' };
 const NAMES = { js: 'JavaScript', ts: 'TypeScript', jsx: 'React', tsx: 'React', py: 'Python', html: 'HTML', css: 'CSS', json: 'JSON', cs: 'C#', cpp: 'C++', c: 'C', php: 'PHP', sql: 'SQL', sh: 'Shell', ps1: 'PowerShell', yml: 'YAML', xml: 'XML', csv: 'CSV', go: 'Go', rs: 'Rust', rb: 'Ruby', kt: 'Kotlin', r: 'R' };
 const NOT_CODE = new Set(['', 'text', 'txt', 'plaintext', 'plain', 'output', 'console', 'log', 'markdown', 'md', 'mermaid', 'diff']);
-const extOf = c => c.kind === 'video' ? 'mp4' : c.kind === 'model' ? 'glb' : c.kind === 'document' ? 'md' : c.kind === 'page' ? 'html' : c.kind === 'picture' ? 'svg' : EXT[c.language] || 'txt';
+const extOf = c => c.kind === 'photo' ? 'png' : c.kind === 'video' ? 'mp4' : c.kind === 'model' ? 'glb' : c.kind === 'document' ? 'md' : c.kind === 'page' ? 'html' : c.kind === 'picture' ? 'svg' : EXT[c.language] || 'txt';
 const nameOf = lang => { const e = EXT[lang] || lang; return NAMES[e] || (lang ? lang[0].toUpperCase() + lang.slice(1) : 'Code'); };
 const oneLine = t => clip(String(t).replace(/\s+/g, ' ').trim(), 100);
 const isSvg = t => /^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)?<svg[\s>]/i.test(t);
@@ -24,7 +24,7 @@ function blocks(text) {
 const alike = (a, b) => { const x = new Set(a.split('\n').map(l => l.trim()).filter(Boolean)), y = b.split('\n').map(l => l.trim()).filter(Boolean); return y.length ? y.filter(l => x.has(l)).length / Math.max(y.length, x.size) : 0; };
 
 class Creations {
-  constructor({ store, audit, now = () => new Date() }) { Object.assign(this, { store, audit, now }); this.secret = new Map(); this.listeners = new Set(); this.studio = null; }
+  constructor({ store, audit, now = () => new Date() }) { Object.assign(this, { store, audit, now }); this.secret = new Map(); this.listeners = new Set(); this.studio = null; this.kept = null; }
   emit() { for (const fn of this.listeners) fn(); }
   row({ versions, ...c }) { return { ...c, count: versions.length, version: versions.at(-1).n, size: versions.at(-1).text.length }; }
   list({ hidden = false } = {}) { return [...(hidden ? [...this.secret.values()].map(c => this.row(c)) : []), ...this.store.get('creations', [])].sort((a, b) => b.updated.localeCompare(a.updated)); }
@@ -33,7 +33,7 @@ class Creations {
   at(id, n = 0) { const c = this.get(id), v = n ? c.versions.find(x => x.n === n) : c.versions.at(-1); if (!v) throw new Error('That version is not kept any more.'); return { ...this.row(c), version: v.n, text: v.text, ...(c.files?.[v.n] ? { file: c.files[v.n] } : {}) }; }
   put(c) {
     if (this.secret.has(c.id) || c.hidden) { this.secret.set(c.id, c); this.emit(); return c; }
-    this.store.set('creation-' + c.id, c); this.store.update('creations', [], rows => { const i = rows.findIndex(x => x.id === c.id), row = this.row(c); if (i < 0) rows.push(row); else rows[i] = row; }); this.emit(); return c;
+    this.store.set('creation-' + c.id, c); this.store.update('creations', [], rows => { const i = rows.findIndex(x => x.id === c.id), row = this.row(c); if (i < 0) rows.push(row); else rows[i] = row; }); this.kept?.(c); this.emit(); return c;
   }
   // Gives the text back as it is kept: a scene is checked and set out line by line.
   check(kind, text) {
@@ -64,7 +64,7 @@ class Creations {
     if (this.secret.has(id)) this.secret.get(id).data = data; else if (rows.length) this.store.set('made-data-' + id, data); else this.store.delete('made-data-' + id);
   }
   forgetChat(chatId) { let any = false; for (const [id, c] of this.secret) if (c.chatId === chatId) { this.secret.delete(id); this.studio?.gone(c); any = true; } if (any) this.emit(); }
-  file(id, n) { const c = this.at(id, n); return { name: (c.title.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/^[. ]+/, '').slice(0, 60).trim() || 'creation') + '.' + extOf(c), ...(SCENES.includes(c.kind) ? { data: this.studio.bytes(c.file?.film || c.file?.model || '') } : { text: this.alone(c) }) }; }
+  file(id, n) { const c = this.at(id, n); return { name: (c.title.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/^[. ]+/, '').slice(0, 60).trim() || 'creation') + '.' + extOf(c), ...(SCENES.includes(c.kind) ? { data: this.studio.bytes(c.file?.photo || c.file?.film || c.file?.model || '') } : { text: this.alone(c) }) }; }
   // A game that uses Golem's 3D kit takes the kit and its models along, so the file works by itself.
   alone(c) { return c.kind === 'page' ? shown.dress?.(c.text) ?? c.text : c.text; }
   find(words) { const w = String(words || '').toLowerCase().split(/\s+/).filter(Boolean); return this.list().filter(c => w.every(x => `${c.title} ${c.kind} ${c.language}`.toLowerCase().includes(x))); }

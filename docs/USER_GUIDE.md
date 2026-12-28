@@ -45,14 +45,14 @@ The key cannot change code. For **Update Requests** it also needs **ChatGPT-Work
 
 The sections sit on the far left. What belongs to the open one is listed next to them.
 
-- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, **Projects** and **Creations**.
+- **Chats** opens your day on the left, and the turning Golem ball with a moon for every open assignment (gold when it is due within a day). The first line is the one thing that comes first. **Open** shows it, **It is done** ticks it off. Below are the rest of today, what is due after that, and the agents at work. The menu has **Compose**, which writes to an agent or gives a lead a project, then all your chats, **High John**, **Apollo**, **Titan** and **Chronos** to write to, and **Projects**.
 - **School** holds Planner, Briefing, School, Grades, Classroom and Recruiting.
 - **Email** has one inbox with all your email and every message from Golem and your agents, for all accounts together or one at a time. **Approvals** is there too. See [Email](#email) and [Files and links in emails](#files-and-links-in-emails).
 - **Messages** shows the messages of your iPhone. See [Messages from your iPhone](#messages-from-your-iphone).
 - **Calendar** shows every event of all your calendars. See [The calendar](#the-calendar).
-- **Agents** has everyone, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
+- **Agents** has everyone, the Round Table, **Creations** with everything your agents made, their lockers, and the two departments: **Productivity** with assignment chats, missions and research notes, and **Development** with the Group Chat, where your agents talk to each other.
 - **Browser** opens web pages in tabs. See [The browser](#the-browser).
-- **Tools** holds Knowledge, Automations, Research, Computer, Bridge and the updates you ask for.
+- **Tools** holds Knowledge, Automations, Research, Investments, Studio, Computer and the updates you ask for.
 - **Calls** has your calls with High John and the agents, on Golem and on video, and the list of past ones.
 - **Anansi**, above Systems, starts Anansi with a click. Right-click it for its settings in Golem, or press Shift + F10 while it is selected.
 - **Systems**, at the foot, holds the settings in four groups. Press a group to open it.
@@ -181,6 +181,8 @@ Without internet you see what Golem saw last. An agent that wants to change your
 
 **When you go to another menu,** the browser session ends: every page closes, and so does its sound. Open **Browser** again and your tabs are back, in the same order, with the one you were on in front. The others load when you click them. Back still works, and what you typed into an ordinary form is still there. A page can come back the way it was when you left, so press **Reload** when you want the newest. After Golem itself was closed the tabs come back too, but without Back and without what you typed. A menu, a question, the lock screen or a minimized window does not end the session by itself. After unlocking, Golem opens on its start page, so the session ends then.
 
+**Full screen:** press the full screen button of a video, or F on YouTube. **Esc** brings Golem back the way it was. It also ends by itself when Golem locks, when you open another tab, and when Golem has to ask you something. To keep Golem from locking during a long video, click the small lock left of the tabs first.
+
 Two kinds of page wait without sound instead of closing: one that says it has unsaved work, and for ten minutes a sign-in, so you can get its code from **Email**. **End session and close all tabs**, under the three dots, forgets the tabs.
 
 | Keys | What happens |
@@ -288,7 +290,18 @@ Below each message that an agent worked on is a small line, such as **Thread, 6 
 
 ### Round Table
 
-Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The **Round Table** is for those. Open **Agents, Round Table**.
+**Who is active.** Open **Agents, Round Table** to see every agent that is working right now: on a job, on a question in a chat, on a voice call with you, in a lesson, or while it reads your Canvas. Each card says what it is doing, for which chat or job, and for how long. **Everybody**, below, has the whole team, with the page that each one had open last.
+
+**Open its browser.** Press an agent that is active. If it reads web pages, its browser opens on that page and you watch it read on in there. Press **Close** and the browser closes, while the agent goes on with its work.
+
+- **No page open** means that it is thinking or writing. When it goes to a web page, you see it there.
+- **On a voice call:** you see what it looks up for you, such as High John looking at your plans. Video calls run online, outside Golem, so they do not show here.
+- **Reading, no browser:** in a chat an agent reads pages without a browser until you press it, because that is quicker and takes less memory. At a Round Table job and in Canvas it always has one.
+- **Other agents** can look in too, so you can ask any of them "What is everybody doing on the web?" Public pages are open to all. Pages in your Canvas are only for the agents who may open Canvas themselves; the rest just hear that it is Canvas.
+- **Private chats:** you see their pages while they are open. No other agent does, and they are gone when the chat has its answer.
+- While Golem is locked nothing of this shows. The pictures are never saved, and watching uses no AI.
+
+**A job for both teams.** Some jobs need both teams: "Plan my practice around my calendar, find three drills, and make me a timer." The Round Table is for those.
 
 1. Write the job and press **Give it to Chronos**. You can also ask Chronos in his own chat.
 2. Chronos writes the plan and chooses who sits at the table. Gid Bot checks the plan, starts it and watches it. If the plan used something from a web page or an email, Gid Bot asks for your yes first.
@@ -299,7 +312,7 @@ Some jobs need both teams: "Plan my practice around my calendar, find three dril
 
 **Stop** ends everybody at once. **Continue** does only the parts that are still open. One job runs at a time, the next one waits.
 
-**Their browsers** run hidden on your PC and cost nothing. They have none of your sign-ins and are empty again when the agent is done. They only open and read public pages. They never type, sign in, send or download. Everybody at the table can look at these pages. What an agent found in your email, calendar or files goes only to agents whose locker allows it.
+**Their browsers** run hidden on your PC and cost nothing. They have none of your sign-ins and are empty again when the agent is done. They only open and read public pages. They never type, sign in, send or download. All agents can look at these pages, as above. At most five are open at once, and one that is not used for some minutes closes. What an agent found in your email, calendar or files goes only to agents whose locker allows it.
 
 ### Lockers
 
@@ -336,16 +349,34 @@ High John can use everything Golem keeps on your PC: saved memories, chats with 
 
 ### Text High John
 
-You can text High John and get an answer while your computer is off.
+You can text High John and get an answer while your computer is off. While it is on and Golem is open, your texts work like typing in Golem.
 
 1. In [Sendblue](https://dashboard.sendblue.com), copy your API key and API secret. On the free plan, also add your own phone as a contact and text the number once.
 2. On [API Tokens](https://dash.cloudflare.com/profile/api-tokens) in a free Cloudflare account, create a token from the template **Edit Cloudflare Workers**. It is used once and not saved.
 3. Open **Systems, Texting and calls, Set up**. Paste the keys and the token, and type the Sendblue number and your own phone number. Never paste a key in a chat.
 4. Press **Send test**, then text back.
 
-High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From there nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
+High John works from a copy of your schoolwork, calendar and tasks, which stays as it was while the computer is off. From that copy nothing can be changed. What you ask High John to save shows up in your inbox in Golem with **Add to planner**.
 
-**Ask about anything in Golem:** when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. He can only look. Nothing in Golem is changed or approved by text.
+**Do things in Golem:** while Golem is open, a text runs in Golem itself, not on the copy. Text it like you type it:
+
+- "What is running right now?" or "How far is the game project?"
+- "Titan: how is the backend going?" An agent's name and a colon in front, and the text goes to that agent.
+- "Add tape to my list for Friday" or "Start a project: a page for my workouts".
+- "Stop the game project", "go on with it" or "run the Canvas check".
+
+Everything runs in a chat called **By text**, under **Chats**, with the same agents and the same rules as in Golem. What takes longer says "Give me a moment." first. A project texts you when it is finished or stuck.
+
+- **What asks you in Golem asks you by text.** Reply YES for your lists. For your calendar, and for anything that reaches somebody else, reply with the code in the text. After 30 minutes the question is closed and nothing is done.
+- **iMessage or SMS:** Apple checks who sends an iMessage. The number on a plain SMS can be faked, so before an SMS does anything, you send back a code that Golem texts to your phone.
+- **Never by text:** spending money, security, permissions, keys and passwords, deleting for good, and steps on the computer itself. They wait in Golem for you.
+- **When Golem is closed or the PC sleeps,** High John says so and answers from his copy. He offers to keep your text for up to twelve hours, and Golem does it when it is back. A text that is more than 15 minutes old asks you first.
+- **Turn it off:** text "texting off", or use the switch **Let my texts do things** in **Systems, Texting and calls**. Only on this PC can it be switched on again. There you also choose what may be allowed by text, how many texts a day count, and see everything that came from your phone.
+- **Lost your phone?** Switch it off there first. Whoever holds your phone unlocked can text like you.
+
+Pictures in a text are not looked at yet, and emails to other people are off for texts until you switch them on.
+
+**Without that switch,** he can still look things up in Golem: when the answer is not in that copy, such as a grade, a project or something from the web, he texts "Give me a moment.", asks Golem on this PC and its agents, and texts you the answer. Golem has to be open; it may be locked or frozen. If it is closed or the computer sleeps, he says so, and you get the answer when Golem is back within twelve hours. After that, ask again. Then he can only look, and nothing in Golem is changed or approved by text.
 
 **Get a reminder by text:** text High John "remind me to charge my GoPro at 7 PM", "remind me in 20 minutes to stretch" or "remind me every weekday at 7 AM to pack my stick". He texts back the day and time he set, and the reminder comes as a text at that time, also while your computer is off. Golem does not remind you a second time on the screen.
 
@@ -527,17 +558,28 @@ Ask for something you want to keep: "make me a page that quizzes me on Spanish v
 - **Preview** shows it working, **Code** shows what it is made of.
 - **Ask for a change** puts you in the message box. To change the text yourself: the three dots, **Change it myself**.
 - The arrows at the bottom go through the versions. **Use this version** brings an older one back.
-- **Creations** in the Chats menu holds all of them, from every chat and project.
 
 Golem tests a new page: it opens it out of sight, runs up to ten checks made from your request, tries a phone width, and fixes what fails. Open **What Golem checked** in the chat to see each one. Trust that list more than what the agent says about its own tests. The checks are written by the AI too, so a wrong check can happen.
 
 Is it still not right? Let Claude fix it:
 
 1. Press **Fix with Claude** under its card in the chat, or at the bottom when it is open. Say what is wrong, press **Copy for Claude** and paste it into a chat with Claude.
-2. Copy Claude's whole answer, the code and the explanation, and paste it into the same window. Press **Save the fix**. From the Creations page, **Paste a fix** does the same and finds the creation by itself.
-3. Golem saves it as a new version and writes notes on what was wrong. Notes that fit go along with later projects and creations. **Notes** on the Creations page shows them, and you can delete each one. The AI model itself does not change.
+2. Copy Claude's whole answer, the code and the explanation, and paste it into the same window. Press **Save the fix**. On the Creations page, the three dots, **Paste a fix from Claude** does the same and finds the creation by itself.
+3. Golem saves it as a new version and writes notes on what was wrong. Notes that fit go along with later projects and creations. The three dots on the Creations page, **Notes for later projects** shows them, and you can delete each one. The AI model itself does not change.
 
 A page made here has no internet, so it cannot load outside pictures, maps or scripts. Golem keeps what you type into it, up to 200 KB for each page, if the page saves it. To start fresh: the three dots, **Clear what is saved in it**. A downloaded copy in your browser has its own memory. React components and Mermaid diagrams, which Claude can show, are kept as code but not shown as a preview.
+
+### Everything your agents made
+
+Whatever Titan's team makes is linked right where you asked for it: in the chat, in the project, under each finished task, in the Group Chat and its threads, and at the Round Table. That goes for creations, notes, research, email drafts, planner tasks, calendar events, new tools, update requests, and pages made in a connected app. Press a link to open it.
+
+**Agents, Creations** has all of it on one page, newest first, with what was made before this page existed.
+
+- Search by name, or pick a kind, an agent or a project.
+- The name on the right leads back to the chat or project it came from.
+- What was deleted since stands at the bottom. **Take them off the list** clears it.
+
+What was made in a private chat is never on this page. Golem marks a link **Deleted** when the thing is gone.
 
 ### GitHub Copilot, for code
 
@@ -556,28 +598,63 @@ Good to know:
 - **Offline mode** switches it off.
 - **Disconnect** signs out, removes the program, and gives the agents back what they had.
 
-### The Studio: videos, 3D models and games
+### The Studio: photos, videos, 3D models and games
 
-Your **Animation Agent** in the Development team makes videos, 3D models and games with Blender. Blender is a free program that runs on your PC. Golem finds it by itself when it is installed.
+Your **Animation Agent** in the Development team makes photos, videos, 3D models and games. It works with Blender, a free program that runs on your PC. For videos it can also use Autodesk Maya, if you have it. Golem finds both by itself when they are installed.
 
 1. Open **Tools, Studio** and press **Connect Blender**. Golem tries out how fast your PC draws; that happens once. If it says there is no Blender, press **Get Blender, free**, install it and press **Look again**. It needs version 4.2 or newer.
 2. Say what should happen, choose **Video**, **3D model** or **Game**, and press **Make it**. You can also ask in a chat: press **Compose** and pick the Animation Agent, or give Titan a bigger job.
 3. The agent writes the scene, looks at test pictures and puts right what is wrong. Then your film is made in the background, picture by picture, and you see it fill a strip of film.
 4. When it is ready, it plays on the Studio page and you hear about it in the chat. **Save** gives you an MP4.
 
+**Photos.** On the Studio page press **Photo**, pick a shape and a size, and say what should be in it. Your agent looks at one small test picture first. Then the photo comes out bit by bit, next to the chat; that takes minutes, and longer for 4K. Under the finished photo you can give it another shape or size, and save it as a **PNG** (exact) or a **JPG** (smaller, opens everywhere). Click it to look closer. Change it by saying so, for example "make the light warmer". Older versions stay, and the three dots delete it.
+
+A photo here is a 3D picture that Blender draws on your PC. It costs nothing and needs no internet, apart from the AI that writes the scene. It cannot show real people or known characters, and your agent says so when you ask for that. When a very large photo needs more memory than is free, Golem makes it one size smaller and tells you.
+
+**Blender or Maya.** When both can be used, Golem asks which one should make your video, in the chat or on the Studio page. Press one. Tick **Always use this one** and it stops asking; **Program for videos** under **How it is made** changes that again. Golem also does not ask when you name one yourself, for example "make it in Maya". Photos, models and games are always made in Blender. The three dots on a video make it again in the other program.
+
+**To use Maya** you need Autodesk Maya 2022 or newer on this PC and an Autodesk account of your own. Autodesk gives students free access, for school and learning only: nothing you sell or earn money with. Install Maya, open it once, sign in and close it. Then open **Tools, Studio**, go down to **Autodesk Maya** and press **Try Maya**. Golem starts Maya without its window and makes a short test clip. If something is wrong, you see what Maya itself said. Maya draws with your graphics card, and it takes longer to start than Blender.
+
 Good to know:
 
 - **It takes time.** On a slower PC a film of six seconds can take from some minutes to more than an hour. The page says how long is left. You can **Pause** it, close Golem and go on later: nothing that is made gets lost. Smaller films are faster: choose the size under **How films are made**.
-- **Change it** by saying so, for example "make the sky orange" or "let the ball bounce twice". The film is then made again. The three dots offer another size, a picture from the film, and a Blender file, so you can go on by hand.
+- **Change it** by saying so, for example "make the sky orange" or "let the ball bounce twice". The film is then made again. The three dots offer another size, a picture from the film, and a Blender or Maya file, so you can go on by hand.
 - **Say it well.** Say who or what is in it, what happens first and last, and the mood. Two or three things that happen are better than ten.
 - **3D models** open beside the chat. Drag to turn them. **Save** gives you a GLB file, which Blender and most game programs can open. Roblox Studio can import GLB files too.
 - **Games** are web pages with 3D inside and play in Golem or your browser, with the arrow keys or a finger, also without internet. Ask for the models first, or just for the game.
 - Films have no sound. People are simple figures, not real faces.
 - Films and models stay on this PC and are not in the backups you export, because they are large. The scene is, so a film can be made again.
 
+### Investments: your stocks and the Investment bot
+
+**Tools, Investments** is where you write down the stocks and funds you own. Golem then finds out about them. It only reads: it cannot buy or sell, and it never signs in to a broker or a bank.
+
+1. Press **Add a stock**, type a name or a symbol, and pick it. How many shares you have and what you paid are optional. Golem knows companies and funds that are traded in the US.
+2. Press a stock to open it. You see its numbers with the report each one comes from, the top stories with outlet, day and link, and what the company told the SEC lately.
+3. Press **Research it**. The **Investment bot** reads the numbers and the top stories and writes what is good, what is risky and what to watch. Next to each line is what it rests on.
+4. **Ideas** shows other companies to look into. Choose any industry, one like yours or something different, and **Steady** or **Growing fast**, then press **Find ideas**. **Look closer** opens one, and the three dots hold **Add to my stocks** and **Not for me**.
+
+You can also ask in a chat: press **Ask the Investment bot**, or write its name. It is on Apollo's team, under **Agents**.
+
+Prices need a free key, everything else works without one:
+
+1. Open **Investments, Sources and privacy**, and there the page of Alpha Vantage. Read their terms and get the free key.
+2. Paste it on the same page of Golem and press **Save key**. It brings closing prices, up to 25 looks a day, what is inside a fund, and news when GDELT is too busy.
+
+Good to know:
+
+- **It can be wrong.** Research is written by an AI. Golem leaves out lines with a number that is in none of the sources, promises, and orders to buy or sell, but it cannot find every mistake. Talk to somebody you trust who knows about money before you decide something.
+- **Prices are not live.** They are the closing prices of the last trading day, or older when the looks of the day are used up. The day stands next to them.
+- **News can take a minute.** GDELT is free for everybody and often busy. Golem asks up to three times, then looks with your price key and your web search. If nothing answers, the page says so, and the numbers are there all the same.
+- **Ideas do not look at the price.** A good company can still be an expensive stock.
+- **Who knows your stocks:** only the Investment bot, in its own chat. High John and the others see neither the list nor that chat, unless you switch on **Share with High John and the other agents**. How many shares you have is a switch of its own. Texts, calls and emails never use any of it.
+- **What leaves this PC** is listed on the same page: company names and symbols go to the SEC, GDELT, Alpha Vantage and your AI, but never how many shares you have or what you paid, unless you let the bot see them.
+- **News on your stocks** is a check that looks by itself every weekday at 4:45 PM. It is off until you switch it on, and it uses no AI.
+- When the SEC turns Golem away, it wants a contact address. You can write one at the foot of **Sources and privacy**.
+
 ### Bridge against bots
 
-Under Tools, Bridge, you sit South and play with North against East and West. All three are scripts on your PC: no AI, no cost, and it works offline.
+Open **Tools, Investments, Bridge**. You sit South and play with North against East and West. All three are scripts on your PC: no AI, no cost, and it works offline.
 
 - **Bidding:** point at a call to read what it would tell the others. Press a call that was made to read what it means.
 - **Playing:** cards you may not play are grey. When your side has the contract, you play both of your hands.
@@ -591,12 +668,18 @@ If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and 
 
 ## Usage
 
-**Systems, Usage** has a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
+**Systems, Usage** starts with one number: every request to an AI from Golem, your texts and calls, Crew and Anansi together, today, in 7 days and in 30 days. Under it stands who sent them, and which AI answered. Each request counts once.
+
+- **Nothing is guessed.** A part that keeps no count yet is named, and the number says that it is without it. What a model on this PC answered stands apart, because it uses up no limit. Web searches, browsers and email are not AI requests and have their own cards.
+- **Crew:** your own team of agents, the app that calls itself Poseidon. It sends its requests itself, so it has to count them itself. Press **Count Crew** on its card once, then close Crew and start it again. Golem puts one small file into Crew's folder and one line into its `main.js`, and keeps the old `main.js` beside it. From then on Crew writes down how many requests and tokens it uses for each AI: no words, no files, no keys. **Stop counting** takes both out again. If Golem does not find Crew, show it the folder with "Start Poseidon" in it. After you put a newer Crew over the old one, press **Count Crew** again.
+- **Texts and video calls** run online, so their helper counts what it asks Gemini, and Golem fetches that count. An older helper does not count yet: press **Set up again** in Systems, Texting and calls.
+
+Below that is a card for each key. A card shows how much was used, where the requests came from (the Golem chat, each agent by name, projects, Research, Classroom and so on) and the limit.
 
 - **Limits:** a bar for each model or kind of use. "About" means the number comes from other websites, because Google does not publish it. When Google or Groq names the real number, Golem uses that one. OpenRouter tells Golem how many free requests are left today. Claude, ChatGPT, Grok and DeepSeek have no free limit: you pay for what you use.
-- **Athena (Nana):** your screen assistant keeps its own count on this PC, and Golem reads it. Golem does not open Athena's settings or keys. Athena does not note which part of it made a request, so the card is split by AI.
-- **Gemini for Golem:** counted by Golem. Google does not let apps look this up with a key, so the official number is on [Google's page](https://aistudio.google.com/usage).
-- **Gemini for Crew:** Golem can only check that the key works, for the same reason. The button opens Google's page.
+- **Anansi** (Athena before) keeps its own count on this PC, and Golem reads it. Golem does not open Anansi's settings or keys. The card is split by AI.
+- **Gemini for Golem:** counted by Golem, with your texts and video calls. Google does not let apps look this up with a key, so the official number is on [Google's page](https://aistudio.google.com/usage).
+- **Crew's Gemini key:** Golem can only check that the key works, for the same reason. The button opens Google's page.
 - **Tavily:** credits used and left, from Tavily itself.
 - **Steel:** browser hours this month, added up from your sessions. What is left of your credit is only on Steel's own page.
 
@@ -675,7 +758,7 @@ With offline mode, a model on this PC does the thinking, in place of Gemini or a
 
 **Works without internet:** chats, School, Planner, reminders, your iPhone's Messages, Knowledge, memory, creations, projects, the Classroom, and dictation and reading aloud. **Shows what was saved:** email, calendar and Canvas from the last sync. **Needs internet:** new email and sending, changes to Google Calendar, fresh Canvas news, web search, Research, the Browser, texts, video calls, Supermemory, Hermes, Eshu and updates. If you do have internet, those that are no AI keep working in offline mode.
 
-**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
+**Not in offline mode:** the live voice call with High John, because it runs on Gemini. Press the microphone in a chat instead. High John's answers to your texts run online too, so in offline mode Golem does not look things up for them. The Studio's photos, videos and 3D models need a longer plan than a small model writes well, so make those online. Anansi is an app of its own with its own Gemini key, and this switch does not change it.
 
 ## What Golem may do
 

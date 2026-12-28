@@ -1,7 +1,6 @@
 // The bridge table: the owner sits South, three bots play the other seats. The bots are plain scripts (bridge-bidding.js, bridge-play.js),
 // so no AI is asked and it works offline. The game is kept on this PC and goes on where it was left.
 import { h, fill, page, run, dialog, confirmBox, still, plural } from './lib.js';
-import { scope } from './state.js';
 import { SEATS, SUITS, RANKS, NT, suitOf, rankOf, bid, isBid, strainOf, callText, callName, cardName, contractText, resultText, mayCall, mayPlay, vulnerable, DEALS, newGame, startDeal, auctionOf, dummyOf, dummyOpen, ownersTurn, makeCall, playCard, clearTrick, dealtHands, side, standing } from './bridge-rules.js';
 import { chooseCall, listen, explain } from './bridge-bidding.js';
 import { chooseCard, view } from './bridge-play.js';
@@ -21,9 +20,9 @@ const HELP = () => [
   h('p', h('b', 'Score. '), 'A game has four deals, scored as in Chicago bridge. "Vulnerable" means bigger rewards and bigger penalties.'),
 ];
 
-function bridgeView(root) {
-  const sc = scope(), out = h('div.bridge'); let g = load(), timer = 0, tip = null, asked = -1, ended = false;
-  root.append(page('Bridge', 'You and North against East and West. The bots are scripts on this PC, so it also works offline.', out)); if (!g) g = newGame();
+export function bridgeView(root, sc, tabs) {
+  const out = h('div.bridge'); let g = load(), timer = 0, tip = null, asked = -1, ended = false;
+  root.append(page('Investments', 'Bridge: you and North against East and West. The bots are scripts on this PC, so it also works offline.', tabs, out)); if (!g) g = newGame();
   const next = to => { g = to; tip = null; asked = -1; localStorage.setItem(KEEP, JSON.stringify(g)); draw(); step(); };
   // The bots take their turns one by one, slowly enough to follow.
   const step = () => {
@@ -68,6 +67,5 @@ function bridgeView(root) {
         h('div.row', h('button.btn.sm', { onclick: () => dialog({ title: 'How to play', wide: true, body: HELP() }) }, 'How to play'), h('button.btn.sm', { onclick: fresh }, 'New game'))));
     if (focus) [...out.querySelectorAll('button:not(:disabled)')].find(b => b.getAttribute('aria-label') === focus)?.focus();
   }
-  draw(); step(); sc.add(() => { ended = true; clearTimeout(timer); }); return () => sc.end();
+  draw(); step(); sc.add(() => { ended = true; clearTimeout(timer); });
 }
-export function installBridge(addView) { addView('bridge', bridgeView); }

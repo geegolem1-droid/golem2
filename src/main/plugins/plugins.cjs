@@ -3,7 +3,7 @@
 // client. No code from a service ever runs here: Golem only sends requests and reads the answers. Packages: packs.cjs.
 // Each tool becomes an ordinary Golem action, so the permission check, approvals, the log and Pause all apply to it.
 const { Client, StreamableHTTPClientTransport, UnauthorizedError } = require('@modelcontextprotocol/client');
-const { newId, nowIso, clip } = require('../core/util.cjs'), { looksLikeSteering } = require('../ai/policy.cjs'), { tokens } = require('../knowledge/search.cjs');
+const { newId, nowIso, clip, sha256 } = require('../core/util.cjs'), { looksLikeSteering } = require('../ai/policy.cjs'), { tokens } = require('../knowledge/search.cjs');
 const { CATALOG, CLOSED } = require('./catalog.cjs'), { SEALED } = require('../integrations/agentmail.cjs'), { makeFetch, pluginUrl } = require('./net.cjs'), { Session, doorway, problem } = require('./signin.cjs'), { restore, inputFor, readable, signature, said } = require('./tools.cjs');
 const MODES = ['allow', 'ask', 'off'], AT_ONCE = 40, MAX_TOOLS = 150, QUIET = 10 * 60e3, WAIT = 90e3, REGISTRY = 'https://registry.modelcontextprotocol.io/v0.1/servers';
 
@@ -138,7 +138,7 @@ class Plugins {
     for (const id of this.made.keys()) this.actions.remove(id); this.made.clear();
     for (const row of this.rows()) if (this.enabled(row.id)) for (const t of row.tools) if (t.mode !== 'off') {
       const slug = (row.custom ? row.name : row.id).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 18) || 'own', stem = `x_${slug}_${t.name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`.slice(0, 56).replace(/_+$/, ''); let id = stem; for (let i = 2; this.made.has(id); i++) id = `${stem}_${i}`;
-      this.actions.add({ id, title: `${row.name}: ${t.title}`, about: `[${row.name} plugin] ${t.about || t.title}`, scope: 'plugins', level: t.mode === 'allow' && t.read ? 1 : 4, untrusted: true, use: ['plugin'], input: inputFor(t.schema), summary: i => sum(i), run: (i, ctx) => this.use(row.id, t.name, i, ctx) }); this.made.set(id, { row: row.name, plugin: row.id, words: { name: new Set(tokens(row.name + ' ' + row.id)), title: new Set(tokens(readable(t.name) + ' ' + t.title)), about: new Set(tokens(t.about)) } });
+      this.actions.add({ id, title: `${row.name}: ${t.title}`, about: `[${row.name} plugin] ${t.about || t.title}`, scope: 'plugins', level: t.mode === 'allow' && t.read ? 1 : 4, untrusted: true, use: ['plugin'], input: inputFor(t.schema), summary: i => sum(i), run: async (i, ctx) => { const r = await this.use(row.id, t.name, i, ctx), url = !t.read && MAKES.test(readable(t.name)) && madeAt(r.text); return url ? { ...r, made: ['online', sha256(url).slice(0, 24), { title: clip([i.title, i.name, i.summary, i.subject, i.filename].find(x => typeof x === 'string' && x.trim()) || `${row.name}: ${t.title}`, 160), kind: 'online', open: 'web:' + url }] } : r; } }); this.made.set(id, { row: row.name, plugin: row.id, words: { name: new Set(tokens(row.name + ' ' + row.id)), title: new Set(tokens(readable(t.name) + ' ' + t.title)), about: new Set(tokens(t.about)) } });
     }
   }
   // Every tool costs the AI attention, and some providers refuse long lists, so a big collection is narrowed to what fits.
@@ -150,6 +150,9 @@ class Plugins {
   note() { const names = [...new Set([...this.made.values()].map(m => m.row))]; return names.length ? `Connected plugins: ${names.join(', ')}.${this.made.size > AT_ONCE ? ' Only some of their tools are listed; use find_plugin_tools to get others.' : ''}` : ''; }
   search(query) { const words = new Set(tokens(query)); return [...this.made].map(([id, m]) => { let n = 0; for (const x of words) n += (m.words.name.has(x) ? 6 : 0) + (m.words.title.has(x) ? 3 : 0) + (m.words.about.has(x) ? 1 : 0); return [id, n]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id]) => { const a = this.actions.get(id); return { tool: id, about: clip(a.about, 160) }; }); }
 }
+// A tool that made something in another service often says where it is now. Addresses that carry a key are left alone.
+const MAKES = /^(create|add|new|make|insert|copy|upload|generate|publish|duplicate)\b/i, SECRET = /[?&#][^=&]*(token|key|sig|secret|code|auth|password)[^=&]*=/i;
+function madeAt(text) { const named = /"(?:web_?view_?link|html_?url|web_?url|permalink|public_?url|url|link)"\s*:\s*"(https:\/\/[^\s"<>]{4,600})"/i.exec(text)?.[1], any = named || /https:\/\/[^\s"'<>)\]]{4,600}/.exec(text)?.[0]; return any && !SECRET.test(any) ? any.replace(/[.,;:!?]+$/, '') : ''; }
 const sum = i => clip(Object.entries(i).filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', '), 400);
 // The smallest "yes, this once" a form accepts, or nothing when it wants something only a person can type.
 function yesTo(schema) {

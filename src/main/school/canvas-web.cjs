@@ -18,7 +18,7 @@ function shown(exact, text, zone, now) { const t = zone ? when(text, zone, now) 
 
 class CanvasWeb {
   // web: Golem's rules for websites (robots.txt, one page a second). pretend: the address of a stand-in, automated tests only.
-  constructor({ core, pretend = '' }) { Object.assign(this, { core, pretend, store: core.store }); this.desks = new Map(); this.hands = new Map(); this.listeners = new Set(); this.Desk = CanvasDesk; this.ctl = null; this.doing = new Map(); this.arriving = null; this.watched = null; }
+  constructor({ core, pretend = '' }) { Object.assign(this, { core, pretend, store: core.store }); this.desks = new Map(); this.hands = new Map(); this.listeners = new Set(); this.Desk = CanvasDesk; this.ctl = null; this.doing = new Map(); this.arriving = null; }
   emit(who = '', what = '') { for (const fn of this.listeners) fn(who, what); }
   get can() { return !!(this.core.windows && this.core.browser); }
   // status: '' before the first sign-in, in, out (Canvas wants a sign-in), stopped (why says what stopped it).
@@ -55,8 +55,8 @@ class CanvasWeb {
     if (u.origin !== s.site) { if (waiting && u.searchParams.get('login_success') === '1' && /\.instructure\.com$/.test(u.hostname) && u.protocol === 'https:') { this.patch({ site: u.origin }); this.closeAll(); } else return; }
     if (/^\/(?:login|logout)/.test(u.pathname) || ['in', 'checking'].includes(s.status)) return; this.patch({ status: 'checking', code: '', why: '' }); this.report(); if (waiting) this.core.ui?.send('canvas-in'); this.begin();
   }
-  async signOut() { const s = this.state(); this.stop('You signed out.'); this.closeAll(); if (s.own) await this.core.browser.signOut(s.account).catch(() => {}); else if (s.site) await this.core.browser.ses(s.account).clearStorageData({ origin: s.site }); this.patch({ status: 'out', code: '', why: 'You signed out.', who: '' }); this.report(); this.core.audit.add({ actor: 'owner', action: 'Signed out of Canvas in Golem' }); return this.view(); }
-  async remove() { const s = this.state(); this.stop('Canvas was removed.'); this.closeAll(); if (s.own) await this.core.browser.removeAccount(s.account).catch(() => {}); this.store.delete(BOOK); this.forget(); this.core.canvas.patch({ webOff: true }); this.report(); this.core.audit.add({ actor: 'owner', action: 'Canvas is no longer read from its pages' }); this.emit(); return this.view(); }
+  async signOut() { const s = this.state(); this.stop('You signed out.'); this.closeAll(); this.core.screens?.drop('canvas'); if (s.own) await this.core.browser.signOut(s.account).catch(() => {}); else if (s.site) await this.core.browser.ses(s.account).clearStorageData({ origin: s.site }); this.patch({ status: 'out', code: '', why: 'You signed out.', who: '' }); this.report(); this.core.audit.add({ actor: 'owner', action: 'Signed out of Canvas in Golem' }); return this.view(); }
+  async remove() { const s = this.state(); this.stop('Canvas was removed.'); this.closeAll(); this.core.screens?.drop('canvas'); if (s.own) await this.core.browser.removeAccount(s.account).catch(() => {}); this.store.delete(BOOK); this.forget(); this.core.canvas.patch({ webOff: true }); this.report(); this.core.audit.add({ actor: 'owner', action: 'Canvas is no longer read from its pages' }); this.emit(); return this.view(); }
   // Nothing was read from these pages yet, so until then the calendar link or the token counts again.
   forget() { this.store.delete(DATA); this.back(); }
   back() { this.core.canvas.patch({ ways: (this.core.canvas.state().ways || []).filter(w => w !== 'pages') }); }
@@ -66,11 +66,10 @@ class CanvasWeb {
   // ---- the browsers ----
   make(who, map) {
     if (!this.can) throw new DeskError('Agents have a browser only in the app.', 'none'); const s = this.state(), old = map.get(who); if (old && old.site === s.site && old.storage === partition(s.account)) return old; old?.close();
-    const d = new this.Desk({ who, windows: this.core.windows, web: this.core.web, allow: this.pretend, site: s.site, storage: partition(s.account), change: what => this.emit(who, what || 'state') }); d.look(this.watched === who); map.set(who, d); return d;
+    const d = new this.Desk({ who, windows: this.core.windows, web: this.core.web, allow: this.pretend, site: s.site, storage: partition(s.account), eyes: w => this.core.eyes?.(w) || 0, change: what => this.emit(who, what || 'state') }); map.set(who, d); return d;
   }
   // The one to show for an agent: whichever it used last.
   desk(who) { const a = this.desks.get(who), b = this.hands.get(who); return a && b ? (b.used > a.used ? b : a) : a || b || null; }
-  watch(who) { this.watched = who; for (const m of [this.desks, this.hands]) for (const [id, d] of m) d.look(id === who); }
   closeHands() { for (const d of this.hands.values()) d.close(); }
   closeAll() { for (const d of this.desks.values()) d.close(); this.closeHands(); this.desks.clear(); this.hands.clear(); }
   stop(why = 'Stopped.') { this.ctl?.abort(Object.assign(new Error(why), { name: 'AbortError' })); }
@@ -129,7 +128,7 @@ class CanvasWeb {
   // ---- an agent looks something up in a chat ----
   class_(text) { const s = this.state(), q = String(text || '').trim().toLowerCase(), list = s.classes.filter(c => !c.off); if (!q) return null; const hit = list.map(c => ({ c, n: c.id === q ? 9 : c.name.toLowerCase() === q ? 5 : c.name.toLowerCase().includes(q) || q.includes(c.name.toLowerCase()) ? 3 : similarity(c.name, q) })).sort((a, b) => b.n - a.n)[0]; if (!hit || hit.n < 0.2) throw new Error(`There is no class called "${clip(text, 60)}". The classes: ${list.map(c => c.name).join(', ') || 'none yet'}.`); return hit.c; }
   async lookUp(i, ctx) {
-    const s = this.state(); if (!s.on) throw new Error('The owner has not set up Canvas in School, Canvas browsers yet.'); if (s.status !== 'in') throw new Error(`Golem cannot see Canvas right now. ${s.why || 'The owner has to sign in first, in School, Canvas browsers.'}`); const who = ctx.agent, d = this.make(who, this.hands), o = { signal: ctx.signal };
+    const s = this.state(); if (!s.on) throw new Error('The owner has not set up Canvas in School, Canvas browsers yet.'); if (s.status !== 'in') throw new Error(`Golem cannot see Canvas right now. ${s.why || 'The owner has to sign in first, in School, Canvas browsers.'}`); const who = ctx.agent, d = this.make(who, this.hands), o = { signal: ctx.signal }; this.core.screens?.use(d, ctx.ref?.chatId || ''); this.core.screens?.room(d);
     const show = r => ({ note: r.title, title: r.title, text: r.text, ...(r.more ? { more: r.more } : {}), ...(r.links ? { links: r.links } : {}) }), open = async path => { ctx.onStep?.('Opening Canvas'); try { return show(await d.open_(path, o)); } catch (e) { if (['out', 'human'].includes(e.code)) this.end({ status: e.code === 'out' ? 'out' : 'stopped', code: e.code, why: e.message }); throw e; } };
     if (i.do === 'more') return show(await d.more()); if (i.do === 'back') { d.past.pop(); const u = d.past.pop(); if (!u) throw new Error('There is no page before this one.'); return open(u); }
     if (i.do === 'link') { const l = d.links[(i.link || 0) - 1]; if (!l) throw new Error('The open page has no such link.'); const u = new URL(l.url); if (u.origin !== s.site) throw new Error(`That link leads out of Canvas, to ${u.host}. Name it to the owner, or open it with read_page when it is public.`); if (FILE.test(u.pathname)) return this.file(d, u.href, l.text, o); const no = refused(u); if (no) throw new Error(no); return open(u.href); }
@@ -139,7 +138,6 @@ class CanvasWeb {
   async file(d, url, label, o) { const f = await d.fetchFile(url, o), name = f.name || label; let text = ''; try { text = await textOfFile(name, f.data); } catch (e) { throw new Error(`"${clip(name, 80)}" is in Canvas, but Golem cannot read this kind of file. ${e.message}`); } return { note: name, title: name, text: clip(text.trim(), 16000) }; }
 
   // ---- what the window shows ----
-  shots() { return Object.fromEntries(Object.keys(CREW).map(w => [w, this.desk(w)?.shot]).filter(([, x]) => x)); }
   view() {
     const s = this.state(), d = this.data(), now = +this.core.now(); return { can: this.can, on: s.on, site: s.site, account: s.account, own: s.own !== false, status: s.status, code: s.code, why: s.why, who: s.who, checked: s.checked, reading: !!this.ctl, accounts: this.can ? this.core.browser.book().list.map(a => ({ id: a.id, name: a.name })) : [], prefer: this.can ? this.prefer() : '', guess: s.site || (this.core.canvas.state().school ? 'https://' + this.core.canvas.state().school : ''), others: !!(this.core.canvas.state().feed || this.core.canvas.state().token), by: this.core.canvas.state().by, link: this.core.canvas.state().link,
       crew: Object.entries(CREW).map(([id, x]) => { const k = this.desk(id), o = this.doing.get(id); return { id, says: x.say, off: this.off(id), ...(o ? { doing: o } : {}), ...(k?.url ? { open: k.open, title: k.title, used: new Date(k.used).toISOString() } : {}) }; }),

@@ -1,0 +1,18 @@
+'use strict';
+// Stands in for Maya in the tests of the app: it is started the same way, reads the same set, says the same lines and leaves the same files. It
+// fails when it gets anything Maya should not get. What Golem's program really tells Maya is tested with tests/maya/pretend/ instead.
+const fs = require('node:fs'), path = require('node:path'), { png } = require('../../src/main/maya/paint.cjs'), [program, what, folder] = process.argv.slice(2), say = (t, more = {}) => process.stdout.write('\nGOLEM ' + JSON.stringify({ t, ...more }) + '\n'), wait = ms => new Promise(r => setTimeout(r, ms)), file = n => path.join(folder, n), need = (ok, text, at = 'build') => { if (!ok) { say('failed', { text, at }); process.exit(1); } };
+const flat = (w, h, v) => { const px = Buffer.alloc(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = typeof v === 'number' ? [v, v, v] : v(x / w, y / h); px.set(c, (y * w + x) * 3); } return png(w, h, px, 3); };
+const view = (w, h, k) => flat(w, h, (x, y) => Math.hypot((x - 0.15 - 0.7 * k) * w / h, y - 0.55) < 0.14 ? [120, 200, 255] : y < 0.66 ? [40, 44, 60 + y * 60] : [70, 74, 84]);
+(async () => {
+  process.stdin.on('end', () => process.exit(3)); process.stdin.on('error', () => process.exit(3)); process.stdin.resume(); const e = process.env, fail = (() => { try { return fs.readFileSync(path.join(folder, '..', '..', 'pretend-maya'), 'utf8'); } catch { return ''; } })();
+  need(fs.readFileSync(program, 'utf8').startsWith('# Golem\'s own program inside Maya'), 'That is not Golem\'s program.'); need(e.MAYA_APP_DIR?.startsWith(folder) && e.MAYA_SKIP_USERSETUP_PY === '1', 'It would use the owner\'s own settings.'); need(!Object.keys(e).some(k => /KEY|TOKEN|GOLEM_TEST/.test(k)), 'It got settings that are none of its business.');
+  say('starting'); need(fail !== 'no licence', 'License was not obtained', 'start'); say('hello', { version: '2027', name: 'Autodesk Maya 2027', api: 20270000 }); const set = JSON.parse(fs.readFileSync(file('set.json'), 'utf8')), [W, H] = set.size, w = Math.min(320, W), h = Math.round(w * H / W), pic = f => view(w, h, set.frames > 1 ? (f - 1) / (set.frames - 1) : 0.5), slow = fail.startsWith('slow') ? +fail.slice(5) : 0;
+  need(set.meshes && set.lights && set.camera, 'The set is not whole.'); need(!/import |exec\(|<script/.test(JSON.stringify(set)), 'Only numbers and names belong in a set.');
+  if (what === 'try') { need(fail !== 'draws nothing', 'Maya drew nothing', 'draw'); fs.writeFileSync(file('card-0.png'), flat(8, 8, 46)); fs.writeFileSync(file('card-1.png'), flat(8, 8, 118)); say('card'); for (const i of [0, 1]) fs.writeFileSync(file(`still-${i}.png`), pic(1 + i * 9)); say('speed', { seconds: 0.02 }); }
+  if (what === 'stills' || what === 'frames') need(set.gamma === true, 'What the grey card showed was forgotten.');
+  if (what === 'stills') { say('built', { seconds: 0.1, things: 3 }); set.stills.forEach((f, i) => { fs.writeFileSync(file(`still-${i}.png`), pic(f)); say('still', { n: i, seconds: 0.02 }); }); }
+  if (what === 'frames') { const name = f => file(`f${String(f).padStart(5, '0')}.png`), todo = Array.from({ length: set.frames }, (_, i) => i + 1).filter(f => !fs.existsSync(name(f))); say('begin', { all: set.frames, todo: todo.length }); for (const f of todo) { fs.writeFileSync(file('half.png'), pic(f)); fs.renameSync(file('half.png'), name(f)); say('frame', { n: f, seconds: 0.02 }); await wait(slow); } }
+  if (what === 'scene') fs.writeFileSync(file('scene.ma'), `//Maya ASCII 2027 scene\nsetAttr ".ftn" -type "string" "${folder.replace(/\\/g, '/')}/sky.png";\n`);
+  say('done'); process.exit(0);
+})();

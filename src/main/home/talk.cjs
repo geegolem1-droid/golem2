@@ -17,7 +17,7 @@ const CLOSED = 'The owner closed your memory in your locker. When they ask about
 const HELLO = '(The call has just started. Say hello in a few words and ask what they want to know.)';
 
 class Talk {
-  constructor({ core, send, base = 'https://generativelanguage.googleapis.com', now = () => Date.now(), patience = PATIENCE }) { Object.assign(this, { core, send, base, now, patience }); this.at = null; this.hold = () => {}; this.hands = new Hands({ core, send, now, tell: (c, t) => { if (this.at === c) this.say(c, { realtimeInput: { text: t } }); } }); }
+  constructor({ core, send, base = 'https://generativelanguage.googleapis.com', now = () => Date.now(), patience = PATIENCE }) { Object.assign(this, { core, send, base, now, patience }); this.at = null; this.hold = this.step = () => {}; this.hands = new Hands({ core, send, now, tell: (c, t) => { if (this.at === c) this.say(c, { realtimeInput: { text: t } }); } }); }
   get on() { return !!this.at; }
   // The switch for his memory in his locker counts on a call too.
   closed() { return this.core.lockers?.get('golem')?.memory === false; }
@@ -79,11 +79,11 @@ Never ask for passwords or codes. If they may be in danger or talk about hurting
   // ---- what he can do on a call ----
   // Every tool goes through the same permission check as in a chat. Once words from outside came up in the call, every change asks first.
   async run(c, name, a) {
-    const { core } = this, doing = t => this.send('john-call', { t: 'doing', text: t });
+    const { core } = this, doing = t => { c.doing = t; this.step(); this.send('john-call', { t: 'doing', text: t }); }, glance = t => { const n = c.busy = (c.busy || 0) + 1; doing(t); setTimeout(() => { if (this.at === c && c.busy === n) doing(''); }, 1600).unref?.(); };
     if (this.hands.knows(name)) { const n = c.busy = (c.busy || 0) + 1; try { return await this.hands.run(c, name, a, doing); } finally { setTimeout(() => { if (this.at === c && c.busy === n) doing(''); }, 1600).unref?.(); } }
     if (name === 'hang_up') { this.send('john-call', { t: 'bye' }); return 'The call ends now.'; }
-    if (name === 'agents_now') return core.pulse.words(); if (name === 'suggest_memory') { const fact = clip(String(a.fact || '').trim(), 300); if (!fact) return 'Say the fact.'; core.texts.learn(fact); return 'Golem shows it to them in Knowledge, Memory. It is remembered after they accept it.'; }
-    if (name === 'read_plans') { c.tainted = true; return fence('Their schoolwork, calendar and planner', core.texts.plans().slice(0, 12000)); }
+    if (name === 'agents_now') { glance('Looking at your agents'); return core.pulse.words(); } if (name === 'suggest_memory') { const fact = clip(String(a.fact || '').trim(), 300); if (!fact) return 'Say the fact.'; core.texts.learn(fact); return 'Golem shows it to them in Knowledge, Memory. It is remembered after they accept it.'; }
+    if (name === 'read_plans') { glance('Looking at your plans'); c.tainted = true; return fence('Their schoolwork, calendar and planner', core.texts.plans().slice(0, 12000)); }
     if (name === 'look_back') { if (this.closed()) return CLOSED; doing('Looking back'); try { const r = await core.actions.execute('look_back', { query: clip(String(a.about || ''), 200) }, { actor: 'chat', who: 'golem', tainted: c.tainted, signal: c.stop.signal }); if (r.status !== 'done') return r.message || 'That did not work.'; c.tainted = true; const far = `Supermemory: ${r.result.supermemory || 'not connected'}.`; return r.result.found?.length ? `${far}\n${fence('What you remember', clip(JSON.stringify(r.result.found), 9000))}` : `Nothing was found in Golem\'s own memory. ${far}`; } finally { doing(''); } }
     if (name === 'ask_golem') return this.ask(c, clip(String(a.request || '').trim(), 4000), doing); return 'There is no such tool.';
   }
