@@ -5,7 +5,7 @@ const shot = async (page, name) => { if (process.env.SHOTS) { await page.waitFor
 module.exports = {
   async 'the map holds every menu, page and settings row that the real window shows'() {
     const g = await H.launch(), { page } = g; await H.ready(g); const map = fixed(), names = new Set(map.rows.filter(r => ['page', 'setting'].includes(r.k)).map(r => r.n)), missing = []; assert.deepEqual(map.missed, []); const has = (list, where) => { assert.ok(list.length, where); for (const x of list) if (!names.has(x)) missing.push(`${where}: ${x}`); };
-    has(await page.$$eval('#rail button', l => l.map(b => b.textContent.trim())), 'main menu'); // Home, Chats, School and so on
+    has(await page.$$eval('#rail button', l => l.map(b => b.lastElementChild.textContent.trim())), 'main menu'); // Home, Chats, School and so on, without the number of what waits
     for (const at of ['school', 'knowledge', 'team', 'browser', 'chat', 'settings/general']) { await H.open(g, at); has(await page.$$eval('#sidebar .nav:not(.chatrow) > span', l => l.map(x => x.textContent.trim())).then(l => l.filter(x => !BUILT_IN.some(a => a.name === x))), at); }
     await H.open(g, 'settings/general'); for (const row of await page.$$eval('.page .setrow b', l => l.map(b => b.textContent.trim()))) if (!names.has(row)) missing.push('General: ' + row); assert.deepEqual(missing, []); assert.deepEqual(g.errors, []); await g.close();
   },

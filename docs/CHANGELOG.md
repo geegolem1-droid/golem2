@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.13.1
+
+New
+- Usage starts with one total of all AI use: Golem, texts and video calls, Crew and Anansi, for today, 7 days and 30 days, with who sent the requests and which AI answered.
+- Crew (the app that calls itself Poseidon) can be counted. "Count Crew" puts one small file and one line into Crew's own folder, on the owner's press only, and "Stop counting" takes them out again. Crew then writes numbers into `usage.json` beside its settings: requests, tokens, AI and model for each day.
+- A part that keeps no count is named in the total. No number is estimated.
+
+Fixed
+- What the online helper asks Gemini for texts, video calls, marks in the picture and look-ups was in no count. The helper (version 11) counts it now, and it stands under Gemini for Golem, also for the limits. It needs "Set up again" once.
+- The spoken samples of Tutor bot's voices were not counted.
+- Golem still read Anansi's count from the old Athena folder, so it stood still since Anansi moved. It reads the new one, and names the models Anansi uses now.
+
 ## 9.13.0
 
 New

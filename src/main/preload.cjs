@@ -29,7 +29,7 @@ const CHANNELS = new Set([
   'school:get', 'school:remove', 'school:save', 'school:tick', 'school:timer',
   'drive:about', 'drive:cells', 'drive:cells-look', 'drive:cells-write', 'drive:change', 'drive:copy', 'drive:deck', 'drive:doc', 'drive:doc-picture', 'drive:doc-write', 'drive:list', 'drive:look', 'drive:make', 'drive:page', 'drive:path', 'drive:picture', 'drive:save', 'drive:sheet', 'drive:sheet-shape', 'drive:slide-change', 'drive:slide-picture', 'drive:slide-words', 'drive:state', 'drive:upload',
   'view:close', 'view:drive', 'view:file', 'view:save',
-  'usage:get', 'usage:key', 'usage:refresh', 'menu-use:add', 'menu-use:get',
+  'usage:crew', 'usage:get', 'usage:key', 'usage:refresh', 'menu-use:add', 'menu-use:get',
   'team:cancel', 'team:get', 'team:loop-in', 'team:open', 'team:remove', 'team:remove-agent', 'team:resume', 'team:save-agent', 'team:start', 'team:stop',
   'groupchat:consults', 'groupchat:delete', 'groupchat:follow', 'groupchat:forget', 'groupchat:get', 'groupchat:message', 'groupchat:new', 'groupchat:page', 'groupchat:say', 'groupchat:search', 'groupchat:stop', 'groupchat:thinking', 'groupchat:thread', 'groupchat:thread-raw', 'groupchat:thread-say', 'groupchat:thread-stop', 'groupchat:threads',
   'canvasweb:class', 'canvasweb:get', 'canvasweb:open', 'canvasweb:read', 'canvasweb:remove', 'canvasweb:setup', 'canvasweb:signin', 'canvasweb:signout', 'canvasweb:stop',

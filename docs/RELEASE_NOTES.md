@@ -1,3 +1,11 @@
+## New in 9.13.1
+- **All your AI use in one number.** **Systems, Usage** now starts with one total: Golem, your texts and video calls, Crew and Anansi. You see who sent the requests and which AI answered them.
+- **Crew is in it.** Open **Usage**, press **Count Crew** on Crew's card, then close Crew and start it again. Crew writes down only numbers: no words, no files, no keys. It counts from then on, so what it did before is not in the total.
+- **Texts, calls and Anansi count too.** They were missing before. For texts and calls, press **Set up again** once in **Systems, Texting and calls**, with a Cloudflare token ready.
+- **No guessing.** If a part does not keep a count yet, the page says so and tells you what to press.
+
+Installing by hand: run `Golem-Setup-9.13.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.13
 - **See who is active.** Open **Agents, Round Table**. Every agent that is working shows up there, with what it is doing: for a chat, a job, a voice call with you, a lesson or your Canvas.
 - **Open its browser.** Press an active agent and watch it read, live. Close it, and it goes on with its work.
