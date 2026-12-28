@@ -150,7 +150,7 @@ class Chats {
     try {
       verifyPolicy(); if (job) {
         const own = this.lockers?.get(who || 'golem').ai, options = { signal, from: this.sourceOf(chat, who), front: true };
-        await job({ reply, push, signal, who, ask: async (messages, small = {}) => { const how = { ...options, ...(this.ai.offline ? small : {}) }, r = own && this.boost ? await this.boost.chat(messages, how, own) : await this.ai.chat(messages, how); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; } });
+        await job({ reply, push, signal, who, near: this.ai.offline, ask: async (messages, small = {}) => { const how = { ...options, ...(this.ai.offline ? small : {}) }, r = own && this.boost ? await this.boost.chat(messages, how, own) : await this.ai.chat(messages, how); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; } });
       } else if (who === 'hermes' && this.team?.hermes?.on()) await this.viaHermes(chat, question, reply, push, signal); else {
       const locker = this.lockers?.get(who || 'golem'), open = locker?.memory !== false && !question.mail && (!question.texted || !!question.texted.memory), notes = open ? this.memory.recall(question.text, 8) : [];
       for (const m of notes) used.push({ kind: 'memory', title: m.text, ref: m.id });

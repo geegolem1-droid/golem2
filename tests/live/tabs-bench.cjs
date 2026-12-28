@@ -19,7 +19,7 @@ const T = [
   let ok = 0, all = 0; const took = [];
   for (let r = 0; r < rounds; r++) for (const [name, text, make, good] of T) {
     const b = make(), reply = { steps: [] }, raw = [], at = Date.now(); let err = '';
-    try { await tabJob(text, b, null)({ reply, push() {}, who: 'researcher', signal: AbortSignal.timeout(300000), ask: async (m, small) => { const x = await core.ai.chat(m, { front: true, ...small }); raw.push(x.text); return x; } }); } catch (e) { err = e.message; }
+    try { await tabJob(text, b, null)({ reply, push() {}, near: true, who: 'researcher', signal: AbortSignal.timeout(300000), ask: async (m, small) => { const x = await core.ai.chat(m, { front: true, ...small }); raw.push(x.text); return x; } }); } catch (e) { err = e.message; }
     const s = (Date.now() - at) / 1000, yes = !err && good(b); all++; if (yes) ok++; if (r || name !== '8 tabs') took.push(s);
     console.log(`${yes ? 'ok  ' : 'BAD '} ${name.padEnd(9)} ${s.toFixed(1)}s asks:${raw.length} pairs:${pairs(b).toFixed(2)} ${err || reply.text.slice(0, 220)}`); if (!yes || !r) console.log('      ' + raw.join('\n--- again\n').slice(0, 900).replace(/\n/g, '\n      '));
   }

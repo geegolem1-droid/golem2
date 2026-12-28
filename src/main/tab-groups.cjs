@@ -46,7 +46,7 @@ class TabGroups {
   // Groups by account need no AI: every tab knows its account.
   setBy(on) { if (this.by !== !!on) this.browser.store.set('browser-groups', { ...this.kept, byAccount: !!on }); }
   do(input) {
-    const { do: what, tab, id = '', before, on } = input, row = tab && this.browser.tab(tab);
+    const { do: what, tab, id = '', before, on } = input, row = ['new', 'put'].includes(what) && this.browser.tab(tab || 'none');
     if (what === 'undo') { this.undo(); return; } if (what !== 'edit' || input.name !== undefined) this.before = null; // after a change by hand, going back would lose it
     if (what === 'new') { this.own(); this.line(this.order()); row.group = this.add(input.name, input.color).id; }
     else if (what === 'put') this.put(row, input.id, before); else if (what === 'shift') this.shift(id, before); else if (what === 'edit') this.edit(id, input);
@@ -59,7 +59,7 @@ class TabGroups {
   // touched. whole: all tabs were sorted, so the groups come first and single tabs after them. Returns whether anything changed.
   arrange({ groups, loose = [] }, { whole = false } = {}) {
     const was = this.snap(), rows = this.order(); this.setBy(false); if (was.by) { this.list = []; for (const t of this.tabs) t.group = ''; } this.line(rows); const taken = new Set(), home = new Map();
-    for (const { name, tabs } of groups) { // the same name keeps the group, and so does a new name for a group whose tabs are nearly all in it
+    for (const { name, tabs } of groups) { // the same name keeps the group, and so does a new name for a group whose tabs are all in it
       const same = this.list.find(g => !taken.has(g.id) && tidy(g.name).toLowerCase() === tidy(name).toLowerCase()), over = !same && this.list.find(g => { const mine = this.tabs.filter(t => t.group === g.id).map(t => t.id); return !taken.has(g.id) && !groups.some(x => tidy(x.name).toLowerCase() === tidy(g.name).toLowerCase()) && mine.length > 0 && mine.every(x => tabs.includes(x)); });
       const g = same || over || (this.list.length < MOST ? this.add(name) : null); if (!g) continue; if (tidy(name)) g.name = tidy(name); taken.add(g.id); for (const id of tabs) home.set(id, g.id);
     }
