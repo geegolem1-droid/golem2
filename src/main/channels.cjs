@@ -4,7 +4,7 @@ const { s, id } = require('./core/schema.cjs');
 const { SHAPE } = require('./core/prefs.cjs');
 const { SCOPES } = require('./core/permissions.cjs');
 const { PAGES } = require('./core/windows-pages.cjs');
-const pdf = require('./knowledge/pdf-text.cjs');
+const pdf = require('./knowledge/pdf-text.cjs'), { tabJob } = require('./tab-sort.cjs'), { COLORS } = require('./tab-groups.cjs');
 const IMAGE = s.str({ max: 12_000_000, pattern: /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/ });
 const bytes = max => ({ kind: 'bytes', optional: false, check(v, p) { if (!(v instanceof ArrayBuffer) && !ArrayBuffer.isView(v)) throw new Error(p + ' must be a file'); if (v.byteLength > max) throw new Error('That file is too large.'); return v instanceof ArrayBuffer ? Buffer.from(v) : Buffer.from(v.buffer, v.byteOffset, v.byteLength); }, json: () => ({}) });
 
@@ -34,6 +34,7 @@ function register(ipc, core, ui) {
   on('browser:tab-new', s.obj({ url: s.str({ max: 2500, optional: true }) }), ({ url }) => { ui.browser.addTab(url); return ui.browser.state(); });
   on('browser:tab-select', byId, ({ id }) => ui.browser.select(id));
   on('browser:tab-close', s.obj({ id: id({ optional: true }) }), ({ id }) => ui.browser.closeTab(id));
+  on('browser:group', s.obj({ do: s.str({ enum: ['new', 'put', 'shift', 'edit', 'free', 'by', 'undo'] }), id: s.str({ max: 80, pattern: /^[A-Za-z0-9_:-]+$/, optional: true }), tab: id({ optional: true }), before: id({ optional: true }), name: s.str({ max: 60, optional: true }), color: s.str({ enum: COLORS, optional: true }), folded: s.bool({ optional: true }), on: s.bool({ optional: true }) }), input => ui.browser.group(input));
   on('browser:back', none, () => ui.browser.back());
   on('browser:forward', none, () => ui.browser.forward());
   on('browser:reload', none, () => ui.browser.reload());
@@ -55,6 +56,8 @@ function register(ipc, core, ui) {
   // can never give orders and every change asks first. It is not kept in the chat.
   on('browser:ask', s.obj({ text: s.str({ min: 1, max: 20000 }), chatId: id({ optional: true }), agent: s.str({ enum: ['researcher', 'chronos', 'orchestrator'], optional: true }), page: s.bool({ optional: true }) }), async ({ text, chatId, agent = 'orchestrator', page }) => {
     if (!ui.browser.sessionRow) throw new Error('Start a browser session first.');
+    // "Organize my tabs": the AI gets the names and websites of the open tabs for this, and not the page.
+    const job = tabJob(text, ui.browser, audit); if (job) { const r = chats.send({ chatId: chatId || ui.browser.sessionRow.chatId || undefined, text, agent, to: agent, source: 'browser', browserSessionId: ui.browser.sessionRow.id, job }); ui.browser.linkChat(r.chat.id); r.done.catch(() => {}); return { chatId: r.chat.id, saw: '' }; }
     const seen = page ? await ui.browser.read() : null, sessionId = ui.browser.sessionRow?.id; if (!sessionId) throw new Error('Start a browser session first.');
     const name = seen && `The page open in the browser, ${seen.title} (${seen.url.slice(0, 300)})${seen.picked ? ', the part the owner selected' : seen.part ? ', the part around what the owner sees' : ''}`, material = seen ? [{ kind: 'web', title: name, text: seen.private ? 'This is a sign-in page, so Golem does not read it.' : seen.text || (seen.picture ? 'The page has no text that can be read. The picture shows what the owner sees of it.' : 'Nothing on this page could be read.') }] : [];
     const result = chats.send({ chatId: chatId || ui.browser.sessionRow.chatId || undefined, text, agent, to: agent, source: 'browser', browserSessionId: sessionId, material, glance: seen?.picture ? [seen.picture] : [], beside: seen?.host || '' });
