@@ -24,7 +24,7 @@ const ICON = { call: 'video', file: 'file', source: 'external', link: 'link' }, 
 function details(e, close) {
   const linkRow = l => h('div.ev-link', h('button.grow', { title: l.url, onclick: () => visit(l.url) }, icon(ICON[l.kind], 16), h('span', h('b', l.title || l.host), l.title && h('span.muted.small', ' ' + l.host))), iconBtn('more', `More for ${l.title || l.host}`, x => linkMenu(x.currentTarget, l.url)));
   return [e.join && h('div.row', h('button.btn.primary', { onclick: () => visit(e.join.url, true) }, icon('video', 16), 'Join ' + (e.join.title === 'Video call' ? 'the call' : e.join.title)), iconBtn('more', 'More for this call', x => linkMenu(x.currentTarget, e.join.url)), e.phone && h('span.muted.small', 'Or call ' + e.phone)),
-    fact('clock', h('div', e.kind === 'canvas' ? 'Due ' + (e.allDay ? say(e.day, FULL) : `${say(e.day, FULL)}, ${hhmm(e.time)}`) : whenText(e)), (e.there || e.repeats) && h('div.muted.small', [e.there, e.repeats].filter(Boolean).join(' · '))),
+    fact('clock', h('div', e.kind === 'canvas' ? 'Due ' + (e.allDay ? say(e.day, FULL) : `${say(e.day, FULL)}, ${hhmm(e.time)}`) : whenText(e)), (e.there || e.repeats || e.read) && h('div.muted.small', [e.there, e.repeats, e.read && 'Read in Canvas ' + ago(e.read)].filter(Boolean).join(' · '))),
     (e.placeText || e.placeUrl) && fact('place', h('div', e.placeText || h('button.link', { onclick: () => visit(e.placeUrl) }, 'Link in the place field')), e.map && h('button.link.small', { onclick: () => visit(e.map) }, 'Show on a map')),
     e.links.length > 0 && h('section.ev-part', h('h3', 'Links'), e.links.map(linkRow)),
     e.about.length > 0 && h('section.ev-part', h('h3', 'Details'), h('div.plain.ev-about', text(e.about))),

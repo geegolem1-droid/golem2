@@ -1,0 +1,11 @@
+// The bar over an open Doc, Sheet or deck: back, its name, its star, how it stands with saving, and its menu.
+import { h, fill, icon, iconBtn, run, toast } from './lib.js';
+import { nav } from './state.js';
+import { drive, fileMenu, rename } from './drive-kit.js';
+const ICON = { doc: 'gdoc', sheet: 'gsheet', slide: 'gslide' };
+export function fileHead({ account, id, kind }) {
+  const name = h('button.file-title', { title: 'Rename', onclick: run(async () => { if (!me.file) return; if (!me.file.can.rename) { toast('Only its owner can rename it.'); return; } const r = await rename(me.file); if (r) { me.file = r; name.textContent = r.name; } }) }, 'Opening'), star = h('span.file-marks'), about = h('span.muted.small.file-about'), told = h('span.small.file-state', { role: 'status' }), extra = h('span.row'), more = iconBtn('more', 'More', e => { if (me.file) fileMenu(e.currentTarget, me.file, (row, what) => { if (what === 'bin') { nav.back(); return; } if (what === 'copy') return; me.file = row; draw(); }, { open: false }); });
+  const draw = () => { const f = me.file; if (!f) return; name.textContent = f.name; fill(star, h('button.star', { class: f.star ? 'on' : '', title: f.star ? 'Remove star' : 'Star', 'aria-label': f.star ? 'Remove star' : 'Star', 'aria-pressed': String(f.star), onclick: run(async () => { const r = await drive.change(f, f.star ? 'unstar' : 'star'); if (r?.row) { me.file = r.row; draw(); } }) }, icon('star', 17)), !f.can.edit && h('span.badge.view-only', { title: 'Its owner decides who may change it.' }, 'View only')); };
+  const me = { file: null, el: h('div.file-head', { class: 'k-' + kind }, iconBtn('back', 'Back', () => nav.back()), h('span.file-ic', icon(ICON[kind], 20)), name, star, about, told, h('span.grow'), extra, iconBtn('research', 'Open Google\'s page', run(() => drive.page({ account, id }))), more), say: t => { about.textContent = t; }, state: (t, bad = false) => { told.textContent = t; told.classList.toggle('badtext', bad); }, tools: (...x) => fill(extra, ...x), title: t => { if (!me.file) name.textContent = t; } };
+  me.ready = drive.about(account, id).then(f => { me.file = f; draw(); return f; }).catch(() => { if (name.textContent === 'Opening') name.textContent = { doc: 'Google Doc', sheet: 'Google Sheet', slide: 'Google Slides' }[kind]; return null; }); return me;
+}

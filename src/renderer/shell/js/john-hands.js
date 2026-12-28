@@ -1,5 +1,6 @@
 // High John's hands in the window. On a call he opens pages, scrolls, presses and types here, slowly enough to follow, with a gold ring on what he touches.
 // What he may do is decided in src/main/home/hands.cjs. Here is only how it is done, and what he gets to see. A password field is never read or filled.
+import { notOwner } from './menu-use.js';
 import { h, call, $, ymd } from './lib.js';
 import { state, on, nav } from './state.js';
 import { frozen } from './freeze.js';
@@ -7,8 +8,9 @@ import { collect, pagesNow, openSearch } from './finder.js';
 import { pick } from './john-find.js';
 import { SYSTEMS, ABOUT, sectionOf } from './settings.js';
 import { contact } from './team.js';
-import { FOLDERS } from './mail.js';
+import { FOLDERS, MORE } from './mail.js';
 import { live } from './john-call.js';
+import { PLACES as DRIVE } from './drive-kit.js';
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 // Pages whose words are all Golem's own. Everywhere else can stand what other people wrote.
 const outside = () => !/^(settings|usage|anansi)(\/|$)/.test(nav.current());
@@ -28,7 +30,7 @@ async function everything() {
   for (const c of made || []) add('Creation', c.title, 'creations/' + c.id, c.kind, 'creation'); for (const f of flows?.flows || []) add('Automation', f.name, 'automations/' + f.id, '', 'automation');
   for (const j of research?.jobs || []) add('Research', j.question, 'research/' + j.id, '', 'research'); for (const d of notes || []) if (d.status === 'active') add('Note', d.title, 'knowledge/library/' + d.id, 'in Knowledge', 'note document');
   for (const c of colleges?.schools || []) add('College', c.name, 'recruiting/' + c.id, 'in Recruiting', 'college school');
-  for (const [id, label] of FOLDERS) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email');
+  for (const [id, label] of [...FOLDERS, ...MORE]) add('Mail folder', label, 'email/all/' + id, 'in Email', 'mail email folder'); add('Mail folder', 'Drafts', 'email/drafts', 'in Email', 'mail email'); for (const [id, label] of DRIVE) add('Drive', label, 'drive/l/all/files/' + id, 'in Drive', 'google files');
   for (const m of mail?.items || []) add('Email', m.subject || 'No subject', `email/open/${m.account}/${m.threadId}`, 'from ' + clip(String(m.from).replace(/<.*/, '').replace(/"/g, ''), 40), 'mail email ' + m.from, { lift: -3 });
   // Of an event that comes again and again only the next one, or its name would never be clear.
   const had = new Set(); for (const e of agenda?.events || []) if (!had.has(e.title)) { had.add(e.title); add('Event', e.title, ['calendar/event', e.account, encodeURIComponent(e.calendarId), encodeURIComponent(e.id)].join('/'), DAY(e.day + 'T12:00') + ', in Calendar', 'event calendar appointment', { lift: -1 }); }
@@ -94,7 +96,7 @@ function find({ what, how, enter }) {
   return { key, label: labelOf(el), near: near(el), at: nav.current(), danger: el.classList.contains('danger'), link: el.matches('a[href^="http"]') ? new URL(el.href).host : '', moves: el.hasAttribute('data-go') || el.matches('summary'), dialog: !!el.closest('dialog'), private: how === 'fill' && secret(el), hand: !!el.closest('.approval, dialog.unfreeze, #lock, .setup'), long: enter && el.matches('textarea, [contenteditable]') };
 }
 const after = async was => { await sleep(380); const toasts = [...document.querySelectorAll('#toasts .toast')].map(t => clip(t.querySelector('span')?.textContent, 160)).join(' '); return { text: `Page: ${pageName()}. ${title()}${toasts && `A note says: ${toasts} `}${was !== nav.current() || layer() ? clip(places().map(r => words(r, 700)).join(' '), 700) : ''}`, outside: outside() }; };
-async function press({ key }) { const el = keys.get(key), was = nav.current(); if (!el?.isConnected || el.disabled) return { text: 'It is not there any more. Look at the screen again.' }; await touch(el); el.click(); away(); return after(was); }
+async function press({ key }) { const el = keys.get(key), was = nav.current(); if (!el?.isConnected || el.disabled) return { text: 'It is not there any more. Look at the screen again.' }; await touch(el); notOwner(); el.click(); away(); return after(was); }
 async function type_({ key, text: t, enter }) {
   const el = keys.get(key), was = nav.current(); if (!el?.isConnected || secret(el)) return { text: 'It is not there any more. Look at the screen again.' }; await touch(el); const fire = name => el.dispatchEvent(new Event(name, { bubbles: true }));
   if (type(el) === 'list') { const o = [...el.options], w = t.trim().toLowerCase(), hit = o.find(x => x.text.toLowerCase() === w) || o.find(x => x.text.toLowerCase().startsWith(w)) || o.find(x => x.text.toLowerCase().includes(w)); if (!hit) { away(0); return { text: `It has no such option. The options are: ${clip(o.map(x => x.text).join(', '), 600)}` }; } el.value = hit.value; fire('input'); fire('change'); }
@@ -109,7 +111,7 @@ const typed = d => [...d.querySelectorAll('input:not([type=checkbox]):not([type=
 function clear() { $('.popmenu')?.remove(); for (const d of [...document.querySelectorAll('dialog[open]')].reverse()) { if (typed(d)) return false; d.close(); } return true; }
 async function open({ name, kind }) {
   const r = pick(await everything(), name, kind); if (!r.one) return { many: r.many?.map(brief), near: r.near?.map(brief), outside: [...r.many || [], ...r.near || []].some(x => ['Assignment', 'Email', 'Event', 'Class'].includes(x.kind)) };
-  if (!clear()) return { blocked: true }; r.one.go(); if (nav.current() !== 'chat') kept = null; await sleep(650); const heads = shut() ? [] : [...$('#main').querySelectorAll('h1, h2, .setlabel, summary')].filter(shown).slice(0, 14).map(x => clip(x.textContent, 50)); return { opened: brief(r.one), note: shut() ? PRIVATE : heads.length ? `On the page: ${heads.join('; ')}.` : '', outside: outside() };
+  if (!clear()) return { blocked: true }; notOwner(); r.one.go(); if (nav.current() !== 'chat') kept = null; await sleep(650); const heads = shut() ? [] : [...$('#main').querySelectorAll('h1, h2, .setlabel, summary')].filter(shown).slice(0, 14).map(x => clip(x.textContent, 50)); return { opened: brief(r.one), note: shut() ? PRIVATE : heads.length ? `On the page: ${heads.join('; ')}.` : '', outside: outside() };
 }
 async function move({ how, to }) {
   if (shut() && to) return { text: PRIVATE };

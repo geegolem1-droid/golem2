@@ -17,6 +17,8 @@ async function fakeTexts({ answer = () => ({ text: 'Sure.' }), id = 'sb-id-12345
   // Sockets that the room does not have to stay awake for.
   const kept = []; S.bells = kept; const ctx = { storage: store, acceptWebSocket: (ws, tags = []) => { kept.push({ ws, tags }); ws.addEventListener('message', e => room.webSocketMessage(ws, e.data)); ws.addEventListener('close', e => { kept.splice(kept.findIndex(x => x.ws === ws), 1); room.webSocketClose(ws, e.code); }); ws.accept(); }, getWebSockets: tag => kept.filter(x => !tag || x.tags.includes(tag)).map(x => x.ws) };
   const start = async () => { const m = await load(S.code); room = new m.John(ctx, S.env); S.worker = m.default; S.full = { ...S.env, JOHN: { idFromName: n => n, get: () => room } }; S.room = room; };
+  // The same place with another helper, such as an older one.
+  S.renew = async change => { S.code = change(S.code); await start(); };
   const work = (req, path, raw, host) => S.worker.fetch(new Request(`http://${host}${path}`, { method: req.method, headers: Object.entries(req.headers).filter(([k]) => !['connection', 'transfer-encoding'].includes(k)), ...(raw?.length ? { body: raw } : {}) }), S.full);
   // Gemini's live line. S.live(session, message) decides what it says.
   const gemini = (req, socket) => { const ws = accept(req, socket), L = { key: new URL(req.url, 'http://x').searchParams.get('key'), got: [], setup: null, ws, say: v => ws.send(Buffer.from(JSON.stringify(v))), sound: 0, shots: [], texts: [] }; S.lives.push(L); if (L.key !== S.ai) { ws.close(1008, 'API key not valid'); return; } if (S.noLive) { ws.close(1011, S.noLive); if (S.noLiveOnce) S.noLive = ''; return; }

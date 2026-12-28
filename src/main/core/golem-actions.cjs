@@ -2,7 +2,7 @@
 // Actions on Golem's own lists. All local and reversible: each change returns an undo id.
 const { s, id, date, time } = require('./schema.cjs');
 const { newId, localDate, addDays, clip, nice } = require('./util.cjs');
-const P = require('../../shared/planner-core.js');
+const P = require('../../shared/planner-core.js'), { readNote } = require('../integrations/canvas.cjs');
 const REPEAT = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'], REMIND = ['none', 'at time', '10 min before', '30 min before', '1 hour before', '1 day before'];
 const KINDS = ['wallball', 'faceoff', 'shooting', 'gym', 'practice', 'game', 'other'];
 
@@ -25,17 +25,18 @@ function openAssignments(records, store) {
   return out.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
 }
 
-function golemActions({ records, store, memory, now: clock = () => new Date() }) {
+// dates: makes sure that the due dates from Canvas are not old. Only the running app has it.
+function golemActions({ records, store, memory, now: clock = () => new Date(), dates = null }) {
   const L3 = { scope: 'golem', level: 3 }, L1 = { scope: 'golem', level: 1 };
   const changed = (r, note, more = {}) => ({ ok: true, note, undo: r.undo, ...more });
   const setting = (label, fn) => { const st = records.settings(), r = fn(st); records.save({ settings: st }); records.emit(); return { ok: true, note: label, ...r }; };
   return [
     { id: 'get_overview', title: 'Look at your day', about: 'Get the owner\'s current picture: today\'s training plan, open tasks, assignments due, upcoming events, tournaments, study time and training this week. Call this before planning or answering questions about their schedule, school or training.', ...L1, input: s.obj({}),
-      run() {
-        const snap = store.get('today', null), fresh = snap && snap.date === localDate(), week = localDate(addDays(new Date(), -7));
+      run(_i, ctx) {
+        const look = () => { const snap = store.get('today', null), fresh = snap && snap.date === localDate(), week = localDate(addDays(new Date(), -7));
         return { today: localDate(), dayType: fresh ? snap.dayType : 'unknown', trainingToday: fresh ? snap.training : [], tasks: openTasks(records).slice(0, 40), assignments: openAssignments(records, store).slice(0, 30),
           events: (snap?.events || []).filter(e => e.day >= localDate()).slice(0, 25), tournaments: fresh ? snap.tournaments : records.list('tourn').filter(t => !t.sample && t.date >= localDate()).map(t => ({ name: t.name, date: t.date })),
-          trainingLast7Days: records.list('logs').filter(l => l.date >= week).slice(-30).map(l => ({ date: l.date, kind: l.kind, what: l.what, amount: l.amount })), studyTimer: records.settings().studyRun || null, calendarConnected: !!snap?.calendar, schoolNotes: snap?.school || null };
+          trainingLast7Days: records.list('logs').filter(l => l.date >= week).slice(-30).map(l => ({ date: l.date, kind: l.kind, what: l.what, amount: l.amount })), studyTimer: records.settings().studyRun || null, calendarConnected: !!snap?.calendar, schoolNotes: snap?.school || null, ...(readNote(store.get('canvas', null), clock()) ? { dueDates: readNote(store.get('canvas', null), clock()) } : {}) }; }; return dates ? dates(ctx).then(look) : look();
       } },
     { id: 'add_task', title: 'Add a task', about: 'Add a task, plan or reminder to the planner. To remind the owner at a time, set date, time and remind "at time".', ...L3,
       input: s.obj({ title: s.str({ min: 1, max: 200 }), date: date({ description: 'YYYY-MM-DD, first day' }), time: time({ optional: true, description: 'HH:MM, 24 hour' }), repeat: s.str({ enum: REPEAT, optional: true }), remind: s.str({ enum: REMIND, optional: true }), priority: s.str({ enum: ['high', 'normal', 'low'], optional: true }), minutes: s.num({ min: 1, max: 1440, optional: true }), project: s.str({ max: 60, optional: true }) }),

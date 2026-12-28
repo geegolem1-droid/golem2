@@ -41,9 +41,9 @@ const help = () => dialog({ title: 'How the Group Chat works', body: [h('p', 'Ea
 
 // ---- the list on the left ----
 export function groupList(route, link, heading) {
-  const open = data.rooms.filter(r => r.state === 'open' && r.kind !== 'side'), saved = data.rooms.filter(r => r.state !== 'open'), row = r => link('group/' + r.id, r.title, r.kind === 'project' ? 'projects' : 'chats', { n: 0 });
+  const open = data.rooms.filter(r => r.state === 'open' && r.kind !== 'side'), saved = data.rooms.filter(r => r.state !== 'open'), row = r => link('group/' + r.id, r.title, r.kind === 'project' ? 'projects' : 'chats', { key: 'room', many: 'A group chat' });
   // The chat you are in shows its newest threads right under its name.
-  const here = route.split('/')[1], under = r => { const l = r.id === here ? threadsOf(r.id).slice(0, 4) : []; return l.length > 0 && h('div.links.inner.th-side', l.map(t => link(`group/${r.id}/${t.id}`, t.title, t.state === 'working' ? 'clock' : 'thread', { on: shownThread()?.id === t.id, go: () => openThread(r.id, t.id) }))); };
+  const here = route.split('/')[1], under = r => { const l = r.id === here ? threadsOf(r.id).slice(0, 4) : []; return l.length > 0 && h('div.links.inner.th-side', l.map(t => link(`group/${r.id}/${t.id}`, t.title, t.state === 'working' ? 'clock' : 'thread', { key: 'thread', many: 'A thread', on: shownThread()?.id === t.id, go: () => openThread(r.id, t.id) }))); };
   return [h('div.makers', h('button.maker', { onclick: fresh }, icon('plus', 20), 'New chat')), heading('Open'), open.length ? open.map(r => [row(r), under(r)]) : h('p.none', 'No chat is open.'), link('group/' + SIDE, 'Not part of a project', 'inbox'), heading('Agents'), state.team.agents.filter(a => a.dept === 'development').sort((a, b) => b.leads - a.leads).map(a => link('group/agent/' + a.id, a.name, a.icon)), heading('Saved'), link('group/saved', 'All saved chats', 'search'), saved.slice(0, 30).map(r => [row(r), under(r)])];
 }
 const fresh = run(async () => { const r = await call('groupchat:new'); await loadGroups(); nav.go('group/' + r.id); });

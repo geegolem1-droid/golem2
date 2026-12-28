@@ -1,7 +1,7 @@
 'use strict';
 // The briefing: one fixed shape. The top thing, what needs him, today, and what changed since the last one.
 // Built by plain code from Golem's own lists. The AI may only word the first line, and never sees an email.
-const { localDate, clip, nice } = require('../core/util.cjs'), { openTasks } = require('../core/golem-actions.cjs'), { nameOf } = require('../integrations/mail.cjs'), { fence } = require('../ai/policy.cjs'), { topicOf } = require('./mind.cjs');
+const { localDate, localTime, clip, nice } = require('../core/util.cjs'), { openTasks } = require('../core/golem-actions.cjs'), { nameOf } = require('../integrations/mail.cjs'), { fence } = require('../ai/policy.cjs'), { topicOf } = require('./mind.cjs');
 const DAY = 864e5, clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), hhmm = t => t ? clock('2000-01-01T' + t) : '', days = (due, now) => Math.round((new Date(String(due).slice(0, 10) + 'T00:00') - new Date(localDate(now) + 'T00:00')) / DAY);
 const when = n => n < 0 ? `${-n} ${n === -1 ? 'day' : 'days'} late` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`, at = d => /T23:59/.test(d) ? '' : ', ' + hhmm(String(d).slice(11, 16));
 const NEEDS = 7, CHANGES = 6;
@@ -10,6 +10,7 @@ const NEEDS = 7, CHANGES = 6;
 function briefing(core, now = new Date(), { queue = [], since = '' } = {}) {
   const { store, records, permissions, mind, follow } = core, today = localDate(now), snap = store.get('today', null), fresh = snap?.date === today ? snap : null, needs = [], used = new Set(), events = (core.calendarEvents?.() || snap?.events || []).filter(e => e.day === today && (!e.at24 || e.at24 >= now.toTimeString().slice(0, 5)));
   const need = (weight, id, kind, text, more = {}) => { if (used.has(id) || mind?.settled(id)) return; used.add(id); needs.push({ weight, id, kind, text: clip(text, 220), ...more }); };
+  { const c = core.canvas?.state(), d = c?.checked && new Date(c.checked); if (c?.own && !c.webIn && !c.paused) need(88, 'canvas-in', 'other', `Sign in to Canvas again${d ? `. The due dates here are from ${nice(localDate(d), localTime(d))}` : ''}`, { open: 'canvas' }); }
   for (const m of (core.school?.grades().missing || []).slice(0, 4)) need(90, topicOf(m), 'missing', `Missing: ${m.title}${m.course ? ` (${m.course})` : ''}`, { open: 'school' });
   for (const a of core.school?.open() || []) { if (!a.due) continue; const n = days(a.due, now); if (n >= -3 && n <= 3) need(n <= 0 ? 85 : 70 - n * 5, topicOf(a), 'due', `${a.title}${a.course ? ` (${a.course})` : ''}, due ${when(n)}${n >= 0 && n < 2 ? at(a.due) : ''}`, { open: 'school' }); }
   for (const t of snap?.mathTests || []) { const n = days(t.due, now); if (n >= 0 && n <= 7) need(n <= 1 ? 75 : 45, topicOf(t), 'test', `Math test ${when(n)}: ${t.title}`, { open: 'school' }); }

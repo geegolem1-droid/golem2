@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.3.2",
+  "version": "9.7.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/tingostone92-hue/golem2",
@@ -48,12 +48,15 @@
     },
     "files": [
       "src/**",
+      "anansi/{src,ui}/**",
       "package.json",
       "!**/*.{md,map,ts}",
       "!node_modules/@microsoft/copilot-sdk-*/**",
       "!node_modules/@microsoft/copilot-sdk/docs/**",
       "!node_modules/koffi/**",
-      "!node_modules/@koromix/**"
+      "!node_modules/@koromix/**",
+      "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
+      "anansi/README.md"
     ],
     "icon": "src/renderer/assets/icon.png",
     "win": {

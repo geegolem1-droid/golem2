@@ -2,6 +2,86 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.7.0
+
+New
+- High John knows how all of Golem works, down to its code: where something is, what a page, setting, agent or check does, how the parts work together, which file does what, and what came with which version. He looks it up before he answers, and says so when Golem's map has no answer.
+- He also knows how Golem is right now: the version, what is switched off, what is not connected, and what did not work in the last seven days.
+- This works in his chat, on a call from Home, by text, and on video calls. Texts and video calls use a copy without anything of yours in it, so they work while the PC is off, and he says from when the copy is. How Golem works in Systems, Texting and calls switches the copy off.
+- Chronos knows the same, in his chat and on video calls.
+- Texts in the owner's own words: text High John "at 7 PM text me: grab your stick" and he texts exactly those words then, once or every day, every weekday or every week. He texts back the words and the time first. The helper cuts them out of the owner's own text, so the AI rewords nothing.
+- A Video call button for Chronos: at the top of his chat, in his menu on Home, and under Agents. It asks whether to call on this computer or on your phone.
+- A new app icon, from the owner's own picture: a gold G on black with a gold and silver frame. It is on the window, the taskbar, the tray, the installer, notifications and the phone page.
+
+Changed
+- When something is missing for a video call with Chronos, the button says what and offers the one step that fixes it. A helper online from before Golem 6.7 does not know Chronos, and High John answered instead; now Golem says to set it up again.
+- A small menu at the right edge of the window no longer reaches past it.
+
+## 9.6.0
+
+New
+- A Drive tab: pick Docs, Sheets, Slides or all files. Lists with search inside files, Recent, My Drive, Shared with me, Starred and the Bin, as lines or as pictures, for every connected Google account. Without internet the last list stays.
+- Google Docs open in Golem and can be edited there: words, headings, lists, links, tables. It saves while you type, only the letters that changed, so what others write at the same time stays.
+- Google Sheets with typing, sums, paste, undo, ticks, looks, lines, columns and pages.
+- Google Slides with the words, the speaker notes, new slides, their order, and Present on the whole screen.
+- New files and folders, files from the PC into Drive, rename, star, move, copy, save as Word, Excel, PowerPoint or PDF, and the bin with Undo. Golem never deletes a file for good.
+- Permissions one at a time: looking first, editing at the first press on Edit, and the one for other files only when it is needed.
+- The whole look of the tab stands in one file, `drive.css`, so that it can be given another one.
+
+Fixed
+- A new version of a creation, or a 3D model in the Studio, could stay blank when the PC was busy. It now loads once more by itself.
+
+## 9.5.0
+
+New
+- The Email page is new. The list looks and works like the one in Gmail: conversations with everybody in them, labels in their colors, files, ticks for many at once, "Show older" as far back as the mailbox goes, and search with Gmail's own words.
+- Every press changes the real mailbox: archive, delete, spam, not spam, move, labels, star, important, read, unread. Each one can be undone. Delete puts the email in Trash, and nothing is ever deleted for good.
+- Snooze, until a time you pick. Golem brings the email back to the inbox.
+- Emails show as they were designed, with fonts, tables and pictures. No script runs. Pictures from the internet wait for your press, for one email, one sender or always.
+- A press on the sender shows who it really is: the address, whether Google could confirm it, what you had from them before, with Block, Unsubscribe and a rule for their emails.
+- Writing in a window with bold, lists, colors, links, emoji and files up to 25 MB, suggestions for addresses, Bcc, your Gmail signature, quoted text, and drafts that save themselves, in Gmail too when you want. After Send there are 5 seconds to take it back.
+- Word, Excel and PowerPoint files and tables (CSV) open inside Golem.
+- Email settings: labels, rules that Gmail runs itself, the away reply, Gmail's keyboard shortcuts, pictures and Undo send.
+- Print an email, see the original, save one as a file.
+
+Changed
+- An email that you wrote yourself goes out with one press on Send, like in Gmail, and can be taken back for some seconds. What Golem or an agent wrote is still shown to you first, every time.
+- What you do in Gmail on another device now also shows in Golem, deleted emails too.
+
+Fixed
+- Delete, spam and move did not reach Gmail.
+
+## 9.4.0
+
+New
+- Canvas, under School: the Apollo agents read your Canvas from its real pages, each in a browser of its own, without an access token. You sign in once, by hand, on your school's own page in Golem's Browser. Golem never sees, asks for or keeps the password. A sign-in to Canvas that you already have in Golem's Browser counts, and with a saved calendar link it is enough to open Canvas in the Browser tab.
+- Apollo reads your classes, Assignment bot the assignments and when they open, GradeBot due times, marks and what is turned in, Calendar bot the announcements, and RubricChaser instructions, rubrics and files. Progress report bot looks once more before work is due. All of it feeds School, the calendar, rubrics and the turned-in check. No AI is used for it.
+- The page shows what every agent has open, live, and what was found in each class. Classes can be left out.
+- The seven Apollo agents can look something up in Canvas while you chat, with `look_in_canvas`: a class page, modules, an announcement, a file. At the Round Table such a browser is private.
+- The page of an assignment shows your teacher's comments and the files that belong to it.
+- When a school hides the Grades page of a class, the agents look at the page of each assignment instead.
+- Everything in Golem that used the Canvas calendar link or access token now takes its due dates from the Canvas browser: School, the Calendar page, planner, briefings, check-ins, the Canvas and turned-in checks, automations, High John and the agents, also by text and in calls. There is one list that the agents keep up to date, so Canvas is not opened for every question.
+- When somebody asks for a due date and the last look is more than half an hour ago, the agents look in Canvas first. An email from Canvas about a due date makes them look too.
+- Every due date from Canvas knows when it was read. While Canvas is signed out, School, briefings and High John say from when the dates are, and that they can have changed.
+- The link and the token stay saved, but are not used once you signed in to Canvas in Golem. Systems, Accounts, Where due dates come from, switches back and forth. Until that first sign-in they go on as before, and Golem tells you once.
+- Menu use, under Systems, How Golem works: how often you opened each tab and each entry of its menu, the most used first, by tab or all together, and what was never opened. Only your own clicks, keys and search results count. It uses no AI, and the numbers stay on this PC.
+
+Safe
+- These browsers only read. Golem blocks everything a page tries to send while an agent has it open, also what Canvas itself would send. The one exception are the questions with which Canvas loads its newer pages. Quizzes, submitting, messages, settings and other websites cannot be opened.
+- When the school's site or its sign-in says no, a check for humans shows or Canvas slows Golem down, the agents stop and say so. Nothing goes round it.
+- Pages that an agent opens count as opened by you in Canvas.
+
+Better
+- When a page of Canvas shows another due date than the data behind it, the one it shows counts.
+- Due dates that also come in through a Canvas calendar at Google are not listed twice any more once the browser reads Canvas.
+
+## 9.3.3
+
+Fixed
+- Offline mode: easy questions get a right answer. The model on this PC answered "What is 2 + 2?" with "It is true for every number." or only with "Got it", most likely because a list of dates, a note about the internet and an algebra tool came with every small question. They now come only when they help.
+- Golem works sums out itself, exactly, and gives the result to the model with the question: plus, minus, times, divided by, brackets, powers, square roots and percentages, in digits or in words, and "and times 2?" after a sum. When the model still says something else, the exact result stands in the answer.
+- An answer that only says "Got it" to a question is asked once more.
+
 ## 9.3.2
 
 Fixed

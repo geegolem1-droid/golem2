@@ -108,7 +108,7 @@ class RoundTable {
       const p = this.team.project(id), run = (async () => {
         try { this.steps.set(t.id, { t: this.now(), what: '' }); await task(t, this.handed(p, t), { note: this.note(p, t), meter: this.meter(id, t.id), from: 'gidbot' }); }
         catch (e) { if (ctl.signal.aborted) return; if (e.code === 'budget') { this.team.change(id, x => { const y = x.tasks.find(z => z.id === t.id); y.status = 'todo'; y.error = ''; }); pause ||= paused(`It used all ${this.team.settings(id).limit} AI requests that one job may have.`); } else if (e.name === 'Pause') pause ||= e; else bad ||= e; }
-        finally { this.steps.delete(t.id); this.desks.close(t.agent); live.delete(t.id); this.emit(); }
+        finally { this.steps.delete(t.id); this.desks.close(t.agent); this.core.canvasWeb?.hands.get(t.agent)?.close(); live.delete(t.id); this.emit(); }
       })(); live.set(t.id, { agent: t.agent, run });
     };
     for (;;) {
@@ -124,7 +124,7 @@ class RoundTable {
   joined(use) { return `The AI requests of this job are used up, so here is what each one found, without a summary.\n\n${use.map(t => `### ${t.title}, by ${t.agentName}\n\n${clip(t.result, 4000)}`).join('\n\n')}`; }
   // A job ended or was stopped. The next one that waits starts, unless Golem was locked or paused.
   over(id, outcome, note = '') {
-    const p = this.store.get('projects', []).find(x => x.id === id); if (!p?.table) return; for (const t of p.tasks) this.desks.close(t.agent); this.nudges.delete(id);
+    const p = this.store.get('projects', []).find(x => x.id === id); if (!p?.table) return; for (const t of p.tasks) { this.desks.close(t.agent); this.core.canvasWeb?.hands.get(t.agent)?.close(); } this.nudges.delete(id);
     if (outcome === 'stopped' && (p.used || 0) >= p.limit) { this.gid?.tell(this.room(id), 'gidbot', 'you', `${note} So I stopped it. What is done is kept. Give it ${EXTRA} more on the Round Table page, and it goes on from there.`); this.core.notices.add({ key: `table-${id}-${p.limit}`, title: `"${p.title}" needs more AI requests`, body: `${note} You can give it ${EXTRA} more.`, open: 'table/' + id, source: 'Gid Bot', important: true, who: 'gidbot' }); }
     this.move(id, outcome === 'done' ? 'done' : 'stop', 'gidbot', 'you', { done: 'The job is done', failed: 'The job is stuck', cancelled: 'You cancelled it' }[outcome] || clip(note, 160));
     const next = this.jobs().filter(x => x.queued && x.status === 'open').at(-1); if (next && !this.core.sentry.locked && !this.core.permissions.settings().paused && !/locked|paused/.test(note)) setTimeout(() => { try { if (!this.busy() && this.team.settings(next.id).queued) this.begin(next.id); } catch { /* the owner starts it by hand */ } }, 50).unref?.();
@@ -140,7 +140,9 @@ class RoundTable {
 
   // ---- what the agents see of each other ----
   // Of a browser that stays signed in somewhere, the others only learn that it is private: no address, no title, no words, no picture.
-  peek(who) { const d = this.desks.get(who); if (!d?.url) return null; return d.private ? { private: true } : { open: d.open, title: d.title, site: hostOf(d.url), url: d.url, text: d.text }; }
+  // The Canvas browser of an Apollo agent is such a one. What counts is the browser it used last.
+  desk(who) { const d = this.desks.get(who), c = this.core.canvasWeb?.hands.get(who); return c?.url && (!d?.url || c.used > d.used) ? c : d; }
+  peek(who) { const d = this.desk(who); if (!d?.url) return null; return d.private ? { private: true } : { open: d.open, title: d.title, site: hostOf(d.url), url: d.url, text: d.text }; }
   look(chatId, name = '') {
     const me = this.at(chatId); if (!me) throw new Error('This works only at the Round Table.'); const p = this.team.project(me.project), seats = p.tasks.filter(t => t.id !== me.id);
     const seen = t => { const b = this.peek(t.agent); return !b ? 'nothing open' : b.private ? 'a private page' : `${b.title} (${b.site})`; };
@@ -151,11 +153,12 @@ class RoundTable {
   }
 
   // ---- what the window shows ----
-  shots() { return Object.fromEntries([...this.desks.map].filter(([, d]) => d.shot).map(([who, d]) => [who, d.shot])); }
+  who() { return [...new Set([...this.desks.map.keys(), ...(this.core.canvasWeb?.hands.keys() || [])])]; }
+  shots() { return Object.fromEntries(this.who().map(w => [w, this.desk(w)?.shot]).filter(([, x]) => x)); }
   view() {
     const jobs = this.jobs(), row = p => ({ id: p.id, title: p.title, status: p.status, note: p.note, queued: !!p.queued, created: p.created, updated: p.updated, used: p.used || 0, limit: p.limit, seats: p.tasks.length }), now = jobs.find(p => p.active) || jobs[0];
-    const desk = who => { const d = this.desks.get(who); return d?.url || d?.loading ? { open: d.open, loading: d.loading, url: d.url, site: hostOf(d.url), title: d.title, private: d.private } : null; };
-    return { limits: LIMITS, extra: EXTRA, ...this.settings(), now: now?.id || '', jobs: jobs.slice(0, 20).map(row), desks: Object.fromEntries([...this.desks.map.keys()].map(who => [who, desk(who)])), steps: Object.fromEntries([...this.steps].map(([id, s]) => [id, s.what])), slow: Object.fromEntries(this.slow) };
+    const desk = who => { const d = this.desk(who); return d?.url || d?.loading ? { open: d.open, loading: d.loading, url: d.url, site: hostOf(d.url), title: d.title, private: d.private } : null; };
+    return { limits: LIMITS, extra: EXTRA, ...this.settings(), now: now?.id || '', jobs: jobs.slice(0, 20).map(row), desks: Object.fromEntries(this.who().map(who => [who, desk(who)])), steps: Object.fromEntries([...this.steps].map(([id, s]) => [id, s.what])), slow: Object.fromEntries(this.slow) };
   }
 }
 module.exports = { RoundTable, LIMITS, EXTRA, AT_ONCE, MOST_SEATS, OWN };

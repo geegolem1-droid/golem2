@@ -20,6 +20,7 @@ rank: general
 - Think of empty, zero, one, many, very large, missing, duplicate and wrong type.
 - Handle an error where you can do something useful about it. Say what happened and what the user can do. Never catch an error and stay silent.
 - Clean up what you open: files, timers, listeners, connections, also when something fails.
+- A part that builds on another one: a name it already uses must not get a second meaning. The first one then breaks, and only when somebody uses it.
 - Two things at once: what if the user clicks twice, or an old answer arrives after a new one?
 - Dates: say which time zone. Money: whole cents. Text: people use accents and emoji.
 

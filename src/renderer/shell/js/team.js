@@ -1,7 +1,7 @@
 // The agent team: who is on it, writing to one of them, and the projects they work on.
 import { h, fill, icon, call, run, toast, dialog, confirmBox, badge, empty, ago, page, plural, menu, iconBtn, select } from './lib.js';
 import { state, nav, scope, emit } from './state.js';
-import { current, show, send, approvalCard, chatView, loopMenu } from './chat.js';
+import { current, show, send, approvalCard, chatView, loopMenu, videoButton } from './chat.js';
 import { pickAI, aiName } from './boost.js';
 import { groupOf } from './groupchat.js';
 import { loader } from './loaders.js';
@@ -53,7 +53,7 @@ function teamView(root) {
     const cards = list => h('div.cards.team', list.map(a => { const busy = state.team.projects.filter(p => p.active).flatMap(p => p.tasks).find(t => t.agent === a.id && ['working', 'waiting'].includes(t.status)); return h('div.card.agent', h('div.row', h('span.node-ic', icon(a.icon, 18)), h('b.grow', a.name), a.leads && badge('Lead', 'accent'), iconBtn('more', 'Options for ' + a.name, e => agentOptions(a, e))), h('p.muted.small', a.role), busy ? h('p.small', loader(a.id), ' ' + busy.title) : h('p.muted.small', 'Free'), h('div.row', h('button.btn.sm', { onclick: () => contact(a.id) }, 'Message'), a.leads && h('button.btn.sm', { onclick: () => newProject(a.id) }, 'New project'))); }));
     const section = (title, about, list) => h('section.group', { 'aria-label': title }, h('h2', title), h('p.muted.small', about), list);
     fill(out, DEPARTMENTS.map(([d, title, about]) => section(title, about, cards(inDept(d)))), own.length > 0 && section('Your own agents', 'They work for both leads.', cards(own)),
-      section('Staff', 'They work around the teams. High John, in the main chat, can ask either lead for you.', h('div.cards.team', staff.map(a => h('div.card.agent', h('div.row', h('span.node-ic', icon(a.icon, 18)), h('b.grow', a.name), iconBtn('more', 'Options for ' + a.name, e => agentOptions({ ...a, builtIn: true }, e))), h('p.muted.small', a.role), a.runs === 'scripts' ? h('p.muted.small', 'Works with scripts, without AI') : h('button.btn.sm', { onclick: () => contact(a.id) }, 'Message'))))));
+      section('Staff', 'They work around the teams. High John, in the main chat, can ask either lead for you.', h('div.cards.team', staff.map(a => h('div.card.agent', h('div.row', h('span.node-ic', icon(a.icon, 18)), h('b.grow', a.name), iconBtn('more', 'Options for ' + a.name, e => agentOptions({ ...a, builtIn: true }, e))), h('p.muted.small', a.role), a.runs === 'scripts' ? h('p.muted.small', 'Works with scripts, without AI') : h('div.row', h('button.btn.sm', { onclick: () => contact(a.id) }, 'Message'), a.id === 'chronos' && !a.off && videoButton(a.id)))))));
   };
   draw(); sc.on('team', draw); return () => sc.end();
 }

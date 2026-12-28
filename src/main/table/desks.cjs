@@ -33,10 +33,15 @@ class Desk {
     if (d.resourceType !== 'mainFrame') return true; if (d.method !== 'GET') { this.why = 'The page wanted to send something, and an agent\'s browser never does.'; return false; }
     const u = new URL(d.url); if (this.allow && u.origin === this.allow) return true; if (!await this.web.allowed(u)) { this.why = `${u.hostname} asks programs not to read this page.`; return false; } await this.web.polite(u.hostname); return true;
   }
-  start() {
-    if (this.open) return; const { BrowserWindow, session } = this.windows, ses = this.ses = session.fromPartition(this.kept ? 'persist:golem-desk-' + this.who : 'golem-desk-' + this.who, { cache: this.kept });
-    ses.setPermissionRequestHandler((_c, _k, cb) => cb(false)); ses.setPermissionCheckHandler(() => false); ses.removeAllListeners('will-download'); ses.on('will-download', e => { e.preventDefault(); this.why = 'That is a file and not a page. Try read_page for it.'; });
+  // Where the pages keep what they need, and who watches over what they load. A desk that shares a sign-in has its own, see src/main/school/canvas-desk.cjs.
+  partition() { return this.kept ? 'persist:golem-desk-' + this.who : 'golem-desk-' + this.who; }
+  guard(ses) {
+    ses.removeAllListeners('will-download'); ses.on('will-download', e => { e.preventDefault(); this.why = 'That is a file and not a page. Try read_page for it.'; });
     ses.webRequest.onBeforeRequest((d, cb) => { this.lets(d).then(ok => cb({ cancel: !ok }), () => cb({ cancel: true })); });
+  }
+  start() {
+    if (this.open) return; const { BrowserWindow, session } = this.windows, ses = this.ses = session.fromPartition(this.partition(), { cache: this.kept });
+    ses.setPermissionRequestHandler((_c, _k, cb) => cb(false)); ses.setPermissionCheckHandler(() => false); this.guard(ses);
     const win = this.win = new BrowserWindow({ width: WIDTH, height: HEIGHT, show: false, skipTaskbar: true, focusable: false, webPreferences: { session: ses, offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, spellcheck: false, devTools: false, disableDialogs: true, backgroundThrottling: false } }), c = win.webContents;
     c.setFrameRate(2); c.setAudioMuted(true); c.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); c.setWindowOpenHandler(() => ({ action: 'deny' })); c.on('will-attach-webview', e => e.preventDefault()); c.on('will-prevent-unload', e => e.preventDefault());
     c.on('paint', (_e, _r, image) => { this.last = image; this.timer ||= setTimeout(() => { this.timer = null; this.snap(); }, SHOT); this.timer.unref?.(); });
@@ -47,12 +52,14 @@ class Desk {
   snap() { const i = this.last; if (!i || i.isEmpty()) return; const w = this.wide ? 1200 : 560, img = i.getSize().width > w ? i.resize({ width: w, quality: 'better' }) : i; this.shot = 'data:image/jpeg;base64,' + img.toJPEG(this.wide ? 78 : 68).toString('base64'); this.change('shot'); }
   look(wide) { if (this.wide !== wide) { this.wide = wide; this.snap(); } }
   // Opens a page and reads it. Gives what the agent gets to see.
-  async go(url, { signal } = {}) {
+  go(url, o = {}) { return this.load(url, async () => { await sleep(SETTLE, o.signal); return this.read(); }, o); }
+  // then: what happens with the page once it is there, while it still counts as loading.
+  async load(url, then, { signal } = {}) {
     signal?.throwIfAborted(); this.start(); const c = this.win.webContents, stop = () => { try { c.stop(); } catch { /* gone */ } }; this.why = ''; this.code = 0; this.loading = true; this.used = Date.now(); this.change(); signal?.addEventListener('abort', stop, { once: true }); let timer;
     try {
       const late = new Promise((_, no) => { timer = setTimeout(() => { stop(); no(new DeskError('That page took too long.', 'timeout')); }, LONGEST); });
       try { await Promise.race([c.loadURL(url), late]); } catch (e) { signal?.throwIfAborted(); if (e instanceof DeskError && !this.code) throw e; if (!this.why && !this.code) await new Promise(r => setTimeout(r, 250)); /* the word that it is a file comes a moment later */ if (this.why) throw new DeskError(this.why, 'closed'); if (!this.code) throw new DeskError(`${hostOf(url)} could not be opened.`, 'down'); /* a page that is there and still loads something is read as it is */ }
-      await sleep(SETTLE, signal); return await this.read();
+      return await then();
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); this.loading = false; this.change(); }
   }
   async run(code) { return Promise.race([this.win.webContents.executeJavaScriptInIsolatedWorld(WORLD, [{ code }]), new Promise(r => { setTimeout(r, 5000, null).unref?.(); })]); }

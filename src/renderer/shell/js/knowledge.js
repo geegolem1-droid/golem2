@@ -1,7 +1,8 @@
 // Knowledge: what Golem remembers, with the review inbox first. Every item can be corrected, undone or removed.
 import { h, fill, icon, call, run, toast, menu, page, badge, empty, promptBox, ago, dialog, iconBtn } from './lib.js';
 import { state, nav, scope } from './state.js';
-const TABS = [['memory', 'Memory', memoryTab]];
+import { inner } from './menu-use.js';
+const TABS = [['memory', 'Memory', memoryTab]]; inner.knowledge = () => TABS.map(([id, label]) => ['knowledge/' + id, label]);
 export const addKnowledgeTab = (id, label, draw) => TABS.push([id, label, draw]);
 const FROM = { owner: 'You added this', chat: 'From a chat', 'golem-2.2': 'From Golem 2.2' };
 const act = (id, a, text) => call('memory:act', { id, act: a, text });
