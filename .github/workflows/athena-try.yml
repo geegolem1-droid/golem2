@@ -1,0 +1,60 @@
+name: Try Athena
+# Only on the test branch. It publishes nothing.
+on:
+  push:
+    branches: ['claude/athena-try']
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run anansi
+      - name: The Anansi of Golem 9.15.0
+        run: |
+          git worktree add -q --detach ../old v9.15.0
+          npm --prefix ../old/anansi ci --no-audit --no-fund
+          npm --prefix ../old/anansi run package
+      - run: node tests/windows/from-anansi.cjs
+        env: { OLD: ../old }
+        timeout-minutes: 10
+  itself:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run anansi
+      - run: npm --prefix anansi test
+      - name: A bigger screen
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Golem puts Athena in place, and Athena tests itself
+        shell: pwsh
+        timeout-minutes: 14
+        run: |
+          New-Item -ItemType Directory -Force pictures | Out-Null
+          Start-Process notepad; Start-Process explorer -ArgumentList $env:SystemRoot\Web
+          $here = (Get-Location).Path
+          $job = Start-Job -ScriptBlock { param($to)
+            Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+            Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class D { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }'; [void][D]::SetProcessDPIAware()
+            for ($i = 0; $i -lt 500; $i++) { try { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $p = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($p); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $p.Save("$to\$('{0:d3}' -f $i).jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg); $g.Dispose(); $p.Dispose() } catch {}; Start-Sleep -Milliseconds 1300 }
+          } -ArgumentList "$here\pictures"
+          node tests/windows/anansi.cjs --self-test
+          $code = $LASTEXITCODE; Stop-Job $job; exit $code
+      - uses: actions/upload-artifact@v5
+        if: ${{ always() }}
+        with: { name: pictures, path: pictures, retention-days: 3 }
