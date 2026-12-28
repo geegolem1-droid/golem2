@@ -9,11 +9,11 @@ const later = fn => { const mine = saving.then(fn); saving = mine.catch(() => {}
 const pictureFile = f => /^image\//.test(f.type) || /\.(hei[cf]|png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name);
 
 function notesView(main, open) {
-  const s = scope(); let alive = true, id = open === 'all' ? '' : open || '', note = null, info = { ready: false, auto: false, name: '', here: false, why: '', screen: false }, classes = [], all = { notes: [], deleted: [] }, cards = new Map(), day = ymd(), named = '', mine = course, turn = 0, dirty = false, timer = null, busy = false;
+  const s = scope(); let alive = true, id = open === 'all' ? '' : open || '', note = null, info = { ready: false, auto: false, name: '', here: false, why: '', screen: false }, classes = [], all = { notes: [], deleted: [] }, cards = new Map(), day = ymd(), named = '', mine = course, turn = 0, dirty = false, timer = null, busy = false, made = false;
 
   // ---- left: every note ----
   const rows = h('div.nb-rows'), filter = h('div.nb-filter'), search = h('input.input', { type: 'search', placeholder: 'Search your notes', 'aria-label': 'Search your notes', value: words, oninput: () => { words = search.value; list(); }, onkeydown: e => { if (e.key === 'Escape' && search.value) { e.stopPropagation(); search.value = words = ''; list(); } } });
-  const line = n => h('div.nb-row', { class: n.id === id ? 'on' : '' }, h('button', { onclick: () => nav.go('notes/' + n.id), 'aria-current': n.id === id ? 'page' : null }, h('b', n.title), n.preview && h('span.nb-pre', n.preview), h('span.nb-sub', [n.course, clock(n.created)].filter(Boolean).join(', '), n.count > 0 && h('span', { title: plural(n.count, 'picture') }, icon('image', 13), String(n.count)), n.private && h('span', { title: 'Private' }, icon('lock', 13)))), deletedToo && h('button.btn.sm', { onclick: run(async () => { await call('notes:put-back', { id: n.id }); toast('It is back.'); }) }, 'Put back'));
+  const line = n => h('div.nb-row', { class: n.id === id ? 'on' : '' }, h('button', { onclick: () => nav.go('notes/' + n.id), 'aria-current': n.id === id ? 'page' : null }, h('b', n.title), n.preview && h('span.nb-pre', n.preview), h('span.nb-sub', [n.course, ymd(new Date(n.created)) === n.day && clock(n.created)].filter(Boolean).join(', '), n.count > 0 && h('span', { title: plural(n.count, 'picture') }, icon('image', 13), String(n.count)), n.private && h('span', { title: 'Private' }, icon('lock', 13)))), deletedToo && h('button.btn.sm', { onclick: run(async () => { await call('notes:put-back', { id: n.id }); toast('It is back.'); }) }, 'Put back'));
   async function list() {
     const me = ++turn, q = words.trim(), got = await call('notes:list').catch(() => null), found = got && q && !deletedToo ? await call('notes:find', { query: q, course: course || undefined }).catch(() => []) : null; if (!alive || me !== turn || !got) return; all = got; if (deletedToo && !got.deleted.length) deletedToo = false;
     const used = [...new Set(got.notes.map(n => n.course).filter(Boolean))].sort((a, b) => a.localeCompare(b)); if (course && !used.includes(course)) course = '';
@@ -34,7 +34,7 @@ function notesView(main, open) {
     dirty = false; const v = { text: text.value, title: named, day, course: mine, ...more };
     return later(async () => { const d = await call('notes:save', { ...(id ? { id } : {}), ...v }); born(d.id); if (alive && !dirty) say('Saved'); }).catch(e => { dirty = true; if (e.code !== 'locked' && alive) { say('Not saved'); toast(e.message, { bad: true }); } });
   }
-  const born = n => { if (id) return; id = n; if (alive) { nav.go('notes/' + id, { quiet: true }); load(); } };
+  const born = n => { if (id) return; id = n; made = true; if (alive) { nav.go('notes/' + id, { quiet: true }); load(); } };
 
   function head() {
     const date = h('input', { type: 'date', value: day, tabIndex: -1, 'aria-hidden': 'true', onchange: () => { if (!date.value) return; day = date.value; head(); flush({ day }); } });
@@ -86,7 +86,7 @@ function notesView(main, open) {
 
   let asked = 0; async function load() {
     const me = ++asked, d = id ? await call('notes:get', { id }).catch(e => { if (e.code !== 'locked' && alive) { toast(e.message, { bad: true }); nav.go('notes'); } return null; }) : null; if (!alive || me !== asked) return; if (id && !d) return; const first = !note; note = d;
-    if (d) { if (first || (!dirty && !timer)) { if (first && (dirty || hasSomething())) { /* the owner is ahead of what came back */ } else { if (text.value !== d.typed) text.value = d.typed; named = d.named; if (title.value !== d.named) title.value = d.named; } day = d.day; mine = d.course; } title.placeholder = d.named || !d.typed && !d.pics.some(p => p.text) ? 'Title' : d.title; }
+    if (d) { if (first || (!dirty && !timer)) { if (first && (dirty || hasSomething())) { /* the owner is ahead of what came back */ } else { if (text.value !== d.typed) text.value = d.typed; named = d.named; if (title.value !== d.named) title.value = d.named; } day = d.day; mine = d.course; } title.placeholder = !d.typed && !d.named && d.pics.some(p => p.text) ? d.title : 'Title'; }
     gone.hidden = !d?.deleted; sheet.classList.toggle('off', !!d?.deleted); text.readOnly = title.readOnly = !!d?.deleted; tools.hidden = !!d?.deleted; if (d?.deleted) fill(gone, icon('trash', 16), h('span.grow', 'This note is deleted.'), h('button.btn.sm', { onclick: run(() => call('notes:put-back', { id })) }, 'Put back')); head(); drawPics();
   }
 
@@ -99,6 +99,7 @@ function notesView(main, open) {
   s.on('notes', ids => { list(); if (ids.includes('')) facts(); if (id && ids.includes(id)) load(); }); s.on('ai', () => facts()); s.on('offline', () => facts());
   const facts = async () => { const [i, c] = await Promise.all([call('notes:state'), call('notes:classes')]).catch(() => []); if (!alive || !i) return; info = i; classes = c; tool(); drawPics(); };
   head(); tool(); list(); facts().then(load); if (!open && !frozen() && !document.querySelector('dialog[open]')) text.focus(); // at once, so the first letter is not lost
-  return () => { rest(); alive = false; s.end(); };
+  // One that was begun here and emptied again goes to Deleted, so that no blank ones pile up.
+  return () => { rest(); if (made && !hasSomething() && !cards.size && !note?.deleted) later(() => call('notes:delete', { id })).catch(() => {}); alive = false; s.end(); };
 }
 export function installNotes(addView) { addView('notes', notesView); }
