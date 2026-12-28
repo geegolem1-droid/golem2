@@ -123,28 +123,47 @@ export const site = u => { try { return new URL(u).hostname.replace(/^www\./, ''
 export const safeLink = (url, ...kids) => /^https:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, ...(kids.length ? kids : [site(url)])) : h('span', ...(kids.length ? kids : [url || '']));
 
 // Markdown to elements. No HTML from the text is ever used.
-function inline(text) {
-  const out = [], rx = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|\[([^\]\n]{1,300})\]\((https?:\/\/[^\s)]+)\)|\*\*([^\n]+?)\*\*|(?<![\w*])[*_]([^\s*_](?:[^\n*_]*[^\s*_])?)[*_](?![\w*])|(https:\/\/[^\s<>()[\]"']+[^\s<>()[\]"'.,;:!?])|~~([^\n]+?)~~/g;
-  let at = 0, m;
-  while ((m = rx.exec(text))) {
-    if (m.index > at) out.push(text.slice(at, m.index));
-    out.push(m[2] !== undefined ? h('code', m[2].trim() || m[2]) : m[4] ? safeLink(m[4], ...inline(m[3])) : m[5] !== undefined ? h('strong', inline(m[5])) : m[6] !== undefined ? h('em', inline(m[6])) : m[7] ? safeLink(m[7], site(m[7])) : h('s', inline(m[8])));
-    at = m.index + m[0].length;
+// Code and links are taken out first, so a star or a line inside an address or a piece of code never counts as italics or bold.
+const HOLD = '\uE000', LETTER = /[\w\u00c0-\u024f]/, MARK = { '*1': 'em', '_1': 'em', '*2': 'strong', '~2': 's' };
+// open: the text is still coming in. What has begun in italics or bold looks that way at once, without loose stars in front of it.
+function inline(text, open = false) {
+  const held = [], hold = el => { held.push(el); return HOLD; }; let at = 0;
+  if (open) text = text.replace(/[*_~]+$/, '');
+  const t = text.replaceAll(HOLD, '').replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|\[([^\]\n]{1,300})\]\((https?:\/\/[^\s)]+)\)|(https:\/\/[^\s<>()[\]"'*]*[^\s<>()[\]"'.,;:!?*_])/g, (all, ticks, code, words, to, url) => hold(code !== undefined ? h('code', code.trim() || code) : to ? safeLink(to, ...inline(words)) : safeLink(url, site(url))))
+    .replace(/\*\*(\S[^*\n]*?)[ \t]+\*\*(?=\S|\n|$)/g, '**$1** '); // "**Note: **this"
+  // The text in pieces: words, and marks that can begin or end something.
+  const parts = []; let from = 0; const words = to => { if (to > from) parts.push({ text: t.slice(from, to) }); };
+  for (const m of t.matchAll(/\*{1,3}(?!\*)|(?<!_)_(?!_)|~~/g)) {
+    const before = t[m.index - 1] || ' ', end = m.index + m[0].length, after = t[end] || ' ', ch = m[0][0], n = m[0].length; if (before === '*') continue;
+    const opens = /\S/.test(after) && !(LETTER.test(before) && (n === 1 || LETTER.test(after))), closes = /\S/.test(before) && !(n === 1 && LETTER.test(after)); if (!opens && !closes) continue;
+    words(m.index); from = end; parts.push({ ch, n, opens, closes });
   }
-  if (at < text.length) out.push(text.slice(at));
-  return out;
+  words(t.length); if (parts.length > 1500) for (const p of parts) p.opens = p.closes = false; // no answer looks like that
+  const wrap = (i, j, n) => { parts.splice(i + 1, j - i - 1, { el: MARK[parts[i].ch + n], kids: parts.slice(i + 1, j) }); parts[i].n -= n; };
+  // First what fits together, then a pair where one star is missing: "*so**".
+  for (const loose of [false, true]) for (let j = 0; j < parts.length; j++) {
+    const c = parts[j]; if (!c.closes || !c.n) continue;
+    for (let i = j - 1; i >= 0; i--) {
+      const o = parts[i]; if (!o.opens || !o.n || o.ch !== c.ch || (!loose && (o.n === 2) !== (c.n === 2) && o.n < 3 && c.n < 3)) continue; const n = Math.min(o.n, c.n, 2);
+      wrap(i, j, n); c.n -= n; if (loose) o.n = c.n = 0; j = i + 2; if (c.n) j--; break;
+    }
+  }
+  if (open) for (let i = parts.length - 1; i >= 0; i--) while (parts[i].opens && parts[i].n) wrap(i, parts.length, Math.min(parts[i].n, parts[i].ch === '~' ? 2 : parts[i].n === 3 ? 1 : 2));
+  const show = list => list.flatMap(p => p.el ? [h(p.el, show(p.kids))] : (p.text ?? p.ch.repeat(p.n)).split(/(\n|\uE000)/).filter(Boolean).map(x => x === '\n' ? h('br') : x === HOLD ? held[at++] : x));
+  return show(parts);
 }
-const lines = t => t.split('\n').flatMap((l, i) => i ? [h('br'), ...inline(l)] : inline(l));
-export function markdown(text) {
+// live: the text is still being written, so its last lines may not be finished.
+export function markdown(text, live = false) {
   const root = h('div.md'), src = String(text || '').replace(/\r/g, '').split('\n'); let i = 0;
+  const last = () => live && !src.slice(i).some(l => l.trim()), put = t => inline(t, last()); // reads on first, so i is already at what comes next
   const isBreak = l => /^\s*$|^#{1,6}\s|^```|^\s*([-*+]|\d+[.)])\s+|^>|^\s*(---|\*\*\*)\s*$/.test(l);
   const list = base => {
     const first = /^(\s*)([-*+]|\d+[.)])\s+/.exec(src[i]), el = h(/\d/.test(first[2]) ? 'ol' : 'ul'); if (el.tagName === 'OL') el.start = parseInt(first[2], 10) || 1;
     while (i < src.length) {
       const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(src[i]);
-      if (!m) { if (/^\s*$/.test(src[i]) && /^\s*([-*+]|\d+[.)])\s+/.test(src[i + 1] || '')) { i++; continue; } if (/^\s{2,}\S/.test(src[i]) && el.lastChild) { el.lastChild.append(h('br'), ...inline(src[i].trim())); i++; continue; } break; }
+      if (!m) { if (/^\s*$/.test(src[i]) && /^\s*([-*+]|\d+[.)])\s+/.test(src[i + 1] || '')) { i++; continue; } if (/^\s{2,}\S/.test(src[i]) && el.lastChild) { const more = src[i++].trim(); el.lastChild.append(h('br'), ...put(more)); continue; } break; }
       const depth = m[1].length; if (depth < base) break; if (depth > base + 1 && el.lastChild) { el.lastChild.append(list(depth)); continue; }
-      const box = /^\[([ xX])\]\s+(.*)$/.exec(m[3]); el.append(h('li', box ? [h('span.box', { class: box[1] === ' ' ? '' : 'on' }), ...inline(box[2])] : inline(m[3]))); i++;
+      i++; const box = /^\[([ xX])\]\s+(.*)$/.exec(m[3]); el.append(h('li', box ? [h('span.box', { class: box[1] === ' ' ? '' : 'on' }), ...put(box[2])] : put(m[3])));
     }
     return el;
   };
@@ -152,15 +171,15 @@ export function markdown(text) {
     const l = src[i];
     if (/^\s*$/.test(l)) { i++; continue; }
     if (/^```/.test(l)) { const code = []; i++; while (i < src.length && !/^```/.test(src[i])) code.push(src[i++]); i++; const pre = h('pre', h('code', code.join('\n'))); root.append(h('div.codebox', iconBtn('copy', 'Copy', () => { navigator.clipboard.writeText(code.join('\n')); toast('Copied.'); }), pre)); continue; }
-    const head = /^(#{1,6})\s+(.*)$/.exec(l); if (head) { root.append(h('h' + Math.min(head[1].length + 2, 6), inline(head[2].replace(/\s#+$/, '')))); i++; continue; }
+    const head = /^(#{1,6})\s+(.*)$/.exec(l); if (head) { i++; root.append(h('h' + Math.min(head[1].length + 2, 6), put(head[2].replace(/\s#+$/, '')))); continue; }
     if (/^\s*(---|\*\*\*)\s*$/.test(l)) { root.append(h('hr')); i++; continue; }
-    if (/^>/.test(l)) { const q = []; while (i < src.length && /^>/.test(src[i])) q.push(src[i++].replace(/^>\s?/, '')); root.append(h('blockquote', lines(q.join('\n')))); continue; }
+    if (/^>/.test(l)) { const q = []; while (i < src.length && /^>/.test(src[i])) q.push(src[i++].replace(/^>\s?/, '')); root.append(h('blockquote', put(q.join('\n')))); continue; }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) { root.append(list(/^\s*/.exec(l)[0].length)); continue; }
     if (/\|/.test(l) && /^\s*\|?\s*:?-{2,}/.test(src[i + 1] || '')) {
       const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()), head2 = cells(l), body = []; i += 2; while (i < src.length && /\|/.test(src[i])) body.push(cells(src[i++]));
       root.append(h('div.tablewrap', h('table', h('thead', h('tr', head2.map(c => h('th', inline(c))))), h('tbody', body.map(r => h('tr', head2.map((_, n) => h('td', inline(r[n] || ''))))))))); continue;
     }
-    const p = [l]; i++; while (i < src.length && !isBreak(src[i])) p.push(src[i++]); root.append(h('p', lines(p.join('\n'))));
+    const p = [l]; i++; while (i < src.length && !isBreak(src[i])) p.push(src[i++]); root.append(h('p', put(p.join('\n'))));
   }
   return root;
 }

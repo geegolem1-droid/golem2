@@ -5,7 +5,7 @@ const { newId, nowIso, clip } = require('../core/util.cjs');
 const { POLICY, fence, looksLikeSteering, persona, verifyPolicy } = require('./policy.cjs');
 const { noticeFacts } = require('../knowledge/memory.cjs');
 const { tokens } = require('../knowledge/search.cjs');
-const small = require('../offline/kit.cjs'), sums = require('../offline/sums.cjs'), { GUIDE } = require('./boost.cjs'), checking = require('../creations/checks.cjs');
+const small = require('../offline/kit.cjs'), sums = require('../offline/sums.cjs'), { GUIDE } = require('./boost.cjs'), style = require('./style.cjs'), checking = require('../creations/checks.cjs');
 const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2, NEAR = { steps: 5, history: 8, result: 5000 }; // NEAR: with the model on this PC
 const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 
@@ -43,7 +43,7 @@ class Chats {
     return this.list({ talks: true }).map(c => {
       const full = this.store.get('chat-' + c.id); if (!full) return null;
       const hit = full.messages.find(m => { const t = m.text.toLowerCase(); return words.every(w => t.includes(w)); }), inTitle = words.every(w => c.title.toLowerCase().includes(w));
-      return hit || inTitle ? { ...c, snippet: hit ? clip(hit.text.slice(Math.max(0, hit.text.toLowerCase().indexOf(words[0]) - 40)), 140) : '' } : null;
+      return hit || inTitle ? { ...c, snippet: hit ? clip(hit.text.replace(/\*+/g, '').slice(Math.max(0, hit.text.replace(/\*+/g, '').toLowerCase().indexOf(words[0]) - 40)), 140) : '' } : null;
     }).filter(Boolean).slice(0, 40);
   }
   stop(id) { const run = this.live.get(id); if (run) run.abort(Object.assign(new Error('Stopped.'), { name: 'AbortError' })); return !!run; }
@@ -57,9 +57,10 @@ class Chats {
   // kept: a chat for a text or a call. It is not saved, but its words are, with the texts and calls. So it is no private chat of the owner.
   // thread: the message in the Group Chat in whose thread this was said, see src/main/groupchat/threads.cjs.
   // meter: counts the requests of a job that may only use so many, see src/main/table.
+  // final: the work of an agent in a project that goes to the owner as it is, and not to another agent first.
   // job: does this one thing in place of a normal answer, and gets nothing but a way to ask the AI. small: what the model on this PC needs besides, such as the form of its answer. Used for sorting the Browser's tabs.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that, and nothing but looking is possible.
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false, thread = '', job = null }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, kept = false, thread = '', final = false, job = null }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId }); if (kept && !chatId) chat.kept = true;
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
@@ -69,7 +70,7 @@ class Chats {
     const suggestions = [];
     if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
     const ctl = new AbortController(); this.live.set(chat.id, ctl);
-    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, job).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
+    const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, job, final).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
   }
   retry(id) {
@@ -84,10 +85,11 @@ class Chats {
     const chat = this.clean(id), m = { id: newId('g'), role: 'assistant', ...(agent ? { agent } : {}), text, t: nowIso(), steps: [], ...more }; chat.messages.push(m); chat.updated = m.t; this.put(chat); this.emit({ type: 'add', chatId: id, message: m }); return m;
   }
   // question: what this request is about, for the lessons of the agent.
-  system(agent, question = '', how) {
+  // say: 'shown' when the owner reads the answer in Golem, 'plain' when it is said out loud or leaves as a text or an email. See style.cjs.
+  system(agent, question = '', how, say = '') {
     const prefs = this.prefs(), rules = this.memory.list({ kind: 'system' }).slice(0, 40).map(m => '- ' + m.text).join('\n');
-    if (this.ai.offline) return [POLICY, small.HOW, `${agent ? '' : 'Your name is Golem. '}The person who writes to you is the owner, and you call them "${prefs.nick}". That is their name and never yours. Friendly, short, a little cheeky.`, (!agent || agent === 'golem') && this.know?.brief(question, true), agent && clip(this.team?.brief(agent, question, how) || '', 1600), this.lockers?.get(agent || 'golem').extra && 'The owner added:\n' + clip(this.lockers.get(agent || 'golem').extra, 600), rules && 'How the owner wants you to work:\n' + clip(rules, 800)].filter(Boolean).join('\n\n');
-    return [POLICY, persona(prefs), (!agent || agent === 'golem') && this.know?.brief(question), agent && this.team?.brief(agent, question, how), this.lockers?.get(agent || 'golem').extra && 'What the owner added to your instructions:\n' + this.lockers.get(agent || 'golem').extra, rules && 'How the owner wants you to work (written by the owner):\n' + rules].filter(Boolean).join('\n\n');
+    if (this.ai.offline) return [POLICY, small.HOW, `${agent ? '' : 'Your name is Golem. '}The person who writes to you is the owner, and you call them "${prefs.nick}". That is their name and never yours. Friendly, short, a little cheeky.`, (!agent || agent === 'golem') && this.know?.brief(question, true), agent && clip(this.team?.brief(agent, question, how) || '', 1600), style.form(say, true), this.lockers?.get(agent || 'golem').extra && 'The owner added:\n' + clip(this.lockers.get(agent || 'golem').extra, 600), rules && 'How the owner wants you to work:\n' + clip(rules, 800)].filter(Boolean).join('\n\n');
+    return [POLICY, persona(prefs), (!agent || agent === 'golem') && this.know?.brief(question), agent && this.team?.brief(agent, question, how), style.form(say), this.lockers?.get(agent || 'golem').extra && 'What the owner added to your instructions:\n' + this.lockers.get(agent || 'golem').extra, rules && 'How the owner wants you to work (written by the owner):\n' + rules].filter(Boolean).join('\n\n');
   }
   // Hermes answers with its own brain and tools; Golem only carries the words and the questions.
   async viaHermes(chat, question, reply, push, signal) {
@@ -138,16 +140,18 @@ class Chats {
   // A page that was typed into the answer becomes a creation at once, so it is tested like one, and the answer does not keep a
   // second copy that is out of date after the first fix. Notes with ids of creations that do not exist are taken out.
   keepCode(chat, reply, outside) {
-    if (!reply.text || !this.creations) return; let { text } = reply; const made = this.creations.collect(chat, reply, { outside, onblock: (b, c) => { if (c.kind !== 'code') text = text.replace(b.raw, () => `*The code is in "${c.title}".*`); } }); if (made.length) reply.creations = made;
+    if (!reply.text || !this.creations) return; let { text } = reply; const made = this.creations.collect(chat, reply, { outside, onblock: (b, c) => { if (c.kind !== 'code') text = text.replace(b.raw, () => `The code is in "${c.title}".`); } }); if (made.length) reply.creations = made;
     const real = new Set(this.creations.list({ hidden: true }).map(c => c.id)), fake = t => [...t.matchAll(/\bcr_\w+/g)].some(m => !real.has(m[0])); reply.text = text.replace(/\*?\([^()\n]*\bcr_\w+[^()\n]*\)\*?/g, t => fake(t) ? '' : t).trim();
   }
   // Who a request counts for on the Usage page.
   sourceOf(chat, who) { let name = 'Golem chat'; if (who) try { name = this.team.get(who).name; } catch { /* removed since */ } return chat.project ? `${name}, in projects` : name; }
-  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null, job = null) {
+  async answer(chat, signal, suggestions, material = [], outside = false, glance = [], meter = null, job = null, final = false) {
     const question = chat.messages.at(-1), used = [], steps = [];
     const main = question.to === 'golem', who = main ? '' : question.to || chat.agent || '', reply = { id: newId('g'), role: 'assistant', ...(main ? { agent: 'golem' } : who && (chat.talk || question.to) ? { agent: who } : {}), text: '', t: nowIso(), steps, used, ...(question.via ? { via: question.via } : {}), ...(question.mail ? { mail: true } : {}), ...(question.thread ? { thread: question.thread } : {}) }, seen = this.watch?.(chat, question) || null; // seen: writes the thread of this answer
     const run = this.live.get(chat.id), push = () => { run.partial = reply; this.emit({ type: 'delta', chatId: chat.id, message: { ...reply } }); };
-    let tainted = outside, closing = '';
+    // What agents hand to each other keeps the form it had. Only what the owner reads gets the italics and the bold.
+    const say = question.mail || question.texted || chat.kept || chat.asked ? 'plain' : chat.project && !chat.talk && !question.thread && !final ? '' : 'shown';
+    let tainted = outside, closing = '', dress = false;
     try {
       verifyPolicy(); if (job) {
         const own = this.lockers?.get(who || 'golem').ai, options = { signal, from: this.sourceOf(chat, who), front: true };
@@ -172,6 +176,8 @@ class Chats {
       const ask = async (messages, more) => { const a = [messages, { ...more, ...seen?.ask() }]; let r; try { r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); } catch (e) { seen?.failed(); throw e; } seen?.done(r); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
       const now = this.now(), near = this.ai.offline;
+      // A small model cannot keep to signs, so Golem sets them, unless the owner wants it another way.
+      dress = near && say === 'shown' && !final && !boosted && !/\b(?:italics?|bold|asterisks?|stars|markdown|formatting)\b/i.test([...this.memory.list({ kind: 'system' }).map(m => m.text), this.lockers?.get(who || 'golem').extra].join('\n'));
       // A message like /plugin:command starts something from a plugin. Text by other people makes changes ask first.
       const cmd = this.packs?.slash(question.text); if (cmd) { used.push({ kind: 'plugin', title: cmd.title, ref: '' }); if (cmd.outside) tainted = true; }
       // How to work on this: Golem's own habits. The one for creations is left out when the boost already says the same.
@@ -195,7 +201,7 @@ class Chats {
       const mine = m => ((m.role === 'user' ? m.to : m.agent) || chat.agent || 'golem') === (who || 'golem'), past = (question.only ? chat.messages.filter(m => mine(m) && (!question.mail || m.mail || m === question)) : chat.messages).slice(-(near ? NEAR.history : HISTORY) - 1, -1).map(m => ({ role: m.role, content: named(m) + m.text + (m.images?.length ? '\n[A picture was attached here]' : '') + (m.beside ? `\n[Asked next to a page of ${m.beside}]` : '') })).filter(m => m.content);
       while (past.length && past[0].role !== 'user') past.shift();
       const topic = [...past.filter(m => m.role === 'user').slice(-2).map(m => m.content), question.text].join(' '); for (const l of this.team?.learned(who, topic) || []) used.push({ kind: 'lesson', title: `${l.topic}: ${l.rule}`, ref: l.id });
-      const talk = [{ role: 'system', content: this.system(who, topic) }, ...past, { role: 'user', content: (facts ? `<app_notes>\n${facts}\n</app_notes>\n\n` : '') + (question.text || 'Look at this picture.'), images: glance.length ? [...(question.images || []), ...glance] : question.images }];
+      const talk = [{ role: 'system', content: this.system(who, topic, undefined, say) }, ...past, { role: 'user', content: (facts ? `<app_notes>\n${facts}\n</app_notes>\n\n` : '') + (question.text || 'Look at this picture.'), images: glance.length ? [...(question.images || []), ...glance] : question.images }];
       // Plugin tools that suit the question, and any the AI looked up on the way.
       const about = topic, found = new Set(), can = this.team?.allows(chat, who) || (() => true), may = name => can(name) && !(question.mail && ['files', 'mail'].includes(this.actions.map.get(name)?.scope)) && !(question.mail && MAIL_NO.has(name)) && !(question.texted && !texts(name, question.texted)) && !(this.lockers && this.actions.map.has(name) && this.lockers.blocks(who || 'golem', this.actions.map.get(name))), base = this.actions.tools('chat').filter(t => may(t.name) && !(near && this.idle(t.name))); let extras = !question.texted; const all = () => [...base, ...(!question.texted && this.packs?.usable().length && may('use_skill') ? [this.actions.tool('use_skill')] : []), ...(extras && this.plugins ? this.plugins.pick(about, found).filter(t => may(t.name)) : [])], kit = () => near ? small.pick(about, all(), found, { sum: !!sum }) : all();
       let given = [], again = false;
@@ -245,7 +251,7 @@ class Chats {
         // A tool that already says everything there is to say ends the answer, which saves one request.
         if (closing && r.toolCalls.length === 1) { reply.text = (reply.text ? reply.text + '\n\n' : '') + closing; push(); break; }
       }
-      if (sum && !steps.length && !signal.aborted && !sums.told(sum, reply.text)) { const s = `${sum.sum} ${sum.about ? 'is about' : '='} ${sum.value}.`; reply.text = sum.alone ? s : `${s}\n\n${reply.text}`; push(); }
+      if (sum && !steps.length && !signal.aborted && !sums.told(sum, reply.text)) { const told = `${sum.sum} ${sum.about ? 'is about' : '='} ${sum.value}.`, s = say === 'shown' ? `*${told}*` : told; reply.text = sum.alone ? s : `${s}\n\n${reply.text}`; push(); }
       if (boosted) try { this.keepCode(chat, reply, tainted); push(); } catch { /* the answer matters more */ }
       if (boosted && this.boost.settings().test) await this.polish({ chat, question, goal: project?.goal ? (question.text.startsWith('Project: ') ? project.goal : `${project.goal}\n\nNow: ${question.text}`) : '', talk, reply, steps, push, signal, ask, use, strong: this.boost.strong(pick), taint: () => { tainted = true; } });
       }
@@ -258,6 +264,8 @@ class Chats {
     if (reply.text && this.creations) try { const made = this.creations.collect(chat, reply, { outside: tainted }); if (made.length) reply.creations = [...(reply.creations || []), ...made]; } catch { /* the answer matters more */ }
     // One card for each: a page that was fixed afterwards is already shown with the fix.
     if (reply.creations) { reply.creations = reply.creations.filter(c => !steps.some(x => x.status === 'done' && x.creation?.id === c.id)); if (!reply.creations.length) delete reply.creations; }
+    if (reply.text && (question.mail || question.texted || chat.kept)) reply.text = style.plain(reply.text); // whatever the AI wrote, no star is read out or sent
+    else if (reply.text && dress && !reply.stopped && !reply.error) reply.text = style.dress(reply.text, question.text);
     if (!this.secret.has(chat.id) && !this.store.has('chat-' + chat.id)) return reply; // deleted while answering
     const fresh = this.clean(chat.id); fresh.messages.push(reply); fresh.updated = nowIso(); this.put(fresh);
     this.emit({ type: 'done', chatId: chat.id, message: reply });
