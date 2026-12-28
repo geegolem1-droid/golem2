@@ -164,7 +164,7 @@ class Chats {
       const by = this.sourceOf(chat, who), { deep } = this.ai.offline ? this.ai.local() : {}, bigger = deep && !boosted && small.hard(question.text) && this.ai.fits(deep) ? { provider: 'ollama', model: deep } : null; if (bigger) reply.model = this.ai.title?.(deep) || deep;
       const reach = async (messages, more) => { const options = { from: by, front: !chat.project || !!chat.talk, ...(bigger ? { use: bigger } : {}), ...more, ...(meter ? { onStart: meter.take } : {}) }; if (!boosted) return this.ai.chat(messages, options); const r = await this.boost.chat(messages, options, pick); if (r.instead) reply.note = r.instead; if (r.model) reply.model = r.model; return r; };
       // What this answer took, as the provider counted it.
-      const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
+      const ask = async (...a) => { const r = meter ? await meter.patient(() => reach(...a), signal) : await reach(...a); if (r.asked) reply.by = r.asked; if (r.usage) reply.tokens = { in: (reply.tokens?.in || 0) + (r.usage.input || 0), out: (reply.tokens?.out || 0) + (r.usage.output || 0) }; return r; };
       const tips = boosted && this.fixes ? this.fixes.pick(topicOf(project?.goal, question.text)) : []; for (const n of tips) used.push({ kind: 'lesson', title: n.rule, ref: n.id });
       const now = this.now(), near = this.ai.offline;
       // A message like /plugin:command starts something from a plugin. Text by other people makes changes ask first.

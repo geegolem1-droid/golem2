@@ -62,7 +62,7 @@
 | Memory review, versions, conflicts | Works | |
 | Research assistant | Works, add a free search key | Web search itself has not been confirmed live: the online check hit Tavily's limit without a key. Quotes are checked against the page. Does not run pages that need JavaScript, and does not pass sign-ins, paywalls or robots rules. |
 | Computer control | Works, one check open | The real helper is tested on Windows with Notepad. Taking over with a real mouse has not been tried by a person. |
-| Voice, push to talk | Needs you | Tested with pretend sound. A real microphone has not been tried. |
+| Voice, push to talk | Needs you | Tested with pretend sound, also on Windows, and Windows' speech with a spoken recording there. A real microphone has not been tried. |
 | "Hey Golem" | Experimental, off | Not tested with a real voice. |
 | Recruiting Center | Works | Live college sites and the live Scorecard answer in the online check, but no full research on real colleges has been reviewed by a person. |
 | Reminders, briefings, checks | Works | Runs while Golem is open or by the clock. Not when the PC is off. |

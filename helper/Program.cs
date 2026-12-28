@@ -74,6 +74,7 @@ namespace Golem
                 case "open_app": { string path, name = Str(a, "name", 200); if (!Apps().TryGetValue(name, out path)) throw new Exception("There is no app called " + name + " in the Start menu."); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); return true; }
                 case "open_url": { Uri u; if (!Uri.TryCreate(Str(a, "url", 2000), UriKind.Absolute, out u) || u.Scheme != "https" || u.UserInfo.Length > 0) throw new Exception("Only https pages can be opened."); Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); return true; }
                 case "listen": listen.Start(Str(a, "mode", 10)); return true;
+                case "hear": return listen.Hear(Convert.FromBase64String(Str(a, "sound", 9000000)));
                 case "listen_stop": listen.Stop(); return true;
                 default: throw new Exception("Unknown command.");
             }

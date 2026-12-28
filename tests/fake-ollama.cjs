@@ -2,15 +2,15 @@
 // A pretend Ollama on this computer: models can be fetched, stopped, carried on and removed, and it answers what the test wants.
 // reply(body) returns { text, tools: [{ name, args }], delay }. seen holds every question, asked every path.
 const http = require('node:http'), wait = ms => new Promise(r => setTimeout(r, ms));
-async function fakeOllama({ have = [], reply = () => ({ text: 'Hello from this PC.' }), pace = 60, sizes = {}, fail = {} } = {}) {
+async function fakeOllama({ have = [], reply = () => ({ text: 'Hello from this PC.' }), pace = 60, slow = 0, sizes = {}, fail = {} } = {}) {
   const w = { models: new Map(have.map(m => typeof m === 'string' ? [m, { name: m, size: 34e8 }] : [m.name, m])), got: new Map(), loaded: '', seen: [], asked: [], fail, running: true, reply };
   const server = http.createServer(async (req, res) => {
     let raw = ''; for await (const c of req) raw += c; const body = raw ? JSON.parse(raw) : {}, json = (v, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(v)); }, line = v => res.write(JSON.stringify(v) + '\n'); w.asked.push(req.method + ' ' + req.url);
-    if (!w.running) { req.socket.destroy(); return; }
+    if (!w.running) { req.socket.destroy(); return; } if (w.hang) return;
     if (req.url === '/api/version') return json({ version: '0.99.0' }); if (req.url === '/api/tags') return json({ models: [...w.models.values()] }); if (req.url === '/api/ps') return json({ models: w.loaded ? [{ name: w.loaded, size: 34e8 }] : [] });
     if (req.url === '/api/show') return w.models.has(body.model) ? json({ capabilities: w.models.get(body.model).can || ['completion', 'tools', 'vision'] }) : json({ error: 'model not found' }, 404);
     if (req.url === '/api/delete') { if (!w.models.delete(body.model)) return json({ error: 'model not found' }, 404); return json({}); }
-    if (req.url === '/api/generate') { w.loaded = body.keep_alive === 0 ? '' : body.model; return json({ done: true }); }
+    if (req.url === '/api/generate') { if (slow && body.keep_alive !== 0) await wait(slow); w.loaded = body.keep_alive === 0 ? '' : body.model; return json({ done: true }); }
     if (req.url === '/api/pull') {
       const total = sizes[body.model] || 34e8; res.writeHead(200, { 'Content-Type': 'application/x-ndjson' }); line({ status: 'pulling manifest' }); if (w.fail.pull) { line({ error: w.fail.pull }); return res.end(); }
       for (let at = w.got.get(body.model) || 0; at < total;) { await wait(pace); if (res.destroyed) return; at = Math.min(total, at + total / 20); w.got.set(body.model, at); line({ status: 'pulling abc', digest: 'sha256:abc', total, completed: at }); if (w.fail.cut && at > total / 2) { w.fail.cut = false; return res.end(); } }

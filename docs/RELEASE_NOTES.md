@@ -15,6 +15,16 @@ Installing by hand: run `Golem-Setup-9.11.0.exe`. Windows warns because it is no
 Once after this update: open **Systems, Texting and calls** and press **Set up again**, with a Cloudflare token. Until then texts and video calls do not know how Golem works.
 
 Installing by hand: run `Golem-Setup-9.7.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.3.1
+- **The microphone tries harder.** When it does not start, Golem now tries simpler ways, then another microphone. When Windows' own speech cannot open it, Golem records you itself, and Windows still turns it into words on your PC.
+- **It says the real reason.** Golem used to show one sentence for every microphone problem. Now it shows what Windows really said, which switch is off if one is, and what to press.
+- **Test the microphone.** Open **Systems, Voice** and press **Test the microphone**. You see which one Golem uses and whether it hears you. If it fails, **Copy the error** copies the exact words.
+- **Online or Offline, always in sight.** It has a button of its own beside **Active**, and one press switches. It says what it is doing while it switches. If it cannot, it stays online and tells you why right there, with the step that fixes it.
+- **See who answered.** Under every new answer it says which model wrote it, and whether that was on this PC or over the internet.
+
+Installing by hand: run `Golem-Setup-9.3.1.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.3
 - **Your iPhone's messages, in Golem.** Open **Messages**, right under Email. Your texts and iMessages show up there by person, with group chats by name. Golem gets them from your iPhone over Bluetooth, the way a car does. No Apple password and no Microsoft account.
 - **Answer from your PC.** Write below a conversation and press Enter, and your iPhone sends it. Golem writes to one person at a time. Group chats you read here and answer on the iPhone.

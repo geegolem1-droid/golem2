@@ -20,7 +20,7 @@ import { armSong, startSong } from './song.js';
 import { startGlass, setGlass, refreshGlass } from './glass.js';
 import { voiceState, wakeOffForGood } from './voice.js';
 import { offline } from './need.js';
-import { turnOffline } from './offline.js';
+import { netButton } from './offline.js';
 
 const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView, knowledge: knowledgeView };
 // Other parts of Golem add their own page with this.
@@ -65,7 +65,8 @@ function top() {
     frozen() ? frozenNote() : h('button.searchbar', { 'aria-label': 'Search settings, tools and chats', title: 'Search (Ctrl+K)', onclick: openSearch }, icon('search', 17), h('span', 'Search Golem'), h('kbd', 'Ctrl K')), h('span.grow'), h('div.extra'),
     state.approvals.length > 0 && h('button.badge.accent', { onclick: () => panel.toggle(true, 'approvals') }, icon('shield', 14), `${state.approvals.length} to approve`),
     voiceState.wake && h('button.status.wake', { title: 'The microphone is open and waits for "Hey Golem"', onclick: e => menu(e.currentTarget, [{ label: 'Stop listening for "Hey Golem"', icon: 'mic', run: wakeOffForGood }]) }, h('i'), h('span', 'Hey Golem')),
-    h('button.status.state', { class: [off && 'off', offline() && 'offline'].filter(Boolean).join(' '), title: offline() ? 'A model on this PC answers. Nothing goes to an AI on the internet.' : null, 'aria-label': off ? 'Paused' : offline() ? 'Offline mode' : 'Active', onclick: e => menu(e.currentTarget, [{ label: offline() ? 'Go back online' : 'Switch to offline mode', icon: 'offline', run: () => turnOffline(!offline()) }, offline() && { label: 'Offline mode settings', icon: 'settings', run: () => nav.go('settings/offline') }, { label: off ? 'Resume Golem' : 'Pause Golem', icon: off ? 'play' : 'pause', run: setPaused(!off) }, { label: 'What Golem did', icon: 'clock', run: () => nav.go('settings/activity') }]) }, offline() && !off ? icon('offline', 15) : h('i'), h('span', off ? 'Paused' : offline() ? 'Offline' : 'Active'), icon('down', 13)),
+    h('button.status.state', { class: off ? 'off' : '', 'aria-label': off ? 'Paused' : 'Active', onclick: e => menu(e.currentTarget, [{ label: off ? 'Resume Golem' : 'Pause Golem', icon: off ? 'play' : 'pause', run: setPaused(!off) }, { label: 'What Golem did', icon: 'clock', run: () => nav.go('settings/activity') }]) }, h('i'), h('span', off ? 'Paused' : 'Active'), icon('down', 13)),
+    netButton(),
     iconBtn('panel', 'Details', () => panel.toggle(), panel.isOpen() ? 'on' : ''),
     h('button.avatar', { title: state.prefs.nick, 'aria-label': 'You', onclick: e => menu(e.currentTarget, [{ label: 'Systems', icon: 'settings', run: () => nav.go('settings') }, { label: 'Accounts', icon: 'link', run: () => nav.go('settings/accounts') }, { label: 'Permissions', icon: 'shield', run: () => nav.go('settings/permissions') }, state.sentry.set && { label: 'Lock Golem (Ctrl+L)', icon: 'lock', run: lockNow }, state.sentry.set && { label: 'Freeze Golem (Ctrl+Shift+L)', icon: 'pause', run: freezeNow }]) }, (state.prefs.nick || 'G')[0].toUpperCase()));
   emit('top-ready', $('#top .extra'));
