@@ -114,7 +114,7 @@ function agentPage(root, id) {
       return;
     }
     const history = tasks().filter(task => task.agent === id).slice(0, 10);
-    fill(head, h('div', h('h1', agent.name), h('p.muted', agent.role)));
+    fill(head, h('div', h('h1', agent.name), h('p.muted', agent.role)), agent.id === 'investment-bot' && h('button.btn', { onclick: () => nav.go('invest') }, icon('invest', 15), 'Open Investments'));
     fill(out,
       h('section.group', h('h2', 'Current mission'), (() => {
         const current = history.find(task => activeProject(task) && ['working', 'waiting'].includes(task.status));

@@ -30,6 +30,7 @@ export const PLACES = {
   gradebot: { team: 'productivity', look: 'rock', seed: 31, size: 24, orbit: 153, up: -15, roll: -21, at: 20 },
   coach: { team: 'productivity', look: 'gas', seed: 47, size: 29, orbit: 253, up: 20, roll: 34, at: 272 },
   'progress-report-bot': { team: 'productivity', look: 'rock', seed: 53, size: 22, orbit: 203, up: 6, roll: 34, at: 228 },
+  'investment-bot': { team: 'productivity', look: 'land', seed: 157, size: 24, orbit: 278, up: 28, roll: 0, at: 96 },
   researcher: { team: 'development', look: 'land', seed: 61, size: 27, orbit: 153, up: -15, roll: -22, at: 184 },
   writer: { team: 'development', look: 'gas', seed: 73, size: 28, ring: true, orbit: 253, up: 20, roll: -34, at: 320 },
   codebot: { team: 'development', look: 'lava', seed: 83, size: 23, orbit: 128, up: -15, roll: -34, at: 4 },

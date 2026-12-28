@@ -19,6 +19,7 @@ const KITS = [
   [/\b(notes?|write down|save (this|that|a)|documents?|knowledge|files?|report)\b/i, ['save_note', 'search_knowledge', 'look_back']],
   [/\b(e-?mails?|mails?|inbox|repl(y|ies)|gmail)\b/i, ['search_mail', 'read_mail', 'draft_mail', 'send_mail']],
   [/\b(coach(es)?|recruit\w*|colleges?|universit\w+)\b/i, ['list_colleges', 'look_at_college', 'update_college', 'draft_coach_email', 'look_back']],
+  [/\b(stocks?|shares?|invest\w*|etfs?|dividends?|ticker)\b/i, ['look_at_investments', 'look_at_stock', 'research_stock', 'find_stock_ideas']],
   [/\b(search the web|google|look up|online|website|internet|news)\b|https?:/i, ['web_search', 'read_page']],
   [/\b(research)\b/i, ['start_research', 'web_search', 'look_at_research_notes']],
   [/\b(make|build|create|design|code|draw|generate|program)\b.{0,80}\b(page|app|game|tool|quiz|timer|document|picture|script|code|calculator|tracker|list|cards?|flashcards?|website)\b/i, ['make_creation', 'change_creation', 'list_creations']],

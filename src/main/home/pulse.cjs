@@ -4,9 +4,9 @@
 const { clip } = require('../core/util.cjs');
 const LINGER = 9000, FLASH = 14000, MOST = 60;
 // The background checks that belong to an agent, and the service they talk to. The others are Apollo's.
-const CHECKS = { canvas: ['assignment-bot', 'Canvas'], turnedin: ['assignment-bot', 'Canvas'], calendar: ['calendar-bot', 'Google Calendar'], clashes: ['calendar-bot'], progress: ['progress-report-bot'], inbox: ['orchestrator', 'Email'], followups: ['orchestrator'], programs: ['researcher', 'The web'], recruiting: ['researcher'] };
+const CHECKS = { canvas: ['assignment-bot', 'Canvas'], turnedin: ['assignment-bot', 'Canvas'], calendar: ['calendar-bot', 'Google Calendar'], clashes: ['calendar-bot'], progress: ['progress-report-bot'], inbox: ['orchestrator', 'Email'], followups: ['orchestrator'], programs: ['researcher', 'The web'], recruiting: ['researcher'], stocks: ['investment-bot', 'The SEC and news'] };
 // Tools whose service is not clear from the area they belong to. '' means that nothing outside Golem is asked.
-const TOOLS = { email_me: 'AgentMail', test_eshu: 'AgentMail', text_me: 'Sendblue', ask_for_code: 'ChatGPT', find_plugin_tools: '', find_colleges: 'College Scorecard', draft_coach_email: '' }, AREAS = { web: 'The web', mail: 'Email', calendar: 'Google Calendar', canvas: 'Canvas', hermes: 'Hermes', computer: 'This computer' };
+const TOOLS = { email_me: 'AgentMail', test_eshu: 'AgentMail', text_me: 'Sendblue', ask_for_code: 'ChatGPT', find_plugin_tools: '', find_colleges: 'College Scorecard', look_at_stock: 'The SEC and news', research_stock: 'The SEC and news', find_stock_ideas: 'The SEC and news', draft_coach_email: '' }, AREAS = { web: 'The web', mail: 'Email', calendar: 'Google Calendar', canvas: 'Canvas', hermes: 'Hermes', computer: 'This computer' };
 
 class Pulse {
   constructor({ core, now = () => Date.now(), wait = 150 }) {

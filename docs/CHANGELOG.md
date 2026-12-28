@@ -2,6 +2,20 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.15.0
+
+New
+- Investments, under Tools: write down the stocks and funds you own, with the number of shares and what you paid if you like. Each has a page of its own with its numbers, the top stories, what it told the SEC, and research by the Investment bot: what is good, what is risky, what to watch.
+- The Investment bot, a new agent on Apollo's team, with a planet on Home. Ask it about your stocks or any other company that is traded in the US.
+- Ideas: other companies to look into. A script goes through the yearly reports of all companies on the New York Stock Exchange and Nasdaq with the same rules for each, and the bot explains the few that are left, with why, the main risks and what it rests on. "Not for me" keeps one away for good.
+- Every number has its source and its day, every story its outlet, day and link. What was not found says so. A line of the AI with a number that no source has, a promise or an order to buy or sell is left out.
+- Company reports from the SEC and news through the GDELT Project need no key. Closing prices need a free key of Alpha Vantage.
+- News on your stocks, a check that looks by itself on weekdays without AI. It is off until you switch it on.
+
+Private
+- Your list stays on this PC. Only the Investment bot knows it, in its own chat, until you share it with the other agents. How many shares you have is a switch of its own. Texts, calls and emails never use it.
+- Golem cannot buy or sell, and does not sign in to a broker or a bank.
+
 ## 9.14.0
 
 New

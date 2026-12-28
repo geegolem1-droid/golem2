@@ -8,6 +8,7 @@ import { collect, pagesNow, openSearch } from './finder.js';
 import { pick } from './john-find.js';
 import { SYSTEMS, ABOUT, sectionOf } from './settings.js';
 import { contact } from './team.js';
+import { current as talk } from './chat.js';
 import { FOLDERS, MORE } from './mail.js';
 import { live } from './john-call.js';
 import { PLACES as DRIVE } from './drive-kit.js';
@@ -20,7 +21,7 @@ let kept = null; const DAY = d => { const x = new Date(d); return isNaN(x) ? '' 
 async function everything() {
   if (kept && Date.now() - kept.t < 15000) return kept.rows; const get = (c, v) => call(c, v).catch(() => null), go = to => () => nav.go(to), rows = [], add = (kind, label, to, where = '', words = '', more = {}) => label && rows.push({ kind, label: String(label), where, words: words + ' ' + where, go: typeof to === 'string' ? go(to) : to, to: typeof to === 'string' ? to : '', ...more });
   const [all, school, grades, made, flows, research, notes, rooms, mail, lockers, colleges, agenda, things] = await Promise.all([collect().catch(() => []), get('school:get'), get('grades:get'), get('creations:list'), get('auto:list'), get('research:list'), get('library:list'), get('groupchat:get'), get('mail:list', { folder: 'inbox', limit: 60 }), get('lockers:list'), get('recruit:info'), get('calendar:view', { from: ymd(), to: ymd(new Date(Date.now() + 45 * 864e5)) }), get('made:list')]);
-  for (const x of all) if (['Settings page', 'Setting', 'Page', 'Plugin', 'Skill', 'Chat'].includes(x.kind)) rows.push({ kind: x.kind, label: x.label, where: x.kind === 'Setting' ? 'in Systems, ' + x.about : x.kind === 'Settings page' ? 'in Systems' : x.about || '', words: [...x.words].join(' '), go: x.go, to: x.to || '', lift: x.kind === 'Page' ? 6 : x.kind === 'Settings page' ? 5 : x.kind === 'Setting' ? 3 : x.kind === 'Skill' ? -6 : 0 });
+  for (const x of all) if (['Settings page', 'Setting', 'Page', 'Plugin', 'Skill', 'Chat'].includes(x.kind) && !(x.kind === 'Chat' && !state.investShared && state.chats.some(c => c.agent === BANKER && c.title === x.label))) rows.push({ kind: x.kind, label: x.label, where: x.kind === 'Setting' ? 'in Systems, ' + x.about : x.kind === 'Settings page' ? 'in Systems' : x.about || '', words: [...x.words].join(' '), go: x.go, to: x.to || '', lift: x.kind === 'Page' ? 6 : x.kind === 'Settings page' ? 5 : x.kind === 'Setting' ? 3 : x.kind === 'Skill' ? -6 : 0 });
   for (const a of school?.items || []) add('Assignment', a.title, 'school/' + encodeURIComponent(a.id), [a.course, a.due && 'due ' + DAY(a.due), a.done && 'done'].filter(Boolean).join(', '), 'assignment homework', { lift: a.done ? -4 : 1 });
   for (const c of grades?.classes || []) add('Class', c.name, 'grades', 'in Grades', 'class grade');
   for (const p of state.team.projects) add('Project', p.title || p.name, 'projects/' + p.id, p.active ? 'running' : '', 'project');
@@ -43,7 +44,9 @@ const map = () => [`Pages: ${[...new Set(pagesNow().map(x => x[1]))].join(', ')}
 // ---- what is on the screen ----
 const shown = el => !!el.getClientRects().length && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }), CONTROL = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [contenteditable="true"], [role="slider"]';
 // The iPhone's messages are other people's words to the owner, so nothing on their page is read out to him or pressed by him, not even a name.
-const shut = () => /^messages(\/|$)/.test(nav.current()), PRIVATE = 'This page shows the messages of their iPhone. It is private: you do not see it, and you cannot read, write or send anything there. They do that by hand. You can open another page.';
+// The same goes for what the owner owns, unless they shared it in Investments, and for their chats with the Investment bot.
+const BANKER = 'investment-bot', stocks = () => !state.investShared && (/^invest(\/|$)/.test(nav.current()) || (/^chat(\/|$)/.test(nav.current()) && (talk.chat?.agent || talk.agent) === BANKER));
+const shut = () => /^messages(\/|$)/.test(nav.current()) || stocks(), privately = () => stocks() ? 'This page shows what they own in stocks. It is private: you do not see it, and you cannot read or press anything there. They can share it with you in Tools, Investments, Sources and privacy. You can open another page.' : 'This page shows the messages of their iPhone. It is private: you do not see it, and you cannot read, write or send anything there. They do that by hand. You can open another page.';
 // What lies on top takes everything: a small window first, then a small menu, else the page.
 const layer = () => [...document.querySelectorAll('dialog[open]')].at(-1) || $('.popmenu'), places = () => { if (shut()) return []; const l = layer(); return l ? [l] : ['#head', '#main', '#panel'].map(s => $(s)).filter(x => x && !x.hidden && shown(x)); };
 const SECRET = /\b(pin|passwords?|passphrase|passcode|secret|tokens?|keys?|cvc|cvv|codes?|card number)\b/i;
@@ -62,9 +65,9 @@ const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > 0
 let numbered = [], keys = new Map(), nth = 0;
 const controls = roots => roots.flatMap(r => [...r.querySelectorAll(CONTROL)]).filter(el => shown(el) && !el.closest('.notch, .john-ring, [data-private]'));
 function words(root, most) { const out = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n = 0, last = null; while (n < most && walk.nextNode()) { const p = walk.currentNode.parentElement, t = walk.currentNode.nodeValue.replace(/\s+/g, ' ').trim(); if (!t || !p || p.closest('script, style, select, .notch, .john-ring, [data-private]') || !shown(p) || !inView(p)) continue; const block = p.closest('p, li, h1, h2, h3, button, .item, .setrow, .card, tr, label, section, dialog, div'); out.push(block === last ? ' ' : '\n', t); last = block; n += t.length + 1; } return out.join('').trim(); }
-const title = () => { const l = !shut() && layer(); return l ? `On top of the page is ${l.matches('dialog') ? `a small window: ${clip(l.querySelector('h2')?.textContent || l.querySelector('input')?.getAttribute('aria-label') || 'no name', 80)}` : 'a small menu'}. ` : ''; }, pageName = () => shut() ? 'Messages' : clip($('#main h1')?.textContent || $('#head .title')?.textContent || pagesNow().find(x => x[3] === nav.current())?.[1] || nav.current().split('/')[0], 80);
+const title = () => { const l = !shut() && layer(); return l ? `On top of the page is ${l.matches('dialog') ? `a small window: ${clip(l.querySelector('h2')?.textContent || l.querySelector('input')?.getAttribute('aria-label') || 'no name', 80)}` : 'a small menu'}. ` : ''; }, pageName = () => shut() ? stocks() ? 'Investments' : 'Messages' : clip($('#main h1')?.textContent || $('#head .title')?.textContent || pagesNow().find(x => x[3] === nav.current())?.[1] || nav.current().split('/')[0], 80);
 export function screen() {
-  if (shut()) { numbered = []; return `Page: Messages. ${PRIVATE}`; }
+  if (shut()) { numbered = []; return `Page: ${pageName()}. ${privately()}`; }
   const roots = places(), box = scroller(), list = controls(roots); numbered = []; const many = list.length > 70, use = many ? list.filter(inView).slice(0, 80) : list, line = el => { numbered.push(el); const n = near(el); return `${numbered.length} ${type(el)} "${labelOf(el)}"${n ? ` at "${n}"` : ''}${stateOf(el)}`; };
   const web = onWeb() ? '\nA website fills this page. You cannot see into it. The Ask button beside the address opens an agent who can read it.' : '', far = box ? [box.scrollTop > 20 && 'more above', box.scrollTop + box.clientHeight < box.scrollHeight - 20 && 'more below'].filter(Boolean).join(' and ') : '';
   const menu = layer() ? '' : '\nMenu on the left: ' + [...document.querySelectorAll('#rail button, #sidebar .nav > button, #sidebar button.nav, #sidebar .maker')].filter(shown).slice(0, 40).map(el => clip(labelOf(el), 40)).filter((x, i, a) => a.indexOf(x) === i).join(', ');
@@ -111,10 +114,10 @@ const typed = d => [...d.querySelectorAll('input:not([type=checkbox]):not([type=
 function clear() { $('.popmenu')?.remove(); for (const d of [...document.querySelectorAll('dialog[open]')].reverse()) { if (typed(d)) return false; d.close(); } return true; }
 async function open({ name, kind }) {
   const r = pick(await everything(), name, kind); if (!r.one) return { many: r.many?.map(brief), near: r.near?.map(brief), outside: [...r.many || [], ...r.near || []].some(x => ['Assignment', 'Email', 'Event', 'Class'].includes(x.kind)) };
-  if (!clear()) return { blocked: true }; notOwner(); r.one.go(); if (nav.current() !== 'chat') kept = null; await sleep(650); const heads = shut() ? [] : [...$('#main').querySelectorAll('h1, h2, .setlabel, summary')].filter(shown).slice(0, 14).map(x => clip(x.textContent, 50)); return { opened: brief(r.one), note: shut() ? PRIVATE : heads.length ? `On the page: ${heads.join('; ')}.` : '', outside: outside() };
+  if (!clear()) return { blocked: true }; notOwner(); r.one.go(); if (nav.current() !== 'chat') kept = null; await sleep(650); const heads = shut() ? [] : [...$('#main').querySelectorAll('h1, h2, .setlabel, summary')].filter(shown).slice(0, 14).map(x => clip(x.textContent, 50)); return { opened: brief(r.one), note: shut() ? privately() : heads.length ? `On the page: ${heads.join('; ')}.` : '', outside: outside() };
 }
 async function move({ how, to }) {
-  if (shut() && to) return { text: PRIVATE };
+  if (shut() && to) return { text: privately() };
   if (to) { const want = to.toLowerCase(), all = [...(layer() || $('#main')).querySelectorAll('h1, h2, h3, .setlabel, b, summary, label, p, li')].filter(shown), el = all.find(e => clip(e.textContent, 200).toLowerCase() === want) || all.find(e => clip(e.textContent, 400).toLowerCase().includes(want)); if (!el) return { text: 'Those words are not on this page.' }; el.scrollIntoView({ block: 'center' }); await sleep(150); put(el.closest('.setrow') || el); away(1400); return { text: 'It is in sight now.' }; }
   if (how === 'back' || how === 'forward') { clear(); $(`#top [aria-label^="${how === 'back' ? 'Back' : 'Forward'} ("]`)?.click(); await sleep(400); return { text: `Page: ${pageName()}.` }; }
   if (how === 'close') { const l = layer(); if (!l) { const p = $('#panel'); if (p && !p.hidden) { $('#top [aria-label="Details"]')?.click(); return { text: 'The details at the side are closed.' }; } return { text: 'Nothing lies on top of the page.' }; } if (l.matches('dialog')) l.close(); else l.remove(); await sleep(150); return { text: 'It is closed. ' + title() }; }

@@ -10,19 +10,20 @@ const MAX_STEPS = 8, HISTORY = 24, ROUNDS = 2, NEAR = { steps: 5, history: 8, re
 const tokenEstimate = text => Math.ceil(String(text || '').length / 4);
 
 // Tools that open what is kept in Golem. An answer that leaves by email never uses them.
-const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', 'list_creations', 'search_crew_memory', 'look_at_college', 'ask_hermes', 'loop_in_agent', 'give_tasks', 'ask_lead', 'search_group_chats', 'look_back', 'look_at_research_notes', 'save_research_note', 'offer_research', 'bring_to_round_table']);
+const MAIL_NO = new Set(['search_memory', 'search_knowledge', 'read_creation', 'list_creations', 'search_crew_memory', 'look_at_college', 'ask_hermes', 'loop_in_agent', 'give_tasks', 'ask_lead', 'search_group_chats', 'look_back', 'look_at_research_notes', 'save_research_note', 'offer_research', 'bring_to_round_table', 'look_at_investments', 'look_at_stock', 'research_stock', 'find_stock_ideas']);
 // What may be looked at for a text from the owner's phone. Everything else is out: a text can look, never change, start or send. A word names
 // what has to be switched on for it in Systems, Texting and calls or in High John's memory; day: schoolwork, calendar and tasks together.
 const TEXTED = { look_at_golem_code: '', check_projects: '', ask_lead: '', list_colleges: '', look_at_college: '', check_math: '', web_search: '', read_page: '', look_at_canvas: 'school', look_at_progress: 'school', look_at_rubric: 'school', list_events: 'calendar', get_overview: 'day', briefing: 'day', look_at_research_notes: 'work', look_back: 'memory', search_mail: 'mail', read_mail: 'mail' };
 // A text that does things (do) gets what a chat in Golem gets. What was switched off for texts stays closed, and what has no use on a phone.
-const FAR = { search_memory: 'memory', search_knowledge: 'memory', briefing: 'day', look_in_canvas: 'school' }, NOT_FAR = new Set(['text_me', 'hand_to_computer', 'make_plugin', 'loop_in_agent', 'offer_research']);
+const FAR = { search_memory: 'memory', search_knowledge: 'memory', briefing: 'day', look_in_canvas: 'school' }, NOT_FAR = new Set(['text_me', 'hand_to_computer', 'make_plugin', 'loop_in_agent', 'offer_research', 'look_at_investments', 'look_at_stock', 'research_stock', 'find_stock_ideas']); // what the owner owns stays on this PC
 const day = on => on.school && on.calendar && on.tasks, open = (need, on) => !need || (need === 'day' ? day(on) : !!on[need]);
 const texts = (name, on) => on.do ? !NOT_FAR.has(name) && open(TEXTED[name] ?? FAR[name], on) : Object.hasOwn(TEXTED, name) && (!TEXTED[name] || (TEXTED[name] === 'day' ? on.school && on.calendar && on.tasks : !!on[TEXTED[name]]));
 const topicOf = (...parts) => parts.filter(Boolean).join(' ').slice(0, 4000);
 class Chats {
   // context: async query => [{ kind, title, text, ref, untrusted }] extra material picked for this question
   constructor({ store, ai, actions, memory, audit, prefs, now = () => new Date() }) {
-    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.studio = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.online = () => true; this.idle = () => false; this.open = () => []; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
+    Object.assign(this, { store, ai, actions, memory, audit, prefs, now }); this.context = null; this.plugins = null; this.packs = null; this.team = null; this.creations = null; this.studio = null; this.boost = null; this.fixes = null; this.tryOut = null; this.habits = null; this.lockers = null; this.streams = null; this.online = () => true; this.closed = () => false; this.stays = () => false; // closed: a chat whose words stay in it. stays: one that never goes into texts and calls. See src/main/invest
+     this.idle = () => false; this.open = () => []; this.live = new Map(); this.secret = new Map(); this.listeners = new Set();
   }
   emit(e) { for (const fn of this.listeners) fn(e); }
   index() { return this.store.get('chats', []); }
@@ -73,7 +74,7 @@ class Chats {
     const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}), ...(thread ? { thread } : {}) };
     chat.messages.push(mine); chat.updated = mine.t; this.put(chat); this.emit({ type: 'sent', chatId: chat.id, message: mine, ...(again ? { again } : {}) });
     const suggestions = [];
-    if (!chat.private && !chat.project) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
+    if (!chat.private && !chat.project && !this.closed(chat)) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
     const ctl = new AbortController(); ctl.far = !!texted?.do; this.live.set(chat.id, ctl);
     const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, job, final, phone).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
@@ -172,7 +173,7 @@ class Chats {
       const locker = this.lockers?.get(who || 'golem'), open = locker?.memory !== false && !question.mail && (!question.texted || !!question.texted.memory), notes = open ? this.memory.recall(question.text, 8) : [];
       for (const m of notes) used.push({ kind: 'memory', title: m.text, ref: m.id });
       // The owner's Supermemory, when connected. A private chat never asks it. When it does not answer in time, the copy on this PC is enough.
-      const far = open && this.cloud && !this.secret.has(chat.id) && !chat.private ? await this.cloud(question.text, { signal, known: notes.map(m => m.text) }) : { facts: [], passages: [], about: [], habits: [] };
+      const far = open && this.cloud && !this.secret.has(chat.id) && !chat.private && !this.closed(chat) ? await this.cloud(question.text, { signal, known: notes.map(m => m.text) }) : { facts: [], passages: [], about: [], habits: [] };
       for (const f of [...far.about, ...far.facts]) used.push({ kind: 'memory', title: f.text, ref: '' });
       // High John also gets a few short pieces of what the owner said before, wherever that was. Only the owner's own words, so nobody else speaks here.
       let back = []; if (open && !who && !chat.project) try { back = this.streams?.few(question.text, { chatId: chat.id, known: [...notes.map(m => m.text), ...far.facts.map(f => f.text)] }) || []; } catch { /* the answer matters more */ } for (const b of back) used.push({ kind: 'memory', title: `${b.title}${b.date ? `, ${b.date}` : ''}`, ref: '' });

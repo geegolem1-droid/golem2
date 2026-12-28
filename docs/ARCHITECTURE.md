@@ -63,6 +63,7 @@ flowchart LR
 | `src/main/plugins` | Plugins. `package.cjs` reads and writes Claude's format, `packs.cjs` keeps the installed ones, `plugins.cjs` is the MCP client: sign-in and turning a service's tools into Golem actions |
 | `src/main/automation`, `proactive` | Workflows; background checks |
 | `src/main/recruiting` | Schools, Scorecard, research per school, coach drafts |
+| `src/main/invest` | Investments. `sources.cjs` is the only file that goes out: the SEC, GDELT and Alpha Vantage, each with its own pace and errors in plain words. `numbers.cjs` turns the SEC's facts into lines with an id (F1), a source and a link; `news.cjs` picks the top stories without AI; `check.cjs` drops every line of the AI with a number, a direction or a promise that its material does not hold; `ideas.cjs` sifts all companies with fixed rules. `invest.cjs` keeps the list and does the research, `install.cjs` has the page's channels and the bot's tools. `chats.closed()` and `chats.stays()` keep the bot's chats out of memory, search, Supermemory, the phone, texts and calls. There is no way to trade in here, and there must never be one |
 | `src/main/phone`, `src/phone` | Pairing, sealed messages, links; the phone app |
 | `src/main/crew/orders.cjs` | Code from ChatGPT: CodeBot's prompt, the pasted answer, its test, Gid Bot's question. `team.waits` pauses the project between tasks until the code is there |
 | `src/main/research/topics.cjs` | Research notes: library notes with the source `research`, by topic |

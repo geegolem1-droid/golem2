@@ -56,7 +56,7 @@ class Screens {
   all() { const c = this.core.canvasWeb; return [...this.core.desks.map.values(), ...(c ? [...c.desks.values(), ...c.hands.values()] : [])]; }
   // Whoever opens a page says for which chat. What a private chat opens is for the owner's eyes only and is forgotten with the page.
   use(d, chatId = '') { if (d.chat !== chatId) d.forget(); d.chat = chatId; d.secret = this.secret(chatId); return d; }
-  secret(chatId) { return !!chatId && this.core.chats.secret.has(chatId); }
+  secret(chatId) { const { chats } = this.core; return !!chatId && (chats.secret.has(chatId) || !!chats.closed?.(chats.index().find(c => c.id === chatId))); } // closed: the owner's stocks, see src/main/invest
   note(d) { return { kind: d.site ? 'canvas' : 'browser', closed: !!d.private, title: d.title, url: d.url, text: d.text, since: d.began, chat: d.chat || '', secret: !!d.secret }; }
   heard(who, what) {
     if (what === 'shot') { this.emit('shot', who); return; }
