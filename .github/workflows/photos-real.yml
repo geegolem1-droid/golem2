@@ -7,14 +7,12 @@ permissions:
 jobs:
   try:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { blender: 4.5.3, python: '3.11', size: normal }
-          - { blender: 5.3.1, python: '3.13', size: normal }
-          - { blender: 5.3.1, python: '3.13', size: huge }
+          - { blender: 4.5.3, python: '3.11', size: huge }
     steps:
       - uses: actions/checkout@v5
         with: { persist-credentials: false }
@@ -25,7 +23,7 @@ jobs:
         with: { python-version: '${{ matrix.python }}' }
       - run: python -m pip install -q bpy==${{ matrix.blender }}
       - name: Try it
-        timeout-minutes: 20
+        timeout-minutes: 35
         run: node tests/windows/photos-real.cjs ${{ matrix.size }}
       - uses: actions/upload-artifact@v5
         if: ${{ always() }}

@@ -171,7 +171,7 @@ class Studio {
     if (this.film_?.frames) this.film_.ctl.abort(stopped('aside')); return this.queue({ id: newId('ph'), kind: 'photo', creation: id, n: c.version, title: c.title, size: want, program: 'blender', engine: 'cycles', state: 'waiting', all: 100, each: this.wait(want, seen?.n === c.version ? seen.still : 0) / 100, chatId: chatId || c.chatId || '', project: c.project || '', agent: c.agent || '', by, made: nowIso(), why: '' }, c);
   }
   // About how many seconds a photo takes. still: how long its test picture took, when that was drawn the same way.
-  wait(size, still = 0) { const base = (this.engine() === 'cycles' && still) || this.book().speed?.cycles || 4; return base * WEIGHT * (PHOTO[size].px / STILL.px) ** 1.9 * PHOTO[size].fine / 96; }
+  wait(size, still = 0) { const base = (this.engine() === 'cycles' && still) || this.book().speed?.cycles || 4; return base * WEIGHT * (PHOTO[size].px / STILL.px) ** 1.9 * PHOTO[size].fine / 96 * (PHOTO[size].px > 2048 ? 1.35 : 1); } // above 2048 it is drawn in parts, which takes longer
   // A very large photo needs a few GB while it is drawn, about what was measured here plus some air. With less than that free, the next smaller size is made.
   fits(size, [a, b]) { const px = PHOTO[size].px, points = px * px * Math.min(a, b) / Math.max(a, b); if (size === 'normal' || this.free() > 6e8 + points * 260) return size; return this.fits({ huge: 'large', large: 'normal' }[size], [a, b]); }
   async draw(j, film) {
