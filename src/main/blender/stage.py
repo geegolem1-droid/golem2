@@ -13,7 +13,7 @@ warnings.simplefilter('ignore', DeprecationWarning)
 RAD = math.pi / 180
 
 
-FINE = 1.0  # how many corners round things get; models for games have fewer
+FINE = 1.0  # how many corners round things get; models for games have fewer, photos more
 
 
 def sides(n):
@@ -105,7 +105,7 @@ def finish(bm, name, smooth=True, angle=38):
 
 
 def rounded(bm, by, segments=4, angle=30):
-    segments = segments if FINE == 1 else 2
+    segments = segments if FINE >= 1 else 2
     if by <= 0:
         return
     edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > angle * RAD]
@@ -142,7 +142,7 @@ def shape_cylinder(p):
 
 def shape_capsule(p):
     r, r2, h = p['r'], p['r2'], p['h']
-    rows = [(r * math.sin(a), -h / 2 - r * math.cos(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE == 1 else 4)] + [(r2 * math.cos(a), h / 2 + r2 * math.sin(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE == 1 else 4)]
+    rows = [(r * math.sin(a), -h / 2 - r * math.cos(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE >= 1 else 4)] + [(r2 * math.cos(a), h / 2 + r2 * math.sin(a)) for a in np.linspace(0, math.pi / 2, 9 if FINE >= 1 else 4)]
     return lathe(rows, sides(32), 'capsule', 60)
 
 
@@ -188,7 +188,7 @@ def smooth_line(points, per, closed=False):
 def shape_lathe(p):
     rows = [(max(0, r), z) for r, z in p['outline']]
     if p['soft'] and len(rows) > 2:
-        rows = [(max(0, v.x), v.y) for v in smooth_line([(r, z, 0) for r, z in rows], 6)]
+        rows = [(max(0, v.x), v.y) for v in smooth_line([(r, z, 0) for r, z in rows], 16 if FINE > 1 else 6)]
     me = lathe(rows, sides(64), 'lathe')
     if p.get('flat'):
         me.transform(Matrix.Diagonal((1, p['flat'], 1, 1)))
@@ -197,7 +197,7 @@ def shape_lathe(p):
 
 def shape_tube(p):
     pts = p['points']
-    line = smooth_line(pts, 8 if FINE == 1 else 4, p['closed']) if p['soft'] else [Vector(q) for q in pts]
+    line = smooth_line(pts, 18 if FINE > 1 else 8 if FINE == 1 else 4, p['closed']) if p['soft'] else [Vector(q) for q in pts]
     r, around, n = p['r'], sides(16), len(line)
     r2 = p.get('r2', r)
     bm = bmesh.new()
@@ -297,13 +297,13 @@ def shape_text(p):
     cu.extrude = max(0.0005, p['depth'] / 2 - r)
     cu.bevel_depth, cu.bevel_resolution = r, 2
     cu.space_line = 0.9
-    cu.resolution_u = 8
+    cu.resolution_u = 16 if FINE > 1 else 8
     return stand_up(curve_mesh(cu, 'text'))
 
 
 def shape_rock(p):
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2 if p['low'] else 5 if FINE == 1 else 3, radius=1)
+    bmesh.ops.create_icosphere(bm, subdivisions=2 if p['low'] else 5 if FINE >= 1 else 3, radius=1)
     s = p['seed'] * 7.13
     for v in bm.verts:
         c = v.co.copy()
@@ -326,7 +326,7 @@ def shape_cloud(p):
     me = finish(bm, 'cloud')
     o = put('cloud-tmp', me)
     mod = o.modifiers.new('r', 'REMESH')
-    mod.mode, mod.voxel_size = 'VOXEL', 0.06 if not p['low'] and FINE == 1 else 0.16
+    mod.mode, mod.voxel_size = 'VOXEL', 0.06 if not p['low'] and FINE >= 1 else 0.16
     sm = o.modifiers.new('s', 'SMOOTH')
     sm.factor, sm.iterations = 0.6, 3 if p['low'] else 10
     dg = bpy.context.evaluated_depsgraph_get()
@@ -371,7 +371,7 @@ def shape_net(p):
             if d.length < 1e-6:
                 continue
             m = Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-            bmesh.ops.create_cone(bm, cap_ends=False, segments=5 if FINE == 1 else 3, radius1=p['r'], radius2=p['r'], depth=d.length, matrix=m)
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=5 if FINE >= 1 else 3, radius1=p['r'], radius2=p['r'], depth=d.length, matrix=m)
     return finish(bm, 'net', angle=80)
 
 
@@ -1078,7 +1078,7 @@ class Stage:
                 except (AttributeError, TypeError):
                     pass
             if self.plan.get('photo'):  # one picture that is looked at for longer than a moment: more light, and nothing smoothed away
-                c.adaptive_threshold, c.sample_clamp_indirect, c.time_limit = 0.03, 8, self.plan['photo']
+                c.adaptive_threshold, c.sample_clamp_indirect, c.time_limit = 0.04, 8, self.plan['photo']
                 c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 4, 8, 12
                 for k, v in (('denoising_prefilter', 'ACCURATE'), ('denoising_quality', 'HIGH')):
                     try:
@@ -1318,6 +1318,8 @@ def do_stills(plan):
 
 # One finished picture. While it is drawn, Golem hears how far it is.
 def do_photo(plan):
+    global FINE
+    FINE = 2
     t = time.time()
     st = ready(plan)
     say('built', seconds=round(time.time() - t, 2), things=len(st.things))

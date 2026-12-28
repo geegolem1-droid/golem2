@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.14.0
+
+New
+- Photos in the Studio, next to video, 3D model and game: one large, sharp picture from Blender, in six shapes and three sizes up to 4K. The agent sees a small test picture first and puts right what is wrong.
+- Another shape or size with two presses, without asking an AI. Save as PNG or JPG. Photos are in the chat and in Creations, with their older versions.
+- A photo goes before a film that is being made. The film steps aside and carries on afterwards.
+- A photo that needs more memory than is free is made one size smaller, and Golem says so.
+
+Changed
+- Upright and square films and pictures are framed as wide ones are. Before, the camera stood too close.
+- The stripe on a helmet lies on the helmet.
+
 ## 9.12.0
 
 New

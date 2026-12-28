@@ -1,3 +1,12 @@
+## New in 9.14
+- **Photos.** Open **Tools, Studio**, press **Photo**, and say what should be in it. Pick a shape, from wide to tall for a phone, and a size up to 4K.
+- **Watch it come out.** A small test picture comes first. The photo gets clearer next to the chat while Blender draws it, which takes minutes.
+- **Change and save.** Say what should be different, or pick another shape or size under the photo. Save it as a PNG or a JPG.
+
+These are 3D pictures, made on your PC with Blender. They cost nothing. They cannot show real people or known characters.
+
+Installing by hand: run `Golem-Setup-9.14.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.12
 - **Blender or Maya.** Ask for a video, and Golem asks which program should make it: Blender or Autodesk Maya. Press one, and it goes to work there. It asks in the chat and on the Studio page.
 - **It learns your pick.** Tick **Always use this one** and it stops asking. Name one yourself, like "make it in Maya", and it does not ask either.

@@ -220,6 +220,11 @@ Left as it is on purpose: Electron's extra rights for `file://` pages stay on, b
 - A model is opened by three.js inside the same closed frame as every creation, without internet.
 - Something from outside in the chat marks the scene as from outside, and this goes on to who reads it later.
 
+## Photos in the Studio
+
+- They are 3D pictures of a checked scene, so there is no way in to put in somebody's face or another picture. The agent is told to refuse real people shown doing what they did not do or being mocked, anything sexual, and known characters.
+- Photos are kept encrypted with their creation, stay on this PC, and are left out of backups. Those of a private chat are only in memory. Nothing is sent to a picture service.
+
 ## Autodesk Maya
 
 - The rules for Blender hold for Maya: no agent writes code for it, it gets a file of plain data and Golem's own `stage.py`, none of Golem's keys, a folder of its own, time limits, and it ends when Golem ends.
