@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.20.0
+
+New
+- Bridge in Investments: you sit South and play with North against East and West. All three are scripts on the PC, so it costs nothing, uses no AI and works offline.
+- Point at a call to read what it would tell the others, or press one that was made to read what it means.
+- Hint shows what the bots would do with your cards. How to play has the rules in short.
+- A game has four deals with Chicago scoring. It is kept when you leave.
+
+Good to know
+- The bots bid a simple Standard American, without transfers and without asking for aces. They never look at hidden cards.
+- Bridge has no money in it and does not touch your stocks.
+
 ## 9.19.0
 
 New

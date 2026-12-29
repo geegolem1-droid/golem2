@@ -79,6 +79,7 @@
 | Voice, push to talk | Needs you | Tested with pretend sound, also on Windows, and Windows' speech with a spoken recording there. A real microphone has not been tried. |
 | "Hey Golem" | Experimental, off | Not tested with a real voice. |
 | Investments and the Investment bot | Works, add a free price key | Tested with a pretend market of made-up companies. The SEC and GDELT are asked for real in the online check. Alpha Vantage has not been tried with a real key, and no research on a real company has been reviewed by a person. |
+| Bridge against bots | Works | Whole deals played by the tests. No bridge player has judged how well the bots play. |
 | Recruiting Center | Works | Live college sites and the live Scorecard answer in the online check, but no full research on real colleges has been reviewed by a person. |
 | Reminders, briefings, checks | Works | Runs while Golem is open or by the clock. Not when the PC is off. |
 | Supermemory | Needs you | Your Supermemory key. Sending, following changes, lookups in chat, forgetting, bringing back and deleting were tested against a pretend Supermemory. Not yet tried with a real key. |

@@ -18,6 +18,7 @@ area: code
 - **Saving.** Read with try and catch, and check that it is the list you expect. When saving fails, say so on the page.
 - **Text from people** goes in with textContent.
 - **Repeated buttons** say what they belong to: aria-label "Delete Lacrosse, March 3, 60 minutes". After deleting, put the focus somewhere sensible.
+- **Computer players** in a game work from written rules. Give them only what a person in that seat could see, never the hidden cards. Let them play many games against each other to find dead ends and slow moves before a person plays.
 - **Narrow windows:** 375 px without scrolling sideways, buttons at least 44 px high.
 
 **Before you hand it over**
