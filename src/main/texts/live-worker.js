@@ -141,7 +141,8 @@ const secretOf = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Ui
 const device = ua => /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android phone' : /Windows/.test(ua) ? 'Windows computer' : /Macintosh/.test(ua) ? 'Mac or iPad' : 'Another device';
 // Only the page itself and the fixed files are given to anybody. Everything else needs the link or the cookie, and comes from the page's own address.
 async function livePage(req, room) {
-  const u = new URL(req.url), f = Object.hasOwn(PAGE, u.pathname) ? PAGE[u.pathname] : null; if (f) return req.method === 'GET' ? new Response(f[1], { headers: { ...LIVE_HEAD(u.host), 'Content-Type': f[0] } }) : say({ e: 'no' }, 405);
+  const u = new URL(req.url), f = Object.hasOwn(PAGE, u.pathname) ? PAGE[u.pathname] : null; if (f && req.method !== 'GET') return say({ e: 'no' }, 405);
+  if (f) { const head = { ...LIVE_HEAD(u.host), ...(f[2] ? { 'Cache-Control': 'private, no-cache', ETag: f[2] } : {}) }; return f[2] && (req.headers.get('If-None-Match') || '').includes(f[2]) ? new Response(null, { status: 304, headers: head }) : new Response(f[1], { headers: { ...head, 'Content-Type': f[0] } }); }
   if (!['/live/open', '/live/keep', '/live/leave', '/live/me', '/live/ws'].includes(u.pathname)) return say({ e: 'no' }, 404); const post = !['/live/me', '/live/ws'].includes(u.pathname); if (req.method !== (post ? 'POST' : 'GET')) return say({ e: 'no' }, 405);
   if ((post || u.pathname === '/live/ws') && req.headers.get('Origin') !== u.origin) return say({ e: 'no' }, 403); if (u.pathname !== '/live/open' && !/^[\w-]{43}$/.test(cookieOf(req))) return say({ e: 'door' }, 403); return room().fetch(req);
 }

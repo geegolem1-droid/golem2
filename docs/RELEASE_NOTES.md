@@ -1,3 +1,14 @@
+## New in 9.18
+- **High John at his desk.** Start a video call with him, and he sits there in his hat and suit, talking with his own voice.
+- **15 little actions.** He tips his hat, drinks his coffee, checks his watch, writes a note and more, at random.
+- **Out of the way.** He never covers your camera or a button. **Hide High John** sends him away.
+
+Once after this update: open **Systems, Texting and calls** and press **Set up again**, or the call page stays the old one.
+
+He is in video calls only. The other agents do not have a figure yet.
+
+Installing by hand: run `Golem-Setup-9.18.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.17
 - **Notes for the school day.** Open **School, Notes** and type. It is saved while you type, sorted by day and class, and easy to search.
 - **Written notes, through your webcam.** Press **Use the camera**, hold up the page and take the picture. Press **Read the writing**, and the words stand beside it. What Golem cannot read is marked **[?]**.

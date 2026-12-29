@@ -4,7 +4,7 @@
 // A question that needs Golem itself, or an email that Golem should write, waits here too. Golem on the PC comes for it, looks, and brings the answer back; nothing online can reach into the PC.
 // While Golem is open and the owner let their texts do things, no AI answers here: each text goes word for word to Golem, which works on it and brings back what to say.
 import { DurableObject } from 'cloudflare:workers';
-const VERSION = 11, MAX = 200_000, MEMO = 600_000, KEEP = 400, DAYS = 30 * 864e5, TALK = 24, MOST = 200, LONG = 1500, OLD = 300;
+const VERSION = 12, MAX = 200_000, MEMO = 600_000, KEEP = 400, DAYS = 30 * 864e5, TALK = 24, MOST = 200, LONG = 1500, OLD = 300;
 // Questions for Golem on the PC. AWAKE: how long after its last visit Golem counts as open. COME, WORK: how long it may take to come for one and to answer. STAY: how long one waits for Golem to be back.
 const AWAKE = 150e3, COME = 100e3, WORK = 6 * 60e3, STAY = 12 * 36e5, OPEN_ASKS = 5, MOMENT = 'Give me a moment.', AWAY = 'I can\'t reach Golem on your computer right now. If it\'s open again in the next 12 hours, I\'ll look then and text you the answer.', LATER_MAIL = 'I can\'t reach Golem on your computer right now. If it\'s open again in the next 12 hours, I\'ll email it to you then and text you that it went out.', SLOW = 'That took too long in Golem, so I stopped. Ask me again, or open Golem and ask there.';
 // Texts that Golem itself works on. FETCH: how long it may take to come for one. LOST: how long it may stay silent while it works on one.
