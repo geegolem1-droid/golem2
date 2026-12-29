@@ -659,6 +659,16 @@ Good to know:
 - **News on your stocks** is a check that looks by itself every weekday at 4:45 PM. It is off until you switch it on, and it uses no AI.
 - When the SEC turns Golem away, it wants a contact address. You can write one at the foot of **Sources and privacy**.
 
+### Bridge against bots
+
+Open **Tools, Investments, Bridge**. You sit South and play with North against East and West. All three are scripts on your PC: no AI, no cost, and it works offline.
+
+- **Bidding:** point at a call to read what it would tell the others. Press a call that was made to read what it means.
+- **Playing:** cards you may not play are grey. When your side has the contract, you play both of your hands.
+- **Hint** shows what the bots would do with your cards. **How to play** has the rules in short.
+- A game has four deals. It is kept, so you can leave and go on later.
+- The bots bid a simple Standard American, without transfers and without asking for aces. They never look at hidden cards.
+
 ## Hermes
 
 If you run Hermes Agent, open **Systems**, **Accounts**, **Connect Hermes** and follow the three steps there. After that Hermes is one of your agents: write to it, loop it in, or tell Golem to ask it something. Golem shows you each prompt before it sends it, unless you switch that off. When Hermes wants to run something, you get the question in the chat.

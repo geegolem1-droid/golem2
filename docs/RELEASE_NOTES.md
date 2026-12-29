@@ -1,3 +1,13 @@
+## New in 9.20
+- **Bridge against bots.** Open **Tools, Investments, Bridge**. You sit South and play with North against East and West.
+- **They are scripts on your PC.** No AI, no cost, and it works offline. They never look at hidden cards.
+- **Learn while you play.** Point at a call to see what it tells the others. Press **Hint** when you are stuck, or **How to play** for the rules in short.
+- **Leave any time.** A game has four deals, and Golem keeps your place.
+
+The bots bid in a simple way, so a strong player will beat them.
+
+Installing by hand: run `Golem-Setup-9.20.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.19
 - **Your Claude skills work in Golem.** Open **Systems, Skills and plugins, Skills**, press **Add a skill** and pick a file, a zip or a folder, or take them from Claude Code on this PC.
 - **See first what works.** Before anything is added, Golem shows what the skill does, what works here and what does not.

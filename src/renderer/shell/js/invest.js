@@ -1,11 +1,12 @@
-// Investments: the stocks the owner says they own, one page for each with its numbers, stories and research, ideas for others, and where all of it comes from.
+// Investments: the stocks the owner says they own, one page for each with its numbers, stories and research, ideas for others, where all of it comes from, and a game of bridge.
 // This page only shows and asks for research. There is no way to buy or sell here.
 import { h, fill, icon, iconBtn, call, run, toast, badge, dialog, menu, ago, plural, empty, page, row, toggle, safeLink } from './lib.js';
 import { inner } from './menu-use.js';
 import { state, nav, scope } from './state.js';
 import { contact } from './team.js';
 import { needAI } from './need.js';
-const BOT = 'investment-bot', TABS = [['invest', 'My stocks'], ['invest/ideas', 'Ideas'], ['invest/sources', 'Sources and privacy']]; inner.invest = () => TABS;
+import { bridgeView } from './bridge.js';
+const BOT = 'investment-bot', TABS = [['invest', 'My stocks'], ['invest/ideas', 'Ideas'], ['invest/sources', 'Sources and privacy'], ['invest/bridge', 'Bridge']]; inner.invest = () => TABS;
 const tabs = on => h('div.seg', TABS.map(([k, l]) => h('button', { class: k === on ? 'on' : '', onclick: () => nav.go(k) }, l)));
 const usd = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pct = n => `${n < 0 ? '-' : '+'}${Math.abs(n * 100).toFixed(1)}%`;
 // A day without an hour, such as 2030-12-04, stays that day in every time zone.
@@ -120,5 +121,5 @@ function sources(root, sc) {
       h('p.muted.small.inv-calm', 'Top stories are found with data of ', safeLink('https://www.gdeltproject.org', 'The GDELT Project'), `. ${CALM}`));
   }); load(); sc.on('invest', load);
 }
-export function investView(root, rest = '') { const sc = scope(); if (!rest) mine(root, sc); else if (rest === 'ideas') ideas(root, sc); else if (rest === 'sources') sources(root, sc); else one(root, rest.toUpperCase(), sc); return () => sc.end(); }
+export function investView(root, rest = '') { const sc = scope(); if (!rest) mine(root, sc); else if (rest === 'ideas') ideas(root, sc); else if (rest === 'sources') sources(root, sc); else if (rest === 'bridge') bridgeView(root, sc, tabs('invest/bridge')); else one(root, rest.toUpperCase(), sc); return () => sc.end(); }
 export function installInvest(addView) { addView('invest', investView); }
