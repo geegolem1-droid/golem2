@@ -2,7 +2,7 @@
 // A creation that somebody else fixed, usually Claude: the owner pastes the whole answer, Golem takes the code out of it, keeps
 // it as the next version, and writes down what was wrong. Those notes go along with later projects and creations.
 const { newId, nowIso, clip } = require('../core/util.cjs'), { blocks, alike, isSvg } = require('./creations.cjs');
-const { fence, looksLikeSteering } = require('../ai/policy.cjs'), { Index, similarity } = require('../knowledge/search.cjs'), { looksSecret, oneLine } = require('../classroom/lessons.cjs');
+const { fence, looksLikeSteering } = require('../ai/policy.cjs'), { Index, similarity } = require('../knowledge/search.cjs'), { looksSecret, oneLine } = require('../core/secrets.cjs');
 const MOST = 200, RULE = 240, ROOM = 2000, A_FIX = 5;
 const isPage = t => /^\s*(<!--[\s\S]*?-->\s*)?<(!doctype html|html)[\s>]/i.test(t), WHOLE = 'There is no complete code in that answer. Ask Claude for the whole fixed file in one code block, then paste the answer again.';
 

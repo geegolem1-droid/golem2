@@ -13,7 +13,7 @@ since: "4.9"
 4. **Write one rule** that would have prevented it, in this form: "When [situation], [what to do], because [reason]." Make it wide enough to help next time, and narrow enough not to spoil other answers.
 5. **Offer the owner the right place for it:**
    - A fact or a preference: memory.
-   - A rule for one agent: a lesson in the Classroom, so it can be tested with "Prove it".
+   - A rule for one agent: its extra instructions. The owner writes them in its locker, under Agents, Lockers.
    - A way of working with several steps, for all agents: a skill, made with make_plugin.
 6. **Save only after the owner says yes.** Say what was saved, in one line.
 

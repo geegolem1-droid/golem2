@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { seal, open, passKey } = require('./crypto-box.cjs');
+const { OLD } = require('./left-behind.cjs');
 const SKIP = new Set(['vault', 'google-tokens', 'sync-devices', 'phones', 'phone', 'imessage', 'invest-market', 'logins']), CLOSED = name => SKIP.has(name) || /^people(-|$)/.test(name); // secrets, passwords, other people's names and what they wrote to your iPhone never leave this PC inside a backup. invest-market is only a copy of public lists
 
 class Backups {
@@ -52,7 +53,7 @@ class Backups {
     if (pack.files) this.files?.unpack(pack.files);
     let n = 0;
     for (const [name, rec] of Object.entries(pack.data)) {
-      if (CLOSED(name)) continue;
+      if (CLOSED(name) || OLD(name, rec.value)) continue;
       const steps = this.store.migrations[name] || [];
       let v = rec.value; for (let i = rec.schema || 0; i < steps.length; i++) v = steps[i](v);
       this.store.set(name, v); n++;

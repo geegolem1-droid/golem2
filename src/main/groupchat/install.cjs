@@ -4,7 +4,7 @@ function install({ core, on, ui }) {
   const chat = core.groupchat = new GroupChat(core), byId = s.obj({ id: id() }), quiet = fn => (...a) => { try { return fn(...a); } catch { return undefined; } }; // writing something down must never stop the work itself
   // Every place where agents really hand something to each other tells the Group Chat about it.
   core.team.say = (p, m) => chat.project(p, m); core.team.asked = quiet(m => chat.consulted(m)); core.team.toHermes = quiet((ctx, v) => chat.hermes(ctx, v)); core.team.listeners.add(() => chat.meet()); core.hermes.listeners.add(() => chat.meet()); core.chats.listeners.add(quiet(e => chat.heard(e))); core.chats.listeners.add(quiet(e => chat.threads.heard(e))); core.chats.watch = quiet((c, question) => chat.threads.watch(c, question)); core.team.watch = (id, run) => chat.threads.plan(id, run);
-  core.permissions.watchers.add((what, row, detail) => what === 'asked' ? chat.asked(row) : chat.closed(row, detail)); core.workshop.heard = (job, l) => chat.update(job, l); core.agentMail.onSent = (from, boxes, d) => chat.emailed(from, boxes, d); core.classroom.heard = (agent, m) => chat.taught(agent, m);
+  core.permissions.watchers.add((what, row, detail) => what === 'asked' ? chat.asked(row) : chat.closed(row, detail)); core.workshop.heard = (job, l) => chat.update(job, l); core.agentMail.onSent = (from, boxes, d) => chat.emailed(from, boxes, d);
   for (const p of core.team.woken) core.team.tell(p, { type: 'status', from: 'golem', to: core.team.lead(p), text: 'Golem was closed while the team was working, so the work stopped.' });
   core.addJob('group chat', 1, () => chat.sweep());
   // High John knows what the agents said to each other, because he can look it up here. Nothing leaves this PC for it.
