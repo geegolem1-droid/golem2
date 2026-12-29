@@ -8,7 +8,7 @@ New
 - High John sits at his desk in video calls. His mouth and head move with his real voice while it plays, and stop when he stops or is interrupted. He looks up and nods while you talk.
 - 15 actions, each written in a file of its own: he tips his hat, drinks his coffee, checks his pocket watch, writes a note, straightens his papers and more. Which one comes, when and how many is random, never the same one twice in a row.
 - He has a place of his own on the call page, so he never covers your camera or a button. "Hide High John" sends him away, and the call remembers it.
-- He is drawn on your phone or PC, which adds nothing to the cost of a call. On a slow device the picture gets coarser first, and if that is not enough he goes and the call carries on. With "reduce motion" on, he sits still and only his mouth moves.
+- He is drawn on your phone or PC, which adds nothing to the cost of a call. On a slow device, or a PC without a working graphics card, he is drawn less often and coarser, and if that is not enough he goes and the call carries on. With "reduce motion" on, he sits still and only his mouth moves.
 
 Needs "Set up again" in Systems, Texting and calls, because the call page is kept in your Cloudflare account.
 
