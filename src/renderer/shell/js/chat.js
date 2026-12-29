@@ -27,6 +27,7 @@ function stepRow(s, who = 'golem') {
   const [ic, word] = STATUS[s.status] || STATUS.done, ap = s.status === 'waiting' && state.approvals.find(a => a.id === s.approvalId);
   if (ap) return approvalCard(ap); if (s.status === 'waiting' && s.choose) return state.features.programAsk(s.choose);
   if (s.creation && s.status === 'done') return state.features.madeCard(s.creation); const link = s.made && s.status === 'done' && state.features.madeLinks([s.made]); // a step that can be undone keeps its button
+  if (s.files?.length && s.status === 'done') return h('div', stepRow({ ...s, files: null }, who), state.features.madeFiles(s.files));
   return h('div.step', { class: s.status }, ic ? icon(ic, 15) : loader(who), h('div.step-text', h('span', s.title, s.status !== 'done' && s.status !== 'running' ? h('em', ' · ' + word) : ''), s.detail && h('div.muted.small', s.detail), link, s.warning && h('div.warnline', icon('warning', 14), s.warning),
     s.sources?.length && h('div.sources', s.sources.map(x => h('span.source', safeLink(x.url, x.title || x.url)))),
     s.checks?.length > 0 && h('details.checks', { open: s.checks.some(c => !c.ok) }, h('summary', 'What Golem checked'), s.checks.map(c => h('div.checkrow', { class: c.ok ? 'ok' : 'bad' }, icon(c.ok ? 'check' : 'close', 13), h('span', c.name, c.why && h('em', ' · ' + c.why))))) ), !link && s.open && h('button.link', { onclick: () => nav.go(s.open) }, 'Open'), s.undo && h('button.link', { onclick: run(async e => { await call('undo:run', { id: s.undo }); e.target.replaceWith(h('span.muted.small', 'Undone')); }) }, 'Undo'));
@@ -102,6 +103,8 @@ function drawBox() {
   fill(box.sendBtn, icon(busy ? 'stop' : 'send', 18)); box.sendBtn.title = busy ? 'Stop' : 'Send'; box.sendBtn.setAttribute('aria-label', busy ? 'Stop' : 'Send'); box.sendBtn.classList.toggle('busy', busy); box.sendBtn.disabled = !busy && !box.input.value.trim() && !pics.length;
   box.input.placeholder = current.chat?.talk ? 'Message your team, or @ one of them' : agentOf() ? `Message ${agentOf().name}` : 'Message Golem'; const p = state.ai.providers?.find(x => x.id === state.ai.provider); fill(box.model, offline() ? h('span', state.ai.model ? 'Offline · ' + (state.offline?.models.find(x => x.id === state.ai.model)?.name || state.ai.model) : 'Offline · no model yet') : p ? h('span', (state.ai.model || p.model) + (p.local ? ' · on this PC' : '')) : 'No AI chosen');
 }
+// Puts something behind what you are writing.
+export function addToBox(text) { if (!box) return; const was = box.input.value; box.input.value = was + (was && !/\s$/.test(was) ? ' ' : '') + text + ' '; box.input.dispatchEvent(new Event('input')); box.input.focus(); }
 export function focusBox(text) { if (!box) return; if (text) { box.input.value = text; box.size(); drawBox(); } box.input.focus(); }
 export const boxVoice = () => box?.voice;
 export const boxSend = () => box?.go();

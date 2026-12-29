@@ -6,6 +6,7 @@
 
 | Capability | Status | Notes |
 | --- | --- | --- |
+| Skill files made for Claude | Works | Tested with made-up skills in the real app, and by reading 14 real ones. Not tried: how well Gemini, Copilot or a small offline model follow long ones on the owner's PC. Needs the internet once for Python packages |
 | High John knows Golem | Works, needs an AI key | He finds the right part of Golem's map for 125 of 129 test questions. How well he says it depends on your AI: two small models without internet gave 20 of 24 right answers. Texts and video calls were tested with a pretend Cloudflare, Sendblue and Gemini. |
 | Offline mode | Needs you | Needs Ollama, a model from the page, and enough free memory. The models were tried with Golem's own chat on a Windows machine without a graphics card; the switch and the download were tested in the app against a pretend Ollama. How fast it is on the owner's PC was not tried. |
 | GitHub Copilot for code | Needs you | Needs a GitHub account with a Copilot plan, such as the student plan. Tested with a stand-in, and with the real program and a pretend GitHub. Not tried: a real sign-in, a real plan, a real answer, and what one job costs in credits. |
@@ -32,6 +33,7 @@
 | Menu use | Works | Counts what you open from this version on. Scripts, no AI. Pages opened from a Windows notification do not count. The switches inside a page, such as Month and Week in the calendar, are not counted. |
 | Quick call with High John | Needs you | Only a Gemini key. Tested against a pretend Gemini Live. **No real call was made.** How fast he answers and how long the free plan lasts is up to Google. |
 | Video calls with High John, Tutor bot and Chronos | Needs you | A Cloudflare token and a Gemini key. Tested against a pretend Gemini Live with a pretend camera and microphone, and in Cloudflare's local runtime. **No real call was made.** Not Apple FaceTime. Arrows, highlights and rings follow things in filmed tests; they were not tried on a real phone. |
+| High John at his desk on video calls | Works, needs Set up again | A figure drawn on the device, with 15 actions at random and a mouth that follows the sound. Tested in a real browser window with a pretend camera, pretend Gemini and made-up vowels, at phone, sideways and wide sizes. **No real phone and no real call was tried**, so how smooth he is and what he takes from a battery is not measured. Only High John has one. |
 | Chronos on a call | Needs you | Looks things up with Google's search in Gemini. Whether your Gemini plan allows that, and what it costs there, is up to Google. Tested with a pretend search. |
 | A GoPro on calls | Needs you | A HERO8 Black to HERO13 Black, GoPro's Webcam app and a USB cable. Tested with pretend cameras. **No real GoPro was tried.** |
 | List of calls and token counter | Works | Voice calls in Golem and video calls. The tokens are what the AI provider reports. Only the words are kept. |

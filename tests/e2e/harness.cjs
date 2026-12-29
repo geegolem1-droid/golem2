@@ -12,6 +12,8 @@ const endAll = p => { if (process.platform === 'win32') try { execFileSync('task
 // GitHub's machines have no graphics card, so a 3D picture is drawn by the processors, and Windows lets that drawing go before everything else. On a machine
 // with two of them nothing else gets a turn then, not even the command that ends the app. Here it waits behind the rest. On a real PC nothing changes.
 async function calm(app) { if (process.platform !== 'win32') return; try { const pid = await app.evaluate(({ app: a }) => a.getAppMetrics().find(p => p.type === 'GPU')?.pid); if (pid) os.setPriority(pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it had ended already */ } }
+// For a window a test opens besides Golem's own: it draws after the rest, and it is ended when the test fails.
+async function mine(app) { current.getStore()?.push(app); await calm(app); return app; }
 // Runs one test. When it fails, says what its windows were doing and ends its apps, so they cannot disturb the next test.
 async function guarded(fn, ms) {
   const apps = []; let timer;
@@ -74,4 +76,4 @@ async function windowsSees(g, selectors) {
   const code = `Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr h, uint m, IntPtr w, IntPtr l); }'; [void][W]::SetProcessDPIAware(); ${asks}`;
   return (await new Promise((ok, no) => execFile('powershell', ['-NoProfile', '-Command', code], { timeout: 60000 }, (e, out) => e ? no(e) : ok(out.trim())))).split(/\s+/).map(Number);
 }
-module.exports = { endAll, step, hoverClick, open, undraggable, windowsSees, fakeAI, launch, ready, seed22, folder, guarded };
+module.exports = { endAll, step, hoverClick, open, undraggable, windowsSees, fakeAI, launch, ready, seed22, folder, guarded, mine };
