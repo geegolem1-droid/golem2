@@ -213,6 +213,7 @@ To sort your tabs, your AI gets the names and websites of all open tabs and the 
 Good to know:
 
 - It uses the same engine as Chrome, but it is not the Chrome on your PC. Your Chrome bookmarks, passwords and sign-ins are not in it.
+- **Continue with Google, Apple and the like:** the website opens the sign-in in a tab of its own. When you are done, that tab closes and the website knows who you are. Leave the website's tab open until then.
 - Google may refuse to sign you in inside another app. Golem then shows **Open it there**, which opens the page in your usual browser. A sign-in made there does not come back to Golem's browser.
 - These accounts are only for web pages. The email and calendar accounts are in **Systems, Accounts**.
 - **Ask**, next to the address field, opens a chat beside the page. The **Researcher** answers with the open page in view; **Chronos** and **Apollo** are there too, and Apollo starts missions. It reads the page only when you press Send, and only the open tab. When you ask it to sort your tabs, it gets the names and websites of all of them instead of the page. Take the tick off **Use this page** to ask without it. Mark some text first to ask only about that. The three dots hold the session history and **End session and close all tabs**. Golem notes when you used the browser, not which pages you opened.
