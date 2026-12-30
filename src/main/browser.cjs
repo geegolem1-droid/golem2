@@ -328,18 +328,19 @@ class GolemBrowser {
   }
 
   // One Google Doc as plain text, with a sign-in the owner made here by hand: first the account that has it open, then `first`, then the others.
-  // The address is built from the id alone, and nothing is ever sent. null when no account may see it.
+  // The address is built from the id alone, and nothing is ever sent. null when no account may see it. When Google could not be asked at all, that is said, because a new sign-in would not help then.
   async document(doc, { first = '', signal } = {}) {
-    if (this.isLocked() || !/^[\w-]{20,120}$/.test(doc || '')) return null; const { list } = this.book(), has = this.tabs.find(t => DOCUMENT.exec(t.url)?.[1] === doc)?.account, end = AbortSignal.any([AbortSignal.timeout(DOC_WAIT), ...(signal ? [signal] : [])]);
+    if (this.isLocked()) throw new Error('Golem is locked.'); if (!/^[\w-]{20,120}$/.test(doc || '')) return null; let down = false; const { list } = this.book(), has = this.tabs.find(t => DOCUMENT.exec(t.url)?.[1] === doc)?.account, end = AbortSignal.any([AbortSignal.timeout(DOC_WAIT), ...(signal ? [signal] : [])]);
     for (const id of new Set([has, first, ...list.map(a => a.id)].filter(x => list.some(a => a.id === x)))) {
       if (!await this.signedIn(id)) continue;
       for (const user of ['', 'u/1/']) try { // the second sign-in of the same account, such as school next to home
-        const r = await this.ses(id).fetch(`https://docs.google.com/document/${user}d/${doc}/export?format=txt`, { signal: end }); if (!r.ok || !/^text\/plain/.test(r.headers.get('content-type') || '')) continue;
+        const r = await this.ses(id).fetch(`https://docs.google.com/document/${user}d/${doc}/export?format=txt`, { signal: end }); if (r.status === 429 || r.status >= 500) { down = true; continue; } if (!r.ok || !/^text\/plain/.test(r.headers.get('content-type') || '')) continue;
         const cd = r.headers.get('content-disposition') || '', star = /filename\*=utf-8''([^;]+)/i.exec(cd)?.[1]; let title = ''; try { title = star ? decodeURIComponent(star) : /filename="?([^";]+)"?/.exec(cd)?.[1] || ''; } catch { /* an odd name */ }
         const a = this.account(id); return { title: clip(title.replace(/\.txt$/i, ''), 200), text: (await r.text()).replace(/^\uFEFF/, '').trim().slice(0, 200000), account: a.email || a.name };
-      } catch { signal?.throwIfAborted(); if (end.aborted) return null; }
+      } catch { signal?.throwIfAborted(); down = true; if (end.aborted) break; }
+      if (end.aborted) break;
     }
-    return null;
+    if (down) throw new Error('Google did not answer, so the document could not be opened just now. The sign-in is not the problem. Try again in a moment.'); return null;
   }
 
   linkChat(id) {

@@ -4,14 +4,16 @@
 // and lets GradeBot hold it against the rubric when the owner asked for that. It only reads. It never names a grade, and it never signs in.
 const { s } = require('../core/schema.cjs'), { clip } = require('../core/util.cjs'), { similarity } = require('../knowledge/search.cjs'), { words } = require('./grader.cjs'), { DOC } = require('./progress.cjs'), { CREW } = require('./canvas-web.cjs');
 const DONE = ['in', 'graded', 'excused'], MOST = 12, SEARCHES = 6, CHECKS = 3, SHOWN = 8000, SURE = 0.5, MAYBE = 0.25;
-const NOISE = /\s*[-–|·]\s*Google (Docs|Drive).*$/i, key = a => a.same || a.id;
+const LINKS = /https:\/\/docs\.google\.com\/document\/[^\s<>"')\]]+/g, NOISE = /\s*[-–|·]\s*Google (Docs|Drive).*$/i, key = a => a.same || a.id;
 const VERDICT = { meets: 'meets', not_yet: 'not yet', cannot_tell: 'cannot tell' };
 // How well the name of a document fits an assignment, from 0 to 1.
 function fits(title, a) { const t = String(title || '').replace(NOISE, '').trim(), name = String(a.title || '').trim(); if (!t || !name) return 0; if (name.length > 5 && t.toLowerCase().includes(name.toLowerCase())) return 1; return Math.max(similarity(t, name), similarity(t, `${name} ${a.course || ''}`)); }
 
 class MyWork {
   constructor(core) { this.core = core; }
-  open() { const have = new Set(); return this.core.school.assignments().filter(a => !a.done && !DONE.includes(a.turned.state) && !have.has(key(a)) && have.add(key(a))); }
+  // Ticked off in Golem while Canvas has nothing yet: finished, but not handed in. That is what the owner most wants to hear.
+  forgot(a) { return a.turned.state === 'said' && a.turned.read !== undefined && !['paper', 'none'].includes(a.turned.how); }
+  open() { const have = new Set(); return this.core.school.assignments().filter(a => (!a.done || this.forgot(a)) && !DONE.includes(a.turned.state) && !have.has(key(a)) && have.add(key(a))); }
   // Documents that are open in a tab of the Browser.
   tabs() { return (this.core.browser?.tabs || []).map(t => ({ id: DOC.exec(t.url || '')?.[1], title: String(t.title || '').replace(NOISE, '').trim(), from: 'open in the Browser' })).filter(d => d.id); }
   // The owner's own documents with that name, where a Google account is connected. Without one there is nothing to search.
@@ -22,13 +24,14 @@ class MyWork {
     const pick = list => list.map(d => ({ d, n: fits(d.title, a) })).sort((x, y) => y.n - x.n), tabs = pick(this.tabs()); if (tabs[0]?.n >= SURE) return { doc: tabs[0].d, maybe: [] };
     const all = search ? [...tabs, ...pick(await this.drive(a))].sort((x, y) => y.n - x.n) : tabs; if (all[0]?.n >= SURE) return { doc: all[0].d, maybe: [] }; return { doc: null, maybe: [...new Set(all.filter(x => x.n >= MAYBE).map(x => x.d.title))].slice(0, 3) };
   }
-  // A link counts only when the owner typed it in this chat. One that stands on a page or in an email never gets here.
+  // A link counts only when the owner typed it in this chat. In a project, a call or an email others write the words too, so there it never counts.
   given(link, chatId) {
     const id = DOC.exec(String(link).trim())?.[1]; if (!id) throw new Error('That is not the address of a Google Doc.'); let c = null; try { c = chatId && this.core.chats.get(chatId); } catch { /* gone */ }
-    if (!c || (c.project && !c.talk) || c.asked || !c.messages.some(m => m.role === 'user' && !m.mail && String(m.text).includes(id))) throw new Error('Golem opens a document by its link only when the owner wrote that link in this chat.'); return { id, title: '', from: 'the link from the owner' };
+    const typed = m => m.role === 'user' && !m.mail && !m.via && !m.texted && (String(m.text).match(LINKS) || []).some(l => DOC.exec(l)?.[1] === id);
+    if (!c || c.project || c.asked || c.kept || !c.messages.some(typed)) throw new Error('Golem opens a document by its link only when the owner wrote that link in this chat. It can also be linked on the page of the assignment in School.'); return { id, title: '', from: 'the link from the owner' };
   }
   async one(a, { doc = null, search = true, check = false, full = false, signal, step }) {
-    const { core } = this, t = a.turned, out = { title: a.title, course: a.course, due: a.due, turned_in: t.state === 'said' ? 'the owner says so, Canvas has not confirmed it' : t.by === 'Canvas' ? 'no, Canvas shows nothing' : 'not known, Canvas did not say' };
+    const { core } = this, t = a.turned, out = { title: a.title, course: a.course, due: a.due, turned_in: this.forgot(a) ? 'no, the owner ticked it off in Golem, but Canvas shows nothing' : t.state === 'said' ? 'the owner says so, Canvas has not confirmed it' : t.by === 'Canvas' ? 'no, Canvas shows nothing' : 'not known, Canvas did not say' };
     if (['paper', 'none'].includes(t.how)) out.how = t.how === 'paper' ? 'on paper' : 'nothing to hand in online'; const rub = core.rubrics.get(key(a)), has = !!rub && (rub.criteria.length > 0 || !!rub.instructions); out.rubric = rub?.criteria.length ? 'kept' : rub?.instructions ? 'only the instructions of the teacher' : 'none';
     const said = core.progress.get(key(a)).far; if (said) out.owner_said = `${said.n}% done`; const got = doc ? { doc, maybe: [] } : await this.find(a, { search }); if (!got.doc) { out.document = 'none found'; if (got.maybe.length) out.maybe = got.maybe; return out; }
     let d; try { step?.('Opening your Google Doc'); d = await core.progress.read(got.doc.id, signal); } catch (e) { if (signal?.aborted) throw e; out.document = `"${got.doc.title || 'Google Doc'}" could not be opened. ${clip(e.message, 300)}`; return out; }
