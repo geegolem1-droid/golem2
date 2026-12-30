@@ -66,12 +66,12 @@ class Chats {
   // job: does this one thing in place of a normal answer, and gets nothing but a way to ask the AI. small: what the model on this PC needs besides, such as the form of its answer. Used for sorting the Browser's tabs.
   // texted: the answer goes to the owner's phone as a text. It says what is switched on for that. Nothing but looking is possible, unless it says
   // do: then it is the owner's own text, and phone checks every step once more (texts/doing.cjs).
-  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, phone = null, kept = false, thread = '', final = false, job = null }) {
+  send({ chatId, text, images = [], isPrivate = false, agent = '', to = '', project = '', title = '', material = [], outside = false, only = false, again = false, via = '', mail = false, texted = null, source = 'normal', browserSessionId = '', glance = [], beside = '', meter = null, phone = null, kept = false, thread = '', final = false, job = null, told = false }) {
     text = String(text || '').trim(); if (!text && !images.length) throw new Error('Write a message first.');
     const chat = chatId ? this.clean(chatId) : this.create({ title: clip((title || text).replace(/\s+/g, ' ') || 'Picture', 48), isPrivate, agent: agent && this.team ? this.team.get(agent).id : '', project, source, browserSessionId }); if (kept && !chatId) chat.kept = true;
     if (source === 'browser') { chat.source = source; if (browserSessionId) chat.browserSessionId = browserSessionId; }
     if (texted?.do && !phone && !chat.asked) throw new Error('A text can only do things through its own check.'); if (this.live.has(chat.id)) throw new Error('Golem is still answering. Stop it first.'); const asked = to === 'golem' ? 'golem' : to || chat.agent || 'golem'; if (this.lockers?.off(asked)) throw new Error(`${this.lockers.who(asked).name} is switched off. Switch it on in its locker, in the Group Chat.`); if (asked !== 'golem' && this.team?.list().find(a => a.id === asked)?.runs === 'scripts') throw new Error('This one works with scripts. Write to it in the Group Chat.');
-    const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(beside ? { beside: clip(beside, 100) } : {}), ...(thread ? { thread } : {}) };
+    const mine = { id: newId('g'), role: 'user', text, t: nowIso(), ...(images.length ? { images } : {}), ...(to === 'golem' ? { to } : to && this.team ? { to: this.team.get(to).id } : {}), ...(only ? { only: true } : {}), ...(via ? { via } : {}), ...(mail ? { mail } : {}), ...(texted ? { texted } : {}), ...(told ? { told } : {}), ...(beside ? { beside: clip(beside, 100) } : {}), ...(thread ? { thread } : {}) };
     chat.messages.push(mine); chat.updated = mine.t; this.put(chat); this.emit({ type: 'sent', chatId: chat.id, message: mine, ...(again ? { again } : {}) });
     const suggestions = [];
     if (!chat.private && !chat.project && !this.closed(chat)) for (const note of noticeFacts(text)) { const s = this.memory.suggest(note, { ref: chat.id }); if (s) suggestions.push(s.text); }
@@ -79,11 +79,12 @@ class Chats {
     const done = this.answer(chat, ctl.signal, suggestions, material, outside, glance, meter, job, final, phone).finally(() => { this.live.delete(chat.id); this.emit({ type: 'end', chatId: chat.id }); });
     return { chat: { ...structuredClone(chat), running: true }, done };
   }
+  // What came by email or from another agent stays marked as that, and what came by text is marked as told: "Try again" does not turn it into words typed here.
   retry(id) {
     const chat = this.clean(id); if (this.live.has(id)) throw new Error('Golem is still answering.');
     while (chat.messages.length && chat.messages.at(-1).role !== 'user') chat.messages.pop();
     const last = chat.messages.pop(); if (!last) throw new Error('There is nothing to try again.');
-    this.put(chat); return this.send({ chatId: id, text: last.text, images: last.images || [], to: last.to || '', only: !!last.only, again: true });
+    this.put(chat); return this.send({ chatId: id, text: last.text, images: last.images || [], to: last.to || '', only: !!last.only, again: true, via: last.via || '', mail: last.mail || false, told: !!(last.told || last.texted) });
   }
   // Something an agent has to say in a conversation without being asked just now, such as the finished result.
   // more: what else the owner should see with it, such as the test of a page and which AI wrote it.

@@ -45,7 +45,7 @@ function install({ core, on, s }) {
   const progress = core.progress = new Progress({ store, audit, now, rubric: id => { const r = core.rubrics.get(id); return r && (r.criteria.length || r.instructions) ? r : null; }, state: id => core.grader.state(id), check: (id, v) => core.checkWork(id, v), read: async (doc, signal) => {
     // A connected Google account goes first. A school often forbids that, so then the owner's own sign-in in Golem's Browser counts.
     const g = core.google, a = g.find('files.read'); let why = null; if (a) try { return await byGoogle(g, a, doc, signal); } catch (e) { if (signal?.aborted) throw e; why = e; }
-    const d = await core.browser?.document?.(doc, { first: core.canvasWeb?.state().account || '', signal }).catch(e => { if (signal?.aborted) throw e; why ||= e; return null; }); if (d) return d;
+    const d = await core.browser?.document?.(doc, { first: core.canvasWeb?.state().account || '', signal }).catch(e => { if (signal?.aborted) throw e; why = e; return null; }); if (d) return d;
     throw why || new Error('No account in Golem may open this Google Doc. Sign in to Google with your school account in Golem\'s Browser. Or: Open Plugins, connect Google Docs and tick Read files.');
   } }), byGoogle = async (g, a, doc, signal) => {
     const about = await g.api(a.id, 'drive', '/files/' + encodeURIComponent(doc), { query: { fields: 'name,mimeType', supportsAllDrives: true }, signal }); if (about.mimeType !== 'application/vnd.google-apps.document') throw new Error('That file is not a Google Doc.');
