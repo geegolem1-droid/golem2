@@ -157,7 +157,9 @@ class GolemBrowser {
   addTab(value, { account = this.book().current, behind = false, group = '', by = '', made = null } = {}) {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
-    const url = made ? value || BLANK : safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
+    // A page that a website opened starts as an empty one, and the website may write into it until the real page is there. So it goes by no other
+    // address before that: else any website could show a sign-in of its own under Google's name.
+    const url = made ? BLANK : safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
     this.tabs.push({ id, url, title: hostOf(url) || 'New tab', icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group, by });
     if (!behind || !this.active) this.active = id;
     this.wake(this.tabs.at(-1), made); this.layout(); this.emit();
@@ -170,6 +172,7 @@ class GolemBrowser {
     Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
+      if (this.isFrozen() || !this.sessionRow) return { action: 'deny' }; // Golem is frozen, or the owner has left the Browser and this page only waits
       const own = !target || target === BLANK; // a page often opens an empty one first and sends it to the sign-in after that
       try {
         if (!own) safeURL(target); if (this.tabs.length >= MOST_TABS) return { action: 'deny' };
@@ -181,7 +184,8 @@ class GolemBrowser {
     });
     page.on('will-navigate', (event, target) => { try { if (target !== BLANK) safeURL(target); } catch { event.preventDefault(); } });
     const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
-    page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
+    // What stopped before it was there leaves the page that was there, so the tab goes back to that address.
+    page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => { const at = tab.error ? '' : page.getURL?.() ?? ''; change({ loading: false, ...(tab.error || at === tab.url || page.getURL === undefined ? {} : { url: at || BLANK, title: hostOf(at) || 'New tab' }) }); });
     page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; tab.filled = false; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
     const arrived = target => { this.onpage?.({ url: target, account, refused: refusedPage(target) }); change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) }); };
     page.on('did-navigate', (_event, target) => { arrived(target); const zoom = this.own?.get(account).zoom[hostOf(target)]; if (zoom) page.setZoomFactor(zoom); }); page.on('did-navigate-in-page', (_event, target, main) => { if (main) arrived(target); });
@@ -212,7 +216,7 @@ class GolemBrowser {
   }
   navigate(url, id = this.active) {
     const row = this.tab(id), target = safeURL(url);
-    Object.assign(row, { url: target, error: '', refused: false });
+    Object.assign(row, { ...(row.by && row.view ? {} : { url: target }), error: '', refused: false }); // the website behind a pop-up can still write into it, so its address waits for the page
     if (!row.view) { row.kept = null; this.wake(row); return this.select(row.id); }
     row.view.webContents.loadURL(target).catch(() => {});
     this.layout(); if (this.shown) row.view.webContents.focus();
