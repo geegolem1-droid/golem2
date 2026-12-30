@@ -1,3 +1,12 @@
+## New in 9.21
+- **Ask Apollo once.** "What have I not turned in, and is it done?" Apollo looks in Canvas, opens your Google Doc and has GradeBot check it against the rubric.
+- **Your school account counts.** Golem opens the document with the sign-in you made in its Browser. Not signed in there yet? Open **Browser** and sign in to Google with your school account once.
+- **Link a document once.** Open **School**, press **Progress** next to an assignment and paste the link, or paste it in the chat.
+
+GradeBot tells you what meets the rubric and what does not. It never names a grade.
+
+Installing by hand: run `Golem-Setup-9.21.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.20
 - **Bridge against bots.** Open **Tools, Investments, Bridge**. You sit South and play with North against East and West.
 - **They are scripts on your PC.** No AI, no cost, and it works offline. They never look at hidden cards.

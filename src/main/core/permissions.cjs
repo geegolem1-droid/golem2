@@ -9,7 +9,7 @@ const SCOPES = {
   web: { label: 'Public web', about: 'Searching and reading public pages', max: 2 },
   mail: { label: 'Email', about: 'Connected mailboxes. Sending always asks.', max: 2 },
   calendar: { label: 'Calendar', about: 'Connected Google Calendars. Changes always ask.', max: 2 },
-  canvas: { label: 'Canvas', about: 'Assignments and announcements, read only', max: 1 },
+  canvas: { label: 'Canvas', about: 'Assignments, announcements and your own work for them, read only', max: 1 },
   computer: { label: 'This computer', about: 'Seeing and controlling the screen during a session you start', max: 3 },
   plugins: { label: 'Plugins', about: 'Services you connect on the Plugins page. Each tool has its own switch there; changes always ask.', max: 1 },
   hermes: { label: 'Hermes', about: 'Sending prompts to your own Hermes Agent. What Hermes wants to do on its side still asks.', max: 3 },

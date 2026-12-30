@@ -43,10 +43,14 @@ class Progress {
 function install({ core, on, s }) {
   const { store, audit, school, mind, proactive: pro } = core, now = () => core.now(), key = a => a.same || a.id, ID = s.str({ min: 1, max: 400, pattern: /^[^\n\r]+$/ });
   const progress = core.progress = new Progress({ store, audit, now, rubric: id => { const r = core.rubrics.get(id); return r && (r.criteria.length || r.instructions) ? r : null; }, state: id => core.grader.state(id), check: (id, v) => core.checkWork(id, v), read: async (doc, signal) => {
-    const g = core.google, a = g.find('files.read'); if (!a) throw new Error('Golem cannot read Google Docs yet. Open Plugins, connect Google Docs and tick Read files.');
+    // A connected Google account goes first. A school often forbids that, so then the owner's own sign-in in Golem's Browser counts.
+    const g = core.google, a = g.find('files.read'); let why = null; if (a) try { return await byGoogle(g, a, doc, signal); } catch (e) { if (signal?.aborted) throw e; why = e; }
+    const d = await core.browser?.document?.(doc, { first: core.canvasWeb?.state().account || '', signal }); if (d) return d;
+    throw why || new Error('No account in Golem may open this Google Doc. Sign in to Google with your school account in Golem\'s Browser. Or: Open Plugins, connect Google Docs and tick Read files.');
+  } }), byGoogle = async (g, a, doc, signal) => {
     const about = await g.api(a.id, 'drive', '/files/' + encodeURIComponent(doc), { query: { fields: 'name,mimeType', supportsAllDrives: true }, signal }); if (about.mimeType !== 'application/vnd.google-apps.document') throw new Error('That file is not a Google Doc.');
     return { title: about.name, text: clip(await g.api(a.id, 'drive', `/files/${encodeURIComponent(doc)}/export`, { query: { mimeType: 'text/plain' }, text: true, signal }), 200000).replace(/^\uFEFF/, '').trim() };
-  } });
+  };
   const find = id => school.assignments().find(a => a.id === id || key(a) === id), open = () => { const have = new Set(); return school.assignments().filter(a => !a.done && !DONE.includes(a.turned.state) && !have.has(key(a)) && have.add(key(a))); };
   const day = t => { const d = localDate(new Date(t)), n = now(); return d === localDate(n) ? 'today' : d === localDate(addDays(n, 1)) ? 'tomorrow' : nice(d); }, label = n => n >= 100 ? 'finished' : HOW[n] || `${n}% done`;
   // A target that has come: it is quiet when the work is there, and asks once when it is not. A target that was missed by a day is let go.

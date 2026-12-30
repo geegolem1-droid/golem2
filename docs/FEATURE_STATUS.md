@@ -65,6 +65,7 @@
 | Progress, targets and the check before work is due | Works | Needs the agents in Canvas or an access token to know what is turned in. Linking a Google Doc needs Google Docs in Plugins, and is not tried with a school account. |
 | Idea to project, with CodeBot or ChatGPT | Works, needs an AI key | Golem does not talk to ChatGPT itself. You copy the prompt and paste the answer. |
 | Research notes | Works, needs an AI key | Kept in Knowledge, shown under Productivity. |
+| Apollo looks at work that is not turned in, and opens its Google Doc | Works, the check needs an AI key | Not tried with a real school account. A school can switch off downloads of a document; then Golem says so. |
 | Grade this, beside a page in the Browser tab | Works, needs an AI key | Not tried with a real Google Doc or Canvas's own editor. A school can switch off downloads of a document; then it sees only a picture of the screen. |
 | Rubrics and GradeBot's check | Works, needs an AI key | Rubrics come from Canvas, by the agents or an access token, or are pasted. How well it judges depends on your AI. Compare it with graded work first. Not tried with a real Canvas rubric. |
 | Calendar page | Needs you | Needs a connected Google account, a secret link or Canvas. Tested with pretend calendars only. Not tried with a real Google account: whether days that were moved or removed by themselves survive a new time for the whole series. |

@@ -9,6 +9,7 @@ const KITS = [
   [ABOUT, ['look_at_golem_code']],
   [/\b(assignments?|homework|due|quiz|test|exam|canvas|class(es)?|school|teacher|essay|packet|portfolio)\b/i, ['add_assignment', 'finish_assignment', 'look_at_canvas', 'look_at_progress', 'set_progress']],
   [/\b(class notes?|my notes|notes? (from|for|in|on|about)|wrote down|took notes)\b/i, ['look_at_class_notes', 'search_knowledge']],
+  [/\b(unsubmitted|submit(ted)?|turn(ed)? in|hand(ed)? in|google docs?|my (work|docs?))\b/i, ['look_at_my_work']],
   [/\b(rubrics?|grade|graded|instructions)\b/i, ['look_at_rubric', 'look_at_progress']],
   [/\b(algebra|equations?|solve|factor|simplify|polynomials?)\b|[xyz\d)]\s*[=<>+*/^-]\s*-?\d*\s*\(?[xyz]\b|\b\d*[xyz]\)?\s*[=<>+*/^-]\s*[\d(xyz-]/i, ['check_math']],
   [/\b(events?|calendar|meetings?|appointments?|schedule|busy|free (on|at|time))\b/i, ['list_events', 'add_event', 'change_event']],

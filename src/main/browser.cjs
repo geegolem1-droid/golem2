@@ -36,7 +36,7 @@ const WORK = `(() => {
 })()`;
 // A sign-in that is under way: a field for a password or for a code that was just sent. Only whether there is one.
 const SIGNING = `[...document.querySelectorAll('input[type=password],input[autocomplete="one-time-code"]')].some(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; })`, FEW = 40, DOCUMENT = /^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,120})(?:[/?#]|$)/;
-const MOST_TEXT = 12000, THIN = 250;
+const MOST_TEXT = 12000, THIN = 250, DOC_WAIT = 40e3;
 // A long page is cut to the part around what the owner sees, because every word of it counts at the AI.
 const around = (text, at) => { if (text.length <= MOST_TEXT) return text; const from = Math.max(0, Math.min(text.length - MOST_TEXT, Math.round(text.length * at) - 2000)); return (from ? '[…] ' : '') + text.slice(from, from + MOST_TEXT) + (from + MOST_TEXT < text.length ? ' […]' : ''); };
 
@@ -325,6 +325,21 @@ class GolemBrowser {
     if (doc) try { const r = await page.session.fetch(`https://docs.google.com/document/d/${doc}/export?format=txt`, { signal: AbortSignal.timeout(15000) }); if (r.ok && /^text\/plain/.test(r.headers.get('content-type') || '')) { const text = (await r.text()).replace(/^\uFEFF/, '').trim().slice(0, 200000); if (text) return { ...base, text, how: 'document' }; } } catch { /* then a picture */ }
     if (!doc && got?.text?.length >= FEW) return { ...base, text: got.text, how: 'editor' }; const seen = await this.read(); if (!seen) return null; if (!doc && seen.text.length >= THIN) return { ...base, text: seen.text, how: 'page' };
     return { ...base, text: '', picture: seen.picture || (doc && !seen.private && !t.filled ? await this.picture() : ''), closed: !seen.picture, how: 'picture' };
+  }
+
+  // One Google Doc as plain text, with a sign-in the owner made here by hand: first the account that has it open, then `first`, then the others.
+  // The address is built from the id alone, and nothing is ever sent. null when no account may see it.
+  async document(doc, { first = '', signal } = {}) {
+    if (this.isLocked() || !/^[\w-]{20,120}$/.test(doc || '')) return null; const { list } = this.book(), has = this.tabs.find(t => DOCUMENT.exec(t.url)?.[1] === doc)?.account, end = AbortSignal.any([AbortSignal.timeout(DOC_WAIT), ...(signal ? [signal] : [])]);
+    for (const id of new Set([has, first, ...list.map(a => a.id)].filter(x => list.some(a => a.id === x)))) {
+      if (!await this.signedIn(id)) continue;
+      for (const user of ['', 'u/1/']) try { // the second sign-in of the same account, such as school next to home
+        const r = await this.ses(id).fetch(`https://docs.google.com/document/${user}d/${doc}/export?format=txt`, { signal: end }); if (!r.ok || !/^text\/plain/.test(r.headers.get('content-type') || '')) continue;
+        const cd = r.headers.get('content-disposition') || '', star = /filename\*=utf-8''([^;]+)/i.exec(cd)?.[1]; let title = ''; try { title = star ? decodeURIComponent(star) : /filename="?([^";]+)"?/.exec(cd)?.[1] || ''; } catch { /* an odd name */ }
+        const a = this.account(id); return { title: clip(title.replace(/\.txt$/i, ''), 200), text: (await r.text()).replace(/^\uFEFF/, '').trim().slice(0, 200000), account: a.email || a.name };
+      } catch { signal?.throwIfAborted(); if (end.aborted) return null; }
+    }
+    return null;
   }
 
   linkChat(id) {

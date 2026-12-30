@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.21.0
+
+New
+- Ask Apollo what is not turned in, whether it is done and how it holds up. It looks in Canvas, finds your Google Doc, opens it and lets GradeBot go through the rubric. One question is enough.
+- Google Docs open with the sign-in you made in Golem's Browser, also a school account. Connecting Google Docs in Plugins is no longer needed for that, and not for linking a document to an assignment.
+
+Changed
+- The Apollo agents open Canvas and your documents themselves instead of asking you to, and no longer guess which account something is in. When a sign-in is missing, they name that step.
+
+Good to know
+- Golem finds a document when it is linked to the assignment, open in a tab, or in a connected Google Drive, and its name fits. Otherwise paste its link in the chat.
+- GradeBot says which parts meet the rubric and which do not. It never names a grade.
+
 ## 9.20.0
 
 New

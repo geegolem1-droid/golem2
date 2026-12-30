@@ -920,7 +920,7 @@ Golem only reads. It cannot hand in work, post or message a teacher.
 
 1. Open **School** and press **Rubric** or **Progress** next to an assignment. Pick **Not started**, **Started**, **Half done**, **Almost done** or **Finished**. You can also tell Golem "I'm half done with my essay".
 2. Press **Set targets** to say how far you want to be by when. Golem suggests days, and asks you at each one unless you are already there.
-3. Do you write in Google Docs? Connect **Google Docs** in **Skills and plugins** with **Read files**, then link the document here. Golem reads how long it is, without AI. Some school accounts do not allow this.
+3. Do you write in Google Docs? Sign in to Google in Golem's **Browser**, with your school account if the document is there, then link the document here. Golem reads how long it is, without AI. Connecting **Google Docs** in **Skills and plugins** with **Read files** works too, but some schools do not allow that.
 4. **Let GradeBot check it before it is due** is off. With it on, the document goes to your AI right before the due time, and you hear which part of the rubric is missing.
 
 In the evening before and one hour before, Golem looks whether it is turned in. When it is not, you hear where it stands: not finished, which parts are not there yet, or ready to turn in. It never turns anything in.
@@ -934,6 +934,8 @@ In the evening before and one hour before, Golem looks whether it is turned in. 
 5. Fix something and press **Check again**.
 
 **While you work:** in the **Browser** tab, open your draft, press **Ask** and pick **GradeBot**. Golem guesses the assignment; pick another one if it is wrong. Press **Grade this**. It looks at what you selected, or else your whole Google Doc or the text in the editor. If Google does not let it have the document, it gets a picture of what shows, so scroll to the part you want checked. A rubric on a page becomes the rubric when you select it and press **Use what I selected as the rubric**.
+
+**Or just ask:** write to **Apollo** "What have I not turned in, and is it done?" It looks in Canvas, finds the Google Doc that is linked, open in a tab or in a connected Google Drive, opens it with your sign-in from Golem's Browser, and lets GradeBot check it. If it does not find your document, paste its link in the chat.
 
 GradeBot never names a grade and never writes the work for you. It can be wrong, and your teacher decides. Try it once on something that is already graded, to see how close it comes. In its locker you can give it a stronger AI.
 
