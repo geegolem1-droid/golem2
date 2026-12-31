@@ -23,7 +23,7 @@ Golem is a Windows app made with Electron and plain JavaScript, without a framew
   - `viewer`: files from emails and Google Drive, Office files too, open here, cut off from Golem
 - `src/renderer/shell`: the window, without internet or file access. It asks the main part through named channels.
 - `src/main/know`: what High John knows, read from the code.
-- `src/main/texts`: the helper that runs in the owner's Cloudflare account. It stays old until the owner presses Set up again, so raise its version when it changes and say in the app what is missing until then.
+- `src/main/texts`: the helper that runs in the owner's Cloudflare account. It stays old until the owner presses Set up again, so raise its version when it changes and say in the app what is missing until then. Try it in `wrangler dev` too.
 - An agent knows only what its instructions say. A new tool or connection also needs a line about how it stands now: on, off and where to switch it on, or not answering. "Could not look" and "found nothing" are two answers.
 - `src/phone`: the phone app. `helper`: the small C# program for using the computer.
 - `tests/unit`, `tests/e2e` (the whole app), `tests/windows`. `docs`: notes.

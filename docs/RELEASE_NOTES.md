@@ -1,3 +1,14 @@
+## New in 9.21
+- **Ask High John anything that is on the web, by text.** Scores, news, prices, opening hours. He opens the page with a browser in the cloud and texts you the answer, also while your PC is off.
+- **Pictures.** Text "What does a red panda look like?" and he sends the top photo. Text "Show me the NHL standings page" and he sends a screenshot.
+- **Free.** It uses the free browser minutes of your own Cloudflare account and stops before they are used up.
+
+**Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. Until then High John texts as before.
+
+Some websites do not let such a browser in. Then he answers from the search and says so.
+
+Installing by hand: run `Golem-Setup-9.21.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.20
 - **Bridge against bots.** Open **Tools, Investments, Bridge**. You sit South and play with North against East and West.
 - **They are scripts on your PC.** No AI, no cost, and it works offline. They never look at hidden cards.

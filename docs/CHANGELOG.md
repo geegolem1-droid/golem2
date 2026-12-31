@@ -2,6 +2,22 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.21.0
+
+New
+- High John looks on the web for your texts, also while the PC is off. He searches, opens the page with a browser in your own Cloudflare account, and answers from what it says right now.
+- When you ask for a picture, or when seeing it helps, he texts you the top photo or a screenshot of the page. Each picture is looked at first: does it show the right thing, and is it fine for all ages?
+- While Golem is open and your texts do things in Golem, they use the same browser.
+- A switch for it in Systems, Texting and calls: Look on the web. It is on. The conversation there says when a picture went along.
+
+Good to know
+- It costs nothing. He stops at 40 looks and about nine browser minutes a day, before Cloudflare's free ten minutes are used up.
+- Search words go to Tavily, or to Wikipedia when Tavily does not answer. If Golem has your Tavily key, the helper uses it too.
+- Some websites do not let browsers like this in. Then he answers from the search and says so.
+- After he read a web page, he opens only pages from a search or websites that you named, and hands nothing to Golem or your memory in the same answer.
+
+Needs "Set up again" in Systems, Texting and calls, because this runs in your Cloudflare account.
+
 ## 9.20.0
 
 New
