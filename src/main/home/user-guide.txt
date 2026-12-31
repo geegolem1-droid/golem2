@@ -192,6 +192,8 @@ Two kinds of page wait without sound instead of closing: one that says it has un
 | Ctrl + Tab | Next tab |
 | Ctrl + R | Reload |
 
+**X.com tab:** switch it on in **Systems, Browser**, and **X** shows below Browser in the menu. You sign in on X's own page and stay signed in until you press **Sign out** next to the switch. Google may refuse its sign-in there, so use your X user name or email and password. There is no address field and no history: Golem keeps no list of what you open, and no AI reads it. While Golem runs, the tab remembers where you were. It hides nothing from X, your internet provider, or a school or family that manages the PC or its Wi-Fi. Switched off, the tab leaves the menu and closes, and your sign-in waits for the next time.
+
 **Choose the account to sign in with:** open **Systems, Browser**, or press the round button with a letter next to the address field.
 
 1. Press **Add**, type the email address, and sign in on Google's page. Golem never sees your password.

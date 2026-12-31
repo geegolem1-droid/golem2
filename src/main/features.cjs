@@ -11,6 +11,7 @@ function install({ core, ipc, ui, app, getWindow }) {
   require('./copilot/install.cjs').install(env); require('./messages/install.cjs').install(env);
   require('./made/install.cjs').install(env); // it looks into the parts above
   require('./texts/far-tools.cjs').listen(core); // needs the Group Chat, the crew and research
+  require('./xtab/install.cjs').install(env);
   require('./know/install.cjs').install(env); // last, because it knows everything above
 }
 module.exports = { install };

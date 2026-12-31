@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), tls = require('node:
 const { createCore } = require('./core/core.cjs'), { Ipc } = require('./core/ipc.cjs'), { register } = require('./channels.cjs');
 const { handler, PRIVILEGES } = require('./protocol.cjs'), { importOld, removeOld, finishRemoval } = require('./import-old.cjs');
 const { guard: guardFrozen, holdWeb } = require('./core/frozen.cjs'), { redact } = require('./core/redact.cjs'), { watchFrames } = require('./creations/frames.cjs');
-const { GolemBrowser } = require('./browser.cjs');
+const { GolemBrowser } = require('./browser.cjs'), { XTab } = require('./xtab/xtab.cjs');
 const HOME = 'golem://app/shell/index.html', ICON = path.join(__dirname, '..', 'renderer', 'assets', 'icon.png');
 protocol.registerSchemesAsPrivileged(PRIVILEGES);
 app.setName('golem-desktop'); // same data folder as 2.2
@@ -20,11 +20,12 @@ function protector() {
   return { available: () => safeStorage.isEncryptionAvailable() && !weak, label: process.platform === 'win32' ? 'windows-dpapi' : 'os-keychain', wrap: t => safeStorage.encryptString(t), unwrap: b => safeStorage.decryptString(b) };
 }
 const send = (type, data) => { if (win && !win.isDestroyed() && !core?.sentry.locked) win.webContents.send('golem:event', type, data); };
-const signal = type => { if (type === 'locked') core?.browser?.hide(); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
+const webs = () => [core?.browser, core?.x].filter(Boolean); // the places in the window where a web page is drawn
+const signal = type => { if (type === 'locked') webs().forEach(w => w.hide()); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
 // Frozen: the window stays and can be read, but only the PIN makes it do things again. Work that runs already goes on; a call and the microphone end.
 function freezeNow() { const s = core.sentry.describe(); if (!s.set || s.frozen) { show(); send('browser-key', 'freeze'); return; } freeze(); }
-function freeze() { core.sentry.freeze(); core.browser?.leaveFull(); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
+function freeze() { core.sentry.freeze(); webs().forEach(w => w.leaveFull()); send('sentry', core.sentry.describe()); try { core.talk?.end('Golem is frozen.'); core.voice?.stop(); } catch (e) { core.audit.add({ action: 'The microphone did not stop when Golem was frozen', outcome: 'failed', detail: redact(e.message) }); } }
 function lockNow() { if (core.sentry.describe().set) core.lockNow(); else { show(); send('browser-key', 'lock'); } }
 function show(view) { if (!win) createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); if (core?.sentry.locked) signal('locked'); if (view) send('open', view); else if (closed) send('opened'); closed = false; } // whoever opens a locked Golem gets the lock screen, also if the window missed it before
 let touched = 0;
@@ -64,13 +65,13 @@ function createWindow() {
   guard(win.webContents); frames = watchFrames(win.webContents, { fromId: webFrameMain.fromId, metrics: () => app.getAppMetrics(), kill: pid => process.kill(pid), again: urls => send('made-again', urls) });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   win.on('close', e => {
-    core.browser?.leaveFull(); // first, so that the window is remembered the way it was before the video
+    webs().forEach(w => w.leaveFull()); // first, so that the window is remembered the way it was before the video
     if (!win.isMinimized()) core.store.set('window', { ...win.getNormalBounds(), maximized: win.isMaximized() });
     if (!quitting && core.prefs.get().keepInTray && tray) { e.preventDefault(); win.hide(); closed = true; }
   });
-  win.on('focus', () => core.mind?.breakpoint('You opened Golem')); win.on('closed', () => { win = null; core?.browser?.dispose(); core?.desks?.closeAll(); core?.canvasWeb?.stop('Golem closed.'); core?.canvasWeb?.closeAll(); });
+  win.on('focus', () => core.mind?.breakpoint('You opened Golem')); win.on('closed', () => { win = null; webs().forEach(w => w.dispose()); core?.desks?.closeAll(); core?.canvasWeb?.stop('Golem closed.'); core?.canvasWeb?.closeAll(); });
   // When Golem's own page loads again, for example after the lock, the browser waits until its page is back.
-  win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { core.browser?.hide(); core.endVoiceCall?.(); } });
+  win.webContents.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { webs().forEach(w => w.hide()); core.endVoiceCall?.(); } });
   win.webContents.once('did-finish-load', () => { core.opened = true; });
   win.webContents.on('render-process-gone', (_e, d) => { core.audit.add({ action: 'The window stopped working and was reopened', outcome: 'failed', detail: d.reason }); if (!quitting && d.reason !== 'clean-exit') setTimeout(() => win?.reload(), 500); });
   win.loadURL(HOME);
@@ -159,6 +160,7 @@ async function start() {
   const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); ipc.saving = fn => core.store.saving(fn); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
+  core.x = new XTab({ ...(pretendWeb ? { home: pretendWeb + 'home' } : {}), WebContentsView, session, getWindow: () => win, send, isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen });
   core.windows = { BrowserWindow, session }; core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
   require('./anansi/install.cjs').install({ core, ui, app, shell });
   try {
@@ -191,7 +193,7 @@ else {
   app.on('web-contents-created', (_e, c) => { setImmediate(() => { try { if (!c.isDestroyed() && c.session !== session.defaultSession) holdWeb(c, () => !!core?.sentry.frozen); } catch { /* gone already */ } }); });
   app.on('second-instance', () => core && show());
   app.on('before-quit', () => { quitting = true; frames?.stopAll(); });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); core?.browser?.dispose?.(); core?.desks?.closeAll(); core?.canvasWeb?.stop(); core?.canvasWeb?.closeAll(); core?.anansi?.end?.(); core?.copilot?.end(); core?.store.flush(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); core?.talk?.end(''); core?.computer?.dispose?.(); core?.phone?.tidy(); webs().forEach(w => w.dispose()); core?.desks?.closeAll(); core?.canvasWeb?.stop(); core?.canvasWeb?.closeAll(); core?.anansi?.end?.(); core?.copilot?.end(); core?.store.flush(); });
   app.on('window-all-closed', () => { if (!core?.prefs.get().keepInTray || quitting) app.quit(); });
   process.on('uncaughtException', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e.stack || e.message) }); } catch { /* nothing left to do */ } });
   process.on('unhandledRejection', e => { try { core?.audit.add({ action: 'Unexpected problem', outcome: 'failed', detail: redact(e?.stack || String(e)) }); } catch { /* nothing left to do */ } });

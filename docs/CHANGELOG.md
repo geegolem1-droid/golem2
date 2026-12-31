@@ -2,6 +2,19 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.22.0
+
+New
+- X.com tab: X on a page of its own, below Browser in the menu. It is off and out of sight until you switch it on in Systems, Browser.
+- You sign in on X's own page and stay signed in. Sign out is next to the switch.
+- No address field, tabs or history. Golem saves no list of what you open there, keeps it out of the session history and the activity log, and no AI reads it.
+- A link to another website opens on top and is forgotten when Golem closes. Back returns to X.
+
+Good to know
+- On leaving the tab its page closes. While Golem runs, coming back shows where you were.
+- It hides nothing from X, the internet provider, or a school or family that manages the PC or its Wi-Fi.
+- Google may refuse its sign-in inside another app. Use your X user name or email and password there.
+
 ## 9.21.0
 
 New

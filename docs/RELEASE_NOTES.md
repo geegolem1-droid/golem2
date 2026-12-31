@@ -1,3 +1,12 @@
+## New in 9.22
+- **An X.com tab, hidden until you want it.** Open **Systems, Browser** and switch on **X.com tab**. X then shows in the menu on the left. Switch it off and it is gone from the menu and closes.
+- **You sign in yourself, on X's own page.** You stay signed in until you press **Sign out** next to the switch. Use your X user name or email and password, because Google may refuse its sign-in inside another app.
+- **No history.** There is no address field, and Golem keeps no list of what you open there. No AI reads it.
+
+It does not hide anything from X itself, your internet provider, or a school or family that manages your PC or its Wi-Fi.
+
+Installing by hand: run `Golem-Setup-9.22.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.21
 - **Ask High John anything that is on the web, by text.** Scores, news, prices, opening hours. He opens the page with a browser in the cloud and texts you the answer, also while your PC is off.
 - **Pictures.** Text "What does a red panda look like?" and he sends the top photo. Text "Show me the NHL standings page" and he sends a screenshot.
