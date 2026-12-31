@@ -4,7 +4,7 @@
 const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs'), { TabGroups } = require('./tab-groups.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
-const CODE_WAIT = 10 * 60e3, STUCK = 3000, TOLD = 4000; // how long a sign-in may wait for its code, how long a page may take to close, and how long the words about full screen stay
+const BLANK = 'about:blank', CODE_WAIT = 10 * 60e3, STUCK = 3000, TOLD = 4000; // how long a sign-in may wait for its code, how long a page may take to close, and how long the words about full screen stay
 const safeURL = value => {
   let url;
   try { url = new URL(String(value || '').trim()); } catch { throw new Error('Enter a complete website address.'); }
@@ -153,28 +153,39 @@ class GolemBrowser {
   opening() { const list = this.own?.get(this.book().current).start || []; if (!list.length) { this.addTab(); return; } for (const [i, u] of list.entries()) this.addTab(u, { behind: i > 0 }); }
 
   // ---- tabs ----
-  addTab(value, { account = this.book().current, behind = false, group = '' } = {}) {
+  // `made`: the page a website opened itself, from Chromium. `by`: the tab it came from.
+  addTab(value, { account = this.book().current, behind = false, group = '', by = '', made = null } = {}) {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
-    const url = safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
-    this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group });
+    // A page that a website opened starts as an empty one, and the website may write into it until the real page is there. So it goes by no other
+    // address before that: else any website could show a sign-in of its own under Google's name.
+    const url = made ? BLANK : safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
+    this.tabs.push({ id, url, title: hostOf(url) || 'New tab', icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group, by });
     if (!behind || !this.active) this.active = id;
-    this.wake(this.tabs.at(-1)); this.layout(); this.emit();
+    this.wake(this.tabs.at(-1), made); this.layout(); this.emit();
     return id;
   }
   // Opens the page of a tab. A tab that was only remembered gets back the pages it had been on, where each was scrolled to, and what was typed.
-  wake(tab) {
+  wake(tab, made = null) {
     if (tab.view || !this.sessionRow) return;
-    const { account, kept } = tab, view = new this.WebContentsView({ webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true, disableHtmlFullscreenWindowResize: true, ...(this.own?.get(account).font ? { defaultFontSize: this.own.get(account).font } : {}) } }), page = view.webContents;
+    const { account, kept } = tab, view = new this.WebContentsView({ ...(made ? { webContents: made } : {}), webPreferences: { session: this.ses(account), contextIsolation: true, nodeIntegration: false, sandbox: true, disableHtmlFullscreenWindowResize: true, ...(this.own?.get(account).font ? { defaultFontSize: this.own.get(account).font } : {}) } }), page = view.webContents;
     Object.assign(tab, { view, kept: null, leaving: false, loading: true, error: '' });
     view.setBackgroundColor?.('#ffffff'); view.setBorderRadius?.(10);
     page.setWindowOpenHandler(({ url: target, disposition }) => {
-      try { this.addTab(target, { account, behind: disposition === 'background-tab', group: tab.group }); } catch { /* The blocked target is not opened. */ }
-      return { action: 'deny' };
+      if (this.isFrozen() || !this.sessionRow) return { action: 'deny' }; // Golem is frozen, or the owner has left the Browser and this page only waits
+      const own = !target || target === BLANK; // a page often opens an empty one first and sends it to the sign-in after that
+      try {
+        if (!own) safeURL(target); if (this.tabs.length >= MOST_TABS) return { action: 'deny' };
+        if (disposition === 'background-tab') { if (!own) this.addTab(target, { account, behind: true, group: tab.group }); return { action: 'deny' }; }
+      } catch { return { action: 'deny' }; /* The blocked target is not opened. */ }
+      // The new page keeps its tie to the page that opened it. "Continue with Google" and the like need it to tell the website who signed in.
+      // It gets the same settings as its opener: the same account, sandboxed, and no bridge to Golem.
+      return { action: 'allow', outlivesOpener: true, createWindow: options => { const id = this.addTab(target, { account, group: tab.group, by: tab.id, made: options.webContents }); return this.tab(id).view.webContents; } };
     });
-    page.on('will-navigate', (event, target) => { try { safeURL(target); } catch { event.preventDefault(); } });
+    page.on('will-navigate', (event, target) => { try { if (target !== BLANK) safeURL(target); } catch { event.preventDefault(); } });
     const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
-    page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
+    // What stopped before it was there leaves the page that was there, so the tab goes back to that address.
+    page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => { const at = tab.error ? '' : page.getURL?.() ?? ''; change({ loading: false, ...(tab.error || at === tab.url || page.getURL === undefined ? {} : { url: at || BLANK, title: clip(page.getTitle?.() || hostOf(at) || 'New tab', 100) }) }); });
     page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; tab.filled = false; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
     const arrived = target => { this.onpage?.({ url: target, account, refused: refusedPage(target) }); change({ url: target, refused: refusedPage(target), ...(hostOf(target) === hostOf(tab.url) ? {} : { icon: '' }) }); };
     page.on('did-navigate', (_event, target) => { arrived(target); const zoom = this.own?.get(account).zoom[hostOf(target)]; if (zoom) page.setZoomFactor(zoom); }); page.on('did-navigate-in-page', (_event, target, main) => { if (main) arrived(target); });
@@ -187,7 +198,7 @@ class GolemBrowser {
     page.once('destroyed', () => this.gone(tab, view));
     page.on('before-input-event', (event, input) => { if (this.key(input)) event.preventDefault(); });
     this.getWindow()?.contentView.addChildView(view);
-    (kept ? page.navigationHistory.restore(kept) : page.loadURL(tab.url)).catch(() => {});
+    if (!made) (kept ? page.navigationHistory.restore(kept) : page.loadURL(tab.url)).catch(() => {});
   }
   // The little picture of a website, fetched the way the page itself would and handed over as data, because Golem's own page has no internet.
   async icon(tab, url) {
@@ -205,7 +216,7 @@ class GolemBrowser {
   }
   navigate(url, id = this.active) {
     const row = this.tab(id), target = safeURL(url);
-    Object.assign(row, { url: target, error: '', refused: false });
+    Object.assign(row, { ...(row.by && row.view ? {} : { url: target }), error: '', refused: false }); // the website behind a pop-up can still write into it, so its address waits for the page
     if (!row.view) { row.kept = null; this.wake(row); return this.select(row.id); }
     row.view.webContents.loadURL(target).catch(() => {});
     this.layout(); if (this.shown) row.view.webContents.focus();
@@ -223,7 +234,7 @@ class GolemBrowser {
   // A page ended. One that closed itself, as a sign-in in a tab of its own does, takes its tab along. One that Golem closed on leaving is only
   // remembered, and when the owner is back already, the tab in front opens again.
   gone(row, view) {
-    if (row.view !== view) return; if (this.sessionRow && !row.leaving) { this.closeTab(row.id); return; } this.shut(row); row.loading = false;
+    if (row.view !== view) return; if (this.sessionRow && !row.leaving) { const back = this.active === row.id && this.tabs.find(t => t.id === row.by); this.closeTab(row.id); if (back) this.select(back.id); return; } this.shut(row); row.loading = false;
     if (this.sessionRow && this.tabs.includes(row)) this.select(this.active);
   }
   closeTab(id = this.active) {
@@ -373,7 +384,8 @@ class GolemBrowser {
   }
   async letGo(t, view) {
     const page = view.webContents, turn = t.turn = (t.turn || 0) + 1, back = () => this.sessionRow || t.view !== view || t.turn !== turn, close = () => { if (!back()) this.shut(t); };
-    const code = hostOf(t.url) === hostOf(SIGN_IN) || await Promise.race([page.executeJavaScriptInIsolatedWorld(WORLD, [{ code: SIGNING }]).catch(() => false), new Promise(r => { setTimeout(r, 1000, false).unref?.(); })]);
+    const signing = async x => hostOf(x.url) === hostOf(SIGN_IN) || await Promise.race([x.view.webContents.executeJavaScriptInIsolatedWorld(WORLD, [{ code: SIGNING }]).catch(() => false), new Promise(r => { setTimeout(r, 1000, false).unref?.(); })]);
+    const code = (await Promise.all([t, ...this.tabs.filter(x => x.by === t.id && x.view)].map(signing))).some(Boolean); // the page that waits for a sign-in in another tab stays with it
     if (back()) return; if (code) { setTimeout(close, CODE_WAIT).unref?.(); return; }
     t.stays = false; t.leaving = true; page.close({ waitForBeforeUnload: true }); setTimeout(() => { if (!t.stays) close(); }, STUCK).unref?.();
   }
