@@ -2,6 +2,7 @@
 - **Ask Apollo once.** "What have I not turned in, and is it done?" Apollo looks in Canvas, opens your Google Doc and has GradeBot check it against the rubric.
 - **Your school account counts.** Golem opens the document with the sign-in you made in its Browser. Not signed in there yet? Open **Browser** and sign in to Google with your school account once.
 - **Link a document once.** Open **School**, press **Progress** next to an assignment and paste the link, or paste it in the chat.
+- **"Continue with Google" works.** On sites that open a small sign-in window, such as TradingView, the sign-in now opens in a tab and reports back to the site.
 
 GradeBot tells you what meets the rubric and what does not. It never names a grade.
 

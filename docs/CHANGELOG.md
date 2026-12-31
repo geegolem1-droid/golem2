@@ -15,6 +15,9 @@ Good to know
 - Golem finds a document when it is linked to the assignment, open in a tab, or in a connected Google Drive, and its name fits. Otherwise paste its link in the chat.
 - GradeBot says which parts meet the rubric and which do not. It never names a grade.
 
+Fixed
+- A sign-in that opens in a small window, such as "Continue with Google", now reports back to the website that opened it. Before, nothing happened.
+
 ## 9.20.0
 
 New
