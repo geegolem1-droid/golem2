@@ -61,6 +61,7 @@ const CHANNELS = new Set([
   'upgrade:remove-old',
   'voice:info', 'voice:mic', 'voice:start', 'voice:stop', 'voice:transcribe',
   'windows:open',
+  'x:back', 'x:bounds', 'x:forget', 'x:home', 'x:leave', 'x:open', 'x:picture', 'x:reload', 'x:signed', 'x:stop',
   'requests:approve', 'requests:back', 'requests:cancel', 'requests:drop', 'requests:get', 'requests:lesson-add', 'requests:lesson-remove', 'requests:look', 'requests:mail', 'requests:resend', 'requests:retry', 'requests:send-back', 'requests:setup', 'requests:start', 'requests:versions',
   'texts:state', 'texts:setup', 'texts:remove', 'texts:share', 'texts:sync', 'texts:test', 'texts:clear', 'texts:call', 'texts:forget', 'texts:unremind', 'texts:doing', 'texts:doing-kind', 'texts:doing-most', 'texts:doing-stop', 'texts:doing-clear', 'texts:voice', 'texts:sample', 'calls:list', 'calls:get', 'calls:remove', 'calls:clear', 'calls:begin', 'calls:chat', 'calls:end',
   'pulse:get', 'john:call', 'john:sound', 'john:mute', 'john:hang', 'john:done', 'john:map', 'john:mine',

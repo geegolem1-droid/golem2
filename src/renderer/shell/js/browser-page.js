@@ -9,6 +9,8 @@ import { loader } from './loaders.js';
 import { checkList, caution } from './work.js';
 import { research } from './research-with.js';
 import { keyMenu, marksBar } from './logins.js';
+import { webSpace } from './web-space.js';
+import { xSettings } from './x-tab.js';
 
 const HELPERS = ['assignment-bot', 'calendar-bot', 'gradebot', 'rubric-chaser', 'progress-report-bot'];
 const duration = ms => { const s = Math.floor(Math.max(0, ms) / 1000), hours = Math.floor(s / 3600), mins = Math.floor(s % 3600 / 60); return hours ? `${hours}h ${mins}m` : mins ? `${mins}m ${s % 60}s` : `${s}s`; };
@@ -29,10 +31,10 @@ function browserPage(root, part) { return part === 'history' ? historyPage(root)
 
 function tabsPage(root) {
   const sc = scope(), app = $('#app'), hidMenu = !app.classList.contains('side-off'), made = new Map();
-  let now = { tabs: [], active: '', accounts: [], account: '' }, gone = false, covered = false, turn = 0, last = '';
+  let now = { tabs: [], active: '', accounts: [], account: '' }, gone = false, last = '';
   const strip = h('div.bx-tabs', { role: 'tablist', 'aria-label': 'Browser tabs' }), plus = iconBtn('plus', 'New tab (Ctrl+T)', () => newTab()), area = h('div.bx-area'), note = h('div.bx-note', { hidden: true }), side = h('aside.bx-side', { 'aria-label': 'Side chat', hidden: !beside });
   const back = iconBtn('back', 'Back in this tab', run(() => call('browser:back'))), ahead = iconBtn('forward', 'Forward in this tab', run(() => call('browser:forward'))), again = iconBtn('retry', 'Reload (Ctrl+R)', run(() => call(active()?.loading ? 'browser:stop' : 'browser:reload')));
-  const lock = h('span.bx-lock'), address = h('input.bx-address', { type: 'text', spellcheck: false, autocomplete: 'off', 'aria-label': 'Website address', placeholder: 'Search or type an address', onfocus: () => { address.value = active()?.url || address.value; address.select(); }, onblur: () => showAddress(), onkeydown: e => { if (e.key === 'Escape') { address.value = active()?.url || ''; address.blur(); } } });
+  const space = webSpace(area, sc, 'browser'), lock = h('span.bx-lock'), address = h('input.bx-address', { type: 'text', spellcheck: false, autocomplete: 'off', 'aria-label': 'Website address', placeholder: 'Search or type an address', onfocus: () => { address.value = active()?.url || address.value; address.select(); }, onblur: () => showAddress(), onkeydown: e => { if (e.key === 'Escape') { address.value = active()?.url || ''; address.blur(); } } });
   const who = h('button.bx-who', { 'aria-label': 'Account', onclick: () => accountMenu() }), ask = h('button.bx-apollo', { 'aria-pressed': String(beside), title: 'Ask an agent about this page', onclick: () => { beside = !beside; side.hidden = !beside; ask.setAttribute('aria-pressed', String(beside)); if (beside) $('textarea', side)?.focus(); } }, icon('chats', 17), 'Ask');
   // The lock left of the tabs: closed, Golem locks by itself as usual. Open, it does not while this page is the one that is open.
   const stay = h('button.bx-stay', { 'aria-label': 'Keep Golem unlocked in the browser', 'aria-pressed': 'false', onclick: run(async () => {
@@ -76,25 +78,12 @@ function tabsPage(root) {
     star.classList.toggle('on', !!now.star); star.title = now.star ? 'Take this bookmark off' : 'Keep this page as a bookmark'; star.setAttribute('aria-pressed', String(!!now.star)); keyBtn.classList.toggle('on', now.fits > 0); keyBtn.title = now.fits ? 'A password fits this page' : 'Passwords and autofill'; void marks.take(now);
     note.hidden = !t?.refused; if (t?.refused && !note.childNodes.length) fill(note, icon('warning', 16), h('span.grow', 'Google does not allow this sign-in inside another app. It works in your usual browser.'), h('button.btn.sm', { onclick: run(() => call('browser:outside')) }, 'Open it there'));
     if (area.dataset.error !== (t?.error || '')) { area.dataset.error = t?.error || ''; fill(area, t?.error ? h('div.bx-error', icon('warning', 28), h('h2', t.error), h('p.muted', pretty(t.url)), h('button.btn', { onclick: run(() => call('browser:reload')) }, 'Try again')) : []); }
-    place();
+    space.place();
   }
   const take = s => { if (gone || !s) return; now = s; draw(); };
 
   const accountMenu = () => menu(who, [...now.accounts.map(a => ({ label: a.name, icon: 'user', on: a.id === now.account, run: run(async () => { if (a.id === now.account) return; const { list } = await call('browser:account-use', { id: a.id }), signed = list.find(x => x.id === a.id)?.signedIn; if (signed || !a.email) await newTab({ quiet: true }); else take(await call('browser:account-sign-in', { id: a.id })); toast('New tabs now use ' + a.name + '.'); }) })), '-', { label: 'Add an account', icon: 'plus', run: addAccount }, { label: 'Manage accounts', icon: 'settings', run: () => nav.go('settings/browser') }]);
 
-  // ---- where the web page goes ----
-  // Anything of Golem that lies over the page. Messages are moved to the top bar instead (see browser.css).
-  const over = () => [...document.body.children].some(el => { if (el.matches('dialog[open]')) return true; if (el.matches('#sky, #frost, #app, #toasts, #voice, .lenses, script, [hidden]')) return false; const a = el.getBoundingClientRect(), b = area.getBoundingClientRect(); return a.width > 0 && a.height > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; });
-  const place = () => {
-    if (gone) return; const r = area.getBoundingClientRect(), p = $('#panel'), right = !p.hidden && getComputedStyle(p).position === 'fixed' ? Math.max(r.left, Math.min(r.right, p.getBoundingClientRect().left - 6)) : r.right;
-    call('browser:bounds', { x: Math.max(0, r.left), y: Math.max(0, r.top), width: Math.max(0, right - r.left), height: Math.max(0, r.height), visible: !covered }).catch(() => {});
-  };
-  const cover = async () => {
-    const is = over(), me = ++turn; if (is === covered) return;
-    if (is) { const pic = await Promise.race([call('browser:picture').catch(() => ''), new Promise(r => setTimeout(r, 300, ''))]); if (gone || me !== turn) return; area.style.backgroundImage = pic ? `url("${pic}")` : ''; }
-    covered = is; place(); if (!is) setTimeout(() => { if (!covered) area.style.backgroundImage = ''; }, 200);
-  };
-  const seen = new MutationObserver(() => { void cover(); }), sized = new ResizeObserver(place); seen.observe(document.body, { childList: true }); sized.observe(area); addEventListener('resize', place); sc.on('panel', place);
   const keys = e => {
     if ($('dialog[open]')) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; let hit = true;
     if (c && !e.shiftKey && !e.altKey && k === 't') void newTab(); else if (c && !e.shiftKey && !e.altKey && k === 'w') run(async () => take(await call('browser:tab-close', {})))(); else if (e.altKey && !c && k === 'd') address.focus();
@@ -103,10 +92,10 @@ function tabsPage(root) {
   addEventListener('keydown', keys, true); sc.on('browser-state', take); sc.on('browser-key', what => { if (what === 'new') void newTab(); else if (what === 'address') address.focus(); });
 
   call('browser:here', { here: true }).catch(() => {}); document.body.classList.add('browsing'); if (hidMenu) app.classList.add('side-off');
-  void run(async () => { take(await call('browser:open', {})); void cover(); })();
+  void run(async () => { take(await call('browser:open', {})); void space.cover(); })();
   return () => {
-    gone = true; groups.done(); call('browser:here', { here: false }).catch(() => {}); seen.disconnect(); sized.disconnect(); removeEventListener('resize', place); removeEventListener('keydown', keys, true); sc.end(); document.body.classList.remove('browsing');
-    if (hidMenu && innerWidth > 820) app.classList.remove('side-off'); call('browser:bounds', { x: 0, y: 0, width: 0, height: 0, visible: false }).catch(() => {});
+    gone = true; groups.done(); call('browser:here', { here: false }).catch(() => {}); space.end(); removeEventListener('keydown', keys, true); sc.end(); document.body.classList.remove('browsing');
+    if (hidMenu && innerWidth > 820) app.classList.remove('side-off');
   };
 }
 
@@ -184,6 +173,7 @@ function settings(root, sc) {
   const by = h('span'), byDraw = run(async () => { const s = await call('browser:state'); fill(by, toggle(s.byAccount, run(on => call('browser:group', { do: 'by', on })), 'Group tabs by account')); }); void byDraw();
   root.append(h('section.group', h('h2', 'Account to sign in with'), h('p.muted', 'Pick the account that new tabs use. Each one has its own sign-ins, so you can stay signed in to several. Tabs that are open keep the account they started with.'), list, row('Add an account', 'For example your school account next to your own', h('button.btn', { onclick: () => addAccount() }, icon('plus', 16), 'Add'))),
     h('section.group', h('h2', 'Tab groups'), row('Group tabs by account', 'The tabs of one account stand together, under its name. New tabs join by themselves. This needs no AI, and groups you made come back when you switch it off.', by), h('p.muted.small', 'For groups by subject, press Ask in the Browser and say "Organize my tabs", or right-click a tab.')),
+    xSettings(),
     h('section.group', h('h2', 'More'), row('Session history', 'When you used the browser, and its chats', h('button.btn.sm', { onclick: () => nav.go('browser/history') }, 'Open')), h('p.muted.small', 'Google may refuse to sign you in inside another app. Golem then offers to open the page in your usual browser.')));
   void draw(); let soon = 0; sc.on('browser-state', () => { clearTimeout(soon); soon = setTimeout(draw, 400); }); sc.add(() => clearTimeout(soon));
 }
