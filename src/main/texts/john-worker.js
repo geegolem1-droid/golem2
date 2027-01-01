@@ -5,7 +5,7 @@
 // What stands on the web it looks up itself, with a browser in the cloud (web-worker.js), and it can text a picture of it.
 // While Golem is open and the owner let their texts do things, no AI answers here: each text goes word for word to Golem, which works on it and brings back what to say.
 import { DurableObject } from 'cloudflare:workers';
-const VERSION = 14, MAX = 200_000, MEMO = 600_000, KEEP = 400, DAYS = 30 * 864e5, TALK = 24, MOST = 200, LONG = 1500, OLD = 300;
+const VERSION = 15, MAX = 200_000, MEMO = 600_000, KEEP = 400, DAYS = 30 * 864e5, TALK = 24, MOST = 200, LONG = 1500, OLD = 300;
 // Questions for Golem on the PC. AWAKE: how long after its last visit Golem counts as open. COME, WORK: how long it may take to come for one and to answer. STAY: how long one waits for Golem to be back.
 const AWAKE = 150e3, COME = 100e3, WORK = 6 * 60e3, STAY = 12 * 36e5, OPEN_ASKS = 5, MOMENT = 'Give me a moment.', AWAY = 'I can\'t reach Golem on your computer right now. If it\'s open again in the next 12 hours, I\'ll look then and text you the answer.', LATER_MAIL = 'I can\'t reach Golem on your computer right now. If it\'s open again in the next 12 hours, I\'ll email it to you then and text you that it went out.', SLOW = 'That took too long in Golem, so I stopped. Ask me again, or open Golem and ask there.';
 // Texts that Golem itself works on. FETCH: how long it may take to come for one. LOST: how long it may stay silent while it works on one.
@@ -62,7 +62,7 @@ export default {
     const raw = await req.text(); if (raw.length > MAX || !await signed(req, raw, env.HOOK)) return say({ e: 'no' }, 403); let m; try { m = JSON.parse(raw); } catch { return say({ e: 'no' }, 400); }
     // Anybody can write to the number. Only the owner's own phone, alone and not in a group, gets an answer. Everybody else hears nothing.
     if (m.is_outbound || m.group_id || (m.from_number || m.number) !== env.OWNER || ![m.sendblue_number, m.to_number].includes(env.LINE) || !m.message_handle) { if (!m.is_outbound) await john().other(String(m.from_number || m.number || '').includes('@')); return say({ ok: 0 }); }
-    await john().text({ id: String(m.message_handle).slice(0, 200), text: String(m.content || '').slice(0, 6000), media: !!m.media_url, app: m.service === 'iMessage', sent: Date.parse(m.date_sent) || 0 }); return say({ ok: 1 });
+    await john().text({ id: String(m.message_handle).slice(0, 200), text: String(m.content || '').slice(0, 6000), media: !!m.media_url, file: /^https:\/\/\S{1,1990}$/.test(m.media_url || '') ? m.media_url : '', app: m.service === 'iMessage', sent: Date.parse(m.date_sent) || 0 }); return say({ ok: 1 });
   }
 };
 export class John extends DurableObject {
@@ -128,7 +128,7 @@ export class John extends DurableObject {
   async idea(a) { const cut = (v, n) => String(v || '').trim().slice(0, n), title = cut(a.title, 120), text = cut(a.text, 6000); if (!title || text.length < 10) return 'That did not work. Give a title and what to keep.'; const saved = await this.db.get('saved') || []; await this.db.put('saved', [...saved, { id: crypto.randomUUID(), t: Date.now(), title, date: '', time: '', idea: true, topic: cut(a.topic, 80) || title.slice(0, 80), text }].slice(-50)); return 'Kept. Golem offers it to them as a research note the next time it is open. It is not saved there yet.'; }
   // First written down, then answered by the alarm, so Sendblue is not kept waiting and nothing is lost when something breaks in between.
   async text(m) {
-    const seen = await this.db.get('seen') || []; if (seen.includes(m.id)) return; const st = await this.db.get('state'), now = Date.now(), whole = !!st?.do && await this.near() && (await this.db.get('orders') || []).length < ORDERS; await this.db.put({ seen: [...seen, m.id].slice(-300), ...(whole ? {} : { todo: true }), app: m.app }); await this.log({ who: 'owner', ...(m.app ? { app: true } : {}), text: m.text || (m.media ? '[A picture or a file]' : '[Nothing readable]') });
+    const seen = await this.db.get('seen') || []; if (seen.includes(m.id)) return; const st = await this.db.get('state'), now = Date.now(), whole = !!st?.do && await this.near() && (await this.db.get('orders') || []).length < ORDERS; await this.db.put({ seen: [...seen, m.id].slice(-300), ...(whole ? {} : { todo: true }), app: m.app }); await this.log({ who: 'owner', ...(m.app ? { app: true } : {}), text: m.text || (m.media ? '[A picture or a file]' : '[Nothing readable]'), ...(m.file ? { media: m.file } : {}) });
     if (!whole) return this.db.setAlarm(Date.now() + 300); await this.orders(list => [...list, { id: m.id, text: m.text, t: now, sent: m.sent || now, app: m.app, media: m.media, state: 'new', due: now + FETCH }]); this.ring(); if (m.app) this.blue('send-typing-indicator', {}).catch(() => {}); return this.later();
   }
   async alarm() {
@@ -141,7 +141,7 @@ export class John extends DurableObject {
     }
     if (!out) return this.later();
     const base = await this.db.get('base'), pic = base && out.pic && await this.web.picture(out.pic.id) ? out.pic : null;
-    try { await this.blue('send-message', { content: out.text, ...(pic ? { media_url: `${base}/shot/${pic.id}.jpg` } : {}) }); await this.db.delete('out'); await this.log({ who: 'john', text: out.text.replace(/\/live#\S+/, '/live'), ...(pic ? { pic: pic.about || 'a picture' } : {}) }); }
+    try { await this.blue('send-message', { content: out.text, ...(pic ? { media_url: `${base}/shot/${pic.id}.jpg` } : {}) }); await this.db.delete('out'); if (pic) await this.web.mark([pic.id], 'sent'); await this.log({ who: 'john', text: out.text.replace(/\/live#\S+/, '/live'), ...(pic ? { pic: pic.about || 'a picture', shot: pic.id } : {}) }); }
     // A picture that Sendblue does not take never keeps the words back.
     catch (e) { if (pic && e.answered && !e.again) { await this.db.put({ bad: 'The picture could not be texted. ' + String(e.message).slice(0, 160), out: { ...out, pic: null, text: out.text + '\n(The picture could not be sent.)' } }); await this.db.setAlarm(Date.now()); return; } if (!e.again || out.tries >= 3) { await this.db.delete('out'); await this.db.put('bad', String(e.message).slice(0, 200)); await this.log({ who: 'john', text: out.text, failed: String(e.message).slice(0, 200) }); } else { await this.db.put('out', { ...out, tries: out.tries + 1 }); await this.db.setAlarm(Date.now() + 5000 * 3 ** out.tries); return; } }
     return this.later();
@@ -204,7 +204,9 @@ PLANS>>>`;
   // far: Golem works on the texts itself. It says which it has, brings what to text, and takes the new ones along. remind: a reminder that Golem sets, changes or cancels here.
   // web: Golem wants something looked up with the cloud browser, for a text that it works on itself.
   // ask: Golem can answer questions now, and takes the open ones along. answers: to the ones it took. state: what High John may know. got: the last message the PC has. done: what it has taken over. link: the PC wants a link for a call. forget: a device to sign out.
-  async sync({ ask = false, far = null, remind = null, web = null, answers = [], state, memo, guide, got = 0, done = [], link = false, forget = '', unremind = '' } = {}, base = '') {
+  async sync({ ask = false, far = null, remind = null, web = null, answers = [], state, memo, guide, got = 0, done = [], link = false, forget = '', unremind = '', shot = '', had = null } = {}, base = '') {
+    // shot: a picture that was texted, for the conversation in Golem. had: the ones Golem has now, so they need not wait here any longer.
+    if (shot) return { version: VERSION, shot: await this.web.taken(String(shot)) }; if (Array.isArray(had)) { await this.web.mark(had.slice(0, 50).map(String), 'had'); await this.web.tidy(); }
     if (unremind) await this.rem.drop(String(unremind));
     // null: the owner switched memory off, so the copy and the key go away at once.
     if (memo === null) { await this.db.delete('memo'); await this.db.delete('far'); } else if (memo) await this.db.put('memo', { items: (memo.items || []).slice(0, 2000), key: String(memo.key || '').slice(0, 400), url: String(memo.url || '').slice(0, 200) });

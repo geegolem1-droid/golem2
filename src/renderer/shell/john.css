@@ -4,3 +4,5 @@
 .john-ring .tag{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:4px 11px;border-radius:9px;background:var(--accent,#d8b45a);color:#14120c;font-size:.8rem;font-weight:650;white-space:nowrap}.john-ring:not(.asks) .tag{display:none}.john-ring.side .tag{left:calc(100% + 10px);bottom:50%;transform:translateY(50%)}
 .john-ring.asks.on{animation:john-asks 1.6s ease-in-out infinite}@keyframes john-asks{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent,#d8b45a) 18%,transparent),0 0 26px color-mix(in srgb,var(--accent,#d8b45a) 60%,transparent)}}
 .still .john-ring{transition:none;animation:none!important}
+/* A photo in the conversation by text. */
+.text-photo{margin:8px 0 4px}.text-photo>button:not(.btn){display:block;padding:0;border:0;background:none;border-radius:12px;cursor:zoom-in}.text-photo img{display:block;max-width:min(300px,100%);max-height:320px;border-radius:12px}.text-photo .btn{margin-top:6px}

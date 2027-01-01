@@ -1,3 +1,14 @@
+## New in 9.25
+- **See the photos in your texts with High John.** Open **Systems, Texting and calls** and go down to **The conversation**. The photos you text him and the ones he sends show up right there.
+- **Press a photo** to see it larger or to save it.
+- **Private.** They are encrypted on this PC, no AI sees the ones you send, and **Clear it here** erases them.
+
+**Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. Photos from before that do not show up.
+
+The **Messages** page still cannot show photos, because an iPhone does not hand them over by Bluetooth.
+
+Installing by hand: run `Golem-Setup-9.25.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.24
 - **Tell High John what you bought.** Say or text "I bought 2 shares of Apple at 230", and he puts it on your list in **Tools, Investments**. If you had some already, the shares are added up.
 - **You see the stock before it is saved.** He asks first, and by text you answer **YES**. To skip the question, set **Golem's own lists** to **Reversible changes** in **Systems, Permissions**.
