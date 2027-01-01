@@ -31,12 +31,10 @@ const VIEWS = { chat: chat.chatView, search: searchView, settings: settingsView,
 export const addView = (id, view) => { VIEWS[id] = view; };
 // The sections: id, name, picture and the page that opens. A new one goes in its place here and into HOME below. Athena and Systems stay at the foot.
 const RAIL = [['home', 'Home', 'home', 'home'], ['chats', 'Chats', 'chats', 'chat'], ['school', 'School', 'school', ''], ['email', 'Email', 'mail', 'inbox'], ['messages', 'Messages', 'messages', 'messages'], ['drive', 'Drive', 'drive', 'drive'], ['calendar', 'Calendar', 'calendar', 'calendar'], ['agents', 'Agents', 'team', 'team'], ['browser', 'Browser', 'research', 'browser'], ['tools', 'Tools', 'modules', ''], ['calls', 'Calls', 'mic', 'call'], ['anansi', 'Athena', 'eye', 'anansi'], ['systems', 'Systems', 'settings', 'settings']];
-// Only there while its switch in Systems, Browser is on. It stays out of RAIL, so the search, Menu use and High John do not list it.
-const X = ['x', 'X', 'xcom', 'x'], railNow = () => state.prefs.xTab ? RAIL.flatMap(r => r[0] === 'browser' ? [r, X] : [r]) : RAIL;
 const SCHOOL = [['planner', 'Planner', 'planner'], ['briefing', 'Briefing', 'speaker'], null, ['school', 'School', 'school'], ['notes', 'Notes', 'notes'], ['canvas', 'Canvas', 'computer'], ['grades', 'Grades', 'grades'], null, ['recruiting', 'Recruiting', 'recruiting']];
 const TOOLS = [['knowledge', 'Knowledge', 'knowledge'], ['automations', 'Automations', 'automations'], ['research', 'Research', 'research'], ['invest', 'Investments', 'invest'], ['studio', 'Studio', 'film'], ['computer', 'Computer', 'computer']];
 const PAGES = [...SCHOOL.filter(Boolean), ...TOOLS];
-const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', table: 'agents', creations: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', messages: 'messages', drive: 'drive', calendar: 'calendar', browser: 'browser', x: 'x' };
+const HOME = { home: 'home', call: 'calls', anansi: 'anansi', settings: 'systems', plugins: 'systems', usage: 'systems', ...Object.fromEntries(SCHOOL.filter(Boolean).map(m => [m[0], 'school'])), ...Object.fromEntries(TOOLS.map(m => [m[0], 'tools'])), background: 'tools', mind: 'tools', requests: 'tools', urc: 'tools', team: 'agents', table: 'agents', creations: 'agents', group: 'agents', productivity: 'agents', email: 'email', inbox: 'email', approvals: 'email', messages: 'messages', drive: 'drive', calendar: 'calendar', browser: 'browser' };
 // More words that the search bar finds a page by.
 const MORE = [['messages', 'Messages from your iPhone', 'messages', 'messages'], ['drive', 'Drive', 'drive', 'drive'], ['drive-docs', 'Google Docs', 'gdoc', 'drive/l/all/docs/recent'], ['drive-sheets', 'Google Sheets', 'gsheet', 'drive/l/all/sheets/recent'], ['drive-slides', 'Google Slides', 'gslide', 'drive/l/all/slides/recent'], ['calendar', 'Calendar', 'calendar', 'calendar'], ['calendar-week', 'Calendar: this week', 'calendar', 'calendar/week'], ['browser', 'Browser', 'research', 'browser'], ['call', 'Call', 'mic', 'call'], ['anansi', 'Athena settings', 'eye', 'anansi'], ['browser-history', 'Browser session history', 'clock', 'browser/history'], ['group', 'Develop: Group Chat', 'team', 'group'], ['productivity', 'Productivity', 'planner', 'productivity'], ['productivity-missions', 'Missions', 'planner', 'productivity/missions'], ['group-saved', 'Saved group chats', 'team', 'group/saved'], ['lockers', 'Lockers of the agents', 'shield', 'group/agents'], ['projects', 'Projects', 'projects', 'projects'], ['creations', 'Creations', 'creations', 'creations'], ['approvals', 'Approvals', 'shield', 'approvals'], ['team', 'Agent team', 'team', 'team'], ['table', 'Round Table', 'table', 'table'], ['requests', 'Update Requests', 'branch', 'requests'], ['urc', 'Update Request Center', 'branch', 'urc'], ['mind', 'What Golem noticed', 'eye', 'mind'], ['bridge', 'Bridge', 'spade', 'invest/bridge']];
 // Links saved by older versions still lead somewhere sensible.
@@ -47,17 +45,18 @@ const current = to => OLD[to] || (/^inbox\/.+\/.+/.test(to) ? 'email/open/' + to
 let route = '', stop = null; const lastIn = { school: 'school', tools: 'knowledge' }, past = [], ahead = [], sectionNow = () => HOME[route.split('/')[0]] || 'chats';
 nav.current = () => route;
 nav.go = (to, { quiet = false, back = false, own = !back } = {}) => { // own: the owner may have chosen it, so it can count in Menu use
-  if (!to) return; const before = menuNow(); to = current(to); systemsOpen = ''; if (!VIEWS[to.split('/')[0]] || (to === 'x' && !state.prefs.xTab)) to = 'chat';
+  if (!to) return; const before = menuNow(); to = current(to); systemsOpen = ''; if (!VIEWS[to.split('/')[0]]) to = 'chat';
   if (to !== route && !back && route) { past.push(route); if (past.length > 60) past.shift(); ahead.length = 0; }
   route = to; if (PAGES.some(m => m[0] === to.split('/')[0])) lastIn[sectionNow()] = to.split('/')[0]; if (quiet) { sides(); return; }
   stop?.(); stop = null; const main = $('#main'), [id, ...rest] = to.split('/'); fill(main); main.scrollTop = 0; $('#stage').classList.remove('clear', 'night'); $('#head').hidden = true; $('#app').classList.toggle('at-home', id === 'home');
   try { stop = VIEWS[id](main, rest.join('/') || undefined) || null; } catch (e) { toast(e.message, { bad: true }); }
   if (id !== 'browser') call('browser:leave').catch(() => {}); // the browser session ends there, and the browser remembers its tabs
-  sides(); opened(before, own && id !== 'x');
+  sides(); opened(before, own);
 };
 nav.back = () => { if (past.length) step(-1); else nav.go(sectionNow() === 'email' ? 'inbox' : 'chat'); };
 nav.chat = text => { newChat(); setTimeout(() => { if (state.ai.ready) chat.send(text); else chat.focusBox(text); }, 0); };
 nav.draft = text => { newChat(); setTimeout(() => chat.focusBox(text), 0); };
+on('browser-blocked', () => { nav.go('home'); toast('This search or website is blocked. Try a safer search.', { bad: true }); });
 nav.voice = () => emit('voice');
 const step = dir => { const from = dir < 0 ? past : ahead, to = from.pop(); if (!to) return; (dir < 0 ? ahead : past).push(route); nav.go(to, { back: true }); };
 const newChat = () => { Object.assign(chat.current, { isPrivate: false, agent: '' }); chat.show(null); nav.go('chat'); };
@@ -85,7 +84,7 @@ on('panel', top); on('ai', top); let waking = false; on('voice-state', v => { if
 const count = n => n > 0 && h('i.count', n > 99 ? '99+' : String(n)), unread = () => state.notices.filter(n => !n.read).length, sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function rail() {
   const now = sectionNow(), n = { tools: state.pendingMemories, email: sum(state.mail.unread) + unread() + state.approvals.length, messages: state.messages?.unread || 0 };
-  fill($('#rail'), railNow().map(([id, label, ic, to]) => h('button', { 'data-go': '', class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: e => pressed('tab', () => id === 'chats' ? newChat() : id === 'anansi' ? frozen() ? nav.go('anansi') : startAnansi(e, 'anansi') : nav.go(to || lastIn[id])), ...(id === 'anansi' ? { title: 'Click to start Athena, or to talk to it. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
+  fill($('#rail'), RAIL.map(([id, label, ic, to]) => h('button', { 'data-go': '', class: [id === now && 'on', id === 'anansi' && 'foot'].filter(Boolean).join(' '), 'aria-current': id === now ? 'page' : null, onclick: e => pressed('tab', () => id === 'chats' ? newChat() : id === 'anansi' ? frozen() ? nav.go('anansi') : startAnansi(e, 'anansi') : nav.go(to || lastIn[id])), ...(id === 'anansi' ? { title: 'Click to start Athena, or to talk to it. Right-click for its settings (Shift+F10 on the keyboard).', oncontextmenu: e => { e.preventDefault(); nav.go('anansi'); } } : {}) }, h('span.pill', icon(ic, 21), count(n[id])), h('span', label))));
 }
 // A click starts Athena, its own app beside Golem. When it already runs, it starts to listen. When it is not on this PC, its page opens, where it can be installed.
 let starting = false;
@@ -98,7 +97,6 @@ const chatRow = c => mark({ key: 'saved', to: c.id, label: c.title, icon: 'chats
 let chatFilter = 'all', mailMore = false, allLabels = false, systemsOpen = '', dept = 'productivity', drawing = '';
 const LISTS = {
   home() { return []; }, // the galaxy has the whole window
-  x() { return []; },
   messages() { return []; }, // the conversations stand on the page itself
   chats() {
     // All chats first, in a list that scrolls by itself, so the agents and Projects below it are always in reach.

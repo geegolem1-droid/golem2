@@ -30,7 +30,9 @@ function register(ipc, core, ui) {
   on('browser:open', s.obj({ url: s.str({ max: 2500, optional: true }) }), ({ url }) => ui.browser.start(url || ''));
   on('browser:state', none, () => ui.browser.state());
   on('browser:logs', none, () => ui.browser.logs());
-  on('browser:navigate', s.obj({ url: s.str({ max: 2500 }), id: id({ optional: true }) }), ({ url, id }) => ui.browser.navigate(url, id));
+  on('browser:safety', none, () => ui.browser.safety());
+  on('browser:safety-set', s.obj({ words: s.arr(s.str({ max: 200 }), { max: 100, optional: true }), sites: s.arr(s.str({ max: 253 }), { max: 100, optional: true }) }), v => ui.browser.setSafety(v));
+  on('browser:navigate', s.obj({ url: s.str({ max: 2500 }), id: id({ optional: true }), query: s.str({ max: 500, optional: true }) }), ({ url, id, query }) => ui.browser.navigate(url, id, query));
   on('browser:tab-new', s.obj({ url: s.str({ max: 2500, optional: true }) }), ({ url }) => { ui.browser.addTab(url); return ui.browser.state(); });
   on('browser:tab-select', byId, ({ id }) => ui.browser.select(id));
   on('browser:tab-close', s.obj({ id: id({ optional: true }) }), ({ id }) => ui.browser.closeTab(id));

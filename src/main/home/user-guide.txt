@@ -192,7 +192,7 @@ Two kinds of page wait without sound instead of closing: one that says it has un
 | Ctrl + Tab | Next tab |
 | Ctrl + R | Reload |
 
-**X.com tab:** switch it on in **Systems, Browser**, and **X** shows below Browser in the menu. You sign in on X's own page and stay signed in until you press **Sign out** next to the switch. Google may refuse its sign-in there, so use your X user name or email and password. There is no address field and no history: Golem keeps no list of what you open, and no AI reads it. While Golem runs, the tab remembers where you were. It hides nothing from X, your internet provider, or a school or family that manages the PC or its Wi-Fi. Switched off, the tab leaves the menu and closes, and your sign-in waits for the next time.
+**Content filters:** the local Browser blocks adult search terms and a built-in list of mature websites. If a search or website is blocked, Golem returns to Home and explains why. In **Systems, Browser**, you can add extra blocked words and website domains, or clear those additions. The built-in checks stay on; these settings do not change image or web filtering used by agents.
 
 **Choose the account to sign in with:** open **Systems, Browser**, or press the round button with a letter next to the address field.
 

@@ -1,4 +1,4 @@
-## New in 9.25
+## New in 9.26
 - **See the photos in your texts with High John.** Open **Systems, Texting and calls** and go down to **The conversation**. The photos you text him and the ones he sends show up right there.
 - **Press a photo** to see it larger or to save it.
 - **Private.** They are encrypted on this PC, no AI sees the ones you send, and **Clear it here** erases them.
@@ -6,6 +6,13 @@
 **Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. Photos from before that do not show up.
 
 The **Messages** page still cannot show photos, because an iPhone does not hand them over by Bluetooth.
+
+Installing by hand: run `Golem-Setup-9.26.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
+## New in 9.25
+- **Image Safety & Filtering.** Review photo-search SafeSearch and the always-on image protections, manage your custom photo restrictions, and see which filter blocked a picture. Clearing custom restrictions does not turn off built-in protections.
+- **Safer local Browser searches.** Adult search terms and mature websites are blocked before loading. Add or clear custom Browser rules in **Systems, Browser**; the built-in checks remain on. A blocked search returns you to Home.
+- **The X tab is removed.** Its old saved setting and sign-in data are cleaned up; the rest of the Browser remains.
 
 Installing by hand: run `Golem-Setup-9.25.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
@@ -22,7 +29,7 @@ Installing by hand: run `Golem-Setup-9.24.0.exe`. Windows warns because it is no
 
 ## New in 9.23
 - **Pictures by text come faster.** High John no longer asks Gemini about each picture first. Quick filters without AI do that now.
-- **You decide which pictures may come.** Open **Systems, Browser** and look for **Pictures by text**: photos, screenshots, words and websites you block, and more. The filter for adult pictures is always on.
+- **You decide which pictures may come.** Open **Systems, Image Safety & Filtering** to review the protection layers, add custom words and websites, clear custom restrictions, and manage photo and screenshot settings. Built-in filters stay on.
 
 Nobody looks at the picture itself now, so now and then one shows the wrong thing.
 
@@ -30,14 +37,6 @@ Nobody looks at the picture itself now, so now and then one shows the wrong thin
 
 Installing by hand: run `Golem-Setup-9.23.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
-## New in 9.22
-- **An X.com tab, hidden until you want it.** Open **Systems, Browser** and switch on **X.com tab**. X then shows in the menu on the left. Switch it off and it is gone from the menu and closes.
-- **You sign in yourself, on X's own page.** You stay signed in until you press **Sign out** next to the switch. Use your X user name or email and password, because Google may refuse its sign-in inside another app.
-- **No history.** There is no address field, and Golem keeps no list of what you open there. No AI reads it.
-
-It does not hide anything from X itself, your internet provider, or a school or family that manages your PC or its Wi-Fi.
-
-Installing by hand: run `Golem-Setup-9.22.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
 
 ## New in 9.21
 - **Ask High John anything that is on the web, by text.** Scores, news, prices, opening hours. He opens the page with a browser in the cloud and texts you the answer, also while your PC is off.

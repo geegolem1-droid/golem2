@@ -6,6 +6,11 @@ async function world(o = {}) { const S = await fakeTexts(o); process.env.GOLEM_T
 const ready = async o => { const x = await world(o); await x.w.call('texts:setup', x.form); return x; }, quiet = S => until(async () => !S.data.get('todo') && !S.data.get('out'));
 
 test('phone numbers can be typed any way, and are checked', () => { for (const t of ['(555) 010-0199', '555.010.0199', '1 555 010 0199', '+1 555 010 0199']) assert.equal(number(t, 'It'), OWNER); assert.equal(number('+44 20 7946 0958', 'It'), '+442079460958'); for (const t of ['', '12345', 'hello', '+0123456789']) assert.throws(() => number(t, 'It'), /does not look right/); });
+test('custom image restrictions persist across an application restart and can be cleared without changing fixed protections', async () => {
+  const { w, S, texts } = await world(); await w.call('texts:pics', { words: ['clown'], sites: ['example.com'] }); w.core.store.flush(); texts.hush(); S.close();
+  const again = await world({ dir: w.dir }); assert.deepEqual(again.texts.describe().pics.words, ['clown']); assert.deepEqual(again.texts.describe().pics.sites, ['example.com']);
+  await again.w.call('texts:pics', { words: [], sites: [] }); again.w.core.store.flush(); assert.deepEqual([again.texts.describe().pics.words, again.texts.describe().pics.sites], [[], []]); again.texts.hush(); again.S.close();
+});
 test('setting it up: keys are checked first, the helper gets them as secrets, and Sendblue is told where to send texts', async () => {
   const { w, S, form } = await world(); await assert.rejects(w.call('texts:setup', { ...form, secret: 'wrong' }), /did not accept the keys/); await assert.rejects(w.call('texts:setup', { ...form, owner: form.line }), /cannot be the same/); await assert.rejects(w.call('texts:setup', { ...form, token: 'x'.repeat(30) }), /Cloudflare refused/); assert.equal((await w.call('texts:state')).on, false); assert.equal(S.hooks.length, 0);
   S.hooks.push('https://other.example/hook'); const d = await w.call('texts:setup', form); assert.equal(d.on, true); assert.equal(d.live, true); assert.deepEqual([d.line, d.owner], [LINE, OWNER]); assert.deepEqual(d.elsewhere, ['other.example']); assert.equal(S.hooks.length, 2); assert.match(S.hooks[1].url, /^https:\/\/golem-john-\w+\.mine\.workers\.dev\/text$/);

@@ -1,7 +1,7 @@
 {
   "name": "golem-desktop",
   "productName": "Golem",
-  "version": "9.25.0",
+  "version": "9.26.0",
   "description": "Golem, a personal command center for Windows",
   "private": true,
   "golemUpdates": "https://api.github.com/repos/geegolem1-droid/golem2",
@@ -57,7 +57,9 @@
       "!**/*.{md,map,ts}",
       "!node_modules/@microsoft/copilot-sdk-*/**",
       "!node_modules/@microsoft/copilot-sdk/docs/**",
-      "!node_modules/pyodide/{console,console-v2}.html", "!node_modules/pyodide/pyodide.js", "!node_modules/koffi/**",
+      "!node_modules/pyodide/{console,console-v2}.html",
+      "!node_modules/pyodide/pyodide.js",
+      "!node_modules/koffi/**",
       "!node_modules/@koromix/**",
       "docs/{ARCHITECTURE,CHANGELOG,THREAT_MODEL}.md",
       "anansi/README.md"

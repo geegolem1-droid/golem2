@@ -3,11 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { GolemBrowser, safeURL, signInPage, refusedPage, partition } = require('../../src/main/browser.cjs');
+const FILTER = require('../../src/main/browser-safety.cjs');
 
 // Pretend views, sessions and a window, enough to see what the browser does with them.
 function world({ locked = false, pin = false } = {}) {
   const jars = new Map(), kids = [], sent = [], shows = [], outside = [], saved = new Map(), at = { locked, pin };
-  const session = { fromPartition: name => { if (!jars.has(name)) jars.set(name, { name, cookies: { list: [], get: async q => jars.get(name).cookies.list.filter(c => c.name === q.name) }, asks: null, check: null, setPermissionRequestHandler(f) { this.asks = f; }, setPermissionCheckHandler(f) { this.check = f; }, async clearStorageData() { this.cookies.list = []; }, async clearCache() {}, async fetch() { return new Response('x', { headers: { 'content-type': 'text/html' } }); } }); return jars.get(name); } };
+  const session = { fromPartition: name => { if (!jars.has(name)) jars.set(name, { name, cookies: { list: [], get: async q => jars.get(name).cookies.list.filter(c => c.name === q.name) }, webRequest: { onBeforeRequest(_filter, f) { this.filter = f; } }, asks: null, check: null, setPermissionRequestHandler(f) { this.asks = f; }, setPermissionCheckHandler(f) { this.check = f; }, async clearStorageData() { this.cookies.list = []; }, async clearCache() {}, async fetch() { return new Response('x', { headers: { 'content-type': 'text/html' } }); } }); return jars.get(name); } };
   class WebContentsView {
     constructor({ webPreferences }) {
       this.prefs = webPreferences; this.seen = true; const page = this.webContents = new EventEmitter();
@@ -28,6 +29,45 @@ test('the Golem browser accepts only complete http and https URLs without creden
   for (const value of ['file:///etc/passwd', 'javascript:alert(1)', 'https://user:pass@example.com', 'example.com']) {
     assert.throws(() => safeURL(value), /complete website address|only opens http and https/);
   }
+});
+test('the local Browser blocks adult searches and mature domains, without matching lookalike domains', () => {
+  assert.equal(FILTER.blocked('https://www.google.com/search?q=adult+porn+images'), 'sensitive-search');
+  assert.equal(FILTER.blocked('https://sub.pornhub.com/'), 'mature-site');
+  assert.equal(FILTER.blocked('https://pornhub.com.example.org/'), null);
+  assert.equal(FILTER.blocked('https://www.google.com/search?q=astronomy'), null);
+  assert.equal(FILTER.blocked('https://search.example/find/adult%20porn'), 'sensitive-search');
+  assert.equal(FILTER.blocked('https://search.example/find?q=history', {}, 'explicit search'), 'sensitive-search');
+  assert.equal(FILTER.blocked('https://example.org/search?q=homework', { words: ['school project'], sites: ['example.org'] }), 'mature-site');
+  assert.equal(FILTER.blocked('https://search.example/?q=school+project', { words: ['school project'] }), 'sensitive-search');
+  assert.deepEqual(FILTER.cleanSites(['Example.org', 'https://example.org']), ['example.org']);
+  assert.throws(() => FILTER.cleanSites(['example.org/private']), /only a website domain/);
+});
+test('Browser settings persist locally and clearing custom lists leaves built-in filtering on', () => {
+  const { b, again } = world();
+  b.setSafety({ words: ['my phrase'], sites: ['custom.example'] });
+  const reopened = again(), loaded = reopened.safety();
+  assert.deepEqual(loaded.words, ['my phrase']); assert.deepEqual(loaded.sites, ['custom.example']);
+  assert.equal(reopened.restriction('https://search.example/?q=my+phrase'), 'sensitive-search');
+  assert.equal(reopened.restriction('https://sub.custom.example/'), 'mature-site');
+  reopened.setSafety({ words: [], sites: [] });
+  assert.equal(again().restriction('https://www.google.com/search?q=porn'), 'sensitive-search');
+  assert.equal(again().safety().on, true);
+});
+test('adult redirects and main-frame requests are blocked before loading', () => {
+  const { b, kids, jars, sent } = world(); b.start('https://example.org/');
+  const page = kids[0].webContents; let stopped = false;
+  page.emit('will-redirect', { preventDefault() { stopped = true; } }, 'https://sub.xvideos.com/');
+  assert.ok(stopped); assert.deepEqual(sent.at(-1), ['browser-blocked', { reason: 'mature-site' }]);
+  let outcome; jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'mainFrame', url: 'https://search.example/?q=porn' }, value => { outcome = value; });
+  assert.deepEqual(outcome, { cancel: true });
+  jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'image', url: 'https://images.example/porn.jpg' }, value => { outcome = value; });
+  assert.deepEqual(outcome, { cancel: false }, 'local subresources are not filtered as if they were searches');
+});
+test('typed search terms are checked even when a search engine omits them from its URL', () => {
+  const { b, kids, sent } = world(); b.start('https://example.org/');
+  b.navigate('https://search.example/results', b.active, 'adult content');
+  assert.deepEqual(sent.at(-1), ['browser-blocked', { reason: 'sensitive-search' }]);
+  assert.equal(kids[0].webContents.loads.length, 1, 'a blocked search never loads');
 });
 test('tabs live in the window of Golem, and only the open one is drawn, in the free space', () => {
   const { b, kids, shows } = world(); b.start('https://a.example/', { reveal: true }); assert.deepEqual(shows, ['browser']); assert.equal(kids.length, 1); assert.equal(kids[0].seen, false, 'nothing is drawn before the Browser page is there');

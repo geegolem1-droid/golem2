@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), tls = require('node:
 const { createCore } = require('./core/core.cjs'), { Ipc } = require('./core/ipc.cjs'), { register } = require('./channels.cjs');
 const { handler, PRIVILEGES } = require('./protocol.cjs'), { importOld, removeOld, finishRemoval } = require('./import-old.cjs');
 const { guard: guardFrozen, holdWeb } = require('./core/frozen.cjs'), { redact } = require('./core/redact.cjs'), { watchFrames } = require('./creations/frames.cjs');
-const { GolemBrowser } = require('./browser.cjs'), { XTab } = require('./xtab/xtab.cjs');
+const { GolemBrowser } = require('./browser.cjs');
 const HOME = 'golem://app/shell/index.html', ICON = path.join(__dirname, '..', 'renderer', 'assets', 'icon.png');
 protocol.registerSchemesAsPrivileged(PRIVILEGES);
 app.setName('golem-desktop'); // same data folder as 2.2
@@ -20,7 +20,7 @@ function protector() {
   return { available: () => safeStorage.isEncryptionAvailable() && !weak, label: process.platform === 'win32' ? 'windows-dpapi' : 'os-keychain', wrap: t => safeStorage.encryptString(t), unwrap: b => safeStorage.decryptString(b) };
 }
 const send = (type, data) => { if (win && !win.isDestroyed() && !core?.sentry.locked) win.webContents.send('golem:event', type, data); };
-const webs = () => [core?.browser, core?.x].filter(Boolean); // the places in the window where a web page is drawn
+const webs = () => [core?.browser].filter(Boolean); // the places in the window where a web page is drawn
 const signal = type => { if (type === 'locked') webs().forEach(w => w.hide()); if (win && !win.isDestroyed()) win.webContents.send('golem:event', type); };
 function openLink(url) { let u; try { u = new URL(url); } catch { return; } if (u.protocol === 'https:') { if (core?.browser) try { core.browser.start(u.href, { reveal: true }); } catch (e) { send('toast', e.message); } else shell.openExternal(u.href); } }
 // Frozen: the window stays and can be read, but only the PIN makes it do things again. Work that runs already goes on; a call and the microphone end.
@@ -155,12 +155,18 @@ async function start() {
   try { tls.setDefaultCACertificates([...tls.getCACertificates('bundled'), ...tls.getCACertificates('system')]); } catch { /* managed school PCs may add their own certificates to Windows */ }
   lockSession();
   core = openCore(); if (!core) { quitting = true; return app.quit(); }
+  if (!core.store.get('legacy-browser-sign-in-cleared', false)) {
+    try {
+      const legacySession = session.fromPartition('persist:golem-x');
+      await legacySession.clearStorageData(); await legacySession.clearCache(); await legacySession.clearAuthCache?.();
+      core.store.set('legacy-browser-sign-in-cleared', true);
+    } catch (e) { core.audit.add({ action: 'Could not clear old browser sign-in data', outcome: 'failed', detail: redact(e.message) }); }
+  }
   protocol.handle('golem', handler({ letter: (...a) => { if (core.sentry.locked) throw new Error('locked'); return core.letters.answer(...a); }, blobs: id => { if (core.sentry.locked) throw new Error('locked'); const apart = core.studio?.blob(id); if (apart) return { type: apart.type, name: apart.name, show: core.files.canShow(apart.type), data: apart.data }; const f = core.files.info(id); return { type: f.type, name: f.name, show: core.files.canShow(f.type), data: core.files.read(id) }; }, creation: (id, n) => { if (core.sentry.locked) throw new Error('locked'); return core.shownCreation(id, n); }, opened: (token, range) => { if (core.sentry.locked) throw new Error('locked'); return core.shelf.answer(token, range); } }));
   try { await importOld(core); } catch (e) { core.audit.add({ action: 'Moving Golem 2.2 data failed', outcome: 'failed', detail: e.message }); core.store.set('meta', { ...core.store.get('meta', {}), importError: redact(e.message) }); }
   const ipc = new Ipc(ipcMain); ipc.guard = guardFrozen(core.sentry); ipc.saving = fn => core.store.saving(fn); core.ui = ui; core.show = show; core.showLock = () => signal('locked');
   const pretendWeb = !app.isPackaged && process.env.GOLEM_TEST_BROWSER; // tests use a small web server of their own in place of Google
   core.browser = ui.browser = new GolemBrowser({ ...(pretendWeb ? { home: pretendWeb + 'home', signInAt: pretendWeb } : {}), WebContentsView, session, store: core.store, getWindow: () => win, send, show, openOutside: url => shell.openExternal(url), isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen, hasPin: () => core.sentry.describe().set });
-  core.x = new XTab({ ...(pretendWeb ? { home: pretendWeb + 'home' } : {}), WebContentsView, session, getWindow: () => win, send, isLocked: () => core.sentry.locked, isFrozen: () => core.sentry.frozen });
   core.windows = { BrowserWindow, session }; core.chats.tryOut = require('./creations/tryout.cjs').makeTryOut({ BrowserWindow, session }); core.showNotice = n => { if (!win?.isFocused() && core.prefs.get().notifications) showNotice(n); }; register(ipc, core, ui); require('./features.cjs').install({ core, ipc, ui, app, getWindow: () => win });
   require('./anansi/install.cjs').install({ core, ui, app, shell });
   try {
