@@ -2,6 +2,7 @@
 // The browser inside Golem's own window: tabs, and a separate sign-in for each account. A web page is drawn by a view of its own on top of
 // the window. It has no bridge to Golem, may ask for nothing but the whole screen, and only opens http and https.
 const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs'), { TabGroups } = require('./tab-groups.cjs');
+const FILTER = require('./browser-safety.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
 const CODE_WAIT = 10 * 60e3, STUCK = 3000, TOLD = 4000; // how long a sign-in may wait for its code, how long a page may take to close, and how long the words about full screen stay
@@ -74,6 +75,11 @@ class GolemBrowser {
   account(id) { const a = this.book().list.find(x => x.id === id); if (!a) throw new Error('That browser account is not in the list any more.'); return a; }
   ses(id) {
     const ses = this.session.fromPartition(partition(id));
+    ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
+      const reason = details.resourceType === 'mainFrame' ? this.restriction(details.url) : null;
+      if (reason) this.notifyBlocked(reason);
+      callback({ cancel: !!reason });
+    });
     ses.setPermissionRequestHandler((contents, permission, callback) => callback(permission === 'fullscreen' && this.mayFill(contents)));
     ses.setPermissionCheckHandler(() => false);
     const langs = this.own?.get(id).langs || []; if (langs.length && this.spoken.get(id) !== langs.join()) { this.spoken.set(id, langs.join()); ses.setUserAgent(ses.getUserAgent(), langs.join(',')); }
@@ -104,6 +110,19 @@ class GolemBrowser {
   // New tabs open with this account. A tab that is open keeps its own, because a page cannot change accounts without losing what is in it.
   useAccount(id) { this.account(id); this.save({ ...this.book(), current: id }); return this.accounts(); }
   async clear(id) { const ses = this.ses(id); await ses.clearStorageData(); await ses.clearCache(); await ses.clearAuthCache?.(); }
+  safety() {
+    const saved = this.store.get('browser-safety', {});
+    return { on: true, scope: 'local-browser', builtInWords: FILTER.WORDS.length, builtInSites: FILTER.SITES.length, words: FILTER.cleanWords(saved.words || []), sites: FILTER.cleanSites(saved.sites || []) };
+  }
+  restriction(url, query = '') { return FILTER.blocked(url, this.safety(), query); }
+  notifyBlocked(reason) { this.send('browser-blocked', { reason }); }
+  setSafety(patch) {
+    const current = this.safety(), next = { words: FILTER.cleanWords(patch.words ?? current.words), sites: FILTER.cleanSites(patch.sites ?? current.sites) };
+    this.store.set('browser-safety', next);
+    const blocked = this.tabs.filter(tab => this.restriction(tab.url));
+    if (blocked.length) { const reason = this.restriction(blocked[0].url); for (const tab of blocked) this.drop(tab); this.notifyBlocked(reason); }
+    this.emit(); return this.safety();
+  }
   async signOut(id) { this.account(id); await this.clear(id); for (const t of this.tabs) if (t.account === id) { t.kept = null; t.view?.webContents.reload(); } this.emit(); return this.accounts(); }
   async removeAccount(id) {
     this.account(id); if (id === MAIN) throw new Error('The first account stays. You can sign it out or rename it.');
@@ -157,6 +176,7 @@ class GolemBrowser {
     if (this.tabs.length >= MOST_TABS) throw new Error('That is a lot of tabs. Close one first.');
     this.begin();
     const url = safeURL(value || this.own?.get(account).home || this.home), id = newId('bt');
+    const reason = this.restriction(url); if (reason) { this.notifyBlocked(reason); return null; }
     this.tabs.push({ id, url, title: hostOf(url), icon: '', loading: true, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group });
     if (!behind || !this.active) this.active = id;
     this.wake(this.tabs.at(-1)); this.layout(); this.emit();
@@ -172,7 +192,11 @@ class GolemBrowser {
       try { this.addTab(target, { account, behind: disposition === 'background-tab', group: tab.group }); } catch { /* The blocked target is not opened. */ }
       return { action: 'deny' };
     });
-    page.on('will-navigate', (event, target) => { try { safeURL(target); } catch { event.preventDefault(); } });
+    const hold = (event, target) => {
+      try { safeURL(target); const reason = this.restriction(target); if (reason) { event.preventDefault(); this.notifyBlocked(reason); } }
+      catch { event.preventDefault(); }
+    };
+    page.on('will-navigate', hold); page.on('will-redirect', hold);
     const change = patch => { if (tab.view !== view) return; Object.assign(tab, patch); if (this.tabs.includes(tab)) { this.layout(); this.emit(); } };
     page.on('did-start-loading', () => change({ loading: true })); page.on('did-stop-loading', () => change({ loading: false }));
     page.on('did-start-navigation', d => { if (!d.isMainFrame || d.isSameDocument) return; tab.error = ''; tab.filled = false; if (hostOf(d.url) !== 'accounts.google.com') tab.from = ''; else if (!tab.from) tab.from = d.url; });
@@ -203,8 +227,9 @@ class GolemBrowser {
     if (!row) throw new Error('That browser tab is no longer open.');
     return row;
   }
-  navigate(url, id = this.active) {
+  navigate(url, id = this.active, query = '') {
     const row = this.tab(id), target = safeURL(url);
+    const reason = this.restriction(target, query); if (reason) { this.notifyBlocked(reason); return this.state(); }
     Object.assign(row, { url: target, error: '', refused: false });
     if (!row.view) { row.kept = null; this.wake(row); return this.select(row.id); }
     row.view.webContents.loadURL(target).catch(() => {});
@@ -235,7 +260,7 @@ class GolemBrowser {
   }
   back() { const n = this.tab().view.webContents.navigationHistory; if (n.canGoBack()) n.goBack(); }
   forward() { const n = this.tab().view.webContents.navigationHistory; if (n.canGoForward()) n.goForward(); }
-  reload() { const t = this.tab(); if (t.error) this.navigate(t.url); else t.view.webContents.reload(); }
+  reload() { const t = this.tab(), reason = this.restriction(t.url); if (reason) { this.notifyBlocked(reason); return; } if (t.error) this.navigate(t.url); else t.view.webContents.reload(); }
   stop() { this.tab().view.webContents.stop(); }
   // The same page in the owner's usual browser, for example when Google refuses a sign-in here.
   outside() { const t = this.tab(), url = safeURL(t.refused && t.from ? t.from : t.url); this.openOutside(url); }
@@ -376,7 +401,7 @@ class GolemBrowser {
   remember() {
     const { tabs = [], active = 0, groups } = this.store.get('browser-tabs', {}), known = new Set(this.book().list.map(a => a.id));
     this.groups.load(groups); for (const [i, { url, title, account, group }] of tabs.slice(0, MOST_TABS).entries()) try {
-      if (!known.has(account)) continue; const id = newId('bt');
+      if (!known.has(account) || this.restriction(safeURL(url))) continue; const id = newId('bt');
       this.tabs.push({ id, url: safeURL(url), title: clip(title || hostOf(url), 100), icon: '', loading: false, account, refused: false, error: '', from: '', view: null, kept: null, stays: false, group: typeof group === 'string' ? group : '' }); if (i === active || !this.active) this.active = id;
     } catch { /* an address that does not open any more is left out */ }
   }

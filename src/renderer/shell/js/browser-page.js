@@ -10,7 +10,6 @@ import { checkList, caution } from './work.js';
 import { research } from './research-with.js';
 import { keyMenu, marksBar } from './logins.js';
 import { webSpace } from './web-space.js';
-import { xSettings } from './x-tab.js';
 
 const HELPERS = ['assignment-bot', 'calendar-bot', 'gradebot', 'rubric-chaser', 'progress-report-bot'];
 const duration = ms => { const s = Math.floor(Math.max(0, ms) / 1000), hours = Math.floor(s / 3600), mins = Math.floor(s % 3600 / 60); return hours ? `${hours}h ${mins}m` : mins ? `${mins}m ${s % 60}s` : `${s}s`; };
@@ -21,6 +20,7 @@ export const urlFor = (text, engine = '') => {
   if (!/\s/.test(value) && (/^localhost(:\d+)?(\/|$)/i.test(value) || /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(value))) return (/^localhost/i.test(value) ? 'http://' : 'https://') + value;
   return (/^https:\/\/.*%s/.test(engine) ? engine : 'https://www.google.com/search?q=%s').replace('%s', () => encodeURIComponent(value));
 };
+const isAddress = text => /^https?:\/\//i.test(text) || (!/\s/.test(text) && (/^localhost(:\d+)?(\/|$)/i.test(text) || /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(text)));
 const face = (account, list) => h('span.bx-face', { class: 'c' + Math.max(0, list.findIndex(a => a.id === account.id)) % 6, title: account.name }, (account.name[0] || '?').toUpperCase());
 const pretty = url => url.replace(/^https:\/\//, '').replace(/\/$/, '');
 // Who answers next to a page, and what for.
@@ -47,7 +47,7 @@ function tabsPage(root) {
   const more = iconBtn('more', 'More of the browser', () => menu(more, [{ label: 'New tab', icon: 'plus', run: () => newTab() }, { label: 'Open in my usual browser', icon: 'external', run: run(() => call('browser:outside')) }, '-', { label: 'Organize my tabs', icon: 'filter', run: () => { if (!beside) ask.click(); void talk.say('Organize my tabs'); } }, { label: 'Group tabs by account', icon: 'user', on: now.byAccount, run: () => groups.change({ do: 'by', on: !now.byAccount }) }, now.sorted && { label: 'Undo sorting the tabs', icon: 'undo', run: () => groups.change({ do: 'undo' }) }, '-', { label: 'Session history', icon: 'clock', run: () => nav.go('browser/history') }, { label: 'Browser settings', icon: 'settings', run: () => nav.go('settings/browser') }, '-', { label: 'End session and close all tabs', icon: 'close', run: endSession }]));
   const active = () => now.tabs.find(t => t.id === now.active), endSession = run(async () => { await call('browser:end'); nav.go('browser/history'); });
   const newTab = run(async ({ quiet } = {}) => { take(await call('browser:tab-new', {})); if (!quiet) address.focus(); });
-  const go = run(async () => { const url = urlFor(address.value, now.search); if (!url) return; address.blur(); take(await call('browser:navigate', { url })); });
+  const go = run(async () => { const text = address.value.trim(), url = urlFor(text, now.search); if (!url) return; address.blur(); take(await call('browser:navigate', { url, ...(!isAddress(text) ? { query: text } : {}) })); });
   root.append(h('div.bx', h('div.bx-strip', stay, strip, plus), h('div.bx-bar', back, ahead, again, h('form.bx-pill', { onsubmit: e => { e.preventDefault(); void go(); } }, lock, address, star, keyBtn), ask, who, more), marks.el, note, h('div.bx-body', area, side)));
   if (research.start) { beside = true; asking = 'chronos'; side.hidden = false; ask.setAttribute('aria-pressed', 'true'); }
   const talk = sideChat(side, sc, () => now, s => take(s)), groups = groupStrip({ strip, now: () => now, take: s => take(s), close: run(async id => take(await call('browser:tab-close', { id }))) });
@@ -153,23 +153,28 @@ function historyPage(root) {
   void draw(); const timer = setInterval(draw, 1000); return () => clearInterval(timer);
 }
 
-// ---- pictures that High John texts ----
-// The owner's own rules. Each change is saved at once and goes to the helper online. The filter for adult pictures has no switch.
+// ---- image safety and filtering ----
+// Custom rules are editable by the unlocked owner; the baseline content filters are not.
 const split = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 function pictureRules() {
-  const el = h('section.group.pic-rules'), set = async v => draw(await call('texts:pics', v)), put = f => run(async x => { try { await set(f(x)); } catch (e) { draw(await call('texts:state')); throw e; } });
+  const el = h('div.pic-rules'), set = async v => draw(await call('texts:pics', v)), put = f => run(async x => { try { await set(f(x)); } catch (e) { draw(await call('texts:state')); throw e; } });
   const edit = (key, title, note, placeholder) => run(async () => { const was = (await call('texts:state')).pics[key], text = await promptBox(title, { value: was.join('\n'), note, placeholder, long: true }); if (text !== null && text !== undefined) await set({ [key]: split(text) }); });
   const pick = (label, value, list, key) => h('select.input', { 'aria-label': label, onchange: e => put(n => ({ [key]: n }))(Number(e.target.value)) }, list.map(([n, text]) => h('option', { value: n, selected: n === value }, text)));
   const some = l => l.length ? clip(l.join(', ')) : 'None yet', clip = t => t.length > 120 ? t.slice(0, 120) + '…' : t;
   function draw(st) {
-    const p = st.pics, say = (key, label, about) => row(label, about, toggle(p[key], put(on => ({ [key]: on })), label)), web = st.shares.find(x => x.id === 'web')?.on, tell = !st.texting ? 'Texting is not set up yet. Your choices are kept for when it is.' : !web ? 'Look on the web is switched off in Systems, Texting and calls, so no pictures come now.' : st.helper && st.helper < 14 ? 'Your helper online is from an older Golem and does not know these rules yet. Press Set up again in Systems, Texting and calls.' : '';
-    fill(el, h('h2', 'Pictures by text'), h('p.muted', 'What High John may send you when a text needs a picture from the web.'), tell && h('p.small.pic-tell', tell, ' ', h('button.link', { onclick: () => nav.go('settings/texts') }, 'Open Texting and calls')),
-      say('photos', 'Photos', 'The top photo of what you ask for'), say('pages', 'Screenshots of pages', 'A picture of the web page he opened'), say('wiki', 'Photos from Wikipedia only', 'Fewer photos, and rarely a wrong one'),
+    const p = st.pics, say = (key, label, about) => row(label, about, toggle(p[key], put(on => ({ [key]: on })), label)), web = st.shares.find(x => x.id === 'web')?.on, tell = !st.texting ? 'Texting is not set up yet. Your choices are kept for when it is.' : !web ? 'Look on the web is switched off in Systems, Texting and calls, so no pictures come now.' : st.helper && st.helper < 15 ? 'Your helper online is from an older Golem and does not know these rules yet. Press Set up again in Systems, Texting and calls.' : '', custom = p.words.length + p.sites.length;
+    fill(el, h('section.group', h('h2', 'Image Safety & Filtering'), h('p.muted', 'Filtering is checked before a photo or page image is sent. Changes to supported settings are saved on this PC and synced to High John when it is online.'), tell && h('p.small.pic-tell', tell, ' ', h('button.link', { onclick: () => nav.go('settings/texts') }, 'Open Texting and calls')),
+      row('Photo search SafeSearch', 'Tavily receives SafeSearch for photo searches. If it falls back to Wikipedia, the downstream checks below still apply.', badge('On for Tavily', 'ok')),
+      row('Explicit and harmful terms', 'The built-in denylist checks photo requests, image addresses and page content. This protection cannot be switched off.', badge('Always on', 'ok')),
+      row('Cloudflare Family DNS', 'Checks image-host and page domains. A blocked result or a DNS-filter error prevents the image from being sent.', badge('Fail closed', 'ok')),
+      row('Your custom block lists', custom ? `${p.words.length} blocked ${p.words.length === 1 ? 'word' : 'words'} and ${p.sites.length} blocked ${p.sites.length === 1 ? 'website' : 'websites'}: ${some([...p.words, ...p.sites])}` : 'No custom word or website restrictions are set.', badge(custom ? 'Configured' : 'None', custom ? 'warn' : 'ok')),
+      custom > 0 && h('div.row', h('span.grow', h('b', 'Clear custom restrictions'), h('span.muted.small', 'Removes only your custom blocked words and websites. The built-in filters and SafeSearch stay on.')), h('button.btn.sm', { onclick: run(async () => { if (!await confirmBox('Clear custom image restrictions?', 'This removes your blocked-word and blocked-website lists only. SafeSearch, the built-in explicit/harmful-term filter, and Cloudflare Family DNS remain on.', 'Clear custom rules', true)) return; await set({ words: [], sites: [] }); toast('Custom image restrictions cleared. Built-in protections are still on.'); }) }, 'Clear custom rules')),
+      h('h3', 'What High John may send'), say('photos', 'Photos', 'The top photo of what you ask for'), say('pages', 'Screenshots of pages', 'A picture of the web page he opened'), say('wiki', 'Photos from Wikipedia only', 'Fewer photos, and rarely a wrong one'),
       row('Words you block', some(p.words), h('button.btn.sm', { 'aria-label': 'Change the words you block', onclick: edit('words', 'Words you block', 'One on each line. No picture comes when one is in your question, the address of the photo, or the page.', 'spider') }, 'Change')),
       row('Websites you block', some(p.sites), h('button.btn.sm', { 'aria-label': 'Change the websites you block', onclick: edit('sites', 'Websites you block', 'One on each line. High John does not open these for a text and sends no pictures from them.', 'example.com') }, 'Change')),
       row('Smallest photo', 'Smaller ones are skipped', pick('Smallest photo', p.size, [[1, 'Any size'], [200, '200 pixels wide'], [600, '600 pixels wide'], [1000, '1000 pixels wide']], 'size')),
       say('walls', 'Hold back error pages', 'Also empty pages and robot checks'), row('Web looks in one day', 'For answers and pictures together', pick('Web looks in one day', p.looks, [5, 10, 20, 30, 40].map(n => [n, String(n)]), 'looks')),
-      h('p.muted.small', 'Always on: the filter for adult and harmful pictures. It uses a safe search, Cloudflare\'s family filter for websites and a list of explicit words. No AI looks at the picture, so now and then one shows the wrong thing.'));
+      h('p.muted.small', `Cloudflare Browser Run opens pages and renders screenshots; it is not a safety filter. Sendblue delivers media after checks pass. No AI looks at the image itself, so the filters cannot guarantee that every permitted photo is appropriate.`)));
   }
   void run(async () => draw(await call('texts:state')))(); return el;
 }
@@ -181,6 +186,19 @@ const addAccount = run(async () => {
   name = await dialog({ title: 'Add an account to the browser', body: close => [h('p.muted', 'It gets its own sign-ins, apart from the other accounts. You sign in on the website itself.'), known.length > 0 && h('div.people', known.map(a => h('button.person', { onclick: () => close(a.email) }, icon('user', 15), a.email))), field], actions: [{ label: 'Cancel', value: null }, { label: 'Add', primary: true, value: () => field.value.trim() || undefined }], onopen: () => field.focus() });
   if (!name) return false; const { current } = await call('browser:account-add', { name }); await call('browser:account-sign-in', { id: current }); return true;
 });
+function browserSafety() {
+  const el = h('section.group'), preview = list => { const text = list.join(', '); return text ? text.slice(0, 120) + (text.length > 120 ? '…' : '') : 'None added'; };
+  const draw = run(async () => {
+    const s = await call('browser:safety');
+    fill(el, h('h2', 'Browser content filters'), h('p.muted', 'Always-on adult search and mature-site checks apply only to this local Browser. They do not change the agents’ Cloudflare web browser or photo search. Custom additions are saved on this PC; the built-in checks cannot be turned off.'),
+      row('Built-in adult checks', `${s.builtInWords} blocked search terms and ${s.builtInSites} mature-site domains`, badge('Always on', 'ok')),
+      row('Extra blocked words', preview(s.words), h('button.btn.sm', { 'aria-label': 'Change extra Browser blocked words', onclick: edit('words', 'Extra words to block', 'Add one word or phrase per line. Built-in adult checks remain on.', s.words) }, 'Change')),
+      row('Extra blocked websites', preview(s.sites), h('button.btn.sm', { 'aria-label': 'Change extra Browser blocked websites', onclick: edit('sites', 'Extra websites to block', 'Add one domain per line, such as example.com. Subdomains are blocked too.', s.sites) }, 'Change')),
+      (s.words.length || s.sites.length) && h('div.row', h('span.grow', h('b', 'Clear custom Browser rules'), h('span.muted.small', 'Built-in adult checks stay on.')), h('button.btn.sm', { onclick: run(async () => { if (!await confirmBox('Clear custom Browser rules?', 'This clears only your extra words and websites. The built-in adult search and mature-site checks stay on.', 'Clear custom rules', true)) return; await call('browser:safety-set', { words: [], sites: [] }); toast('Custom Browser rules cleared. Built-in checks are still on.'); await draw(); }) }, 'Clear custom rules')));
+  });
+  const edit = (key, title, note, values) => run(async () => { const text = await promptBox(title, { value: values.join('\n'), note, placeholder: key === 'words' ? 'adult phrase' : 'example.com', long: true }); if (text !== null && text !== undefined) { await call('browser:safety-set', { [key]: split(text) }); await draw(); } });
+  void draw(); return el;
+}
 function settings(root, sc) {
   const list = h('div.bx-accounts');
   const draw = run(async () => {
@@ -193,10 +211,11 @@ function settings(root, sc) {
   });
   const by = h('span'), byDraw = run(async () => { const s = await call('browser:state'); fill(by, toggle(s.byAccount, run(on => call('browser:group', { do: 'by', on })), 'Group tabs by account')); }); void byDraw();
   root.append(h('section.group', h('h2', 'Account to sign in with'), h('p.muted', 'Pick the account that new tabs use. Each one has its own sign-ins, so you can stay signed in to several. Tabs that are open keep the account they started with.'), list, row('Add an account', 'For example your school account next to your own', h('button.btn', { onclick: () => addAccount() }, icon('plus', 16), 'Add'))),
+    browserSafety(),
     h('section.group', h('h2', 'Tab groups'), row('Group tabs by account', 'The tabs of one account stand together, under its name. New tabs join by themselves. This needs no AI, and groups you made come back when you switch it off.', by), h('p.muted.small', 'For groups by subject, press Ask in the Browser and say "Organize my tabs", or right-click a tab.')),
-    pictureRules(),
-    xSettings(),
+    h('section.group', h('h2', 'Pictures by text'), h('p.muted', 'Photo and screenshot permissions, custom restrictions and always-on safety layers are managed together.'), h('button.btn.sm', { onclick: () => nav.go('settings/image-safety') }, 'Open Image Safety & Filtering')),
     h('section.group', h('h2', 'More'), row('Session history', 'When you used the browser, and its chats', h('button.btn.sm', { onclick: () => nav.go('browser/history') }, 'Open')), h('p.muted.small', 'Google may refuse to sign you in inside another app. Golem then offers to open the page in your usual browser.')));
   void draw(); let soon = 0; sc.on('browser-state', () => { clearTimeout(soon); soon = setTimeout(draw, 400); }); sc.add(() => clearTimeout(soon));
 }
-export function installBrowserPage(addView) { addView('browser', browserPage); addSection('browser', 'Browser', 'research', settings); }
+function imageSafety(root) { root.append(pictureRules()); }
+export function installBrowserPage(addView) { addView('browser', browserPage); addSection('browser', 'Browser', 'research', settings); addSection('image-safety', 'Image Safety & Filtering', 'shield', imageSafety); }

@@ -128,10 +128,6 @@ What could go wrong, what stops it, and the test that tries it. L is `tests/unit
 
 What stays: a program that runs in the owner's Windows account can ask Windows for the same key and can read a page after a password was filled in, as with every password manager on the PC. A website that was itself taken over gets what is filled in there.
 
-## The X tab
-
-It is the same sandboxed view as a tab of the Browser, with a storage of its own (`persist:golem-x`, without a disk cache). The sign-in cookies stay there until the owner signs out. Where it goes is held in memory only: `src/main/xtab/xtab.cjs` gives the browser a store that is never saved. Links to other websites open in a storage in memory. No action, agent or side chat gets the page. X, the network and whoever manages the PC can still see the visit, and the app says so.
-
 ## The side chat in the browser
 
 What a page says reaches the agent marked as outside content, so it cannot give orders. After reading a page, every change an agent wants to make is asked about first, and it may not open an address that only the page named. The text of a page is not kept in the chat.

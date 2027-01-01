@@ -2,6 +2,16 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.25.0
+
+New
+- Image Safety & Filtering settings bring together photo-search SafeSearch, always-on filtering layers, custom image restrictions and restriction attribution.
+- The local Browser blocks adult search terms and mature-site domains, with optional custom rules stored on this PC. Blocked attempts return to Home.
+
+Changed
+- The X.com tab has been removed. Its saved preference is migrated away, and old X-tab sign-in data is cleared once.
+- Clearing custom image restrictions removes only custom words and sites; built-in filters and SafeSearch stay enabled.
+
 ## 9.24.0
 
 New
@@ -28,19 +38,6 @@ Good to know
 - When the family filter does not answer, no picture goes out and the words still come.
 
 Needs "Set up again" in Systems, Texting and calls, because this runs in your Cloudflare account.
-
-## 9.22.0
-
-New
-- X.com tab: X on a page of its own, below Browser in the menu. It is off and out of sight until you switch it on in Systems, Browser.
-- You sign in on X's own page and stay signed in. Sign out is next to the switch.
-- No address field, tabs or history. Golem saves no list of what you open there, keeps it out of the session history and the activity log, and no AI reads it.
-- A link to another website opens on top and is forgotten when Golem closes. Back returns to X.
-
-Good to know
-- On leaving the tab its page closes. While Golem runs, coming back shows where you were.
-- It hides nothing from X, the internet provider, or a school or family that manages the PC or its Wi-Fi.
-- Google may refuse its sign-in inside another app. Use your X user name or email and password there.
 
 ## 9.21.0
 
