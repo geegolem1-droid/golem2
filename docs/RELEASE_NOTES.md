@@ -2,6 +2,7 @@
 - **See the photos in your texts with High John.** Open **Systems, Texting and calls** and go down to **The conversation**. The photos you text him and the ones he sends show up right there.
 - **Press a photo** to see it larger or to save it.
 - **Private.** They are encrypted on this PC, no AI sees the ones you send, and **Clear it here** erases them.
+- **Everything from 9.25 is in it too**, which was not published: a check found that the agents in Canvas were no longer held to only looking. They are again.
 
 **Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. Photos from before that do not show up.
 

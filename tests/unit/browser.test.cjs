@@ -8,7 +8,7 @@ const FILTER = require('../../src/main/browser-safety.cjs');
 // Pretend views, sessions and a window, enough to see what the browser does with them.
 function world({ locked = false, pin = false } = {}) {
   const jars = new Map(), kids = [], sent = [], shows = [], outside = [], saved = new Map(), at = { locked, pin };
-  const session = { fromPartition: name => { if (!jars.has(name)) jars.set(name, { name, cookies: { list: [], get: async q => jars.get(name).cookies.list.filter(c => c.name === q.name) }, webRequest: { onBeforeRequest(_filter, f) { this.filter = f; } }, asks: null, check: null, setPermissionRequestHandler(f) { this.asks = f; }, setPermissionCheckHandler(f) { this.check = f; }, async clearStorageData() { this.cookies.list = []; }, async clearCache() {}, async fetch() { return new Response('x', { headers: { 'content-type': 'text/html' } }); } }); return jars.get(name); } };
+  const session = { fromPartition: name => { if (!jars.has(name)) jars.set(name, { name, cookies: { list: [], get: async q => jars.get(name).cookies.list.filter(c => c.name === q.name) }, webRequest: { onBeforeRequest(f) { this.filter = (d, cb) => new Promise(ok => f(d, v => { cb(v); ok(); })); } }, asks: null, check: null, setPermissionRequestHandler(f) { this.asks = f; }, setPermissionCheckHandler(f) { this.check = f; }, async clearStorageData() { this.cookies.list = []; }, async clearCache() {}, async fetch() { return new Response('x', { headers: { 'content-type': 'text/html' } }); } }); return jars.get(name); } };
   class WebContentsView {
     constructor({ webPreferences }) {
       this.prefs = webPreferences; this.seen = true; const page = this.webContents = new EventEmitter();
@@ -53,14 +53,14 @@ test('Browser settings persist locally and clearing custom lists leaves built-in
   assert.equal(again().restriction('https://www.google.com/search?q=porn'), 'sensitive-search');
   assert.equal(again().safety().on, true);
 });
-test('adult redirects and main-frame requests are blocked before loading', () => {
+test('adult redirects and main-frame requests are blocked before loading', async () => {
   const { b, kids, jars, sent } = world(); b.start('https://example.org/');
   const page = kids[0].webContents; let stopped = false;
   page.emit('will-redirect', { preventDefault() { stopped = true; } }, 'https://sub.xvideos.com/');
   assert.ok(stopped); assert.deepEqual(sent.at(-1), ['browser-blocked', { reason: 'mature-site' }]);
-  let outcome; jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'mainFrame', url: 'https://search.example/?q=porn' }, value => { outcome = value; });
+  let outcome; await jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'mainFrame', url: 'https://search.example/?q=porn' }, value => { outcome = value; });
   assert.deepEqual(outcome, { cancel: true });
-  jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'image', url: 'https://images.example/porn.jpg' }, value => { outcome = value; });
+  await jars.get('persist:golem-browser').webRequest.filter({ resourceType: 'image', url: 'https://images.example/porn.jpg' }, value => { outcome = value; });
   assert.deepEqual(outcome, { cancel: false }, 'local subresources are not filtered as if they were searches');
 });
 test('typed search terms are checked even when a search engine omits them from its URL', () => {

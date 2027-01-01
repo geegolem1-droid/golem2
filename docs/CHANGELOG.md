@@ -16,6 +16,8 @@ Good to know
 
 Fixed
 - A photo from Wikipedia is asked for in one of its standard sizes, because others can be refused.
+- The agents that look in Canvas can only look again. The address filter of 9.25.0 had switched off their own guard, because both used the same place in Golem. 9.25.0 was never published: its tests caught this.
+- "The browser settings" opens that page again when you ask High John for it.
 
 Needs "Set up again" in Systems, Texting and calls, because this runs in your Cloudflare account.
 
