@@ -221,7 +221,8 @@ Unlike the phone relay, this helper can read what passes, because it has to answ
 
 - What the owner owns is encrypted on this PC like everything else. Only the Investment bot gets it, only in a chat of its own, and not in a project, a group chat, a text, a call or an email. The tools check that themselves, not only the list of who has them.
 - Its chats stay out of High John's memory, the search the agents use, Supermemory and the phone until the owner shares them, and out of the copy for texts and calls always. High John's hands do not see the pages while they are not shared. The log names no stock.
-- The numbers of shares and the prices paid go to nobody. A switch lets the bot see them, and then its AI does too.
+- High John can add to the list (`add_to_stock_list`) from a chat, a call or a text. It is a level 3 change, so it asks unless the owner allowed changes to Golem's lists, and always after words from outside. It gives back only what was said, never what was on the list. The question names the stock; the log and emails do not. What the owner tells him stands in that chat, and may reach his memory like other chats.
+- The numbers of shares and the prices paid go to nobody by themselves. A switch lets the bot see them, and then its AI does too.
 - The SEC, GDELT and Alpha Vantage learn which company is looked up, and so could guess what is owned. The page says so. Golem sends no name and no address; the owner can add a contact address for the SEC.
 - The price key lies in the vault, goes to Alpha Vantage only, and never into an error message, because it is part of the address there.
 - News are the words of others. They stand in a fence, the AI that reads them has no tools, and what it writes is held against the numbers by code. A clever text could still lead to a wrong sentence without a number in it. That is why each line shows its source.

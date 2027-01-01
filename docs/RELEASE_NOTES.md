@@ -1,3 +1,14 @@
+## New in 9.24
+- **Tell High John what you bought.** Say or text "I bought 2 shares of Apple at 230", and he puts it on your list in **Tools, Investments**. If you had some already, the shares are added up.
+- **You see the stock before it is saved.** He asks first, and by text you answer **YES**. To skip the question, set **Golem's own lists** to **Reversible changes** in **Systems, Permissions**.
+- **Your list stays private.** He can add to it, but he does not see it unless you share it.
+
+It is only a note: Golem cannot buy or sell.
+
+By text this needs **Doing things by text**, in **Systems, Texting and calls**, and Golem open on your computer.
+
+Installing by hand: run `Golem-Setup-9.24.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.23
 - **Pictures by text come faster.** High John no longer asks Gemini about each picture first. Quick filters without AI do that now.
 - **You decide which pictures may come.** Open **Systems, Browser** and look for **Pictures by text**: photos, screenshots, words and websites you block, and more. The filter for adult pictures is always on.
