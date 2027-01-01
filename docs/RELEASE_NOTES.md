@@ -1,3 +1,13 @@
+## New in 9.23
+- **Pictures by text come faster.** High John no longer asks Gemini about each picture first. Quick filters without AI do that now.
+- **You decide which pictures may come.** Open **Systems, Browser** and look for **Pictures by text**: photos, screenshots, words and websites you block, and more. The filter for adult pictures is always on.
+
+Nobody looks at the picture itself now, so now and then one shows the wrong thing.
+
+**Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. This also brings the web answers of 9.21, if you did not do it then.
+
+Installing by hand: run `Golem-Setup-9.23.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.22
 - **An X.com tab, hidden until you want it.** Open **Systems, Browser** and switch on **X.com tab**. X then shows in the menu on the left. Switch it off and it is gone from the menu and closes.
 - **You sign in yourself, on X's own page.** You stay signed in until you press **Sign out** next to the switch. Use your X user name or email and password, because Google may refuse its sign-in inside another app.

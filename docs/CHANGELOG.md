@@ -2,6 +2,21 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.23.0
+
+New
+- Pictures by text, in Systems, Browser: switch photos and screenshots on or off, take photos from Wikipedia only, block words and websites, and choose the smallest photo, whether error pages are held back, and how many web looks he gets in one day.
+
+Changed
+- High John no longer asks Gemini about each picture before he texts it. That was one to four extra questions to the AI for each picture, and a picture was lost when no clear answer came.
+- In its place are checks without AI: a safe search, Cloudflare's family filter for websites, a list of explicit words, and a look at the file itself. They are always on, except the one for error pages.
+
+Good to know
+- Nobody looks at the picture itself now, so a photo can show the wrong thing, and a bad picture on an ordinary website can get through.
+- When the family filter does not answer, no picture goes out and the words still come.
+
+Needs "Set up again" in Systems, Texting and calls, because this runs in your Cloudflare account.
+
 ## 9.22.0
 
 New

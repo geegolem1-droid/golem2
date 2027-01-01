@@ -397,11 +397,12 @@ Pictures in a text are not looked at yet, and emails to other people are off for
 
 **Ask about anything on the web:** text "Did the Kraken win?", "When does the gym close today?" or "What does a red panda look like?". High John searches, opens the page with a browser in the cloud, and texts you the answer, also while your computer is off.
 
-- **Pictures:** when you ask for one, or when seeing it helps, he sends the top photo or a screenshot of the page with his answer. He looks at each picture first and sends none that is wrong or not fine for all ages.
+- **Pictures:** when you ask for one, or when seeing it helps, he sends the top photo or a screenshot of the page with his answer. Nobody looks at the picture first, so now and then it shows the wrong thing.
+- **Your rules for pictures:** **Pictures by text** in **Systems, Browser**. Switch photos or screenshots off, take photos from Wikipedia only, block words and websites, and choose the smallest photo and how many web looks he gets in one day. The filter for adult and harmful pictures is always on.
 - **Free:** the browser is part of your own free Cloudflare account. He stops at 40 looks and about nine browser minutes a day.
 - **What he cannot do there:** sign in, fill in forms or buy something. Some websites do not let such a browser in; then he answers from the search and says so.
 - **Privacy:** your search words go to Tavily, or to Wikipedia when Tavily does not answer. Pictures lie in your Cloudflare account for about an hour, so that Sendblue can fetch them.
-- **Turn it off:** the switch **Look on the web** in **Systems, Texting and calls**. If you set up texting before version 9.21, press **Set up again** there once.
+- **Turn it off:** the switch **Look on the web** in **Systems, Texting and calls**. If you set up texting before version 9.23, press **Set up again** there once.
 
 **Get a reminder by text:** text High John "remind me to charge my GoPro at 7 PM", "remind me in 20 minutes to stretch" or "remind me every weekday at 7 AM to pack my stick". He texts back the day and time he set, and the reminder comes as a text at that time, also while your computer is off. Golem does not remind you a second time on the screen.
 
