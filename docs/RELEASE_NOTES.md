@@ -1,3 +1,10 @@
+## New in 9.27
+- **Messages look like Snapchat.** Conversations in a friends-and-chats feed with status words, and each chat as a vertical stream with a colored bar and name for every sender. Same black, silver and gold colors.
+- **Choose how long messages stay.** For each chat: after viewing, 1 hour, 24 hours, 7 days, 30 days or forever, with a default in the Messages settings. Tap a message to save it in the chat so it is not deleted.
+- **Sync contact names.** Read your iPhone's contacts over Bluetooth (switch on Sync Contacts in the iPhone's Bluetooth settings for this PC), or import a .vcf or .csv file. Names stay on this PC, sealed.
+
+Installing by hand: run `Golem-Setup-9.27.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.26
 - **See the photos in your texts with High John.** Open **Systems, Texting and calls** and go down to **The conversation**. The photos you text him and the ones he sends show up right there.
 - **Press a photo** to see it larger or to save it.

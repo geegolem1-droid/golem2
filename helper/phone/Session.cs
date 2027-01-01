@@ -19,6 +19,7 @@ namespace Golem.Phone
         int Unpair(string id, Action<string> log); // both halves of this one phone, asked for by the owner
         void Complete(string id, Func<string, bool> same, Action<string> log); // pairs the half that is missing
         Line OpenMessages(string id);
+        Line OpenContacts(string id);
         void StartNotes(string id, Action<byte[]> source, Action<byte[]> data, Action ready, Action<string> log);
         void WriteNotes(byte[] ask);
     }
@@ -63,6 +64,11 @@ namespace Golem.Phone
         public Full Read(string handle) { return Map.Read(handle); }
         public void Seen(string handle, bool read) { Map.Seen(handle, read); }
         public string Send(string to, string text) { try { string h = Map.Send(to, text); Say("The phone took a message to send."); return h; } catch (Exception e) { Say("Not sent: " + Why(e)); throw; } }
+        public List<ContactEntry> Contacts(string id)
+        {
+            var line = radio.OpenContacts(id); Say("Bluetooth line to the contacts is open.");
+            var list = PhoneBook.Pull(line.Stream, line.Owner, line.AsksFeatures); Say("Contacts read: " + list.Count + "."); return list;
+        }
         public void StartNotes(string id)
         {
             NotesOn = false; Notes n = null; n = new Notes(b => { try { radio.WriteNotes(b); } catch (Exception e) { Say("The phone did not take a question about a notification: " + Why(e)); n.Failed(); } }, d => { Say("A text's notification came" + ((string)d["subtitle"] != "" ? ", with a group." : ".")); tell("note", d); }); notes = n;

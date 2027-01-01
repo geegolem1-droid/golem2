@@ -10,8 +10,8 @@ namespace Golem.Phone
     // For tests only and never in what ships: the pretend iPhone of tests/fake-iphone.cjs, over the network of this machine. The first number is the port for messages, the second the one for notifications.
     internal sealed class RadioPretend : IRadio
     {
-        private readonly int messages, notes; private TcpListener news; private NetworkStream line;
-        public RadioPretend(string[] a) { messages = int.Parse(a[0]); notes = int.Parse(a[1]); if (a.Length > 2 && a[2] == "half") low = false; }
+        private readonly int messages, notes, contacts; private TcpListener news; private NetworkStream line;
+        public RadioPretend(string[] a) { messages = int.Parse(a[0]); notes = int.Parse(a[1]); for (int i = 2; i < a.Length; i++) { int p; if (a[i] == "half") low = false; else if (int.TryParse(a[i], out p)) contacts = p; } }
         public string State() { return "on"; }
         // "half": the iPhone is paired with its ordinary half only, as Windows' own window can leave it. Forgetting it and pairing again brings the other half first, and the ordinary one when it is asked for.
         private bool classic = true, low = true; private DateTime back = DateTime.MaxValue;
@@ -23,6 +23,7 @@ namespace Golem.Phone
         public void Complete(string id, Func<string, bool> same, Action<string> log) { if (same("123456")) classic = true; }
         // The pretend phone hears first where its news goes, which a real one reads from the record that Windows publishes.
         public Line OpenMessages(string id) { if (!low || !classic) throw new IOException("The phone does not offer its messages to this PC."); var c = new TcpClient(); c.Connect(IPAddress.Loopback, messages); c.NoDelay = true; var s = c.GetStream(); int p = ((IPEndPoint)news.LocalEndpoint).Port; s.Write(new[] { (byte)(p >> 8), (byte)p }, 0, 2); return new Line { Stream = s, Owner = c, AsksFeatures = true, About = "Pretend." }; }
+        public Line OpenContacts(string id) { if (!low || !classic || contacts == 0) throw new IOException("The phone does not share its contacts with this PC."); var c = new TcpClient(); c.Connect(IPAddress.Loopback, contacts); c.NoDelay = true; return new Line { Stream = c.GetStream(), Owner = c, AsksFeatures = true }; }
         public void StartNotes(string id, Action<byte[]> source, Action<byte[]> data, Action ready, Action<string> log)
         {
             var c = new TcpClient(); c.Connect(IPAddress.Loopback, notes); c.NoDelay = true; line = c.GetStream(); ready(); // kind, length, bytes

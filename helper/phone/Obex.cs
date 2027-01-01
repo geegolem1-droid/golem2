@@ -74,12 +74,12 @@ namespace Golem.Phone
             try { if (!t.Wait(Wait)) { Dispose(); t.ContinueWith(x => x.Exception); throw new TimeoutException("The iPhone did not answer in time."); } return t.Result; }
             catch (AggregateException e) { Dispose(); throw new IOException("The connection to the iPhone ended. " + e.InnerException.Message); }
         }
-        public Packet Connect(byte[] target, byte[] parameters)
+        public Packet Connect(byte[] target, byte[] parameters, string during = "opening the messages")
         {
             lock (one)
             {
                 var p = new Packet(0x80, 0x10, 0, Mine >> 8, Mine & 255).Add(0x46, target); if (parameters != null) p.Add(0x4C, parameters);
-                var r = Ask(p, 4); if (r.Code != 0xA0) throw new ObexException(r.Code & 0x7F, "opening the messages"); if (r.Extra.Length == 4) max = Math.Max(255, r.Extra[2] << 8 | r.Extra[3]); id = r.Get(0xCB); return r;
+                var r = Ask(p, 4); if (r.Code != 0xA0) throw new ObexException(r.Code & 0x7F, during); if (r.Extra.Length == 4) max = Math.Max(255, r.Extra[2] << 8 | r.Extra[3]); id = r.Get(0xCB); return r;
             }
         }
         private Packet New(int code, params byte[] extra) { var p = new Packet(code, extra); if (id != null) p.Add(0xCB, id); return p; }

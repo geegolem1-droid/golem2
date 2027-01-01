@@ -1,7 +1,7 @@
 'use strict';
 // A pretend iPhone for tests: its texts and notifications the way a real one gives them over Bluetooth, on two ports of this machine. Everybody in it is made up, and the numbers are from the range kept for films (555-01xx).
 const net = require('node:net');
-const MAS = 'bb582b40420c11dbb0de0800200c9a66', MNS = 'bb582b41420c11dbb0de0800200c9a66';
+const MAS = 'bb582b40420c11dbb0de0800200c9a66', MNS = 'bb582b41420c11dbb0de0800200c9a66', PBAP = '796135f0f0c511d809660800200c9a66';
 const u16 = n => Buffer.from([n >> 8, n & 255]), head = (id, v) => Buffer.concat(id >> 6 < 2 ? [Buffer.from([id]), u16(v.length + 3), v] : [Buffer.from([id]), v]);
 const packet = (code, extra = Buffer.alloc(0), ...heads) => { const b = Buffer.concat([extra, ...heads]); return Buffer.concat([Buffer.from([code]), u16(b.length + 3), b]); };
 const wide = s => Buffer.from(s + '\0', 'utf16le').swap16(), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
@@ -10,12 +10,12 @@ function parse(b, extra) { const h = []; let i = 3 + extra; while (i < b.length)
 const params = b => { const o = {}; for (let i = 0; b && i < b.length; i += 2 + b[i + 1]) o[b[i]] = b.subarray(i + 2, i + 2 + b[i + 1]); return o; };
 const stamp = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
 class FakeIphone {
-  constructor({ max = 400, refuse = 0, news = true, messages = [] } = {}) { Object.assign(this, { max, refuse, news, inbox: [], sent: [], seen: [], got: [], asked: [], newsSocket: null, notes: new Map(), uid: 1, forget: false, tap: null, slow: 0, lines: 0 }); for (const m of messages) this.put(m); }
+  constructor({ max = 400, refuse = 0, refuseBook = 0, news = true, messages = [], contacts = [] } = {}) { Object.assign(this, { max, refuse, refuseBook, news, contacts, inbox: [], sent: [], seen: [], got: [], asked: [], newsSocket: null, notes: new Map(), uid: 1, forget: false, tap: null, slow: 0, lines: 0 }); for (const m of messages) this.put(m); }
   put({ name = '', tel = '', email = '', text, at = new Date(), read = false }) { const m = { handle: (0x1000 + this.inbox.length).toString(16).toUpperCase(), name, tel, email, text, at, read }; this.inbox.unshift(m); return m; }
   async open() {
-    const listen = fn => new Promise(ok => { const s = net.createServer(c => { c.on('error', () => {}); fn(c); }); s.listen(0, '127.0.0.1', () => ok(s)); }); this.mas = await listen(c => this.serve(c)); this.ble = await listen(c => this.notify(c)); this.args = [String(this.mas.address().port), String(this.ble.address().port)]; return this;
+    const listen = fn => new Promise(ok => { const s = net.createServer(c => { c.on('error', () => {}); fn(c); }); s.listen(0, '127.0.0.1', () => ok(s)); }); this.mas = await listen(c => this.serve(c)); this.ble = await listen(c => this.notify(c)); this.pbap = await listen(c => this.serveBook(c)); this.args = [String(this.mas.address().port), String(this.ble.address().port), String(this.pbap.address().port)]; return this;
   }
-  close() { this.drop(); this.mas.close(); this.ble.close(); }
+  close() { this.drop(); this.mas.close(); this.ble.close(); this.pbap?.close(); }
   drop() { this.line?.destroy(); this.newsSocket?.destroy(); this.newsSocket = null; this.tap?.destroy(); this.tap = null; }
   // Only one computer gets the messages at a time.
   serve(c) {
@@ -45,6 +45,24 @@ class FakeIphone {
       no(0xD1);
     };
     c.on('data', d => { buf = Buffer.concat([buf, d]); if (!port) { if (buf.length < 2) return; port = buf.readUInt16BE(0); buf = buf.subarray(2); } while (buf.length >= 3 && buf.length >= buf.readUInt16BE(1)) { const n = buf.readUInt16BE(1), b = buf.subarray(0, n); buf = buf.subarray(n); one(b); } });
+  }
+  // Contacts over Bluetooth PBAP: telecom/pb.vcf as a vCard stream.
+  serveBook(c) {
+    let buf = Buffer.alloc(0), conn = null, job = null;
+    const say = b => setTimeout(() => { if (!c.destroyed) c.write(b); }, this.slow), no = code => { job = null; say(packet(code)); };
+    const more = () => { const n = this.max - 60, part = job.subarray(0, n); job = job.subarray(n); const last = !job.length; if (last) job = null; say(packet(last ? 0xA0 : 0x90, undefined, head(last ? 0x49 : 0x48, part))); };
+    const one = b => {
+      const p = parse(b, b[0] === 0x80 ? 4 : 0), type = p.get(0x42)?.toString().replace(/\0$/, ''), name = p.get(0x01) ? Buffer.from(p.get(0x01)).swap16().toString('utf16le').replace(/\0$/, '') : null;
+      if (p.code === 0x80) { if (this.refuseBook) return no(this.refuseBook); if (p.get(0x46)?.toString('hex') !== PBAP) return no(0xC3); conn = Buffer.from([0, 0, 0, 9]); return say(packet(0xA0, Buffer.from([0x10, 0, this.max >> 8, this.max & 255]), head(0xCB, conn), head(0x4A, Buffer.from(PBAP, 'hex')))); }
+      if (!conn || (!job && !p.get(0xCB)?.equals(conn))) return no(0xC3);
+      if (p.code === 0x83 && job && !type) return more();
+      if (p.code === 0x83 && type === 'x-bt/phonebook' && name === 'telecom/pb.vcf') {
+        const vcf = this.contacts.map(x => ['BEGIN:VCARD', 'VERSION:3.0', `FN:${x.name}`, ...(x.tels || (x.tel ? [x.tel] : [])).map(t => `TEL;TYPE=CELL:${t}`), ...(x.emails || (x.email ? [x.email] : [])).map(e => `EMAIL:${e}`), 'END:VCARD'].join('\r\n')).join('\r\n');
+        job = Buffer.from(vcf, 'utf8'); return more();
+      }
+      no(0xC4);
+    };
+    c.on('data', d => { buf = Buffer.concat([buf, d]); while (buf.length >= 3 && buf.length >= buf.readUInt16BE(1)) { const n = buf.readUInt16BE(1), b = buf.subarray(0, n); buf = buf.subarray(n); one(b); } });
   }
   // The phone opens its own line to bring its news.
   call(port) { const c = this.newsSocket = net.connect(port, '127.0.0.1', () => c.write(packet(0x80, Buffer.from([0x10, 0, 0x04, 0]), head(0x46, Buffer.from(MNS, 'hex'))))); c.on('error', () => {}); this.answers = []; c.on('data', d => this.answers.push(d[0])); }

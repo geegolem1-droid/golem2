@@ -1,7 +1,7 @@
 'use strict';
 // Messages from the owner's iPhone: what Golem makes of the two halves the iPhone gives, who may send, and that no AI ever gets them.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), { EventEmitter } = require('node:events');
-const { Messages, reach, when, same, groupOf } = require('../../src/main/messages/messages.cjs'), { rule } = require('../../src/main/home/hands.cjs'), ROOT = path.join(__dirname, '../..');
+const { Messages, reach, when, same, groupOf, parseContacts } = require('../../src/main/messages/messages.cjs'), { rule } = require('../../src/main/home/hands.cjs'), ROOT = path.join(__dirname, '../..');
 const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what) => { for (let i = 0; i < 300; i++) { const v = f(); if (v) return v; await wait(10); } throw new Error('Waited too long for ' + what); };
 const T = Date.parse('2026-12-27T20:00:00Z'), p2 = n => String(n).padStart(2, '0'), stamp = t => { const d = new Date(t); return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`; };
 const MAYA = '+12065550101', SAM = '+12065550102';
@@ -69,6 +69,53 @@ test('messages: tells about a new one as much as the owner chose, and forgets ev
 test('messages: pairing goes one step at a time, survives a no, and ends in a working line', async t => {
   const w = world(t, { doc: { on: false, phone: null } }); w.m.start(); assert.equal(w.m.status, 'off'); assert.equal(w.m.view().guide, null); await w.m.pair('start'); assert.deepEqual(w.m.view().guide, { step: 'look', more: '' }); w.h.emit('guide', { step: 'pin', more: '123456' }); assert.deepEqual(w.m.view().guide, { step: 'pin', more: '123456' }); const asked = []; w.h.fail.guide_next = a => { asked.push(a.yes); return {}; }; await w.m.pair('no'); await w.m.pair('next'); assert.deepEqual(asked, [false, true]);
   w.h.emit('guide', { step: 'end', more: '' }); assert.equal(w.m.view().guide, null); await until(() => w.h.proc === null, 'a stopped helper'); await w.m.pair('start'); w.h.emit('guide', { step: 'ready', more: 'one', name: 'Test iPhone' }); assert.equal(w.m.view().settings.phone, 'Test iPhone'); await w.on(); await w.m.pair('start'); assert.equal(w.h.proc !== null, true); w.h.emit('guide', { step: 'end', more: '' }); await until(() => w.m.status === 'on', 'back to the old line after a stop'); w.h.emit('gone'); assert.equal(w.m.view().guide, null);
+});
+test('messages: per-chat retention timers, after-viewing expiry, and saved-in-chat pins', async t => {
+  const w = world(t); w.h.put(MAYA, 'Two days ago', 48 * 3600, { read: true }); w.h.put(MAYA, 'Keep this address', 47 * 3600, { read: true }); w.h.put(MAYA, 'Ten minutes ago', 600, { read: true });
+  w.h.put(SAM, 'Read once and vanish', 120, { read: false });
+  w.m.start(); await w.on(); await until(() => w.m.doc.imported, 'imported');
+  assert.equal(w.m.thread('a:' + MAYA).messages.length, 3);
+  const pinnedId = w.m.thread('a:' + MAYA).messages.find(x => x.text === 'Keep this address').id;
+  assert.equal(w.m.keepMessage(pinnedId), true);
+  // Switching Maya's chat to 24h removes the unpinned 48h message, keeps the pinned one and the 10m one, and pull() never re-imports the expired one.
+  const th = w.m.setKeep('a:' + MAYA, '24h');
+  assert.equal(th.keep, '24h');
+  assert.deepEqual(th.messages.map(x => [x.text, x.kept]), [['Keep this address', true], ['Ten minutes ago', false]]);
+  await wait(60);
+  assert.deepEqual(w.m.thread('a:' + MAYA).messages.map(x => x.text), ['Keep this address', 'Ten minutes ago'], 'expired text is not pulled back from the iPhone');
+  // Sam's chat is set to "after viewing": visible while open and read, cleared once the owner leaves the chat.
+  w.m.setKeep('a:' + SAM, 'view');
+  await w.m.read('a:' + SAM);
+  assert.equal(w.m.thread('a:' + SAM).messages.length, 1, 'still shown while viewing');
+  w.m.leave('a:' + SAM);
+  assert.deepEqual(w.m.thread('a:' + SAM).messages, [], 'gone after leaving');
+  assert.equal(w.m.view().threads.find(x => x.key === 'a:' + SAM).last.expired, true, 'chat row remains as Opened in the feed');
+});
+test('messages: contact names sync from Bluetooth PBAP, vCard, CSV and Windows Contacts without leaking to the log', async t => {
+  assert.deepEqual(parseContacts('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Maya Okafor\r\nitem1.TEL;type=CELL:(206) 555-0101\r\nEMAIL:Maya@Example.com\r\nEND:VCARD\r\n'), [
+    { address: MAYA, name: 'Maya Okafor' }, { address: 'maya@example.com', name: 'Maya Okafor' }
+  ]);
+  assert.deepEqual(parseContacts('First Name,Last Name,Mobile Phone,E-mail Address\r\nSam,Rivera,206-555-0102,sam@example.com\r\n'), [
+    { address: SAM, name: 'Sam Rivera' }, { address: 'sam@example.com', name: 'Sam Rivera' }
+  ]);
+  assert.deepEqual(parseContacts('<c:contact><c:FormattedName>Jo &amp; Co</c:FormattedName><c:Number>+1 206 555 0104</c:Number></c:contact>'), [
+    { address: '+12065550104', name: 'Jo & Co' }
+  ]);
+  const w = world(t); w.h.put(MAYA, 'Hey!', 30); w.h.put(SAM, 'Ready?', 20);
+  w.h.fail.contacts = () => [{ name: 'Maya Okafor', values: ['(206) 555-0101'] }];
+  w.m.start(); await w.on(); await until(() => w.m.contactsAsked && w.m.view().contactsCount === 1, 'auto Bluetooth contact sync');
+  assert.equal(w.m.view().threads.find(x => x.key === 'a:' + MAYA).title, 'Maya Okafor');
+  const imp = w.m.importContacts('Name,Phone\nSam Rivera,206-555-0102\n');
+  assert.deepEqual([imp.found, imp.total], [1, 2]);
+  assert.equal(w.m.view().threads.find(x => x.key === 'a:' + SAM).title, 'Sam Rivera');
+  // A nickname set by hand in Golem overrides the synced contact name, and clearing it falls back to the synced contact name.
+  w.m.name('a:' + MAYA, 'Captain Maya');
+  assert.equal(w.m.thread('a:' + MAYA).title, 'Captain Maya');
+  w.m.name('a:' + MAYA, '');
+  assert.equal(w.m.thread('a:' + MAYA).title, 'Maya Okafor');
+  assert.ok(!JSON.stringify(w.log).match(/Maya|Sam|206|555/), 'no contact name or number in the activity log');
+  await w.m.syncContacts({ source: 'clear' });
+  assert.equal(w.m.view().contactsCount, 0);
 });
 test('messages: no AI gets them, and nobody but the owner sends', () => {
   const files = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.(cjs|js)$/.test(f)) files.push(f); } })(path.join(ROOT, 'src'));

@@ -2,6 +2,13 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.27.0
+
+New
+- Messages page redesigned like Snapchat, in Golem's colors.
+- Per-chat time to keep messages, and saving single messages in a chat.
+- Contact names from the iPhone (Bluetooth phone book) or a vCard/CSV file.
+
 ## 9.26.0
 
 New

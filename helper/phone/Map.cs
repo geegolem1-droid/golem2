@@ -8,13 +8,14 @@ using System.Text.RegularExpressions;
 namespace Golem.Phone
 {
     internal sealed class Person { public string Name = "", Tel = "", Email = ""; }
+    internal sealed class ContactEntry { public string Name = ""; public readonly List<string> Values = new List<string>(); }
     internal sealed class Row { public string Handle, At, Name, Address, To, Text, Type; public bool Read, Sent; }
     internal sealed class Full { public string Text = "", Type = ""; public bool Read; public Person From = new Person(); public readonly List<Person> To = new List<Person>(); }
 
     // Bluetooth's Message Access Profile, the way a car shows texts. Written after the public specification (MAP 1.4).
     internal sealed class MapClient : IDisposable
     {
-        public static readonly byte[] Target = Id("bb582b40420c11dbb0de0800200c9a66"), News = Id("bb582b41420c11dbb0de0800200c9a66");
+        public static readonly byte[] Target = Id("bb582b40420c11dbb0de0800200c9a66"), News = Id("bb582b41420c11dbb0de0800200c9a66"), Book = Id("796135f0f0c511d809660800200c9a66");
         public const string Report = "x-bt/MAP-event-report"; private readonly ObexClient o;
         private static byte[] Id(string hex) { var b = new byte[16]; for (int i = 0; i < 16; i++) b[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16); return b; }
         public MapClient(Stream s, IDisposable owner) { o = new ObexClient(s, owner); }
@@ -80,8 +81,8 @@ namespace Golem.Phone
             }
             if (p.Name == "") p.Name = n; return p;
         }
-        private static string Plain(string v) { return Regex.Replace(v, "\\\\(.)", m => m.Groups[1].Value == "n" ? " " : m.Groups[1].Value).Trim(); }
-        private static string Printable(string v) { var m = new MemoryStream(); for (int i = 0; i < v.Length; i++) { byte b; if (v[i] == '=' && i + 2 < v.Length + 0 && byte.TryParse(v.Substring(i + 1, 2), System.Globalization.NumberStyles.HexNumber, null, out b)) { m.WriteByte(b); i += 2; } else { var x = Encoding.UTF8.GetBytes(v[i].ToString()); m.Write(x, 0, x.Length); } } return Encoding.UTF8.GetString(m.ToArray()); }
+        internal static string Plain(string v) { return Regex.Replace(v, "\\\\(.)", m => m.Groups[1].Value == "n" ? " " : m.Groups[1].Value).Trim(); }
+        internal static string Printable(string v) { var m = new MemoryStream(); for (int i = 0; i < v.Length; i++) { byte b; if (v[i] == '=' && i + 2 < v.Length + 0 && byte.TryParse(v.Substring(i + 1, 2), System.Globalization.NumberStyles.HexNumber, null, out b)) { m.WriteByte(b); i += 2; } else { var x = Encoding.UTF8.GetBytes(v[i].ToString()); m.Write(x, 0, x.Length); } } return Encoding.UTF8.GetString(m.ToArray()); }
         // One report of the phone: what happened to which message.
         public static List<Dictionary<string, object>> Events(byte[] xml)
         {
@@ -90,5 +91,38 @@ namespace Golem.Phone
             return r;
         }
         public void Dispose() { o.Dispose(); }
+    }
+
+    // Bluetooth's Phone Book Access Profile (PBAP 1.2): only names, phone numbers and email addresses, without photos or notes.
+    internal static class PhoneBook
+    {
+        public static List<ContactEntry> Pull(Stream s, IDisposable owner, bool asks)
+        {
+            using (var o = new ObexClient(s, owner) { Wait = 35000 })
+            {
+                o.Connect(MapClient.Book, asks ? new Params().U32(0x10, 0x03).Bytes() : null, "opening the contacts");
+                byte[] a; var raw = o.Get("x-bt/phonebook", "telecom/pb.vcf", new Params().Raw(0x06, 0, 0, 0, 0, 0, 0, 0x01, 0x87).U8(0x07, 1).U16(0x04, 65535).U16(0x05, 0).Bytes(), "reading the contacts", out a);
+                return Parse(Encoding.UTF8.GetString(raw));
+            }
+        }
+        public static List<ContactEntry> Parse(string vcf)
+        {
+            var list = new List<ContactEntry>();
+            foreach (Match c in Regex.Matches(vcf ?? "", "BEGIN:VCARD(.*?)END:VCARD", RegexOptions.Singleline | RegexOptions.IgnoreCase))
+            {
+                var entry = new ContactEntry(); string n = "", s = Regex.Replace(c.Groups[1].Value, "\\r?\\n[ \\t]", "");
+                foreach (Match m in Regex.Matches(s, "(?m)^(?:[\\w-]+\\.)?([A-Za-z-]+)((?:;[^:\\r\\n]*)?):([^\\r\\n]*)"))
+                {
+                    string k = m.Groups[1].Value.ToUpperInvariant(), p = m.Groups[2].Value.ToUpperInvariant(), v = m.Groups[3].Value.Trim();
+                    if (p.Contains("QUOTED-PRINTABLE")) v = MapClient.Printable(v);
+                    if (k == "FN" && entry.Name == "") entry.Name = MapClient.Plain(v);
+                    else if (k == "N" && n == "") { var x = Regex.Split(v, "(?<!\\\\);"); n = MapClient.Plain(((x.Length > 1 ? x[1] : "") + " " + x[0]).Trim()); }
+                    else if ((k == "TEL" || k == "EMAIL") && v.Length > 0 && !entry.Values.Contains(v)) entry.Values.Add(v);
+                }
+                if (entry.Name == "") entry.Name = n;
+                if (entry.Name.Length > 0 && entry.Values.Count > 0) list.Add(entry);
+            }
+            return list;
+        }
     }
 }
