@@ -153,6 +153,27 @@ function historyPage(root) {
   void draw(); const timer = setInterval(draw, 1000); return () => clearInterval(timer);
 }
 
+// ---- pictures that High John texts ----
+// The owner's own rules. Each change is saved at once and goes to the helper online. The filter for adult pictures has no switch.
+const split = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+function pictureRules() {
+  const el = h('section.group.pic-rules'), set = async v => draw(await call('texts:pics', v)), put = f => run(async x => { try { await set(f(x)); } catch (e) { draw(await call('texts:state')); throw e; } });
+  const edit = (key, title, note, placeholder) => run(async () => { const was = (await call('texts:state')).pics[key], text = await promptBox(title, { value: was.join('\n'), note, placeholder, long: true }); if (text !== null && text !== undefined) await set({ [key]: split(text) }); });
+  const pick = (label, value, list, key) => h('select.input', { 'aria-label': label, onchange: e => put(n => ({ [key]: n }))(Number(e.target.value)) }, list.map(([n, text]) => h('option', { value: n, selected: n === value }, text)));
+  const some = l => l.length ? clip(l.join(', ')) : 'None yet', clip = t => t.length > 120 ? t.slice(0, 120) + '…' : t;
+  function draw(st) {
+    const p = st.pics, say = (key, label, about) => row(label, about, toggle(p[key], put(on => ({ [key]: on })), label)), web = st.shares.find(x => x.id === 'web')?.on, tell = !st.texting ? 'Texting is not set up yet. Your choices are kept for when it is.' : !web ? 'Look on the web is switched off in Systems, Texting and calls, so no pictures come now.' : st.helper && st.helper < 14 ? 'Your helper online is from an older Golem and does not know these rules yet. Press Set up again in Systems, Texting and calls.' : '';
+    fill(el, h('h2', 'Pictures by text'), h('p.muted', 'What High John may send you when a text needs a picture from the web.'), tell && h('p.small.pic-tell', tell, ' ', h('button.link', { onclick: () => nav.go('settings/texts') }, 'Open Texting and calls')),
+      say('photos', 'Photos', 'The top photo of what you ask for'), say('pages', 'Screenshots of pages', 'A picture of the web page he opened'), say('wiki', 'Photos from Wikipedia only', 'Fewer photos, and rarely a wrong one'),
+      row('Words you block', some(p.words), h('button.btn.sm', { 'aria-label': 'Change the words you block', onclick: edit('words', 'Words you block', 'One on each line. No picture comes when one is in your question, the address of the photo, or the page.', 'spider') }, 'Change')),
+      row('Websites you block', some(p.sites), h('button.btn.sm', { 'aria-label': 'Change the websites you block', onclick: edit('sites', 'Websites you block', 'One on each line. High John does not open these for a text and sends no pictures from them.', 'example.com') }, 'Change')),
+      row('Smallest photo', 'Smaller ones are skipped', pick('Smallest photo', p.size, [[1, 'Any size'], [200, '200 pixels wide'], [600, '600 pixels wide'], [1000, '1000 pixels wide']], 'size')),
+      say('walls', 'Hold back error pages', 'Also empty pages and robot checks'), row('Web looks in one day', 'For answers and pictures together', pick('Web looks in one day', p.looks, [5, 10, 20, 30, 40].map(n => [n, String(n)]), 'looks')),
+      h('p.muted.small', 'Always on: the filter for adult and harmful pictures. It uses a safe search, Cloudflare\'s family filter for websites and a list of explicit words. No AI looks at the picture, so now and then one shows the wrong thing.'));
+  }
+  void run(async () => draw(await call('texts:state')))(); return el;
+}
+
 // ---- accounts ----
 const addAccount = run(async () => {
   const have = new Set((await call('browser:accounts')).list.map(a => a.name.toLowerCase())), known = state.accounts.filter(a => a.email && a.kind !== 'agentmail' && !have.has(a.email.toLowerCase())); let name = '';
@@ -173,6 +194,7 @@ function settings(root, sc) {
   const by = h('span'), byDraw = run(async () => { const s = await call('browser:state'); fill(by, toggle(s.byAccount, run(on => call('browser:group', { do: 'by', on })), 'Group tabs by account')); }); void byDraw();
   root.append(h('section.group', h('h2', 'Account to sign in with'), h('p.muted', 'Pick the account that new tabs use. Each one has its own sign-ins, so you can stay signed in to several. Tabs that are open keep the account they started with.'), list, row('Add an account', 'For example your school account next to your own', h('button.btn', { onclick: () => addAccount() }, icon('plus', 16), 'Add'))),
     h('section.group', h('h2', 'Tab groups'), row('Group tabs by account', 'The tabs of one account stand together, under its name. New tabs join by themselves. This needs no AI, and groups you made come back when you switch it off.', by), h('p.muted.small', 'For groups by subject, press Ask in the Browser and say "Organize my tabs", or right-click a tab.')),
+    pictureRules(),
     xSettings(),
     h('section.group', h('h2', 'More'), row('Session history', 'When you used the browser, and its chats', h('button.btn.sm', { onclick: () => nav.go('browser/history') }, 'Open')), h('p.muted.small', 'Google may refuse to sign you in inside another app. Golem then offers to open the page in your usual browser.')));
   void draw(); let soon = 0; sc.on('browser-state', () => { clearTimeout(soon); soon = setTimeout(draw, 400); }); sc.add(() => clearTimeout(soon));
