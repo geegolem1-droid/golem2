@@ -15,6 +15,8 @@ function score(x, q, real) {
 // { one } when it is clear, { many } when somebody has to choose, else { near }: the closest there are.
 export function pick(rows, name, kind = '') {
   const q = split(name), real = q.filter(w => !FILLER.has(w)), kinds = KINDS[kind]; if (!real.length) real.push(...q); if (!real.length) return { near: [] };
+  // "The browser settings" means the page of that name in Systems, however many single settings have the word in their name too.
+  if (real.length > 1 && /^settings?$/.test(real.at(-1)) && (!kinds || kinds.includes('Settings page'))) { const rest = real.slice(0, -1).join(' '), own = rows.filter(x => x.kind === 'Settings page' && split(x.label).filter(w => !FILLER.has(w)).join(' ') === rest); if (own.length === 1) return { one: own[0] }; }
   const seen = new Set(), found = rows.filter(x => !kinds || kinds.includes(x.kind)).map(x => { const n = score(x, q, real); return { x, n: n && n + (x.lift || 0) }; }).filter(r => r.n > 4).sort((a, b) => b.n - a.n).filter(({ x }) => { const k = x.to || x.kind + x.label; if (seen.has(k)) return false; seen.add(k); return true; }), top = found[0]; if (!top) return kind ? pick(rows, name) : { near: [] };
   const same = found.filter(r => r.n >= 100); if (same.length) { for (const k of FIRST) { const f = same.filter(r => r.x.kind === k); if (f.length === 1) return { one: f[0].x }; if (f.length) break; } return same.length === 1 ? { one: same[0].x } : { many: same.slice(0, 6).map(r => r.x) }; }
   if (top.n < 24) return kind && !kinds.includes('Page') && top.n < 12 ? pick(rows, name) : { near: found.slice(0, 5).map(r => r.x) }; const close = found.filter(r => top.n - r.n < 7); return close.length === 1 ? { one: top.x } : { many: close.slice(0, 6).map(r => r.x) };

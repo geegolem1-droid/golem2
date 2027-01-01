@@ -2,7 +2,7 @@
 // The browser inside Golem's own window: tabs, and a separate sign-in for each account. A web page is drawn by a view of its own on top of
 // the window. It has no bridge to Golem, may ask for nothing but the whole screen, and only opens http and https.
 const { newId, nowIso, clip } = require('./core/util.cjs'), { scrolls } = require('./core/frozen.cjs'), { TabGroups } = require('./tab-groups.cjs');
-const FILTER = require('./browser-safety.cjs');
+const FILTER = require('./browser-safety.cjs'), { addRule } = require('./web-watch.cjs');
 
 const HOME = 'https://www.google.com/', SIGN_IN = 'https://accounts.google.com/', MOST_TABS = 40, MOST_ACCOUNTS = 10, MAIN = 'main';
 const CODE_WAIT = 10 * 60e3, STUCK = 3000, TOLD = 4000; // how long a sign-in may wait for its code, how long a page may take to close, and how long the words about full screen stay
@@ -75,10 +75,10 @@ class GolemBrowser {
   account(id) { const a = this.book().list.find(x => x.id === id); if (!a) throw new Error('That browser account is not in the list any more.'); return a; }
   ses(id) {
     const ses = this.session.fromPartition(partition(id));
-    ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
-      const reason = details.resourceType === 'mainFrame' ? this.restriction(details.url) : null;
+    addRule(ses, 'content filter', d => {
+      const reason = d.resourceType === 'mainFrame' && /^https?:/i.test(d.url) ? this.restriction(d.url) : null;
       if (reason) this.notifyBlocked(reason);
-      callback({ cancel: !!reason });
+      return !reason;
     });
     ses.setPermissionRequestHandler((contents, permission, callback) => callback(permission === 'fullscreen' && this.mayFill(contents)));
     ses.setPermissionCheckHandler(() => false);

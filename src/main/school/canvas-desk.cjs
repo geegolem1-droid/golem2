@@ -2,7 +2,7 @@
 // The browser of an Apollo agent for the owner's own Canvas. It shares the sign-in that the owner made by hand in Golem's Browser, so this one
 // is held much tighter than a desk at the Round Table: only pages of the one school, only the kinds of page in OPEN, and nothing is ever sent.
 // The one exception are the questions with which Canvas loads its own newer pages (GraphQL "query"); a "mutation" is a change and is refused.
-const { sleep, clip } = require('../core/util.cjs'), { Desk, DeskError } = require('../table/desks.cjs'), { code } = require('./canvas-pages.cjs');
+const { sleep, clip } = require('../core/util.cjs'), { Desk, DeskError } = require('../table/desks.cjs'), { code } = require('./canvas-pages.cjs'), { addRule } = require('../web-watch.cjs');
 const OPEN = /^\/(?:courses(?:\/\d+(?:\/(?:assignments(?:\/(?:syllabus|\d+(?:\/submissions\/\d+)?))?|grades|modules(?:\/items\/\d+)?|announcements|discussion_topics\/\d+|wiki|pages(?:\/[^/]+)?|files(?:\/(?:\d+|folder\/.*))?|quizzes(?:\/\d+)?))?)?)?\/?$/, FILE = /^\/courses\/\d+\/files\/(\d+)/, QUERY = new Set(['assignments_2', 'module_item_id', 'grading_period_id', 'wrap', 'page']);
 const LOOKS = new Set(['script', 'stylesheet', 'image', 'font', 'xhr', 'other']), WAIT = 12000, STEP = 300, FILE_MOST = 20_000_000;
 // Whether a page of the school may be opened. '' means yes.
@@ -16,12 +16,12 @@ function kinds(query) {
 function asksOnly(data) {
   try { const parts = (data || []).map(p => p.bytes); if (!parts.length || parts.some(b => !b)) return false; const j = JSON.parse(Buffer.concat(parts.map(b => Buffer.from(b))).toString('utf8')), list = Array.isArray(j) ? j : [j]; return list.length > 0 && list.every(x => { const k = kinds(x?.query); return k.length > 0 && k.every(w => ['', 'query', 'fragment'].includes(w)); }); } catch { return false; }
 }
-// All windows of these agents and the tabs of that account in Golem's Browser use one session, and a session has one watcher. It only judges the
+// All windows of these agents and the tabs of that account in Golem's Browser use one session, and a session has one watcher, which src/main/web-watch.cjs shares out. This rule only judges the
 // agents' windows; what the owner does in a tab of their own passes. What nobody's window sent, as a worker in the background does, is stopped only when it is Canvas's.
 const watched = new WeakMap();
 function watch(ses) {
   let desks = watched.get(ses); if (desks) return desks; desks = new Map(); watched.set(ses, desks);
-  ses.webRequest.onBeforeRequest((d, cb) => { const desk = desks.get(d.webContentsId); if (!desk) { cb({ cancel: d.webContentsId === undefined && !['GET', 'HEAD'].includes(d.method) && [...desks.values()].some(k => d.url.startsWith(k.site + '/') || String(d.referrer || '').startsWith(k.site + '/')) }); return; } desk.lets(d).then(ok => cb({ cancel: !ok }), () => cb({ cancel: true })); });
+  addRule(ses, 'canvas desks', d => { const desk = desks.get(d.webContentsId); return desk ? desk.lets(d) : !(d.webContentsId === undefined && !['GET', 'HEAD'].includes(d.method) && [...desks.values()].some(k => d.url.startsWith(k.site + '/') || String(d.referrer || '').startsWith(k.site + '/'))); });
   ses.on('will-download', (e, _item, c) => { const desk = c && desks.get(c.id); if (desk) { e.preventDefault(); desk.why = 'That is a file.'; desk.file = true; } }); return desks;
 }
 

@@ -2,6 +2,25 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.26.0
+
+New
+- Photos in the conversation with High John, in Systems, Texting and calls: the ones you text him and the ones he sends. Press one to see it larger or to save it.
+- Photos that were texted while the PC was off come along at the next start. The helper in your Cloudflare account keeps the ones he sent until this PC has them, 30 days and 40 pictures at most.
+
+Good to know
+- They are encrypted files on this PC. "Clear it here" erases them too. No AI sees the photos you send.
+- An iPhone's own format (HEIC) cannot be shown, so Golem offers to save it. Videos are not fetched.
+- Only photos from after "Set up again" show up. Older ones are gone online.
+- The Messages page still has no photos: an iPhone does not hand them over by Bluetooth.
+
+Fixed
+- A photo from Wikipedia is asked for in one of its standard sizes, because others can be refused.
+- The agents that look in Canvas can only look again. The address filter of 9.25.0 had switched off their own guard, because both used the same place in Golem. 9.25.0 was never published: its tests caught this.
+- "The browser settings" opens that page again when you ask High John for it.
+
+Needs "Set up again" in Systems, Texting and calls, because this runs in your Cloudflare account.
+
 ## 9.25.0
 
 New

@@ -15,6 +15,8 @@ area: code
 5. **Cut it into steps** that each leave the program working. A good first step is the thinnest path from start to end. Polish comes after.
 6. **Decide how each step is tested** before you write it.
 
+When two places fit the words of the wish, such as two pages with texts, look at both and say which one changes.
+
 ## Ask or decide?
 Decide yourself when it is easy to change later, and say what you chose. Ask the owner when it changes what they get, costs money, deletes something or cannot be undone.
 

@@ -1,3 +1,15 @@
+## New in 9.26
+- **See the photos in your texts with High John.** Open **Systems, Texting and calls** and go down to **The conversation**. The photos you text him and the ones he sends show up right there.
+- **Press a photo** to see it larger or to save it.
+- **Private.** They are encrypted on this PC, no AI sees the ones you send, and **Clear it here** erases them.
+- **Everything from 9.25 is in it too**, which was not published: a check found that the agents in Canvas were no longer held to only looking. They are again.
+
+**Once after this update:** open **Systems, Texting and calls** and press **Set up again** with a Cloudflare token. Photos from before that do not show up.
+
+The **Messages** page still cannot show photos, because an iPhone does not hand them over by Bluetooth.
+
+Installing by hand: run `Golem-Setup-9.26.0.exe`. Windows warns because it is not signed: choose More info, then Run anyway. Your data stays.
+
 ## New in 9.25
 - **Image Safety & Filtering.** Review photo-search SafeSearch and the always-on image protections, manage your custom photo restrictions, and see which filter blocked a picture. Clearing custom restrictions does not turn off built-in protections.
 - **Safer local Browser searches.** Adult search terms and mature websites are blocked before loading. Add or clear custom Browser rules in **Systems, Browser**; the built-in checks remain on. A blocked search returns you to Home.
