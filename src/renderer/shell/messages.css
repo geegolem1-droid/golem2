@@ -1,29 +1,140 @@
-/* Messages from the iPhone.
-   Two panes that fill the page, so the menu for sections with a list of their own stays away here. */
+/* Messages from the iPhone — Snapchat-inspired chat feed & vertical stream in Golem's color scheme.
+   Two panes fill the stage, so the section sidebar steps aside here. */
 #app.at-messages,#app.at-messages.side-off{grid-template-columns:84px 0 minmax(0,1fr) 0}#app.at-messages.panel-open{grid-template-columns:84px 0 minmax(0,1fr) minmax(300px,24vw)}.at-messages #sidebar{visibility:hidden}.at-messages #stage{margin-left:4px}
-.im{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr)}
-.im-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}.im-top{display:flex;align-items:center;gap:2px;padding:16px 12px 10px 20px}.im-top h1{flex:1;font:400 1.5rem var(--serif)}
-.im-list>.input{width:auto;min-width:0;margin:0 14px;border-radius:20px;padding:0 16px}
-.im-line{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 20px;font-size:.78rem;color:var(--mute)}.im-line i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dim)}.im-line.ok i{background:var(--ok)}.im-line.warn i{background:var(--warn)}.im-line.bad i{background:var(--bad)}.im-line.wait i{background:var(--warn);animation:im-wait 1.4s ease-in-out infinite alternate}.im-line .link{margin-left:auto;white-space:nowrap}@keyframes im-wait{to{opacity:.25}}.still .im-line i{animation:none}@media(prefers-reduced-motion:reduce){.im-line.wait i{animation:none}}
-.im-rows{flex:1;min-height:0;overflow:hidden auto;padding:2px 8px 12px}.im-rows .side-head{margin-top:10px}
-.im-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;border-radius:12px}.im-row:hover{background:var(--line)}.im-row.on{background:color-mix(in srgb,var(--accent) 17%,transparent)}
-.im-what{flex:1;display:grid;gap:1px}.im-first,.im-last{display:flex;align-items:baseline;gap:8px}.im-what b{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.im-first time{flex:none;font-size:.72rem;color:var(--dim);font-variant-numeric:tabular-nums}.im-last>span{flex:1;font-size:.81rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.im-row.new b{font-weight:650}.im-row.new .im-last>span{color:var(--ink)}.im-n{flex:none;align-self:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on);font:600 .68rem/18px var(--sans);text-align:center}
-[data-theme=light] .im-msg:not(.mine) .im-text{background:var(--bubble)}
-/* Everybody has a metal of their own, the ones the calendars have. */
-.im-face{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:.84rem;font-weight:600;letter-spacing:.02em;color:var(--t,var(--mute));background:color-mix(in srgb,var(--t,var(--mute)) 17%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t,var(--mute)) 38%,transparent)}.im-face.small{width:26px;height:26px;font-size:.62rem;align-self:flex-end}.im-face.gap{visibility:hidden}
-.im-talk{display:flex;flex-direction:column;min-height:0}.im-head{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 14px 10px 20px;border-bottom:1px solid var(--line)}.im-head h2{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.im-back{display:none}
-.im-toline{flex:1;display:flex;align-items:center;gap:12px;color:var(--mute)}.im-toline .input{flex:1;color:var(--ink);border-radius:20px}.im-known{max-width:420px}
-.im-log{flex:1;min-height:0;overflow:hidden auto;padding:10px 20px 14px;outline-offset:-3px}.im-in{max-width:820px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end}
-.im-when{align-self:center;padding:18px 0 8px;font-size:.74rem;color:var(--dim)}.im-when b{font-weight:600;color:var(--mute)}
-.im-msg{display:flex;gap:8px;max-width:min(76%,560px);margin-top:3px}.im-msg.first{margin-top:10px}.im-msg.mine{align-self:flex-end}.im-body{display:grid;justify-items:start}.mine .im-body{justify-items:end}
-.im-text{display:grid;gap:5px;padding:8px 14px;border-radius:19px;background:var(--raise);line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}.im-msg.end .im-text{border-bottom-left-radius:6px}.mine .im-text{background:color-mix(in srgb,var(--accent) 30%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 34%,transparent)}.im-msg.mine.end .im-text{border-radius:19px 19px 6px}.im-text a{color:inherit;text-decoration-color:var(--dim);text-underline-offset:3px}
-.im-msg:is(.failed,.unsure) .im-text{background:none;box-shadow:inset 0 0 0 1px var(--line2)}.im-msg.sending .im-text{opacity:.7}.im-msg.found .im-text{outline:2px solid var(--accent);outline-offset:2px}
-.im-by{padding:0 14px 3px;font-size:.74rem;color:var(--mute)}.im-photo{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:.84rem}.im-state{padding:3px 6px 0;font-size:.72rem;color:var(--dim)}.im-state.warn{color:var(--warn)}.im-state.bad{color:var(--bad)}
-.im-pen{width:100%;max-width:860px;margin:0 auto;padding:0 20px 16px}.im-to{padding:0 14px 6px}.im-box{display:flex;align-items:flex-end;gap:8px;padding:7px 7px 7px 18px;border-radius:24px}.im-box textarea{flex:1;padding:6px 0;max-height:180px}.im-send{background:var(--accent);color:var(--on)!important;width:34px;height:34px}.im-send:disabled{background:var(--raise);color:var(--mute)!important;opacity:1}
-.im-only{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 20px 20px;text-align:center}.im-none{padding:30px 16px;text-align:center;color:var(--mute);align-self:center;margin:auto}.im-pick{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--dim)}
-.im-welcome{width:min(600px,100%);margin:auto;padding:36px 28px}.im-welcome h1{font:400 1.9rem/1.2 var(--serif);text-wrap:balance}.im-lead{margin-top:10px;font-size:1rem;color:var(--mute);max-width:52ch}.im-steps{list-style:none;counter-reset:n;margin:30px 0 26px;padding:0;display:grid;gap:26px}.im-steps li{counter-increment:n;position:relative;padding-left:46px}.im-steps li:before{content:counter(n);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.84rem;color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}.im-steps p{max-width:54ch}
+.im{flex:1;min-height:0;display:grid;grid-template-columns:minmax(290px,356px) minmax(0,1fr);background:var(--bg)}
+
+/* ---- Left Pane: Snapchat Friends & Chat List ---- */
+.im-list{display:flex;flex-direction:column;min-height:0;background:var(--side);border-right:1px solid var(--line)}
+.im-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px}
+.im-top-left{display:flex;align-items:center;gap:6px}
+.im-brand{display:flex;align-items:center;gap:7px;color:var(--accent)}.im-brand h1{font:600 1.05rem/1 var(--sans);letter-spacing:.01em;color:var(--ink)}
+.im-circle{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute)}.im-circle:hover{background:var(--raise);color:var(--ink)}
+.im-new-btn{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on)!important;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 28%,transparent)}.im-new-btn:hover{background:color-mix(in srgb,var(--accent) 88%,white);color:var(--on)!important}
+
+.im-search{display:flex;align-items:center;gap:9px;margin:0 12px 6px;padding:0 14px;height:38px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--dim)}.im-search:focus-within{border-color:var(--accent);color:var(--accent)}
+.im-search>.input{flex:1;border:0;background:none;padding:0;min-height:0;min-width:0;outline:none;color:var(--ink)}
+
+.im-line{display:flex;align-items:center;gap:8px;min-height:30px;padding:2px 16px 6px;font-size:.75rem;color:var(--mute);border-bottom:1px solid var(--line)}
+.im-line i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dim)}.im-line.ok i{background:var(--ok)}.im-line.warn i{background:var(--warn)}.im-line.bad i{background:var(--bad)}.im-line.wait i{background:var(--warn);animation:im-wait 1.4s ease-in-out infinite alternate}
+.im-line .link{margin-left:auto;white-space:nowrap}.im-sync-link{text-decoration:none;font-weight:500}
+@keyframes im-wait{to{opacity:.25}}.still .im-line i{animation:none}@media(prefers-reduced-motion:reduce){.im-line.wait i{animation:none}}
+
+.im-rows{flex:1;min-height:0;overflow:hidden auto;padding:0 0 12px}.im-rows .side-head{padding:10px 16px 4px;margin-top:4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.im-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border-bottom:1px solid var(--line);border-radius:0;transition:background .12s}
+.im-row:hover{background:color-mix(in srgb,var(--card) 75%,transparent)}
+.im-row.on{background:color-mix(in srgb,var(--accent) 13%,var(--card));box-shadow:inset 3px 0 0 var(--accent)}
+
+/* Bitmoji-like circular avatars in Golem's metal tones */
+.im-face{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:.86rem;font-weight:650;letter-spacing:.02em;color:var(--t,var(--mute));background:color-mix(in srgb,var(--t,var(--mute)) 18%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t,var(--mute)) 42%,transparent)}
+.im-face.ring{box-shadow:0 0 0 2px var(--accent),inset 0 0 0 2px var(--side)}
+.im-face.small{width:24px;height:24px;font-size:.62rem}
+
+.im-what{flex:1;display:grid;gap:3px;min-width:0}
+.im-first{display:flex;align-items:center;gap:7px;min-width:0}
+.im-what b{font-size:.93rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-keep-chip{flex:none;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;background:var(--line);color:var(--mute);font-size:.67rem;font-weight:500}
+
+.im-last{display:flex;align-items:center;gap:5px;min-width:0;font-size:.77rem;color:var(--mute)}
+.im-stat{font-style:normal;font-weight:600;white-space:nowrap}
+.im-dot{flex:none;color:var(--dim)}
+.im-last time{flex:none;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.im-snip{flex:1;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Snapchat geometric status glyphs (chat square, snap square, delivered triangle) in Golem theme colors */
+.im-shape{flex:none;width:10px;height:10px;display:inline-block}
+.im-shape.chat{border-radius:2.5px 2.5px 2.5px .5px;border:1.8px solid var(--accent)}
+.im-shape.chat.full{background:var(--accent)}
+.im-shape.snap{border-radius:2.5px;border:1.8px solid var(--warn)}
+.im-shape.snap.full{background:var(--warn)}
+.im-shape.sent{width:0;height:0;border-style:solid;border-width:5px 0 5px 8.5px;border-color:transparent transparent transparent var(--ok)}
+.im-shape.sent.open{width:9px;height:9px;border:1.7px solid var(--dim);border-radius:2px;clip-path:polygon(0 0,100% 50%,0 100%)}
+.im-shape.warn{border-radius:2.5px;border:1.8px solid var(--warn)}
+.im-shape.bad{border-radius:50%;background:var(--bad)}
+
+.im-row:not(.new) .im-shape.chat.open{border-color:var(--dim)}
+.im-row:not(.new) .im-shape.snap.open{border-color:var(--mute)}
+.im-row.new b{font-weight:700}
+.im-row.new .im-stat{color:var(--accent)}
+.im-row.new .im-snip{color:var(--ink)}
+
+.im-end{flex:none;display:flex;align-items:center;justify-content:center;min-width:26px}
+.im-n{min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:var(--accent);color:var(--on);font:700 .7rem/20px var(--sans);text-align:center}
+.im-chat-ic{color:var(--dim);opacity:.55;transition:opacity .12s}.im-row:hover .im-chat-ic,.im-row.on .im-chat-ic{opacity:1;color:var(--accent)}
+
+/* ---- Right Pane: Snapchat Conversation Card & Vertical Stream ---- */
+.im-talk{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.im-head{display:flex;align-items:center;gap:11px;min-height:62px;padding:10px 16px 8px 18px}
+.im-title-wrap{min-width:0;display:grid;gap:1px}
+.im-head h2{font-size:1.02rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-subhead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-back{display:none}
+.im-pill-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--mute);font-size:.78rem;font-weight:600;white-space:nowrap}
+.im-pill-btn:hover{background:var(--raise);color:var(--ink);border-color:var(--accent)}
+
+.im-card{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.im-toline{flex:1;display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:600}.im-toline .input{flex:1;color:var(--ink);border-radius:999px;padding:6px 14px}
+.im-known{max-width:520px;display:grid;gap:2px}.im-known .im-row{border-radius:12px;border-bottom:0;min-height:56px}
+.im-sync-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+
+.im-log{flex:1;min-height:0;overflow:hidden auto;padding:14px 22px 12px;outline-offset:-3px}
+.im-in{max-width:820px;min-height:100%;margin:0 auto;display:flex;flex-direction:column}
+
+.im-rule{align-self:center;display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 12px;padding:5px 13px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.74rem;color:var(--mute);text-align:center}
+.im-when{align-self:center;padding:14px 0 6px;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}.im-when b{font-weight:700;color:var(--mute)}
+
+/* Snapchat vertical message blocks: all left-aligned, ALL-CAPS colored sender name, colored vertical left bar */
+.im-msg{display:grid;gap:0;width:100%;margin-top:0;--bar:var(--t,var(--mute))}
+.im-msg.mine{--bar:var(--accent)}
+.im-msg.first{margin-top:13px}
+
+.im-head-line{display:flex;align-items:baseline;gap:8px;padding:0 0 3px 1px}
+.im-me,.im-by{font-size:.73rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase;line-height:1.2}
+.im-me{color:var(--accent)}
+.im-by{color:var(--t,var(--ok))}
+.im-clock{font-size:.69rem;color:var(--dim);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .12s}
+.im-msg:hover .im-clock,.im-msg:focus-within .im-clock,.im-msg.kept .im-clock{opacity:1}
+
+.im-bar-row{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.im-text{flex:1;display:grid;gap:4px;padding:3px 12px 4px 12px;border-left:3px solid var(--bar);border-radius:0 8px 8px 0;background:transparent;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;cursor:pointer;transition:background .12s,border-width .1s}
+.im-text:hover{background:color-mix(in srgb,var(--raise) 32%,transparent)}
+.im-msg.kept .im-text{border-left-width:4.5px;background:color-mix(in srgb,var(--raise) 64%,transparent);font-weight:450}
+.im-text a{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 50%,transparent);text-underline-offset:3px}
+
+.im-side-meta{flex:none;display:flex;align-items:center;gap:6px;padding-top:3px}
+.im-pin-msg{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:999px;font-size:.68rem;font-weight:600;color:var(--dim);opacity:0;transition:opacity .12s,background .12s}
+.im-msg:hover .im-pin-msg,.im-msg:focus-within .im-pin-msg,.im-pin-msg.on{opacity:1}
+.im-pin-msg:hover{background:var(--raise);color:var(--ink)}
+.im-pin-msg.on{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+
+.im-msg:is(.failed,.unsure) .im-text{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.im-msg.unsure .im-text{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.im-msg.sending .im-text{opacity:.68}
+.im-msg.found .im-text{outline:2px solid var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+.im-photo{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);color:var(--mute);font-size:.82rem;width:fit-content}
+.im-state{padding:3px 0 2px 15px;font-size:.72rem;color:var(--dim)}.im-state.warn{color:var(--warn)}.im-state.bad{color:var(--bad)}
+
+/* Snapchat presence avatars peeking above the composer */
+.im-presence{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+.im-presence-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--t,var(--mute)) 15%,var(--bg));border:1px solid color-mix(in srgb,var(--t,var(--mute)) 30%,transparent);font-size:.74rem;font-weight:600;color:var(--t,var(--mute))}
+
+/* Bottom Snapchat pill chat bar */
+.im-pen{width:100%;max-width:860px;margin:0 auto;padding:8px 16px 14px;border-top:1px solid var(--line);background:var(--card)}
+.im-to{padding:0 12px 6px}
+.im-box{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);box-shadow:none}
+.im-cam-pill{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.im-box textarea{flex:1;padding:6px 2px;max-height:180px}
+.im-send{background:var(--accent);color:var(--on)!important;width:34px;height:34px;border-radius:50%}.im-send:disabled{background:var(--raise);color:var(--mute)!important;opacity:1}
+
+.im-only{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 20px 16px;border-top:1px solid var(--line);text-align:center}
+.im-none{padding:32px 16px;text-align:center;color:var(--mute);align-self:center;margin:auto}
+.im-pick{flex:1;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;color:var(--mute)}.im-pick b{color:var(--ink);font-size:1.05rem}.im-pick p{max-width:42ch}
+.im-hero-mark{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 36%,transparent);color:var(--accent);margin-bottom:4px}
+
+.im-welcome{width:min(600px,100%);margin:auto;padding:36px 28px}.im-welcome h1{font:400 1.9rem/1.2 var(--serif);text-wrap:balance;margin-top:8px}.im-lead{margin-top:10px;font-size:1rem;color:var(--mute);max-width:52ch}
+.im-steps{list-style:none;counter-reset:n;margin:30px 0 26px;padding:0;display:grid;gap:26px}.im-steps li{counter-increment:n;position:relative;padding-left:46px}.im-steps li:before{content:counter(n);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.84rem;color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}.im-steps p{max-width:54ch}
 .im-steps.tight{margin:24px 0 20px;gap:14px}.im-steps.tight li{min-height:26px}.im-welcome>p:not([class]){margin-top:16px;max-width:60ch}.im-acts{margin:22px 0}.im-pin{margin-top:18px;font:500 2.6rem/1 var(--mono);letter-spacing:.12em;color:var(--accent)}
 .im-fine{line-height:1.55;max-width:64ch}.modal .im-fine{margin:14px 0;max-width:none}
-@media(max-width:900px){.im{grid-template-columns:minmax(0,1fr)}.im:not(.in) .im-talk,.im.in .im-list{display:none}.im-list{border:0}.im-back{display:inline-grid}.im-head{padding-left:10px}.im-msg{max-width:86%}}
+
+@media(max-width:900px){.im{grid-template-columns:minmax(0,1fr)}.im:not(.in) .im-talk,.im.in .im-list{display:none}.im-list{border:0}.im-back{display:inline-grid}.im-head{padding-left:10px}.im-card{margin:0 8px 8px;border-radius:14px}.im-log{padding:12px 14px}}
 @media(max-width:1100px){#app.at-messages.panel-open{grid-template-columns:84px 0 minmax(0,1fr) 0}}@media(max-width:820px){#app.at-messages:not(.side-off){grid-template-columns:72px 0 minmax(0,1fr) 0}}

@@ -49,6 +49,7 @@ namespace Golem.Phone
                 case "read": { var f = session.Read(Str(a, "handle", 32)); return D("text", f.Text, "type", f.Type, "read", f.Read, "from", Who(f.From), "to", f.To.Select(Who).ToList()); }
                 case "seen": { object v; a.TryGetValue("read", out v); session.Seen(Str(a, "handle", 32), !(v is bool) || (bool)v); return true; }
                 case "send": return D("handle", session.Send(Str(a, "to", 120), Str(a, "text", 4000)));
+                case "contacts": return session.Contacts(Str(a, "phone", 400)).Select(c => (object)D("name", c.Name, "values", c.Values)).ToList();
                 case "notes": session.StartNotes(Str(a, "phone", 400)); return true;
                 case "log": lock (session.Log) return session.Log.ToList();
                 case "phonelink": return Session.PhoneLinkOpen;

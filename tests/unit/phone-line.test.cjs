@@ -33,6 +33,13 @@ test('the phone helper', { skip, concurrency: 4 }, async t => {
     const { phone, h } = await world(t, { refuse: 0xC3 }); await assert.rejects(h.call('connect', { phone: 'pretend' }), /forbidden/); phone.refuse = 0; await wait(50); await h.call('connect', { phone: 'pretend' }); phone.drop(); await assert.rejects(h.call('list', { folder: 'inbox' }), /ended|closed/); await assert.rejects(h.call('list', { folder: 'inbox' }), /not connected/);
     await h.call('connect', { phone: 'pretend' }); assert.equal((await h.call('list', { folder: 'inbox' })).length, 3); await assert.rejects(h.call('run', { file: 'cmd.exe' }), /Unknown command/);
   });
+  await t.test('reads the phonebook over PBAP without putting any name or number in the log', async t => {
+    const { phone, h } = await world(t, { max: 280, contacts: [{ name: 'Maya Chen', tels: ['+1 (206) 555-0101', '206-555-0199'], emails: ['maya@example.com'] }, { name: 'Coach Rivera', email: 'coach@example.com' }] });
+    const list = await h.call('contacts', { phone: 'pretend' });
+    assert.deepEqual(list, [{ name: 'Maya Chen', values: ['+1 (206) 555-0101', '206-555-0199', 'maya@example.com'] }, { name: 'Coach Rivera', values: ['coach@example.com'] }]);
+    const log = (await h.call('log')).join('\n'); assert.match(log, /Contacts read: 2\./); for (const w of ['Maya', 'Coach', '555', 'example.com']) assert.ok(!log.includes(w), 'the log has no ' + w);
+    phone.refuseBook = 0xC3; await assert.rejects(h.call('contacts', { phone: 'pretend' }), /forbidden/);
+  });
   await t.test('guides from a half pairing to open messages, one thing to do at a time, and stops when asked', async t => {
     const phone = await new FakeIphone({ messages: PEOPLE, refuse: 0xC3 }).open(), args = [...phone.args, 'half'], h = new Helper(win ? { file: EXE, args } : { file: 'mono', args: [EXE, ...args] }), steps = []; h.on('guide', e => steps.push(e)); t.after(() => { h.stop(); phone.close(); }); await h.start(); const step = s => until(() => steps.find(x => x.step === s), 'the step ' + s);
     assert.equal((await h.call('phones')).find(p => p.phone).both, false); await h.call('guide'); await step('forget'); /* the step is said first, then it is done */ let gone = false; for (let i = 0; i < 100 && !gone; i++) { gone = !(await h.call('phones')).some(p => p.phone); if (!gone) await wait(5); } assert.ok(gone, 'taken out of Windows'); assert.ok(!steps.some(s => s.step === 'tap'), 'it waits for the owner'); await h.call('guide_next'); assert.ok((await step('tap')).more, 'the name of this PC'); assert.equal((await step('pin')).more, '123456'); assert.equal((await h.call('phones')).find(p => p.phone).both, false, 'nothing is paired before a yes'); await h.call('guide_next', { yes: true });

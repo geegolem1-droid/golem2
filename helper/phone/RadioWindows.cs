@@ -18,7 +18,7 @@ namespace Golem.Phone
     // Windows' own Bluetooth, only its public parts. It never searches for phones. It uses one that the owner paired in Windows, asks for the other half of that same phone, and takes one out of Windows only when the owner presses for it.
     internal sealed class RadioWindows : IRadio
     {
-        private static readonly Guid Mas = Short(0x1132), Mns = Short(0x1133); private RfcommServiceProvider provider; private StreamSocketListener listener;
+        private static readonly Guid Mas = Short(0x1132), Mns = Short(0x1133), Pse = Short(0x112F); private RfcommServiceProvider provider; private StreamSocketListener listener;
         private BluetoothLEDevice le; private GattSession gatt; private GattDeviceService service; private GattCharacteristic control, source, data; private int round; private BluetoothLEAdvertisementPublisher invite; private GattServiceProvider door; private DeviceWatcher came; private readonly Dictionary<string, string> near = new Dictionary<string, string>();
         private static Guid Short(int n) { return new Guid(n, 0, 0x1000, 0x80, 0, 0, 0x80, 0x5F, 0x9B, 0x34, 0xFB); }
         private static T Get<T>(Windows.Foundation.IAsyncOperation<T> op, int ms = 20000) { var t = op.AsTask(); if (!t.Wait(ms)) { op.Cancel(); throw new TimeoutException("Windows Bluetooth did not answer in time."); } return t.Result; }
@@ -100,6 +100,15 @@ namespace Golem.Phone
             try { var raw = Get(s.GetSdpRawAttributesAsync()); if (raw.ContainsKey(0x0317)) { var b = raw[0x0317].ToArray(); if (b.Length == 5 && b[0] == 0x0A) can = (uint)(b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4]); } if (raw.ContainsKey(0x0009)) { var v = raw[0x0009].ToArray(); if (v.Length >= 2) about = "Version " + v[v.Length - 2] + "." + v[v.Length - 1] + ", "; } about += "features 0x" + can.ToString("X"); } catch (Exception e) { about = "Its record could not be read: " + e.Message; }
             var sock = new StreamSocket(); try { Do(sock.ConnectAsync(s.ConnectionHostName, s.ConnectionServiceName, SocketProtectionLevel.BluetoothEncryptionWithAuthentication), 40000); } catch (Exception) { sock.Dispose(); s.Dispose(); d.Dispose(); throw; }
             return new Line { Stream = new Pipe(sock.InputStream.AsStreamForRead(0), sock.OutputStream.AsStreamForWrite(0)), Owner = new All(sock, s, d), AsksFeatures = (can & 0x80000) != 0, About = about };
+        }
+        public Line OpenContacts(string id)
+        {
+            var d = Get(BluetoothDevice.FromIdAsync(id)); if (d == null) throw new IOException("Windows cannot open this phone."); var found = Get(d.GetRfcommServicesForIdAsync(RfcommServiceId.FromUuid(Pse), BluetoothCacheMode.Uncached), 40000);
+            if (found.Error != BluetoothError.Success) { d.Dispose(); throw new IOException("The phone cannot be reached over Bluetooth (" + found.Error + ")."); } if (found.Services.Count == 0) { d.Dispose(); throw new IOException("The phone does not share its contacts with this PC."); }
+            var s = found.Services[0]; uint can = 0;
+            try { var raw = Get(s.GetSdpRawAttributesAsync()); if (raw.ContainsKey(0x0317)) { var b = raw[0x0317].ToArray(); if (b.Length == 5 && b[0] == 0x0A) can = (uint)(b[1] << 24 | b[2] << 16 | b[3] << 8 | b[4]); } } catch (Exception) { /* optional */ }
+            var sock = new StreamSocket(); try { Do(sock.ConnectAsync(s.ConnectionHostName, s.ConnectionServiceName, SocketProtectionLevel.BluetoothEncryptionWithAuthentication), 40000); } catch (Exception) { sock.Dispose(); s.Dispose(); d.Dispose(); throw; }
+            return new Line { Stream = new Pipe(sock.InputStream.AsStreamForRead(0), sock.OutputStream.AsStreamForWrite(0)), Owner = new All(sock, s, d), AsksFeatures = can != 0 };
         }
         // Notifications come over Bluetooth's other half, Low Energy. The phone is the same, but Windows keeps it as a second device.
         public void StartNotes(string id, Action<byte[]> onSource, Action<byte[]> onData, Action ready, Action<string> log)
