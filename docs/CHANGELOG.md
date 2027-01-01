@@ -2,6 +2,18 @@
 
 Versions are numbered by size: a small fix raises the last number, new features the middle one, a huge change the first.
 
+## 9.24.0
+
+New
+- Tell High John what you bought, in a chat, on a call or by text, and he writes it on your list in Investments: "I bought 2 shares of Apple at 230". The Investment bot can do it too.
+- More of a stock you have already is added up, and the price becomes the average. Without both prices it stays empty.
+- When several companies fit a name, he asks which one.
+
+Good to know
+- It asks for your yes first, unless Golem's own lists may be changed without asking (Systems, Permissions).
+- He still does not see what is on your list unless you share it. The log and emails do not name the stock.
+- It is only a note. Golem cannot buy or sell.
+
 ## 9.23.0
 
 New

@@ -645,12 +645,14 @@ Good to know:
 
 ### Investments: your stocks and the Investment bot
 
-**Tools, Investments** is where you write down the stocks and funds you own. Golem then finds out about them. It only reads: it cannot buy or sell, and it never signs in to a broker or a bank.
+**Tools, Investments** is where you write down the stocks and funds you own. Golem then finds out about them. It only looks things up and keeps your list: it cannot buy or sell, and it never signs in to a broker or a bank.
 
 1. Press **Add a stock**, type a name or a symbol, and pick it. How many shares you have and what you paid are optional. Golem knows companies and funds that are traded in the US.
 2. Press a stock to open it. You see its numbers with the report each one comes from, the top stories with outlet, day and link, and what the company told the SEC lately.
 3. Press **Research it**. The **Investment bot** reads the numbers and the top stories and writes what is good, what is risky and what to watch. Next to each line is what it rests on.
 4. **Ideas** shows other companies to look into. Choose any industry, one like yours or something different, and **Steady** or **Growing fast**, then press **Find ideas**. **Look closer** opens one, and the three dots hold **Add to my stocks** and **Not for me**.
+
+**Or tell High John what you bought**, in a chat, on a call or by text: "I bought 2 shares of Apple at 230". He writes it on your list and says which stock he wrote down. If you had some already, the shares are added up and the price becomes the average. When Golem is not sure which company you mean, he asks. Shares and price are optional, and what you leave out stays empty. At first you get a question to allow it, and by text you answer **YES**. To skip that, set **Golem's own lists** to **Reversible changes** in **Systems, Permissions**. To change or remove a stock, use the page.
 
 You can also ask in a chat: press **Ask the Investment bot**, or write its name. It is on Apollo's team, under **Agents**.
 
@@ -665,7 +667,7 @@ Good to know:
 - **Prices are not live.** They are the closing prices of the last trading day, or older when the looks of the day are used up. The day stands next to them.
 - **News can take a minute.** GDELT is free for everybody and often busy. Golem asks up to three times, then looks with your price key and your web search. If nothing answers, the page says so, and the numbers are there all the same.
 - **Ideas do not look at the price.** A good company can still be an expensive stock.
-- **Who knows your stocks:** only the Investment bot, in its own chat. High John and the others see neither the list nor that chat, unless you switch on **Share with High John and the other agents**. How many shares you have is a switch of its own. Texts, calls and emails never use any of it.
+- **Who knows your stocks:** only the Investment bot, in its own chat. High John and the others see neither the list nor that chat, unless you switch on **Share with High John and the other agents**. How many shares you have is a switch of its own. Texts, calls and emails never tell any of it. High John can write down a stock you tell him about, but that does not open the list to him. What you say to him stands in that chat or text like everything else you tell him.
 - **What leaves this PC** is listed on the same page: company names and symbols go to the SEC, GDELT, Alpha Vantage and your AI, but never how many shares you have or what you paid, unless you let the bot see them.
 - **News on your stocks** is a check that looks by itself every weekday at 4:45 PM. It is off until you switch it on, and it uses no AI.
 - When the SEC turns Golem away, it wants a contact address. You can write one at the foot of **Sources and privacy**.

@@ -35,6 +35,22 @@ class Invest {
     return this.put(b => { const row = { id: newId('i'), ...k, name: clip(name || k.name || s, 120), ...(name ? { named: true } : {}), shares, paid, added: this.now().toISOString() }; b.own.push(row); b.hidden = b.hidden.filter(x => x !== s); return row; });
   }
   change(symbol, v) { const s = cleanSymbol(symbol); return this.put(b => { const r = b.own.find(o => o.symbol === s); if (!r) throw new Error('This one is not on your list.'); for (const k of ['shares', 'paid']) if (v[k] !== undefined) r[k] = v[k]; if (v.name) { r.name = clip(v.name, 120); r.named = true; } return r; }); }
+  // The stock that is meant by a name or a symbol as it was said. In capitals it is a symbol, else a name. When a small word is the symbol of one company and the name of another, such as "Ford", nobody guesses.
+  async meant(said, signal) {
+    const t = String(said || '').trim(), rows = await this.list(signal), short = n => News.plain(News.shortName(n)).replace(/[^a-z0-9]+/g, ' ').trim(), q = short(t) || News.plain(t), sym = t.toUpperCase().replace(/^\$/, '').replace(/[./ ]/g, '-'), bySymbol = rows.filter(r => r[0] === sym), out = r => ({ symbol: r[0], name: News.nice(r[1]) });
+    if (bySymbol.length && (/^\$/.test(t) || t === t.toUpperCase())) return out(bySymbol[0]);
+    const names = rows.map(r => [short(r[1]), r]), firms = l => [...new Map(l.map(([, r]) => [r[4] ? r[0] : r[2], r]).reverse()).values()].reverse(), steps = [n => n === q, n => n.startsWith(q + ' '), n => ` ${n} `.includes(` ${q} `)];
+    for (const [i, fits] of steps.entries()) { const hit = q ? firms(names.filter(([n]) => fits(n))) : []; if (i === 1 && bySymbol.length) { if (!hit.length || hit.some(r => r[2] === bySymbol[0][2])) return out(bySymbol[0]); hit.push(bySymbol[0]); } if (hit.length === 1) return out(hit[0]); if (hit.length) throw new Error(`Several fit "${clip(t, 60)}": ${hit.slice(0, 6).map(r => `${News.nice(r[1])} (${r[0]})`).join(', ')}. Ask which one they bought.`); }
+    throw new Error(`No stock or fund traded in the US is called "${clip(t, 60)}" at the SEC. Ask for the symbol that their stock app shows.`);
+  }
+  // What the owner said they bought goes on their list. Shares of a stock that is there already are added up, and the price becomes the average.
+  // spent: the whole amount, for "I put $50 into it". all: shares is what they own altogether now. Nothing is worked out from a price that nobody said. look: only whether it would work, before the owner is asked.
+  async bought({ stock, shares = null, paid = null, spent = null, all = false }, signal, look = false) {
+    const { symbol, name } = await this.meant(stock, signal), tidy = n => +n.toFixed(6); if (spent !== null) { if (shares && paid === null) paid = tidy(spent / shares); else if (!shares && paid) shares = tidy(spent / paid); } const old = this.row(symbol);
+    if (!old) { if (look) return { symbol }; const r = await this.add({ symbol, shares, paid }, signal); return { symbol: r.symbol, name: r.name, fresh: true, shares, paid }; }
+    if (!shares) throw new Error(`${old.name} (${symbol}) is on the list already, and nothing was changed. To add to it, ask how many shares they bought.`); if (!all && !old.shares) throw new Error(`${old.name} (${symbol}) is on the list without a number of shares, so nothing was changed. Ask how many they have altogether now, then call again with that number and all.`);
+    if (look) return { symbol }; const v = all ? { shares, ...(paid !== null ? { paid } : {}) } : { shares: tidy(old.shares + shares), paid: paid !== null && old.paid !== null && old.paid !== undefined ? tidy((old.paid * old.shares + paid * shares) / (old.shares + shares)) : null }; this.change(symbol, v); return { symbol, name: old.name, fresh: false, shares, paid, lost: !all && v.paid === null };
+  }
   // Everything Golem kept about it goes too, and undo brings the line itself back.
   remove(symbol) { const s = cleanSymbol(symbol); this.busy.get(s)?.ctl.abort(new Error('Removed')); const row = this.put(b => { const i = b.own.findIndex(o => o.symbol === s); if (i < 0) throw new Error('This one is not on your list.'); return b.own.splice(i, 1)[0]; }); this.store.delete(this.key(s)); return row; }
   back(row) { return this.put(b => { if (!b.own.some(o => o.symbol === row.symbol)) b.own.push(row); return row; }); }

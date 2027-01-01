@@ -75,9 +75,9 @@ class Permissions {
   saved() { return this.store.get('approvals', []); }
   pending() { const t = this.now(); return this.saved().filter(a => a.status === 'waiting' && a.expires > t); }
   request(action, input, { actor = 'chat', reason = '', summary = '', ref = null, who = '', ttl = APPROVAL_TTL, tainted = false, hidden = false } = {}) {
-    const row = { id: newId('ok'), at: nowIso(), expires: this.now() + ttl, status: 'waiting', actionId: action.id, title: action.title, level: action.level, scope: action.scope, input, hash: this.hash(action, input), actor, reason, summary, ref, ...(who ? { who } : {}), ...(tainted ? { tainted } : {}), ...(hidden ? { hidden } : {}) };
+    const row = { id: newId('ok'), at: nowIso(), expires: this.now() + ttl, status: 'waiting', actionId: action.id, title: action.title, level: action.level, scope: action.scope, input, hash: this.hash(action, input), actor, reason, summary, ref, ...(who ? { who } : {}), ...(tainted ? { tainted } : {}), ...(hidden ? { hidden } : {}), ...(action.hush ? { hush: true } : {}) };
     this.store.update('approvals', [], rows => { rows.unshift(row); rows.splice(200); });
-    this.audit.add({ actor, action: 'Asked for approval', target: action.title, level: action.level, outcome: 'waiting', detail: hidden ? 'In a private chat' : summary, why: reason, who });
+    this.audit.add({ actor, action: 'Asked for approval', target: action.title, level: action.level, outcome: 'waiting', detail: hidden ? 'In a private chat' : action.hush ? '' : summary, why: reason, who });
     this.watch('asked', row); this.emit(); // first the ones who write it down, because Gid Bot may answer it right there
     return row;
   }
@@ -99,7 +99,7 @@ class Permissions {
   close(id, status, detail = '', by = '') {
     let row = null;
     this.store.update('approvals', [], rows => { const r = rows.find(a => a.id === id); if (r && r.status === 'waiting') { r.status = status; r.closed = nowIso(); if (by) { r.by = by; r.said = detail; } row = { ...r }; } });
-    if (row) { this.audit.add({ actor: status === 'expired' ? 'golem' : by === 'gidbot' ? 'gidbot' : 'owner', action: `Approval ${status}`, target: row.title, level: row.level, outcome: status, detail: row.hidden ? 'In a private chat' : detail || row.summary, who: row.who }); this.emit(); this.watch('closed', row, detail); }
+    if (row) { this.audit.add({ actor: status === 'expired' ? 'golem' : by === 'gidbot' ? 'gidbot' : 'owner', action: `Approval ${status}`, target: row.title, level: row.level, outcome: status, detail: row.hidden ? 'In a private chat' : detail || (row.hush ? '' : row.summary), who: row.who }); this.emit(); this.watch('closed', row, detail); }
     return row;
   }
   answer(id, approved, { by = '', detail = '' } = {}) {
