@@ -8,13 +8,13 @@ const due = (day, hh, mm, offset) => new Date(Date.parse(`${day}T${hh}:${mm}:00$
 test('Canvas reminder windows: 8:15 briefing, two hours before 10:30 and 3 PM only', () => {
   assert.deepEqual(reminderTime({ due: due('2027-01-15', '08', '15', '-08:00') }, TZ), { at: Date.parse('2027-01-15T15:15:00Z'), date: '2027-01-15', time: '07:15' });
   assert.deepEqual(reminderTime({ due: due('2027-01-15', '10', '30', '-08:00') }, TZ), { at: Date.parse('2027-01-15T16:30:00Z'), date: '2027-01-15', time: '08:30' });
-  assert.deepEqual(reminderTime({ due: due('2027-01-15', '15', '00', '-08:00') }, TZ), { at: Date.parse('2027-01-15T19:00:00Z'), date: '2027-01-15', time: '13:00' });
+  assert.deepEqual(reminderTime({ due: due('2027-01-15', '15', '00', '-08:00') }, TZ), { at: Date.parse('2027-01-15T21:00:00Z'), date: '2027-01-15', time: '13:00' });
   assert.equal(reminderTime({ due: due('2027-01-15', '08', '14', '-08:00') }, TZ), null);
   assert.equal(reminderTime({ due: due('2027-01-15', '15', '01', '-08:00') }, TZ), null);
 });
-test('reminder wall time follows DST and handles a due date on the next local day', () => {
+test('reminder wall time follows daylight saving time', () => {
   assert.equal(reminderTime({ due: '2027-03-14T15:15:00.000Z' }, TZ).time, '07:15');
-  assert.deepEqual(reminderTime({ due: '2027-03-14T00:15:00.000Z' }, TZ), { at: Date.parse('2027-03-13T23:15:00Z'), date: '2027-03-13', time: '14:15' });
+  assert.deepEqual(reminderTime({ due: '2027-03-14T17:30:00.000Z' }, TZ), { at: Date.parse('2027-03-14T15:30:00Z'), date: '2027-03-14', time: '08:30' });
 });
 test('submitted and uncertain Canvas states are reported without claiming completion', () => {
   const now = Date.parse('2027-01-15T17:00:00Z'), checked = new Date(now - 60e3).toISOString();
