@@ -21,7 +21,7 @@ test('submitted and uncertain Canvas states are reported without claiming comple
   assert.match(statusLine({ state: 'in', source: 'token' }, checked, now), /shows submitted/);
   assert.match(statusLine({ state: 'open', source: 'pages' }, checked, now), /completion is uncertain.*Is it finished/);
   assert.match(statusLine({ state: 'open', source: 'feed' }, checked, now), /could not be verified/);
-  assert.match(statusLine({ state: 'open', source: 'token' }, '', now), /could not be verified/);
+  assert.match(statusLine({ state: 'open', source: 'token' }, '', now), /could not be verified/);\n  assert.match(statusLine({ state: 'open', source: 'token' }, checked, now, false), /could not be verified/, 'a failed fresh check never reuses a previous submission state');
 });
 test('duplicate scheduling is idempotent and cancels reminders after submission or due-date change', async () => {
   let items = [{ id: 'a1', title: 'Essay', course: 'English', due: '2027-01-15T18:30:00Z', state: 'open' }];
