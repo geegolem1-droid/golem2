@@ -20,18 +20,18 @@ function reminderTime(assignment, tz) {
   at = due - 2 * 60 * 60e3;
   return { at, ...wall(at, tz) };
 }
-function statusLine(a, checkedAt, now) {
-  if (!Number.isFinite(Date.parse(checkedAt || '')) || now - Date.parse(checkedAt || '') > 3 * 60 * 60e3 || !['pages', 'token'].includes(a.source || '')) return 'Canvas status could not be verified (the available Canvas data may be stale).';
+function statusLine(a, checkedAt, now, verified = true) {
+  if (!verified || !Number.isFinite(Date.parse(checkedAt || '')) || now - Date.parse(checkedAt || '') > 3 * 60 * 60e3 || !['pages', 'token'].includes(a.source || '')) return 'Canvas status could not be verified (the available Canvas data may be stale).';
   if (['in', 'graded', 'excused'].includes(a.state)) return 'Canvas shows submitted.';
   return 'Canvas shows not submitted; completion is uncertain. Is it finished?';
 }
-function message(a, checkedAt, now, tz) {
+function message(a, checkedAt, now, tz, verified = true) {
   const due = new Date(a.due).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
-  return `Assignment reminder: ${a.title} — ${a.course || 'class'}; due ${due}. ${statusLine(a, checkedAt, now)}`;
+  return `Assignment reminder: ${a.title} — ${a.course || 'class'}; due ${due}. ${statusLine(a, checkedAt, now, verified)}`;
 }
 async function syncCanvasReminders({ canvas, texts, store, now = () => new Date(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone }) {
   const zone = tz; try { new Intl.DateTimeFormat('en', { timeZone: zone }); } catch { return { scheduled: 0, cancelled: 0, error: 'timezone' }; }
-  try { await canvas.sync({ quick: true, dates: true }); } catch { /* stale data is reported in the scheduled message */ }
+  let verified = true; try { await canvas.sync({ quick: true, dates: true }); } catch { verified = false; }
   const state = canvas.state(), at = +now(), wanted = new Map();
   for (const a of state.items || []) {
     const when = reminderTime(a, zone); if (!when || when.at <= at || ['in', 'graded', 'excused'].includes(a.state)) continue;
