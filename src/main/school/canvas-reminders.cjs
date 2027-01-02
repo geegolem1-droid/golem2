@@ -21,7 +21,7 @@ function reminderTime(assignment, tz) {
   return { at, ...wall(at, tz) };
 }
 function statusLine(a, checkedAt, now) {
-  if (now - Date.parse(checkedAt || '') > 3 * 60 * 60e3 || !['pages', 'token'].includes(a.source || '')) return 'Canvas status could not be verified (the available Canvas data may be stale).';
+  if (!Number.isFinite(Date.parse(checkedAt || '')) || now - Date.parse(checkedAt || '') > 3 * 60 * 60e3 || !['pages', 'token'].includes(a.source || '')) return 'Canvas status could not be verified (the available Canvas data may be stale).';
   if (['in', 'graded', 'excused'].includes(a.state)) return 'Canvas shows submitted.';
   return 'Canvas shows not submitted; completion is uncertain. Is it finished?';
 }
@@ -38,7 +38,7 @@ async function syncCanvasReminders({ canvas, texts, store, now = () => new Date(
     const key = `${a.id}:${Date.parse(a.due)}:${when.at}`;
     wanted.set(key, { a, when });
   }
-  const saved = store.get('canvasTimedReminders') || {}, next = {}, textsNow = texts.describe().reminders || [];
+  const saved = store.get('canvas', {}).canvasTimedReminders || {}, next = {}, textsNow = texts.describe().reminders || [];
   let scheduled = 0, cancelled = 0;
   for (const [key, row] of wanted) {
     const prior = saved[key], text = message({ ...row.a, source: state.source }, state.checked, at, zone);
@@ -50,7 +50,7 @@ async function syncCanvasReminders({ canvas, texts, store, now = () => new Date(
   for (const [key, id] of Object.entries(saved)) if (!wanted.has(key) || next[key] !== id) {
     try { await texts.unremind(id); cancelled++; } catch { /* retry on the next pass */ next[key] = id; }
   }
-  store.set('canvasTimedReminders', next);
+  store.set('canvas', { ...store.get('canvas', {}), canvasTimedReminders: next });
   return { scheduled, cancelled };
 }
 module.exports = { reminderTime, statusLine, message, syncCanvasReminders };
