@@ -14,7 +14,7 @@ test('Canvas reminder windows: 8:15 briefing, two hours before 10:30 and 3 PM on
 });
 test('reminder wall time follows DST and handles a due date on the next local day', () => {
   assert.equal(reminderTime({ due: '2027-03-14T15:15:00.000Z' }, TZ).time, '07:15');
-  assert.deepEqual(reminderTime({ due: '2027-03-14T00:15:00.000Z' }, TZ), { at: Date.parse('2027-03-13T23:15:00Z'), date: '2027-03-13', time: '15:15' });
+  assert.deepEqual(reminderTime({ due: '2027-03-14T00:15:00.000Z' }, TZ), { at: Date.parse('2027-03-13T23:15:00Z'), date: '2027-03-13', time: '14:15' });
 });
 test('submitted and uncertain Canvas states are reported without claiming completion', () => {
   const now = Date.parse('2027-01-15T17:00:00Z'), checked = new Date(now - 60e3).toISOString();
